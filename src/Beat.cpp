@@ -4,6 +4,15 @@
 #include <algorithm>
 #include <cmath>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <audioclient.h>
+#include <mmdeviceapi.h>
+#include <mmreg.h>
+#include <ks.h>
+#include <ksmedia.h>
+#endif
+
 namespace {
 constexpr int Rate = 11025;
 constexpr double MinPeriod = 0.33;    // 180 BPM
@@ -243,6 +252,9 @@ void Beat::stop()
 {
     m_tick.stop();
     m_retry.stop();
+#ifdef Q_OS_WIN
+    stopCapture();
+#endif
     if (m_proc) {
         m_proc->disconnect(this);
         m_proc->kill();
@@ -257,6 +269,96 @@ void Beat::stop()
     setListening(false);
 }
 
+#ifdef Q_OS_WIN
+void Beat::stopCapture()
+{
+    m_stopCapture = true;
+    if (m_capture.joinable()) m_capture.join();
+    m_stopCapture = false;
+}
+
+void Beat::tryNext()
+{
+    // What the speakers play: a loopback capture of the default output, mixed
+    // down to mono and resampled to Rate, handed over every ~20 ms.
+    stopCapture();
+    m_heardOnce = false;
+    m_tracker.reset();
+    m_pending.clear();
+    m_capture = std::thread([this] {
+        CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        IMMDeviceEnumerator *en = nullptr;
+        IMMDevice *dev = nullptr;
+        IAudioClient *client = nullptr;
+        IAudioCaptureClient *capture = nullptr;
+        WAVEFORMATEX *fmt = nullptr;
+        bool ok = SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator),
+                                             reinterpret_cast<void **>(&en)))
+                  && SUCCEEDED(en->GetDefaultAudioEndpoint(eRender, eConsole, &dev))
+                  && SUCCEEDED(dev->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, reinterpret_cast<void **>(&client)))
+                  && SUCCEEDED(client->GetMixFormat(&fmt))
+                  && SUCCEEDED(client->Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK, 200000, 0, fmt, nullptr))
+                  && SUCCEEDED(client->GetService(__uuidof(IAudioCaptureClient), reinterpret_cast<void **>(&capture)))
+                  && SUCCEEDED(client->Start());
+        if (ok) {
+            bool isFloat = fmt->wFormatTag == WAVE_FORMAT_IEEE_FLOAT;
+            if (fmt->wFormatTag == WAVE_FORMAT_EXTENSIBLE)
+                isFloat = reinterpret_cast<WAVEFORMATEXTENSIBLE *>(fmt)->SubFormat == KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
+            const int channels = fmt->nChannels, bits = fmt->wBitsPerSample;
+            const double step = double(fmt->nSamplesPerSec) / Rate;   // input frames per output sample
+            double acc = 0, sum = 0;
+            int n = 0;
+            QByteArray out;
+            while (!m_stopCapture) {
+                Sleep(20);
+                UINT32 packet = 0;
+                while (SUCCEEDED(capture->GetNextPacketSize(&packet)) && packet) {
+                    BYTE *data = nullptr;
+                    UINT32 frames = 0;
+                    DWORD flags = 0;
+                    if (FAILED(capture->GetBuffer(&data, &frames, &flags, nullptr, nullptr))) break;
+                    const bool silent = flags & AUDCLNT_BUFFERFLAGS_SILENT;
+                    for (UINT32 f = 0; f < frames; ++f) {
+                        double v = 0;
+                        if (!silent) {
+                            for (int c = 0; c < channels; ++c) {
+                                const int i = int(f) * channels + c;
+                                if (isFloat && bits == 32) v += reinterpret_cast<const float *>(data)[i];
+                                else if (bits == 16) v += reinterpret_cast<const qint16 *>(data)[i] / 32768.0;
+                                else if (bits == 32) v += reinterpret_cast<const qint32 *>(data)[i] / 2147483648.0;
+                            }
+                            v /= channels;
+                        }
+                        // a box average over each output sample's span of input
+                        sum += v;
+                        ++n;
+                        acc += 1;
+                        if (acc >= step) {
+                            acc -= step;
+                            const qint16 s16 = qint16(std::clamp(sum / n, -1.0, 1.0) * 32767);
+                            out.append(reinterpret_cast<const char *>(&s16), 2);
+                            sum = 0;
+                            n = 0;
+                        }
+                    }
+                    capture->ReleaseBuffer(frames);
+                }
+                if (!out.isEmpty()) {
+                    QMetaObject::invokeMethod(this, [this, out] { if (m_active) consume(out); }, Qt::QueuedConnection);
+                    out.clear();
+                }
+            }
+            client->Stop();
+        }
+        if (capture) capture->Release();
+        if (fmt) CoTaskMemFree(fmt);
+        if (client) client->Release();
+        if (dev) dev->Release();
+        if (en) en->Release();
+        CoUninitialize();
+    });
+}
+#else
 void Beat::tryNext()
 {
     // What the speakers play, from the default output's monitor: parec on
@@ -310,12 +412,18 @@ void Beat::tryNext()
     });
     m_proc->start(tool.program, tool.args, QIODevice::ReadOnly);
 }
+#endif
 
 void Beat::onAudio()
 {
     if (!m_proc)
         return;
-    m_pending += m_proc->readAllStandardOutput();
+    consume(m_proc->readAllStandardOutput());
+}
+
+void Beat::consume(const QByteArray &bytes)
+{
+    m_pending += bytes;
     const int count = int(m_pending.size() / 2);
     if (count == 0)
         return;

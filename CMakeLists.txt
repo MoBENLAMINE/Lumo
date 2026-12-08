@@ -8,6 +8,10 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Quick QuickControls2 Network Multimedia DBus)
+if(WIN32)
+    # Windows' notification database is SQLite
+    find_package(Qt6 REQUIRED COMPONENTS Sql)
+endif()
 
 # sherpa-onnx (offline speech recognition): the C API, onnxruntime included.
 # Linux: fetched by scripts/fetch-sherpa.sh. Windows: downloaded here, checked
@@ -163,6 +167,7 @@ if(WIN32)
     target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi
         windowsapp wlanapi wbemuuid dxva2 version)
     target_compile_options(lumo PRIVATE /bigobj)
+    target_link_libraries(lumo PRIVATE Qt6::Sql)
     # sherpa's DLLs next to lumo.exe, so it starts from the build folder.
     add_custom_command(TARGET lumo POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)
@@ -227,12 +232,18 @@ if(LUMO_BUILD_TESTS)
     qt_add_executable(test_notifications tests/test_notifications.cpp src/Notifications.cpp)
     target_include_directories(test_notifications PRIVATE src)
     target_link_libraries(test_notifications PRIVATE Qt6::Core Qt6::Test)
+    if(WIN32)
+        target_link_libraries(test_notifications PRIVATE Qt6::Sql)
+    endif()
     add_test(NAME notifications COMMAND test_notifications)
 
     # The beat tracker, on synthetic songs.
     qt_add_executable(test_beat tests/test_beat.cpp src/Beat.cpp)
     target_include_directories(test_beat PRIVATE src)
     target_link_libraries(test_beat PRIVATE Qt6::Core Qt6::Test)
+    if(WIN32)
+        target_link_libraries(test_beat PRIVATE ole32)
+    endif()
     add_test(NAME beat COMMAND test_beat)
 
     # Needs the Parakeet model (skipped otherwise).
