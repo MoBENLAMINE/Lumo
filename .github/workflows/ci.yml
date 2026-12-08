@@ -85,6 +85,9 @@ jobs:
       # Speech skips without the Parakeet model, music without a test player.
       - name: Test
         run: ctest --test-dir build --output-on-failure
+      - name: Hub test log
+        if: failure()
+        run: build/test_hub.exe -o hub.txt,txt -v1; Get-Content hub.txt
       # A folder that runs on its own: lumo.exe, lumo-hook.exe, sherpa and Qt.
       - name: Package
         run: cmake --install build --prefix Lumo
