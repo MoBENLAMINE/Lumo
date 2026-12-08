@@ -8,8 +8,19 @@
 // order; their results come back to the GUI thread as queued calls.
 #ifdef _WIN32
 
-// WinRT's headers first, before Qt's keyword macros
+// Windows' and WinRT's headers first, before Qt's (which can undo the
+// `interface` keyword the COM headers need)
 #include <windows.h>
+#include <audiopolicy.h>
+#include <devicetopology.h>
+#include <endpointvolume.h>
+#include <functiondiscoverykeys_devpkey.h>
+#include <highlevelmonitorconfigurationapi.h>
+#include <mmdeviceapi.h>
+#include <physicalmonitorenumerationapi.h>
+#include <wbemidl.h>
+#include <wlanapi.h>
+#include <wrl/client.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Devices.Enumeration.h>
@@ -25,17 +36,6 @@
 #include <QPointer>
 #include <QSet>
 
-#include <windows.h>
-#include <audiopolicy.h>
-#include <devicetopology.h>
-#include <endpointvolume.h>
-#include <functiondiscoverykeys_devpkey.h>
-#include <highlevelmonitorconfigurationapi.h>
-#include <mmdeviceapi.h>
-#include <physicalmonitorenumerationapi.h>
-#include <wbemidl.h>
-#include <wlanapi.h>
-#include <wrl/client.h>
 
 #include <algorithm>
 #include <atomic>
