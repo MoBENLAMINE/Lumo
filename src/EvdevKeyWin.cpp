@@ -1,22 +1,33 @@
 // EvdevKey on Windows: a low-level keyboard hook sees Left Ctrl alone, which
 // no global hotkey can. Like the Linux version it never swallows a key: every
 // event is passed on. While our key is held, a low-level mouse hook notices
-// Ctrl+click and Ctrl+scroll. Events are handed to Qt queued, so the hook
-// itself returns at once (Windows drops hooks that dawdle).
+// Ctrl+click and Ctrl+scroll.
+//
+// The hooks live on a thread of their own that does nothing but pump its
+// messages. Windows calls a low-level hook through the message loop of the
+// thread that set it, and silently removes a hook that doesn't answer within
+// a fraction of a second: on the GUI thread, any busy moment (loading QML,
+// the speech model…) would make Left Ctrl stop working for good.
 #include "EvdevKey.h"
 
 #include <QFileSystemWatcher>
-#include <QPointer>
+
+#include <atomic>
+#include <future>
+#include <thread>
 
 #include <windows.h>
 
 #include "Keycodes.h"
 
 namespace {
-QPointer<EvdevKey> g_owner;
+// Owned by the hook thread; the GUI thread only starts and stops it.
+std::atomic<EvdevKey *> g_owner{nullptr};
 HHOOK g_keyboard = nullptr, g_mouse = nullptr;
 QList<int> g_keys;
 int g_down = -1;
+std::thread g_thread;
+DWORD g_threadId = 0;
 
 // Windows virtual keys to the evdev codes the rest of Lumo speaks.
 int evdevCode(const KBDLLHOOKSTRUCT &k) {
@@ -29,10 +40,20 @@ int evdevCode(const KBDLLHOOKSTRUCT &k) {
     }
 }
 
-void post(void (*what)(EvdevKey *, int), int code) {
-    QPointer<EvdevKey> owner = g_owner;
+enum class What { Pressed, Released, Other };
+
+// Hands the event to the GUI thread and returns at once. A posted call to an
+// object that is gone by then is dropped by Qt.
+void post(What what, int code) {
+    EvdevKey *owner = g_owner.load();
     if (!owner) return;
-    QMetaObject::invokeMethod(owner, [owner, what, code] { if (owner) what(owner, code); }, Qt::QueuedConnection);
+    QMetaObject::invokeMethod(owner, [owner, what, code] {
+        switch (what) {
+        case What::Pressed: emit owner->pressed(); break;
+        case What::Released: emit owner->released(); break;
+        case What::Other: emit owner->otherKey(code); break;
+        }
+    }, Qt::QueuedConnection);
 }
 
 LRESULT CALLBACK onMouse(int code, WPARAM wParam, LPARAM lParam) {
@@ -40,7 +61,7 @@ LRESULT CALLBACK onMouse(int code, WPARAM wParam, LPARAM lParam) {
         switch (wParam) {
         case WM_LBUTTONDOWN: case WM_RBUTTONDOWN: case WM_MBUTTONDOWN: case WM_XBUTTONDOWN:
         case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL:
-            post([](EvdevKey *k, int c) { emit k->otherKey(c); }, -1);
+            post(What::Other, -1);
             break;
         default: break;
         }
@@ -62,34 +83,57 @@ LRESULT CALLBACK onKey(int code, WPARAM wParam, LPARAM lParam) {
                 if (down && g_down < 0) {
                     g_down = c;
                     if (!g_mouse) g_mouse = SetWindowsHookExW(WH_MOUSE_LL, onMouse, GetModuleHandleW(nullptr), 0);
-                    post([](EvdevKey *key, int) { emit key->pressed(); }, c);
+                    post(What::Pressed, c);
                 } else if (up && c == g_down) {
                     g_down = -1;
                     if (g_mouse) UnhookWindowsHookEx(g_mouse), g_mouse = nullptr;
-                    post([](EvdevKey *key, int) { emit key->released(); }, c);
+                    post(What::Released, c);
                 }
             } else if (down && (g_down >= 0 || c == KEY_ESC)) {
-                post([](EvdevKey *key, int code) { emit key->otherKey(code); }, c);
+                post(What::Other, c);
             }
         }
     }
     return CallNextHookEx(nullptr, code, wParam, lParam);
 }
+
+void run(std::promise<bool> ready) {
+    MSG msg;
+    PeekMessageW(&msg, nullptr, WM_USER, WM_USER, PM_NOREMOVE);   // gives this thread its message queue
+    g_keyboard = SetWindowsHookExW(WH_KEYBOARD_LL, onKey, GetModuleHandleW(nullptr), 0);
+    ready.set_value(g_keyboard != nullptr);
+    if (!g_keyboard) return;
+    while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        TranslateMessage(&msg);
+        DispatchMessageW(&msg);
+    }
+    if (g_mouse) UnhookWindowsHookEx(g_mouse), g_mouse = nullptr;
+    UnhookWindowsHookEx(g_keyboard);
+    g_keyboard = nullptr;
+}
 }
 
 EvdevKey::EvdevKey(const QList<int> &keycodes, QObject *parent) : QObject(parent), m_keys(keycodes), m_watcher(nullptr) {
-    if (g_keyboard) return;   // one listener at a time
-    g_owner = this;
+    if (g_owner.load() || g_thread.joinable()) return;   // one listener at a time
     g_keys = keycodes;
     g_down = -1;
-    g_keyboard = SetWindowsHookExW(WH_KEYBOARD_LL, onKey, GetModuleHandleW(nullptr), 0);
-    m_readable = g_keyboard != nullptr;
-    if (!m_readable) g_owner = nullptr;
+    g_owner = this;
+    std::promise<bool> ready;
+    std::future<bool> installed = ready.get_future();
+    g_thread = std::thread(run, std::move(ready));
+    g_threadId = GetThreadId(g_thread.native_handle());
+    m_readable = installed.get();
+    if (!m_readable) {
+        g_owner = nullptr;
+        g_thread.join();
+    }
 }
 
 EvdevKey::~EvdevKey() {
-    if (g_owner != this) return;
-    if (g_mouse) UnhookWindowsHookEx(g_mouse), g_mouse = nullptr;
-    if (g_keyboard) UnhookWindowsHookEx(g_keyboard), g_keyboard = nullptr;
+    if (g_owner.load() != this) return;
     g_owner = nullptr;
+    if (g_thread.joinable()) {
+        PostThreadMessageW(g_threadId, WM_QUIT, 0, 0);
+        g_thread.join();
+    }
 }
