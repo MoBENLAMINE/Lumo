@@ -107,7 +107,7 @@ qt_add_executable(lumo
     src/Music.cpp src/Music.h
     src/Beat.cpp src/Beat.h
     src/SystemStats.cpp src/SystemStats.h
-    src/Controls.cpp src/Controls.h
+    src/Controls.cpp src/ControlsWin.cpp src/Controls.h
     src/Power.cpp src/Power.h
     src/Tools.cpp src/Tools.h
     src/Weather.cpp src/Weather.h
@@ -160,7 +160,9 @@ add_dependencies(lumo lumo-hook)
 if(WIN32)
     # A GUI app: no console window behind the island.
     set_target_properties(lumo PROPERTIES WIN32_EXECUTABLE TRUE)
-    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi)
+    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi
+        windowsapp wlanapi wbemuuid dxva2 version)
+    target_compile_options(lumo PRIVATE /bigobj)
     # sherpa's DLLs next to lumo.exe, so it starts from the build folder.
     add_custom_command(TARGET lumo POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)
