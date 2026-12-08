@@ -90,7 +90,7 @@ jobs:
         run: build/test_hub.exe -o hub.txt,txt -v1; Get-Content hub.txt
       # A folder that runs on its own: lumo.exe, lumo-hook.exe, sherpa and Qt.
       - name: Package
-        run: cmake --install build --prefix Lumo
+        run: cmake --install build --prefix "${{ github.workspace }}/Lumo"
       - uses: actions/upload-artifact@v4
         with:
           name: Lumo-windows-x64

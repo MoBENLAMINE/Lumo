@@ -165,10 +165,10 @@ if(WIN32)
     add_custom_command(TARGET lumo POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)
 
-    # `cmake --install` gives a folder that runs on its own: lumo.exe,
+    # `cmake --install` gives a folder (bin/) that runs on its own: lumo.exe,
     # lumo-hook.exe, sherpa and the Qt libraries windeployqt picks.
-    install(TARGETS lumo lumo-hook RUNTIME DESTINATION .)
-    install(FILES ${SHERPA_RUNTIME} DESTINATION .)
+    install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${SHERPA_RUNTIME} DESTINATION ${CMAKE_INSTALL_BINDIR})
     qt_generate_deploy_qml_app_script(TARGET lumo OUTPUT_SCRIPT deploy_script NO_UNSUPPORTED_PLATFORM_ERROR)
     install(SCRIPT ${deploy_script})
 else()
