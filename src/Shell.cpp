@@ -21,13 +21,50 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
+#ifdef Q_OS_WIN
+#include <QAbstractNativeEventFilter>
+#include <functional>
+#include <QClipboard>
+#include <windows.h>
+#else
 #include <KGlobalAccel>
+#include <LayerShellQt/Window>
+#endif
 #ifdef LUMO_HAVE_KWINDOWSYSTEM
 #include <KWindowEffects>
 #endif
-#include <LayerShellQt/Window>
 
 namespace {
+#ifdef Q_OS_WIN
+// Launch at login: a value under HKCU\...\Run, as Windows' own Startup apps list shows it.
+const QString kRunKey = QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run");
+
+// Global shortcuts: RegisterHotKey, answered with WM_HOTKEY on Lumo's thread.
+class HotKeys : public QAbstractNativeEventFilter {
+public:
+    ~HotKeys() override {
+        for (int id = 1; id <= int(m_actions.size()); ++id) UnregisterHotKey(nullptr, id);
+    }
+    void add(UINT modifiers, UINT key, std::function<void()> action) {
+        m_actions.push_back(std::move(action));
+        if (!RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key))
+            qWarning("Lumo: the shortcut %u+%c is taken by another app", modifiers, char(key));
+    }
+    bool nativeEventFilter(const QByteArray &type, void *message, qintptr *) override {
+        if (type != "windows_generic_MSG") return false;
+        const MSG *msg = static_cast<const MSG *>(message);
+        if (msg->message != WM_HOTKEY || msg->hwnd) return false;
+        const qsizetype id = qsizetype(msg->wParam);
+        if (id < 1 || id > m_actions.size()) return false;
+        m_actions[id - 1]();
+        return true;
+    }
+
+private:
+    QList<std::function<void()>> m_actions;
+};
+#endif
+
 QString autostartFile() { return QDir::homePath() + QStringLiteral("/.config/autostart/io.github.mobenlamine.lumo.desktop"); }
 
 // Lumo, drawn small for the tray: the blocky terracotta body with its arms and
@@ -132,6 +169,9 @@ void Shell::setAccent(const QColor &color) {
 // Writes Lumo's icon, in the accent, where the launcher and the task manager
 // look first (~/.local/share/icons), and tells KDE its icons changed.
 void Shell::writeLauncherIcon() {
+#ifdef Q_OS_WIN
+    return;   // Windows takes the icon from the window and the tray, drawn at run time
+#endif
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/icons/hicolor/scalable/apps");
     QDir().mkpath(dir);
     QFile f(dir + QStringLiteral("/io.github.mobenlamine.lumo.svg"));
@@ -150,6 +190,7 @@ void Shell::writeLauncherIcon() {
 void Shell::attach(QQuickWindow *island) {
     m_island = island;
     m_layerShell = QGuiApplication::platformName().startsWith(QLatin1String("wayland"));
+#ifndef Q_OS_WIN
     if (m_layerShell) {
         auto *ls = LayerShellQt::Window::get(island);
         ls->setScope(QStringLiteral("lumo-island"));
@@ -160,7 +201,9 @@ void Shell::attach(QQuickWindow *island) {
         ls->setActivateOnShow(false);
         // A screen going away must not close the island for good.
         ls->setCloseOnDismissed(false);
-    } else {
+    } else
+#endif
+    {
         // X11 fallback: a frameless always-on-top tool window at the top centre.
         island->setFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool | Qt::WindowDoesNotAcceptFocus);
     }
@@ -226,9 +269,14 @@ void Shell::applyBlur() {
 
 void Shell::setKeyboard(bool on) {
     if (!m_island) return;
+#ifdef Q_OS_WIN
+    // A window that never takes focus can't be typed in: let it, while asked.
+    m_island->setFlag(Qt::WindowDoesNotAcceptFocus, !on);
+#else
     if (m_layerShell)
         LayerShellQt::Window::get(m_island)->setKeyboardInteractivity(
             on ? LayerShellQt::Window::KeyboardInteractivityOnDemand : LayerShellQt::Window::KeyboardInteractivityNone);
+#endif
     if (on) m_island->requestActivate();
 }
 
@@ -268,6 +316,20 @@ void Shell::setupTray() {
 }
 
 void Shell::setupShortcuts() {
+#ifdef Q_OS_WIN
+    // Win+Alt like Meta+Alt on KDE; Win+Alt+D is Windows' own, so Deny is Win+Alt+X.
+    auto *keys = new HotKeys;
+    keys->add(MOD_WIN | MOD_ALT, 'N', [this] { emit chatRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'I', [this] { emit toggleRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'Y', [this] { emit allowTopRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'X', [this] { emit denyTopRequested(); });
+    qApp->installNativeEventFilter(keys);
+    connect(this, &QObject::destroyed, [keys] {
+        qApp->removeNativeEventFilter(keys);
+        delete keys;
+    });
+    return;
+#else
     auto *chat = new QAction(tr("Open Lumo chat"), this);
     chat->setObjectName(QStringLiteral("open-chat"));
     chat->setProperty("componentName", QStringLiteral("lumo"));
@@ -296,8 +358,21 @@ void Shell::setupShortcuts() {
     deny->setProperty("componentDisplayName", QStringLiteral("Lumo"));
     KGlobalAccel::setGlobalShortcut(deny, QKeySequence(Qt::META | Qt::ALT | Qt::Key_D));
     connect(deny, &QAction::triggered, this, &Shell::denyTopRequested);
+#endif
 }
 
+
+#ifdef Q_OS_WIN
+bool Shell::autostart() const { return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Lumo")); }
+
+void Shell::setAutostart(bool on) {
+    if (on == autostart()) return;
+    QSettings run(kRunKey, QSettings::NativeFormat);
+    if (on) run.setValue(QStringLiteral("Lumo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
+    else run.remove(QStringLiteral("Lumo"));
+    emit autostartChanged();
+}
+#else
 bool Shell::autostart() const { return QFile::exists(autostartFile()); }
 
 void Shell::setAutostart(bool on) {
@@ -315,6 +390,7 @@ void Shell::setAutostart(bool on) {
     }
     emit autostartChanged();
 }
+#endif
 
 bool Shell::alwaysShow() const { return QSettings().value(QStringLiteral("island/alwaysShow"), true).toBool(); }
 
@@ -423,6 +499,10 @@ void Shell::setInstinctNumber(const QString &number) {
 }
 
 void Shell::copyText(const QString &text) {
+#ifdef Q_OS_WIN
+    QGuiApplication::clipboard()->setText(text);
+    return;
+#endif
     QProcess p;
     p.start(QStringLiteral("wl-copy"), {QStringLiteral("--type"), QStringLiteral("text/plain;charset=utf-8")});
     if (!p.waitForStarted(500)) return;

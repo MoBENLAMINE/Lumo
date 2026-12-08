@@ -9,22 +9,57 @@ endif()
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Quick QuickControls2 Network Multimedia DBus)
 
-# sherpa-onnx (offline speech recognition), fetched by scripts/fetch-sherpa.sh.
-set(SHERPA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/sherpa-onnx-v1.13.8-linux-x64-shared)
-if(NOT EXISTS ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so)
-    execute_process(COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/fetch-sherpa.sh RESULT_VARIABLE fetched)
-    if(NOT fetched EQUAL 0)
-        message(FATAL_ERROR "Couldn't fetch sherpa-onnx; run scripts/fetch-sherpa.sh")
+# sherpa-onnx (offline speech recognition): the C API, onnxruntime included.
+# Linux: fetched by scripts/fetch-sherpa.sh. Windows: downloaded here, checked
+# against a pinned SHA-256 like the script does (bumping the version means
+# updating both).
+if(WIN32)
+    set(SHERPA_NAME sherpa-onnx-v1.13.8-win-x64-shared-MD-Release)
+    set(SHERPA_SHA256 3e971a04b2e0ba4dfa53d381a006367ce8c9f5f09b4ae00043e9845c2baded22)
+    set(SHERPA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/${SHERPA_NAME})
+    if(NOT EXISTS ${SHERPA_DIR}/lib/sherpa-onnx-c-api.lib)
+        set(archive ${CMAKE_CURRENT_SOURCE_DIR}/third_party/${SHERPA_NAME}.tar.bz2)
+        file(DOWNLOAD https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/${SHERPA_NAME}.tar.bz2 ${archive}
+             EXPECTED_HASH SHA256=${SHERPA_SHA256} STATUS status)
+        list(GET status 0 code)
+        if(NOT code EQUAL 0)
+            file(REMOVE ${archive})
+            message(FATAL_ERROR "Couldn't fetch sherpa-onnx: ${status}")
+        endif()
+        file(ARCHIVE_EXTRACT INPUT ${archive} DESTINATION ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+        file(REMOVE ${archive})
     endif()
+    add_library(sherpa SHARED IMPORTED)
+    set_target_properties(sherpa PROPERTIES
+        IMPORTED_LOCATION ${SHERPA_DIR}/lib/sherpa-onnx-c-api.dll
+        IMPORTED_IMPLIB ${SHERPA_DIR}/lib/sherpa-onnx-c-api.lib
+        INTERFACE_INCLUDE_DIRECTORIES ${SHERPA_DIR}/include)
+    set(SHERPA_RUNTIME ${SHERPA_DIR}/lib/sherpa-onnx-c-api.dll ${SHERPA_DIR}/lib/onnxruntime.dll
+        ${SHERPA_DIR}/lib/onnxruntime_providers_shared.dll)
+else()
+    set(SHERPA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/sherpa-onnx-v1.13.8-linux-x64-shared)
+    if(NOT EXISTS ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so)
+        execute_process(COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/fetch-sherpa.sh RESULT_VARIABLE fetched)
+        if(NOT fetched EQUAL 0)
+            message(FATAL_ERROR "Couldn't fetch sherpa-onnx; run scripts/fetch-sherpa.sh")
+        endif()
+    endif()
+    add_library(sherpa SHARED IMPORTED)
+    set_target_properties(sherpa PROPERTIES
+        IMPORTED_LOCATION ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so
+        INTERFACE_INCLUDE_DIRECTORIES ${SHERPA_DIR}/include)
 endif()
-add_library(sherpa SHARED IMPORTED)
-set_target_properties(sherpa PROPERTIES
-    IMPORTED_LOCATION ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so
-    INTERFACE_INCLUDE_DIRECTORIES ${SHERPA_DIR}/include)
-find_package(LayerShellQt REQUIRED)
-find_package(KF6GlobalAccel REQUIRED)
-# KWin's blur behind the glass theme; without it, glass is only see-through.
-find_package(KF6WindowSystem QUIET)
+
+if(WIN32)
+    # Windows has no layer shell and no KDE: the island is an always-on-top
+    # window, the shortcuts are RegisterHotKey (see src/Shell.cpp).
+    add_compile_definitions(NOMINMAX UNICODE _UNICODE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
+else()
+    find_package(LayerShellQt REQUIRED)
+    find_package(KF6GlobalAccel REQUIRED)
+    # KWin's blur behind the glass theme; without it, glass is only see-through.
+    find_package(KF6WindowSystem QUIET)
+endif()
 
 qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
@@ -34,8 +69,22 @@ option(LUMO_BUILD_TESTS "Build the tests (needs Qt6 Test)" ON)
 # The relay Claude Code runs on every hook: plain C, starts in about a millisecond.
 # hook/protocol.h holds what it and the app must agree on.
 add_executable(lumo-hook hook/lumo-hook.c hook/protocol.h)
-target_compile_options(lumo-hook PRIVATE -O2 -Wall -Wextra)
+if(MSVC)
+    target_compile_options(lumo-hook PRIVATE /O2 /W3)
+    target_compile_definitions(lumo-hook PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+    target_compile_options(lumo-hook PRIVATE -O2 -Wall -Wextra)
+endif()
+if(WIN32)
+    target_link_libraries(lumo-hook PRIVATE advapi32)
+endif()
 
+# Left Ctrl alone: /dev/input on Linux, a low-level keyboard hook on Windows.
+if(WIN32)
+    set(LUMO_EVDEV src/EvdevKeyWin.cpp)
+else()
+    set(LUMO_EVDEV src/EvdevKey.cpp)
+endif()
 qt_add_executable(lumo
     src/main.cpp
     src/AgentHub.cpp src/AgentHub.h
@@ -48,7 +97,8 @@ qt_add_executable(lumo
     src/Sounds.cpp src/Sounds.h
     src/ActiveWindow.cpp src/ActiveWindow.h
     src/Dictation.cpp src/Dictation.h
-    src/EvdevKey.cpp src/EvdevKey.h
+    ${LUMO_EVDEV} src/EvdevKey.h src/Keycodes.h
+    src/Platform.cpp src/Platform.h
     src/Portal.cpp src/Portal.h
     src/Speech.cpp src/Speech.h
     src/Vocabulary.cpp src/Vocabulary.h
@@ -104,17 +154,34 @@ qt_add_qml_module(lumo
 )
 
 target_link_libraries(lumo PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Multimedia
-    LayerShellQt::Interface KF6::GlobalAccel Qt6::DBus sherpa)
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Multimedia Qt6::DBus sherpa)
 add_dependencies(lumo lumo-hook)
 
-install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so ${SHERPA_DIR}/lib/libonnxruntime.so
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/lumo)
-configure_file(packaging/io.github.mobenlamine.lumo.desktop.in io.github.mobenlamine.lumo.desktop @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.mobenlamine.lumo.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+if(WIN32)
+    # A GUI app: no console window behind the island.
+    set_target_properties(lumo PROPERTIES WIN32_EXECUTABLE TRUE)
+    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof)
+    # sherpa's DLLs next to lumo.exe, so it starts from the build folder.
+    add_custom_command(TARGET lumo POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)
 
-install(FILES packaging/io.github.mobenlamine.lumo.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    # `cmake --install` gives a folder (bin/) that runs on its own: lumo.exe,
+    # lumo-hook.exe, sherpa and the Qt libraries windeployqt picks.
+    install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${SHERPA_RUNTIME} DESTINATION ${CMAKE_INSTALL_BINDIR})
+    qt_generate_deploy_qml_app_script(TARGET lumo OUTPUT_SCRIPT deploy_script NO_UNSUPPORTED_PLATFORM_ERROR)
+    install(SCRIPT ${deploy_script})
+else()
+    target_link_libraries(lumo PRIVATE LayerShellQt::Interface KF6::GlobalAccel)
+
+    install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so ${SHERPA_DIR}/lib/libonnxruntime.so
+            DESTINATION ${CMAKE_INSTALL_LIBDIR}/lumo)
+    configure_file(packaging/io.github.mobenlamine.lumo.desktop.in io.github.mobenlamine.lumo.desktop @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.mobenlamine.lumo.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+
+    install(FILES packaging/io.github.mobenlamine.lumo.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+endif()
 
 if(LUMO_BUILD_TESTS)
     enable_testing()
@@ -171,6 +238,10 @@ if(LUMO_BUILD_TESTS)
     target_include_directories(test_speech PRIVATE src)
     target_link_libraries(test_speech PRIVATE Qt6::Core Qt6::Network Qt6::Test sherpa)
     set_target_properties(test_speech PROPERTIES BUILD_RPATH ${SHERPA_DIR}/lib)
+    if(WIN32)
+        add_custom_command(TARGET test_speech POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:test_speech>)
+    endif()
     add_test(NAME speech COMMAND test_speech)
 
     qt_add_executable(test_vocabulary tests/test_vocabulary.cpp src/Vocabulary.cpp)

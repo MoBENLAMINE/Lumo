@@ -12,6 +12,10 @@
 #include <cstdio>
 #include <functional>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 #include "Diff.h"
 #include "protocol.h"
 
@@ -28,6 +32,47 @@ bool isLegacy(const QString &command) { return command.contains(QLatin1String("n
 bool isOurs(const QString &command) { return command.contains(QLatin1String("lumo-hook")) || isLegacy(command); }
 bool isCoucou(const QString &command) { return command.contains(QLatin1String("coucou-hook")); }
 
+// Where Claude Code looks for ~/.claude: on Windows that is %USERPROFILE%,
+// which lumo-hook reads too (QDir::homePath() asks the account instead).
+QString home() {
+#ifdef Q_OS_WIN
+    const QString profile = QDir::fromNativeSeparators(qEnvironmentVariable("USERPROFILE"));
+    if (!profile.isEmpty()) return profile;
+#endif
+    return QDir::homePath();
+}
+
+// lumo-hook, or lumo-hook.exe on Windows.
+QString hookFile() {
+#ifdef Q_OS_WIN
+    return QStringLiteral("lumo-hook.exe");
+#else
+    return QStringLiteral("lumo-hook");
+#endif
+}
+
+// Swaps `next` in for `dst` at once: a hook starting right now finds the old
+// binary or the new one, never nothing.
+bool replaceFile(const QString &next, const QString &dst) {
+#ifdef Q_OS_WIN
+    if (MoveFileExW(reinterpret_cast<const wchar_t *>(next.utf16()), reinterpret_cast<const wchar_t *>(dst.utf16()),
+                    MOVEFILE_REPLACE_EXISTING))
+        return true;
+    // A hook still running keeps its .exe from being replaced, but not renamed:
+    // move it aside, then put the new one in its place.
+    const QString old = dst + QStringLiteral(".old");
+    QFile::remove(old);
+    if (!QFile::rename(dst, old)) return false;
+    if (QFile::rename(next, dst)) return true;
+    QFile::rename(old, dst);
+    return false;
+#else
+    return std::rename(QFile::encodeName(next).constData(), QFile::encodeName(dst).constData()) == 0;
+#endif
+}
+
+// Claude Code runs hook commands through a POSIX shell (Git Bash on Windows),
+// so a single-quoted path works everywhere; Qt's paths already use '/'.
 QString quoted(const QString &path) { return QLatin1Char('\'') + QString(path).replace(u'\'', QStringLiteral("'\\''")) + QLatin1Char('\''); }
 
 // Drops the hook commands `drop` matches; a group left with no hook goes too.
@@ -56,16 +101,16 @@ HookInstaller::HookInstaller(QObject *parent) : QObject(parent) {
         const QString old = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/nook/bin/nook-hook");
         if (QFile::exists(old)) {
             QFile::remove(old);
-            QFile::copy(QCoreApplication::applicationDirPath() + QStringLiteral("/lumo-hook"), old);
+            QFile::copy(QCoreApplication::applicationDirPath() + QLatin1Char('/') + hookFile(), old);
             QFile::setPermissions(old, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
         }
     }
 }
 
-QString HookInstaller::settingsPath() { return QDir::homePath() + QStringLiteral("/.claude/settings.json"); }
+QString HookInstaller::settingsPath() { return home() + QStringLiteral("/.claude/settings.json"); }
 
 QString HookInstaller::hookPath() const {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/bin/lumo-hook");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/bin/") + hookFile();
 }
 
 QJsonObject HookInstaller::read(bool *ok) const {
@@ -152,7 +197,7 @@ void HookInstaller::prepare(bool install, bool replaceCoucou, bool statusLine) {
         next.insert(QStringLiteral("statusLine"), QJsonObject{{QStringLiteral("type"), QStringLiteral("command")},
                                                               {QStringLiteral("command"), hook + QStringLiteral(" --statusline")}});
     } else if (!install && isOurs(oldLine)) {
-        QFile prev(QDir::homePath() + QStringLiteral("/.config/lumo/statusline-previous"));
+        QFile prev(home() + QStringLiteral("/.config/lumo/statusline-previous"));
         const QString previous = prev.open(QIODevice::ReadOnly) ? QString::fromUtf8(prev.readAll()).trimmed() : QString();
         if (previous.isEmpty()) next.remove(QStringLiteral("statusLine"));
         else next.insert(QStringLiteral("statusLine"), QJsonObject{{QStringLiteral("type"), QStringLiteral("command")},
@@ -169,7 +214,7 @@ void HookInstaller::prepare(bool install, bool replaceCoucou, bool statusLine) {
 }
 
 bool HookInstaller::deployHook() {
-    const QString src = QCoreApplication::applicationDirPath() + QStringLiteral("/lumo-hook");
+    const QString src = QCoreApplication::applicationDirPath() + QLatin1Char('/') + hookFile();
     const QString dst = hookPath();
     QDir().mkpath(QFileInfo(dst).absolutePath());
     if (QFileInfo(src).canonicalFilePath() == QFileInfo(dst).canonicalFilePath()) return true;
@@ -181,9 +226,7 @@ bool HookInstaller::deployHook() {
     if (!QFile::copy(src, next) ||
         !QFile::setPermissions(next, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner))
         return false;
-    // rename(2) swaps it in atomically: a hook starting right now finds the
-    // old binary or the new one, never nothing.
-    if (std::rename(QFile::encodeName(next).constData(), QFile::encodeName(dst).constData()) != 0) {
+    if (!replaceFile(next, dst)) {
         QFile::remove(next);
         return false;
     }
@@ -220,8 +263,8 @@ bool HookInstaller::apply() {
         }
     }
     if (!m_previousStatusLine.isEmpty()) {
-        QDir().mkpath(QDir::homePath() + QStringLiteral("/.config/lumo"));
-        QSaveFile prev(QDir::homePath() + QStringLiteral("/.config/lumo/statusline-previous"));
+        QDir().mkpath(home() + QStringLiteral("/.config/lumo"));
+        QSaveFile prev(home() + QStringLiteral("/.config/lumo/statusline-previous"));
         if (prev.open(QIODevice::WriteOnly)) {
             prev.write(m_previousStatusLine.toUtf8());
             prev.commit();

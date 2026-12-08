@@ -1,10 +1,17 @@
 #include "ActiveWindow.h"
 
+#include <QPointer>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QFile>
 #include <QStandardPaths>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+
+#include "Platform.h"
+#endif
 
 namespace {
 const QString kService = QStringLiteral("io.github.mobenlamine.lumo");
@@ -37,6 +44,58 @@ void kwin(const QString &method, const QVariantList &args) {
 }
 }
 
+#ifdef Q_OS_WIN
+// Windows tells us itself when another window comes to the front.
+namespace {
+QPointer<ActiveWindow> g_window;
+HWINEVENTHOOK g_hook = nullptr;
+
+bool coversItsScreen(HWND hwnd) {
+    RECT r;
+    if (!hwnd || hwnd == GetDesktopWindow() || hwnd == GetShellWindow() || !GetWindowRect(hwnd, &r)) return false;
+    wchar_t cls[64] = {};
+    GetClassNameW(hwnd, cls, 64);
+    if (!wcscmp(cls, L"WorkerW") || !wcscmp(cls, L"Progman")) return false;   // the desktop itself
+    MONITORINFO mi{};
+    mi.cbSize = sizeof mi;
+    if (!GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mi)) return false;
+    return r.left <= mi.rcMonitor.left && r.top <= mi.rcMonitor.top && r.right >= mi.rcMonitor.right && r.bottom >= mi.rcMonitor.bottom;
+}
+
+void CALLBACK onForeground(HWINEVENTHOOK, DWORD, HWND hwnd, LONG idObject, LONG, DWORD, DWORD) {
+    if (idObject != OBJID_WINDOW || !g_window) return;
+    g_window->report(Platform::foregroundApp(), coversItsScreen(hwnd));
+}
+}
+
+ActiveWindow::ActiveWindow(QObject *parent) : QObject(parent) {
+    if (g_hook) return;
+    g_window = this;
+    g_hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, onForeground, 0, 0,
+                             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+    report(Platform::foregroundApp(), coversItsScreen(GetForegroundWindow()));
+}
+
+ActiveWindow::~ActiveWindow() {
+    if (g_window != this) return;
+    if (g_hook) UnhookWinEvent(g_hook);
+    g_hook = nullptr;
+}
+
+void ActiveWindow::report(const QString &resourceClass, bool fullscreen) {
+    m_class = resourceClass.toLower();
+    if (fullscreen == m_fullscreen) return;
+    m_fullscreen = fullscreen;
+    emit changed();
+}
+
+void ActiveWindow::focusProcess(const QVariantList &pids) {
+    QList<int> list;
+    for (const auto &p : pids)
+        if (p.toInt() > 4) list << p.toInt();
+    Platform::focusProcess(list);
+}
+#else
 ActiveWindow::ActiveWindow(QObject *parent) : QObject(parent) {
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (!bus.registerService(kService) ||
@@ -89,6 +148,8 @@ if (best) {
     kwin(QStringLiteral("loadScript"), {path, name});
     kwin(QStringLiteral("start"), {});
 }
+
+#endif
 
 bool ActiveWindow::isTerminal() const {
     static const QStringList terminals = {

@@ -21,6 +21,13 @@ class TestHub : public QObject {
 
     QString hookPath() const { return QStringLiteral(LUMO_HOOK_PATH); }
 
+    // Waits for the hook while the server keeps reading: a Windows pipe hands
+    // the hook's bytes over only as the app reads them, so a blocking wait
+    // here would hold the hook up for no reason.
+    static bool finished(QProcess &hook, int ms = 30000) {
+        return QTest::qWaitFor([&] { return hook.state() == QProcess::NotRunning; }, ms);
+    }
+
     // Runs the hook with `payload`; `onRequest` acts on the island once a request shows up.
     QJsonObject run(const QString &event, const QJsonObject &payload, const std::function<void(const QString &)> &onRequest = {},
                     QByteArray *raw = nullptr, int *ms = nullptr) {
@@ -34,7 +41,7 @@ class TestHub : public QObject {
             if (!QTest::qWaitFor([&] { return m_hub->requests()->count() > 0; }, 3000)) return {};
             onRequest(m_hub->requests()->row(0).value(QStringLiteral("requestId")).toString());
         }
-        hook.waitForFinished(10000);
+        finished(hook, 10000);
         if (ms) *ms = int(t.elapsed());
         const QByteArray out = hook.readAllStandardOutput();
         if (raw) *raw = out;
@@ -62,6 +69,9 @@ private slots:
         QVERIFY(m_runtime.isValid());
         QFile::setPermissions(m_runtime.path(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
         qputenv("XDG_RUNTIME_DIR", m_runtime.path().toUtf8());
+#ifdef Q_OS_WIN
+        qputenv("LUMO_PIPE", QByteArray("lumo-test-") + QByteArray::number(QCoreApplication::applicationPid()));
+#endif
     }
 
     void init() {
@@ -147,7 +157,7 @@ private slots:
         hook.closeWriteChannel();
         QVERIFY(QTest::qWaitFor([&] { return m_hub->requests()->count() == 1; }, 3000));
         hook.kill(); // the user answered in the terminal
-        hook.waitForFinished();
+        finished(hook);
         QVERIFY(QTest::qWaitFor([&] { return m_hub->requests()->count() == 0; }, 3000));
     }
 
@@ -158,7 +168,7 @@ private slots:
         hook.start(hookPath(), {QStringLiteral("--agent"), QStringLiteral("gemini"), QStringLiteral("PermissionRequest")});
         hook.write(QJsonDocument(bash(QStringLiteral("g1"))).toJson(QJsonDocument::Compact));
         hook.closeWriteChannel();
-        QVERIFY(hook.waitForFinished(2000));
+        QVERIFY(finished(hook, 2000));
         QVERIFY(QTest::qWaitFor([&] { return m_hub->requests()->count() == 1; }, 3000));
         QTest::qWait(500);
         QCOMPARE(m_hub->requests()->count(), 1);
@@ -176,7 +186,7 @@ private slots:
         QVERIFY(QTest::qWaitFor([&] { return !m_hub->sessionPids(QStringLiteral("p1")).isEmpty(); }, 3000));
         m_hub->dismissSession(QStringLiteral("p1"));
         QVERIFY(m_hub->sessionPids(QStringLiteral("p1")).isEmpty());
-        hook.waitForFinished();
+        finished(hook);
     }
 
     void sessionFlow() {
@@ -230,7 +240,7 @@ private slots:
         QCOMPARE(m_hub->fiveHour(), 42.0);
         QCOMPARE(m_hub->sevenDay(), 7.5);
         QCOMPARE(m_hub->fiveHourReset(), 1793231400);
-        hook.waitForFinished();
+        finished(hook);
     }
 
     // Meta+Alt+Y / Meta+Alt+D act on the top request, and only on one a key can answer.

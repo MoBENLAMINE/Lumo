@@ -18,6 +18,11 @@ class Shell : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool autostart READ autostart WRITE setAutostart NOTIFY autostartChanged)
     Q_PROPERTY(bool layerShell READ layerShell CONSTANT)
+    // Running on Windows: no KDE, Win instead of Meta, fixed shortcuts.
+    Q_PROPERTY(bool windows READ windows CONSTANT)
+    // The keys of the global shortcuts, as the keyboard labels them.
+    Q_PROPERTY(QString metaKey READ metaKey CONSTANT)
+    Q_PROPERTY(QString denyKey READ denyKey CONSTANT)
     // Keep a small resting pill on screen when nothing is going on.
     Q_PROPERTY(bool alwaysShow READ alwaysShow WRITE setAlwaysShow NOTIFY alwaysShowChanged)
     // The 5-hour / weekly Claude usage rings in the island.
@@ -50,6 +55,16 @@ public:
     bool autostart() const;
     void setAutostart(bool on);
     bool layerShell() const { return m_layerShell; }
+#ifdef Q_OS_WIN
+    bool windows() const { return true; }
+    QString metaKey() const { return QStringLiteral("Win"); }
+    // Win+Alt+D belongs to Windows (the date and time).
+    QString denyKey() const { return QStringLiteral("X"); }
+#else
+    bool windows() const { return false; }
+    QString metaKey() const { return QStringLiteral("Meta"); }
+    QString denyKey() const { return QStringLiteral("D"); }
+#endif
     bool alwaysShow() const;
     bool showUsage() const;
     bool greeting() const;

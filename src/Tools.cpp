@@ -135,6 +135,11 @@ void Tools::pickColor() {
 }
 
 void Tools::screenshot() {
+#ifdef Q_OS_WIN
+    // Windows' own Snipping Tool, in region mode; the shot lands on the clipboard.
+    QDesktopServices::openUrl(QUrl(QStringLiteral("ms-screenclip:")));
+    return;
+#endif
     if (!QStandardPaths::findExecutable(QStringLiteral("spectacle")).isEmpty()) {
         QProcess::startDetached(QStringLiteral("spectacle"), {QStringLiteral("--region")});
         return;

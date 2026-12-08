@@ -6,6 +6,7 @@
 #include <QSettings>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QFileInfo>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QThread>
@@ -205,6 +206,18 @@ void Speech::download() {
             emit downloadChanged();
             refreshModel();
         });
+#ifdef Q_OS_WIN
+        // Windows' own tar (bsdtar, in System32): never Git's GNU tar, which
+        // takes the "C:" of a path for a remote host. The name is relative to root.
+        connect(tar, &QProcess::errorOccurred, this, [tar, fail](QProcess::ProcessError e) {
+            if (e != QProcess::FailedToStart) return;
+            tar->deleteLater();
+            fail(Speech::tr("Couldn't unpack the model."));
+        });
+        const QString system = qEnvironmentVariable("SystemRoot", QStringLiteral("C:/Windows"));
+        tar->start(system + QStringLiteral("/System32/tar.exe"), {QStringLiteral("-xjf"), QFileInfo(archive).fileName()});
+#else
         tar->start(QStringLiteral("tar"), {QStringLiteral("-xjf"), archive});
+#endif
     });
 }
