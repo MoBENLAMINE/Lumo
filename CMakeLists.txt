@@ -53,7 +53,7 @@ endif()
 if(WIN32)
     # Windows has no layer shell and no KDE: the island is an always-on-top
     # window, the shortcuts are RegisterHotKey (see src/Shell.cpp).
-    add_compile_definitions(NOMINMAX UNICODE _UNICODE)
+    add_compile_definitions(NOMINMAX UNICODE _UNICODE _WIN32_WINNT=0x0A00 WINVER=0x0A00)
 else()
     find_package(LayerShellQt REQUIRED)
     find_package(KF6GlobalAccel REQUIRED)

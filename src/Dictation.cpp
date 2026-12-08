@@ -525,8 +525,7 @@ void Dictation::paste(const QString &text) {
         Platform::pressChord({KEY_LEFTCTRL, KEY_V});
         if (hadText) QTimer::singleShot(900, this, [saved] { QGuiApplication::clipboard()->setText(saved); });
     });
-    return;
-#endif
+#else
     // Keep what the clipboard held, if it was text, to give it back after.
     const QString types = QString::fromUtf8(run(QStringLiteral("wl-paste"), {QStringLiteral("--list-types")}));
     QByteArray saved;
@@ -550,6 +549,7 @@ void Dictation::paste(const QString &text) {
                 if (m_remote->ready()) run(QStringLiteral("wl-copy"), {}, saved);
             });
     });
+#endif
 }
 
 void Dictation::pasteLast() {
@@ -559,9 +559,9 @@ void Dictation::pasteLast() {
 void Dictation::copy(const QString &text) {
 #ifdef Q_OS_WIN
     QGuiApplication::clipboard()->setText(text);
-    return;
-#endif
+#else
     run(QStringLiteral("wl-copy"), {}, text.toUtf8());
+#endif
 }
 
 void Dictation::setState(const QString &s, const QString &message) {

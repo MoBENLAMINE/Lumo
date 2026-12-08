@@ -18,6 +18,7 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <iphlpapi.h>
+#include <netioapi.h>
 #include <psapi.h>
 #include <tlhelp32.h>
 #else
