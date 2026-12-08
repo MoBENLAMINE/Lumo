@@ -11,12 +11,13 @@
 // Windows' and WinRT's headers first, before Qt's (which can undo the
 // `interface` keyword the COM headers need)
 #include <windows.h>
+#include <mmdeviceapi.h>
+#include <propkeydef.h>
 #include <audiopolicy.h>
 #include <devicetopology.h>
 #include <endpointvolume.h>
 #include <functiondiscoverykeys_devpkey.h>
 #include <highlevelmonitorconfigurationapi.h>
-#include <mmdeviceapi.h>
 #include <physicalmonitorenumerationapi.h>
 #include <wbemidl.h>
 #include <wlanapi.h>
