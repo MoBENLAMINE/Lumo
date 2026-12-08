@@ -62,10 +62,16 @@ Music::Music(QObject *parent) : QObject(parent) {
 }
 
 void Music::scan() {
-    const QStringList names = QDBusConnection::sessionBus().interface()->registeredServiceNames().value();
+    // No session bus (Windows, or a bare session): no interface, and no players.
+    QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
+    if (!bus) {
+        choose();
+        return;
+    }
+    const QStringList names = bus->registeredServiceNames().value();
     for (const auto &name : names) {
         if (ignored(name) || m_players.contains(name)) continue;
-        m_owners.insert(QDBusConnection::sessionBus().interface()->serviceOwner(name).value(), name);
+        m_owners.insert(bus->serviceOwner(name).value(), name);
         m_players.insert(name, {readProperty(name, kPlayer, QStringLiteral("PlaybackStatus")).toString(), 0});
     }
     choose();

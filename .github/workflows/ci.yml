@@ -91,6 +91,14 @@ jobs:
       # A folder that runs on its own: lumo.exe, lumo-hook.exe, sherpa and Qt.
       - name: Package
         run: cmake --install build --prefix "${{ github.workspace }}/Lumo"
+      # The tests don't start the whole app: make sure lumo.exe itself stays up.
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$env:GITHUB_WORKSPACE/Lumo/bin/lumo.exe" -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "lumo.exe exited after start with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id
       - uses: actions/upload-artifact@v4
         with:
           name: Lumo-windows-x64
