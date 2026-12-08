@@ -6,7 +6,13 @@
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
+#include <QProcess>
 #include <QSettings>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <powrprof.h>
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -105,6 +111,13 @@ void Power::setBatteryPills(bool on) { QSettings().setValue(QStringLiteral("powe
 
 void Power::setKeepAwake(bool on) {
     if (on == keepAwake()) return;
+#ifdef Q_OS_WIN
+    // The screen stays on and the PC doesn't sleep, while the flag is held.
+    SetThreadExecutionState(on ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED : ES_CONTINUOUS);
+    m_cookie = on ? 1 : 0;
+    emit keepAwakeChanged();
+    return;
+#endif
     QDBusConnection session = QDBusConnection::sessionBus();
     if (on) {
         // The screen stays on (no blanking, no lock) and the PC doesn't sleep.
@@ -136,11 +149,19 @@ void Power::setKeepAwake(bool on) {
 // ------------------------------------------------------------ session actions
 
 void Power::lock() {
+#ifdef Q_OS_WIN
+    LockWorkStation();
+    return;
+#endif
     call(false, QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"), QStringLiteral("org.freedesktop.ScreenSaver"),
          QStringLiteral("Lock"), {}, this);
 }
 
 void Power::suspend() {
+#ifdef Q_OS_WIN
+    SetSuspendState(FALSE, FALSE, FALSE);
+    return;
+#endif
     call(true, QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"),
          QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("Suspend"), {false}, this);
 }
@@ -148,6 +169,10 @@ void Power::suspend() {
 // KDE's own logout (it saves the session and lets apps ask about unsaved work);
 // logind directly if ksmserver isn't there.
 void Power::logout() {
+#ifdef Q_OS_WIN
+    ExitWindowsEx(EWX_LOGOFF, SHTDN_REASON_FLAG_PLANNED);
+    return;
+#endif
     call(false, QStringLiteral("org.kde.Shutdown"), QStringLiteral("/Shutdown"), QStringLiteral("org.kde.Shutdown"),
          QStringLiteral("logout"), {}, this, [this](const QDBusMessage &r) {
              if (!failed(r)) return;
@@ -157,6 +182,10 @@ void Power::logout() {
 }
 
 void Power::reboot() {
+#ifdef Q_OS_WIN
+    QProcess::startDetached(QStringLiteral("shutdown.exe"), {QStringLiteral("/r"), QStringLiteral("/t"), QStringLiteral("0")});
+    return;
+#endif
     call(false, QStringLiteral("org.kde.Shutdown"), QStringLiteral("/Shutdown"), QStringLiteral("org.kde.Shutdown"),
          QStringLiteral("logoutAndReboot"), {}, this, [this](const QDBusMessage &r) {
              if (!failed(r)) return;
@@ -166,6 +195,10 @@ void Power::reboot() {
 }
 
 void Power::shutdown() {
+#ifdef Q_OS_WIN
+    QProcess::startDetached(QStringLiteral("shutdown.exe"), {QStringLiteral("/s"), QStringLiteral("/t"), QStringLiteral("0")});
+    return;
+#endif
     call(false, QStringLiteral("org.kde.Shutdown"), QStringLiteral("/Shutdown"), QStringLiteral("org.kde.Shutdown"),
          QStringLiteral("logoutAndShutdown"), {}, this, [this](const QDBusMessage &r) {
              if (!failed(r)) return;

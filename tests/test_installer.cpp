@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -37,6 +38,11 @@ private slots:
     void initTestCase() {
         QVERIFY(m_home.isValid());
         qputenv("HOME", m_home.path().toUtf8());
+#ifdef Q_OS_WIN
+        // Windows: ~ is %USERPROFILE%, and the hook goes to a test copy of %LOCALAPPDATA%.
+        qputenv("USERPROFILE", m_home.path().toUtf8());
+        QStandardPaths::setTestModeEnabled(true);
+#endif
         qunsetenv("XDG_DATA_HOME");
         qunsetenv("XDG_CONFIG_HOME");
     }

@@ -218,13 +218,13 @@ Rectangle {
             Layout.alignment: Qt.AlignRight
             spacing: 4
             opacity: 0.85
-            Keycap { small: true; text: "Meta" }
+            Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
             Keycap { small: true; text: "Y" }
             Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("approve") : qsTr("allow"); color: Ui.faint; font.pixelSize: 10; rightPadding: 8 }
-            Keycap { small: true; text: "Meta" }
+            Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
-            Keycap { small: true; text: "D" }
+            Keycap { small: true; text: shell.denyKey }
             Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("keep planning") : qsTr("deny"); color: Ui.faint; font.pixelSize: 10 }
         }
 

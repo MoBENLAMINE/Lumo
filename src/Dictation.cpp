@@ -3,7 +3,10 @@
 #include <QAudioSource>
 #include <QDate>
 #include <QDir>
+#include <QClipboard>
 #include <QFile>
+#include <QGuiApplication>
+#include <QMimeData>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -15,13 +18,14 @@
 #include <QSettings>
 #include <QStandardPaths>
 
-#include <linux/input-event-codes.h>
+#include "Keycodes.h"
 #include <algorithm>
 #include <cmath>
 #include <memory>
 
 #include "ActiveWindow.h"
 #include "EvdevKey.h"
+#include "Platform.h"
 #include "Portal.h"
 #include "Speech.h"
 
@@ -112,6 +116,14 @@ Dictation::~Dictation() {
 
 void Dictation::silenceSpeakers() {
     if (m_outputMuted) return;
+#ifdef Q_OS_WIN
+    bool ok = false;
+    if (Platform::speakersMuted(&ok) || !ok) return;
+    Platform::setSpeakersMuted(true);
+    m_outputMuted = true;
+    QSettings().setValue(QStringLiteral("dictation/outputMutedByLumo"), true);
+    return;
+#endif
     // Only if it isn't muted already: we give back exactly what was there.
     // Asked without waiting, so the island never stalls on pactl.
     auto *query = new QProcess(this);
@@ -134,7 +146,11 @@ void Dictation::silenceSpeakers() {
 
 void Dictation::restoreSpeakers() {
     if (!m_outputMuted && !QSettings().value(QStringLiteral("dictation/outputMutedByLumo")).toBool()) return;
+#ifdef Q_OS_WIN
+    Platform::setSpeakersMuted(false);
+#else
     QProcess::startDetached(QStringLiteral("pactl"), {QStringLiteral("set-sink-mute"), QStringLiteral("@DEFAULT_SINK@"), QStringLiteral("0")});
+#endif
     m_outputMuted = false;
     QSettings().remove(QStringLiteral("dictation/outputMutedByLumo"));
 }
@@ -277,7 +293,9 @@ QAudioDevice Dictation::microphone() const {
     // The one picked in Settings, else the system default as PipeWire/Pulse
     // has it (Qt's own idea of the default can be a different mic).
     QByteArray wanted = QSettings().value(QStringLiteral("dictation/microphone")).toByteArray();
+#ifndef Q_OS_WIN
     if (wanted.isEmpty()) wanted = run(QStringLiteral("pactl"), {QStringLiteral("get-default-source")}).trimmed();
+#endif
     for (const auto &d : inputs)
         if (d.id() == wanted) return d;
     return QMediaDevices::defaultAudioInput();
@@ -489,12 +507,26 @@ void Dictation::polish(const QString &text, const QString &style) {
         settle(QString());
         proc->kill();
     });
-    proc->start(QStringLiteral("claude"), args);
+    proc->start(Platform::claudeProgram(), args);
     proc->write(text.toUtf8());
     proc->closeWriteChannel();
 }
 
 void Dictation::paste(const QString &text) {
+#ifdef Q_OS_WIN
+    // Windows lets any app use the clipboard and type: copy, press Ctrl+V in
+    // the app in front, then give the clipboard back.
+    QClipboard *clipboard = QGuiApplication::clipboard();
+    const QMimeData *had = clipboard->mimeData();
+    const bool hadText = had && had->hasText() && !had->hasImage();
+    const QString saved = hadText ? had->text() : QString();
+    clipboard->setText(text);
+    QTimer::singleShot(60, this, [this, saved, hadText] {
+        Platform::pressChord({KEY_LEFTCTRL, KEY_V});
+        if (hadText) QTimer::singleShot(900, this, [saved] { QGuiApplication::clipboard()->setText(saved); });
+    });
+    return;
+#endif
     // Keep what the clipboard held, if it was text, to give it back after.
     const QString types = QString::fromUtf8(run(QStringLiteral("wl-paste"), {QStringLiteral("--list-types")}));
     QByteArray saved;
@@ -525,6 +557,10 @@ void Dictation::pasteLast() {
 }
 
 void Dictation::copy(const QString &text) {
+#ifdef Q_OS_WIN
+    QGuiApplication::clipboard()->setText(text);
+    return;
+#endif
     run(QStringLiteral("wl-copy"), {}, text.toUtf8());
 }
 

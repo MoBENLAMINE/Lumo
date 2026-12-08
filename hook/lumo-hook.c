@@ -4,7 +4,8 @@
  *   lumo-hook [--agent NAME] EVENT      a hook event, JSON on stdin
  *   lumo-hook --statusline              Claude Code's status line command
  *
- * Wire format to the app ($XDG_RUNTIME_DIR/lumo.sock):
+ * Wire format to the app ($XDG_RUNTIME_DIR/lumo.sock on Linux, the named pipe
+ * \\.\pipe\lumo-<user> on Windows):
  *   line 1: {"agent":"…","event":"…","ppid":N,"pids":[…],"term":"…","len":N}
  *   then exactly `len` bytes of raw payload.
  * For a PermissionRequest the app may answer with the exact line to print on
@@ -13,6 +14,16 @@
  * Hard rule: never block the agent. No socket, a socket owned by someone
  * else, or no answer in time all mean "no opinion": print nothing, exit 0.
  */
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <tlhelp32.h>
+#include <fcntl.h>
+#include <io.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#else
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
@@ -25,6 +36,7 @@
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
+#endif
 
 #include "protocol.h"
 
@@ -34,6 +46,188 @@
 #define MAX_PAYLOAD LUMO_MAX_PAYLOAD
 #define MAX_REPLY (1024 * 1024)
 
+/* Grows `buf` (of `*cap` bytes) to hold at least one more byte past `n`. */
+static char *grow(char *buf, size_t *cap, size_t limit) {
+    if (*cap >= limit) return NULL;
+    char *grown = realloc(buf, *cap * 2);
+    if (grown) *cap *= 2;
+    return grown;
+}
+
+static const void *find(const char *hay, size_t len, const char *needle) {
+    size_t n = strlen(needle);
+    for (size_t i = 0; n && i + n <= len; i++)
+        if (!memcmp(hay + i, needle, n)) return hay + i;
+    return NULL;
+}
+
+#ifdef _WIN32
+/* ------------------------------------------------------------------ Windows */
+
+typedef HANDLE conn_t;
+#define NO_CONN INVALID_HANDLE_VALUE
+
+static long now_ms(void) { return (long)GetTickCount64(); }
+
+static char *read_stream(FILE *f, size_t *len) {
+    size_t cap = 64 * 1024, n = 0;
+    char *buf = malloc(cap);
+    if (!buf) return NULL;
+    for (;;) {
+        if (n == cap) {
+            char *grown = grow(buf, &cap, MAX_PAYLOAD);
+            if (!grown) break;
+            buf = grown;
+        }
+        size_t r = fread(buf + n, 1, cap - n, f);
+        if (r == 0) break;
+        n += r;
+    }
+    *len = n;
+    return buf;
+}
+
+/* Whether process `pid` runs as the same user as us: the pipe could have been
+ * created by someone else first, and only our own Lumo may answer. */
+static int same_user(DWORD pid) {
+    int same = 0;
+    HANDLE self = NULL, other = NULL, proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    union { TOKEN_USER user; char raw[256]; } a, b;
+    DWORD n;
+    if (proc && OpenProcessToken(proc, TOKEN_QUERY, &other) && OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &self) &&
+        GetTokenInformation(other, TokenUser, &a, sizeof a, &n) && GetTokenInformation(self, TokenUser, &b, sizeof b, &n))
+        same = EqualSid(a.user.User.Sid, b.user.User.Sid) ? 1 : 0;
+    if (self) CloseHandle(self);
+    if (other) CloseHandle(other);
+    if (proc) CloseHandle(proc);
+    return same;
+}
+
+/* \\.\pipe\lumo-<user>, as HookServer::socketPath() names it ($LUMO_PIPE in tests). */
+static int pipe_path(wchar_t *out, size_t cap) {
+    const wchar_t *forced = _wgetenv(L"LUMO_PIPE");
+    wchar_t user[257];
+    DWORD n = 257;
+    if (forced && *forced) return _snwprintf_s(out, cap, _TRUNCATE, L"\\\\.\\pipe\\%ls", forced) > 0 ? 0 : -1;
+    if (!GetUserNameW(user, &n)) return -1;
+    return _snwprintf_s(out, cap, _TRUNCATE, L"\\\\.\\pipe\\lumo-%ls", user) > 0 ? 0 : -1;
+}
+
+static conn_t connect_app(void) {
+    wchar_t path[400];
+    if (pipe_path(path, sizeof path / sizeof *path) != 0) return NO_CONN;
+    long deadline = now_ms() + CONNECT_MS;
+    for (;;) {
+        HANDLE h = CreateFileW(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+                               FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, NULL);
+        if (h != INVALID_HANDLE_VALUE) {
+            ULONG server = 0;
+            if (!GetNamedPipeServerProcessId(h, &server) || !same_user(server)) {
+                CloseHandle(h);
+                return NO_CONN;
+            }
+            return h;
+        }
+        /* Only a busy pipe is worth a wait; anything else means nobody's home. */
+        long left = deadline - now_ms();
+        if (GetLastError() != ERROR_PIPE_BUSY || left <= 0) return NO_CONN;
+        WaitNamedPipeW(path, (DWORD)left);
+    }
+}
+
+/* Waits for an overlapped call until `deadline`; 1 when it completed, with *n bytes. */
+static int finish_io(HANDLE h, OVERLAPPED *ov, BOOL started, DWORD *n, long deadline) {
+    if (!started) {
+        if (GetLastError() != ERROR_IO_PENDING) return 0;
+        long left = deadline - now_ms();
+        if (WaitForSingleObject(ov->hEvent, left > 0 ? (DWORD)left : 0) != WAIT_OBJECT_0) {
+            CancelIo(h);
+            GetOverlappedResult(h, ov, n, TRUE);
+            return 0;
+        }
+    }
+    return GetOverlappedResult(h, ov, n, FALSE) ? 1 : 0;
+}
+
+static int send_all(conn_t h, const char *buf, size_t len, long deadline) {
+    OVERLAPPED ov = {0};
+    ov.hEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (!ov.hEvent) return -1;
+    int rc = 0;
+    while (len) {
+        DWORD n = 0, chunk = len > 65536 ? 65536 : (DWORD)len;
+        ResetEvent(ov.hEvent);
+        if (!finish_io(h, &ov, WriteFile(h, buf, chunk, NULL, &ov), &n, deadline) || n == 0) {
+            rc = -1;
+            break;
+        }
+        buf += n;
+        len -= n;
+    }
+    CloseHandle(ov.hEvent);
+    return rc;
+}
+
+/* Bytes read (>0), or 0 once the app closed the pipe or `deadline` passed. */
+static long recv_some(conn_t h, char *buf, size_t cap, long deadline) {
+    OVERLAPPED ov = {0};
+    ov.hEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (!ov.hEvent) return 0;
+    DWORD n = 0;
+    int ok = finish_io(h, &ov, ReadFile(h, buf, (DWORD)cap, NULL, &ov), &n, deadline);
+    CloseHandle(ov.hEvent);
+    return ok ? (long)n : 0;
+}
+
+static void close_conn(conn_t h) { CloseHandle(h); }
+
+/* The chain of parent processes (shell, terminal, editor…), so the app can
+ * bring the session's window forward. Written as a JSON array into `out`. */
+static int parent_of(HANDLE snap, DWORD pid) {
+    PROCESSENTRY32W e;
+    e.dwSize = sizeof e;
+    for (BOOL more = Process32FirstW(snap, &e); more; more = Process32NextW(snap, &e))
+        if (e.th32ProcessID == pid) return (int)e.th32ParentProcessID;
+    return 0;
+}
+
+static int parent_pid(void) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    int ppid = parent_of(snap, GetCurrentProcessId());
+    CloseHandle(snap);
+    return ppid;
+}
+
+static void ancestors(char *out, size_t cap) {
+    size_t n = (size_t)snprintf(out, cap, "[");
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap != INVALID_HANDLE_VALUE) {
+        int pid = parent_of(snap, GetCurrentProcessId());
+        for (int depth = 0; depth < 12 && pid > 4 && n + 16 < cap; depth++) {
+            n += (size_t)snprintf(out + n, cap - n, "%s%d", depth ? "," : "", pid);
+            int ppid = parent_of(snap, (DWORD)pid);
+            if (ppid == pid) break;
+            pid = ppid;
+        }
+        CloseHandle(snap);
+    }
+    snprintf(out + n, cap - n, "]");
+}
+
+static const char *home_dir(void) {
+    const char *home = getenv("USERPROFILE");
+    return home ? home : getenv("HOME");
+}
+
+#define popen _popen
+#define pclose _pclose
+
+#else
+/* ------------------------------------------------------------------ Linux */
+
+typedef int conn_t;
+#define NO_CONN (-1)
 static long now_ms(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -123,17 +317,19 @@ static int send_all(int fd, const char *buf, size_t len, long deadline) {
     return 0;
 }
 
-/* Keep only [A-Za-z0-9._-] so the header never needs escaping. */
-static void sanitize(char *dst, size_t cap, const char *src) {
-    size_t n = 0;
-    for (; src && *src && n + 1 < cap; src++) {
-        char c = *src;
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' ||
-            c == '_' || c == '-')
-            dst[n++] = c;
+
+static long recv_some(conn_t fd, char *buf, size_t cap, long deadline) {
+    for (;;) {
+        if (!wait_fd(fd, POLLIN, deadline)) return 0;
+        ssize_t r = recv(fd, buf, cap, 0);
+        if (r < 0 && (errno == EINTR || errno == EAGAIN)) continue;
+        return r > 0 ? (long)r : 0;
     }
-    dst[n] = 0;
 }
+
+static void close_conn(conn_t fd) { close(fd); }
+
+static int parent_pid(void) { return (int)getppid(); }
 
 /* The chain of parent processes (shell, terminal, editor…), so the app can
  * bring the session's window forward. Written as a JSON array into `out`. */
@@ -159,18 +355,36 @@ static void ancestors(char *out, size_t cap) {
     snprintf(out + n, cap - n, "]");
 }
 
+static const char *home_dir(void) { return getenv("HOME"); }
+
+static char *read_stream(FILE *f, size_t *len) { return read_all(fileno(f), len); }
+
+#endif
+
+/* Keep only [A-Za-z0-9._-] so the header never needs escaping. */
+static void sanitize(char *dst, size_t cap, const char *src) {
+    size_t n = 0;
+    for (; src && *src && n + 1 < cap; src++) {
+        char c = *src;
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' ||
+            c == '_' || c == '-')
+            dst[n++] = c;
+    }
+    dst[n] = 0;
+}
+
 /* Sends header + payload. With wait_ms > 0, returns the app's reply (malloc'd). */
 static char *talk(const char *agent, const char *event, const char *payload, size_t len, long wait_ms) {
-    int fd = connect_app();
-    if (fd < 0) return NULL;
+    conn_t fd = connect_app();
+    if (fd == NO_CONN) return NULL;
     char a[64], e[64], term[64], pids[256], header[1024];
     sanitize(a, sizeof a, agent);
     sanitize(e, sizeof e, event);
     sanitize(term, sizeof term, getenv("TERM_PROGRAM") ? getenv("TERM_PROGRAM") : getenv("TERM"));
     ancestors(pids, sizeof pids);
     int hn = snprintf(header, sizeof header,
-                      "{\"agent\":\"%s\",\"event\":\"%s\",\"ppid\":%d,\"pids\":%s,\"term\":\"%s\",\"len\":%zu}\n", a, e,
-                      (int)getppid(), pids, term, len);
+                      "{\"agent\":\"%s\",\"event\":\"%s\",\"ppid\":%d,\"pids\":%s,\"term\":\"%s\",\"len\":%lu}\n", a, e,
+                      parent_pid(), pids, term, (unsigned long)len);
     long deadline = now_ms() + SEND_MS;
     char *reply = NULL;
     if (send_all(fd, header, (size_t)hn, deadline) == 0 && send_all(fd, payload, len, deadline) == 0) {
@@ -178,16 +392,13 @@ static char *talk(const char *agent, const char *event, const char *payload, siz
             long until = now_ms() + wait_ms;
             size_t cap = 4096, n = 0;
             reply = malloc(cap);
-            while (reply && wait_fd(fd, POLLIN, until)) {
+            while (reply) {
                 if (n + 1 == cap) {
-                    if (cap >= MAX_REPLY) break;
-                    char *grown = realloc(reply, cap * 2);
+                    char *grown = grow(reply, &cap, MAX_REPLY);
                     if (!grown) break;
                     reply = grown;
-                    cap *= 2;
                 }
-                ssize_t r = recv(fd, reply + n, cap - n - 1, 0);
-                if (r < 0 && (errno == EINTR || errno == EAGAIN)) continue;
+                long r = recv_some(fd, reply + n, cap - n - 1, until);
                 if (r <= 0) break;
                 n += (size_t)r;
             }
@@ -200,33 +411,40 @@ static char *talk(const char *agent, const char *event, const char *payload, siz
             }
         }
     }
-    close(fd);
+    close_conn(fd);
     return reply;
 }
 
 /* Runs the user's previous status line (saved by the app) with the same input. */
 static void previous_statusline(const char *raw, size_t len) {
-    const char *home = getenv("HOME");
+    const char *home = home_dir();
     if (!home) return;
     char path[1024];
     snprintf(path, sizeof path, "%s/.config/lumo/statusline-previous", home);
-    int fd = open(path, O_RDONLY | O_CLOEXEC);
-    if (fd < 0) return;
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
     size_t n = 0;
-    char *cmd = read_all(fd, &n);
-    close(fd);
+    char *cmd = read_stream(f, &n);
+    fclose(f);
     if (!cmd) return;
-    while (n && (cmd[n - 1] == '\n' || cmd[n - 1] == ' ')) n--;
-    cmd[n < 1 ? 0 : n] = 0;
-    if (n) {
-        fflush(stdout);
-        FILE *p = popen(cmd, "w");
-        if (p) {
-            fwrite(raw, 1, len, p);
-            pclose(p);
-        }
+    while (n && (cmd[n - 1] == '\n' || cmd[n - 1] == '\r' || cmd[n - 1] == ' ')) n--;
+    if (n == 0) {
+        free(cmd);
+        return;
     }
-    free(cmd);
+    char *line = realloc(cmd, n + 1);
+    if (!line) {
+        free(cmd);
+        return;
+    }
+    line[n] = 0;
+    fflush(stdout);
+    FILE *p = popen(line, "w");
+    if (p) {
+        fwrite(raw, 1, len, p);
+        pclose(p);
+    }
+    free(line);
 }
 
 int main(int argc, char **argv) {
@@ -238,14 +456,19 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--agent") && i + 1 < argc) agent = argv[++i];
         else if (!*event) event = argv[i];
     }
+#ifdef _WIN32
+    /* Bytes in, bytes out: no \r\n translation of the JSON. */
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
 
     size_t len = 0;
-    char *raw = read_all(STDIN_FILENO, &len);
+    char *raw = read_stream(stdin, &len);
     if (!raw) return 0;
 
     if (statusline) {
         /* Plan limits for the usage gauge; only sent when present. */
-        if (memmem(raw, len, "\"rate_limits\"", 13)) free(talk(agent, "StatusLine", raw, len, 0));
+        if (find(raw, len, "\"rate_limits\"")) free(talk(agent, "StatusLine", raw, len, 0));
         previous_statusline(raw, len);
         free(raw);
         return 0;

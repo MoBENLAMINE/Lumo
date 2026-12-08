@@ -1,4 +1,5 @@
 #include "ChatBackend.h"
+#include "Platform.h"
 
 #include <QDir>
 #include <QFile>
@@ -314,7 +315,7 @@ void ChatBackend::runClaude(const QString &prompt) {
             finish(tr("Couldn't start `claude`. Install Claude Code and sign in, or pick another provider."));
         }
     });
-    proc->start(QStringLiteral("claude"), args);
+    proc->start(Platform::claudeProgram(), args);
     proc->write(prompt.toUtf8());
     proc->closeWriteChannel();
 }

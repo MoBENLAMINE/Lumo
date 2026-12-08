@@ -5,8 +5,12 @@
 #include <QLocalSocket>
 #include <QTimer>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#else
 #include <sys/socket.h>
 #include <unistd.h>
+#endif
 
 #include "protocol.h"
 
@@ -20,9 +24,19 @@ HookServer::HookServer(QObject *parent) : QObject(parent) {
 }
 
 QString HookServer::socketPath() {
+#ifdef Q_OS_WIN
+    // A named pipe, \\.\pipe\lumo-<user>: QLocalServer adds the prefix.
+    // lumo-hook names it the same way ($LUMO_PIPE overrides both, for tests).
+    const QString forced = qEnvironmentVariable("LUMO_PIPE");
+    if (!forced.isEmpty()) return forced;
+    wchar_t user[257];
+    DWORD n = 257;
+    return QStringLiteral("lumo-") + (GetUserNameW(user, &n) ? QString::fromWCharArray(user) : qEnvironmentVariable("USERNAME"));
+#else
     QString dir = qEnvironmentVariable("XDG_RUNTIME_DIR");
     if (dir.isEmpty() || !QDir::isAbsolutePath(dir)) dir = QStringLiteral("/run/user/%1").arg(getuid());
     return dir + QStringLiteral("/lumo.sock");
+#endif
 }
 
 bool HookServer::otherInstanceRunning() {
@@ -39,7 +53,9 @@ bool HookServer::listen() {
 
 void HookServer::accept() {
     while (QLocalSocket *socket = m_server.nextPendingConnection()) {
-        // Only processes running as us may talk to the island.
+#ifndef Q_OS_WIN
+        // Only processes running as us may talk to the island. (On Windows the
+        // pipe's DACL, from UserAccessOption, already keeps everyone else out.)
         struct ucred cred {};
         socklen_t len = sizeof cred;
         if (getsockopt(int(socket->socketDescriptor()), SOL_SOCKET, SO_PEERCRED, &cred, &len) != 0 ||
@@ -48,6 +64,7 @@ void HookServer::accept() {
             socket->deleteLater();
             continue;
         }
+#endif
         socket->setReadBufferSize(0);
         auto *timeout = new QTimer(socket);
         timeout->setSingleShot(true);

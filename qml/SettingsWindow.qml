@@ -767,32 +767,32 @@ Window {
 
                     Group {
                         title: qsTr("Shortcuts")
-                        footer: qsTr("Change them in System Settings → Shortcuts → Lumo.")
+                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Lumo.")
                         SettingRow {
                             title: qsTr("Open the chat")
-                            Keycap { text: "Meta" }
+                            Keycap { text: shell.metaKey }
                             Keycap { text: "Alt" }
                             Keycap { text: "N" }
                         }
                         SettingRow {
                             title: qsTr("Show or hide the island")
-                            Keycap { text: "Meta" }
+                            Keycap { text: shell.metaKey }
                             Keycap { text: "Alt" }
                             Keycap { text: "I" }
                         }
                         SettingRow {
                             title: qsTr("Allow the top request")
                             description: qsTr("Approves a plan too.")
-                            Keycap { text: "Meta" }
+                            Keycap { text: shell.metaKey }
                             Keycap { text: "Alt" }
                             Keycap { text: "Y" }
                         }
                         SettingRow {
                             title: qsTr("Deny the top request")
                             description: qsTr("Sends a plan back to keep planning.")
-                            Keycap { text: "Meta" }
+                            Keycap { text: shell.metaKey }
                             Keycap { text: "Alt" }
-                            Keycap { text: "D" }
+                            Keycap { text: shell.denyKey }
                         }
                         SettingRow {
                             title: qsTr("Dictate")
@@ -802,7 +802,7 @@ Window {
                     }
 
                     Note {
-                        visible: !shell.layerShell
+                        visible: !shell.layerShell && !shell.windows
                         color: Ui.warn
                         text: qsTr("Not running on Wayland: the island uses a plain always-on-top window.")
                     }
@@ -1130,7 +1130,7 @@ Window {
 
                     Group {
                         title: qsTr("Dictation")
-                        footer: dictation.keyMode !== "evdev"
+                        footer: dictation.keyMode !== "evdev" && !shell.windows
                                 ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Lumo switches by itself. Note that any app you run can then read the keyboard.")
                                 : ""
                         SettingRow {
@@ -1718,7 +1718,7 @@ Window {
                                 Layout.maximumWidth: 420
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
-                                text: qsTr("A native Qt Quick companion for your AI coding agents, made for KDE Plasma on Wayland.")
+                                text: shell.windows ? qsTr("A native Qt Quick companion for your AI coding agents, on Windows.") : qsTr("A native Qt Quick companion for your AI coding agents, made for KDE Plasma on Wayland.")
                                 color: "#C8C8D0"
                                 font.pixelSize: Ui.body + 1
                             }

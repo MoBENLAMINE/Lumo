@@ -60,3 +60,35 @@ jobs:
           ASAN_OPTIONS: detect_leaks=1
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
         run: ctest --test-dir build --output-on-failure -R "hub|installer|vocabulary"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia qtshadertools
+          cache: true
+      - name: Cache sherpa-onnx
+        uses: actions/cache@v4
+        with:
+          path: third_party
+          key: sherpa-windows-${{ hashFiles('CMakeLists.txt') }}
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build
+      # Speech skips without the Parakeet model, music without a test player.
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      # A folder that runs on its own: lumo.exe, lumo-hook.exe, sherpa and Qt.
+      - name: Package
+        run: cmake --install build --prefix Lumo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumo-windows-x64
+          path: Lumo

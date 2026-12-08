@@ -62,6 +62,9 @@ private slots:
         QVERIFY(m_runtime.isValid());
         QFile::setPermissions(m_runtime.path(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
         qputenv("XDG_RUNTIME_DIR", m_runtime.path().toUtf8());
+#ifdef Q_OS_WIN
+        qputenv("LUMO_PIPE", QByteArray("lumo-test-") + QByteArray::number(QCoreApplication::applicationPid()));
+#endif
     }
 
     void init() {
