@@ -16,6 +16,7 @@
 #include <algorithm>
 #ifdef Q_OS_WIN
 #include <winsock2.h>
+#include <ws2ipdef.h>
 #include <windows.h>
 #include <iphlpapi.h>
 #include <netioapi.h>
