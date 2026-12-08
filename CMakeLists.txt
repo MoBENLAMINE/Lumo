@@ -104,7 +104,7 @@ qt_add_executable(lumo
     src/Vocabulary.cpp src/Vocabulary.h
     src/PlanUsage.cpp src/PlanUsage.h
     src/CloudSessions.cpp src/CloudSessions.h
-    src/Music.cpp src/Music.h
+    src/Music.cpp src/MusicWin.cpp src/Music.h
     src/Beat.cpp src/Beat.h
     src/SystemStats.cpp src/SystemStats.h
     src/Controls.cpp src/ControlsWin.cpp src/Controls.h
@@ -252,8 +252,10 @@ if(LUMO_BUILD_TESTS)
     add_test(NAME vocabulary COMMAND test_vocabulary)
 
     # Needs an MPRIS player named org.mpris.MediaPlayer2.lumotest (skipped otherwise).
-    qt_add_executable(test_music tests/test_music.cpp src/Music.cpp)
-    target_include_directories(test_music PRIVATE src)
-    target_link_libraries(test_music PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
-    add_test(NAME music COMMAND test_music)
+    if(NOT WIN32)
+        qt_add_executable(test_music tests/test_music.cpp src/Music.cpp)
+        target_include_directories(test_music PRIVATE src)
+        target_link_libraries(test_music PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
+        add_test(NAME music COMMAND test_music)
+    endif()
 endif()
