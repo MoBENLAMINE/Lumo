@@ -67,7 +67,13 @@ static const void *find(const char *hay, size_t len, const char *needle) {
 typedef HANDLE conn_t;
 #define NO_CONN INVALID_HANDLE_VALUE
 
-static long now_ms(void) { return (long)GetTickCount64(); }
+/* Milliseconds since the hook started: `long` is 32 bits on Windows, too
+ * small for the time since boot. */
+static long now_ms(void) {
+    static ULONGLONG start = 0;
+    if (!start) start = GetTickCount64();
+    return (long)(GetTickCount64() - start);
+}
 
 static char *read_stream(FILE *f, size_t *len) {
     size_t cap = 64 * 1024, n = 0;
