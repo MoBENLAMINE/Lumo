@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QVariantList>
 
 // Which app is in front, on KWin/Wayland: a tiny KWin script reports the
 // active window's class over D-Bus whenever it changes. Used to paste with

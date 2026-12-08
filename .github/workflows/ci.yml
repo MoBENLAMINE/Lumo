@@ -81,7 +81,7 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
-        run: cmake --build build
+        run: cmake --build build -- -k 0
       # Speech skips without the Parakeet model, music without a test player.
       - name: Test
         run: ctest --test-dir build --output-on-failure
