@@ -852,10 +852,10 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Accent color")
-                            description: qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
+                            description: shell.windows ? qsTr("Lumo's color: Claude's terracotta, Windows' accent, your wallpaper's, the album art's while music plays, or your own.") : qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
                             LumoCombo {
                                 readonly property var choices: [
-                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: qsTr("KDE accent") },
+                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: shell.windows ? qsTr("Windows accent") : qsTr("KDE accent") },
                                     { id: "wallpaper", label: qsTr("Wallpaper") }, { id: "album", label: qsTr("Album art") },
                                     { id: "custom", label: qsTr("Custom") }
                                 ]

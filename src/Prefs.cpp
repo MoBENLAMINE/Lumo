@@ -18,6 +18,12 @@
 #include <algorithm>
 #include <cmath>
 
+#ifdef Q_OS_WIN
+#include <QPalette>
+
+#include <windows.h>
+#endif
+
 namespace {
 const QColor kClaude(0xD9, 0x77, 0x57);
 
@@ -26,7 +32,21 @@ QString configFile(const QString &name) {
 }
 }
 
+#ifdef Q_OS_WIN
+namespace {
+// Windows keeps a copy of the current wallpaper here; it is rewritten each time the wallpaper changes.
+QString transcodedWallpaper() {
+    return QDir::fromNativeSeparators(qEnvironmentVariable("APPDATA")) + QStringLiteral("/Microsoft/Windows/Themes/TranscodedWallpaper");
+}
+}
+#endif
+
 Prefs::Prefs(QObject *parent) : QObject(parent) {
+#ifdef Q_OS_WIN
+    // Windows' accent reaches Qt's palette; the wallpaper's copy changes with it.
+    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &Prefs::updateAccent);
+    if (QFile::exists(transcodedWallpaper())) m_watcher.addPath(transcodedWallpaper());
+#endif
     // KDE's accent and the wallpaper change in these files: follow them live.
     for (const QString &f : {configFile(QStringLiteral("kdeglobals")), configFile(QStringLiteral("plasma-org.kde.plasma.desktop-appletsrc"))})
         if (QFile::exists(f)) m_watcher.addPath(f);
@@ -91,6 +111,14 @@ void Prefs::updateAccent() {
 }
 
 QColor Prefs::kdeAccent() const {
+#ifdef Q_OS_WIN
+    // "kde" stands for the desktop's own accent: on Windows, the one in Settings → Personalization → Colors.
+    DWORD abgr = 0, size = sizeof abgr;
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\DWM", L"AccentColor", RRF_RT_REG_DWORD, nullptr, &abgr, &size)
+        == ERROR_SUCCESS)
+        return QColor(int(abgr & 0xFF), int((abgr >> 8) & 0xFF), int((abgr >> 16) & 0xFF));
+    return QGuiApplication::palette().color(QPalette::Accent);
+#endif
     QFile f(configFile(QStringLiteral("kdeglobals")));
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
     QString group;
@@ -112,6 +140,15 @@ QColor Prefs::kdeAccent() const {
 }
 
 QString Prefs::wallpaperPath() const {
+#ifdef Q_OS_WIN
+    wchar_t path[MAX_PATH] = {};
+    if (SystemParametersInfoW(SPI_GETDESKWALLPAPER, MAX_PATH, path, 0) && path[0]) {
+        const QString file = QDir::fromNativeSeparators(QString::fromWCharArray(path));
+        if (QFile::exists(file)) return file;
+    }
+    // A slideshow or Spotlight: only Windows' own copy shows what's on screen.
+    return QFile::exists(transcodedWallpaper()) ? transcodedWallpaper() : QString();
+#endif
     QFile f(configFile(QStringLiteral("plasma-org.kde.plasma.desktop-appletsrc")));
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return {};
     QString group, image;
@@ -143,6 +180,7 @@ QColor Prefs::wallpaperAccent() const {
     const QString path = wallpaperPath();
     if (path.isEmpty()) return {};
     QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);   // Windows' wallpaper copy has no extension
     reader.setScaledSize(QSize(48, 48));   // the colors, not the pixels: cheap
     return vividColor(reader.read());
 }

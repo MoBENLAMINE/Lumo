@@ -160,7 +160,7 @@ add_dependencies(lumo lumo-hook)
 if(WIN32)
     # A GUI app: no console window behind the island.
     set_target_properties(lumo PROPERTIES WIN32_EXECUTABLE TRUE)
-    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof)
+    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi)
     # sherpa's DLLs next to lumo.exe, so it starts from the build folder.
     add_custom_command(TARGET lumo POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)

@@ -10,8 +10,13 @@
 #include <QSettings>
 
 #ifdef Q_OS_WIN
+#include <QTimer>
+
 #include <windows.h>
+#include <batclass.h>
+#include <devguid.h>
 #include <powrprof.h>
+#include <setupapi.h>
 #endif
 
 #include <algorithm>
@@ -37,9 +42,97 @@ void call(bool system, const QString &service, const QString &path, const QStrin
 }
 
 bool failed(const QDBusMessage &r) { return r.type() != QDBusMessage::ReplyMessage; }
+
+#ifdef Q_OS_WIN
+// The first battery's own driver: its health (full charge against design
+// capacity) and its charge or discharge rate. Both are 0 when unknown.
+struct BatteryDetails {
+    int capacity = 0;
+    double watts = 0;
+};
+
+BatteryDetails batteryDetails() {
+    BatteryDetails out;
+    HDEVINFO set = SetupDiGetClassDevsW(&GUID_DEVCLASS_BATTERY, nullptr, nullptr, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
+    if (set == INVALID_HANDLE_VALUE) return out;
+    SP_DEVICE_INTERFACE_DATA iface{};
+    iface.cbSize = sizeof iface;
+    if (SetupDiEnumDeviceInterfaces(set, nullptr, &GUID_DEVCLASS_BATTERY, 0, &iface)) {
+        DWORD need = 0;
+        SetupDiGetDeviceInterfaceDetailW(set, &iface, nullptr, 0, &need, nullptr);
+        QByteArray buffer(int(need), 0);
+        auto *detail = reinterpret_cast<SP_DEVICE_INTERFACE_DETAIL_DATA_W *>(buffer.data());
+        detail->cbSize = sizeof(SP_DEVICE_INTERFACE_DETAIL_DATA_W);
+        if (need && SetupDiGetDeviceInterfaceDetailW(set, &iface, detail, need, &need, nullptr)) {
+            HANDLE h = CreateFileW(detail->DevicePath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (h != INVALID_HANDLE_VALUE) {
+                DWORD wait = 0, got = 0;
+                BATTERY_QUERY_INFORMATION query{};
+                if (DeviceIoControl(h, IOCTL_BATTERY_QUERY_TAG, &wait, sizeof wait, &query.BatteryTag, sizeof query.BatteryTag, &got, nullptr)
+                    && query.BatteryTag) {
+                    BATTERY_INFORMATION info{};
+                    query.InformationLevel = BatteryInformation;
+                    if (DeviceIoControl(h, IOCTL_BATTERY_QUERY_INFORMATION, &query, sizeof query, &info, sizeof info, &got, nullptr)
+                        && info.DesignedCapacity > 0)
+                        out.capacity = int(std::lround(100.0 * info.FullChargedCapacity / info.DesignedCapacity));
+                    BATTERY_WAIT_STATUS ws{};
+                    ws.BatteryTag = query.BatteryTag;
+                    BATTERY_STATUS status{};
+                    if (DeviceIoControl(h, IOCTL_BATTERY_QUERY_STATUS, &ws, sizeof ws, &status, sizeof status, &got, nullptr)
+                        && status.Rate != LONG(BATTERY_UNKNOWN_RATE))
+                        out.watts = std::abs(double(status.Rate)) / 1000.0;   // mW
+                }
+                CloseHandle(h);
+            }
+        }
+    }
+    SetupDiDestroyDeviceInfoList(set);
+    return out;
+}
+
+// The battery as UPower would describe it, so the same code handles both.
+QVariantMap windowsBattery(int *capacity) {
+    SYSTEM_POWER_STATUS s{};
+    if (!GetSystemPowerStatus(&s)) return {};
+    const bool present = !(s.BatteryFlag & 128) && s.BatteryFlag != 255;
+    const bool plugged = s.ACLineStatus == 1;
+    const bool charging = s.BatteryFlag & 8;
+    const BatteryDetails d = present ? batteryDetails() : BatteryDetails{};
+    if (capacity) *capacity = d.capacity;
+    // UPower's states: 1 charging, 2 discharging, 4 full, 5 pending charge
+    const uint state = charging ? 1 : !plugged ? 2 : s.BatteryLifePercent >= 99 ? 4 : 5;
+    return {{QStringLiteral("IsPresent"), present},
+            {QStringLiteral("Type"), 2u},
+            {QStringLiteral("Percentage"), s.BatteryLifePercent <= 100 ? double(s.BatteryLifePercent) : 0.0},
+            {QStringLiteral("State"), state},
+            {QStringLiteral("EnergyRate"), d.watts},
+            {QStringLiteral("TimeToEmpty"), !plugged && s.BatteryLifeTime != DWORD(-1) ? qlonglong(s.BatteryLifeTime) : -1},
+            {QStringLiteral("TimeToFull"), -1}};
+}
+#endif
 }
 
 Power::Power(QObject *parent) : QObject(parent) {
+#ifdef Q_OS_WIN
+    // Windows has no UPower: read the battery now and every 20 s (cheap, and
+    // only on a computer that has one).
+    auto readWindows = [this](bool initial) {
+        int capacity = 0;
+        const QVariantMap p = windowsBattery(&capacity);
+        if (p.isEmpty()) return false;
+        if (capacity) m_capacity = capacity;
+        apply(p, initial);
+        return m_hasBattery;
+    };
+    if (readWindows(true)) {
+        auto *timer = new QTimer(this);
+        timer->setTimerType(Qt::VeryCoarseTimer);
+        connect(timer, &QTimer::timeout, this, [readWindows] { readWindows(false); });
+        timer->start(20000);
+    }
+    return;
+#endif
     QDBusConnection::systemBus().connect(kUPower, kDisplay, kProps, QStringLiteral("PropertiesChanged"), this,
                                          SLOT(onChanged(QDBusMessage)));
     read();
