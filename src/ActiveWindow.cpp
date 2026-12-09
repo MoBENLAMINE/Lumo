@@ -9,6 +9,7 @@
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <dwmapi.h>
 
 #include "Platform.h"
 #endif
@@ -52,18 +53,32 @@ HWINEVENTHOOK g_hook = nullptr;
 
 bool coversItsScreen(HWND hwnd) {
     RECT r;
-    if (!hwnd || hwnd == GetDesktopWindow() || hwnd == GetShellWindow() || !GetWindowRect(hwnd, &r)) return false;
+    if (!hwnd || hwnd == GetDesktopWindow() || hwnd == GetShellWindow() || !IsWindowVisible(hwnd) || IsIconic(hwnd)) return false;
+    // A maximized window is not fullscreen, though its rectangle, with the
+    // invisible resize borders, reaches past the screen's edges.
+    if (IsZoomed(hwnd) && (GetWindowLongW(hwnd, GWL_STYLE) & WS_CAPTION) == WS_CAPTION) return false;
+    // what is drawn, without those borders
+    if (FAILED(DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &r, sizeof r)) && !GetWindowRect(hwnd, &r)) return false;
     wchar_t cls[64] = {};
     GetClassNameW(hwnd, cls, 64);
-    if (!wcscmp(cls, L"WorkerW") || !wcscmp(cls, L"Progman")) return false;   // the desktop itself
+    if (!wcscmp(cls, L"WorkerW") || !wcscmp(cls, L"Progman") || !wcscmp(cls, L"Shell_TrayWnd")) return false;   // the desktop, the taskbar
     MONITORINFO mi{};
     mi.cbSize = sizeof mi;
     if (!GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mi)) return false;
     return r.left <= mi.rcMonitor.left && r.top <= mi.rcMonitor.top && r.right >= mi.rcMonitor.right && r.bottom >= mi.rcMonitor.bottom;
 }
 
-void CALLBACK onForeground(HWINEVENTHOOK, DWORD, HWND hwnd, LONG idObject, LONG, DWORD, DWORD) {
+HWINEVENTHOOK g_moveHook = nullptr;
+
+void CALLBACK onForeground(HWINEVENTHOOK, DWORD event, HWND hwnd, LONG idObject, LONG, DWORD, DWORD) {
     if (idObject != OBJID_WINDOW || !g_window) return;
+    // a move or resize matters only for the window in front (a video going fullscreen)
+    if (event == EVENT_OBJECT_LOCATIONCHANGE) {
+        if (hwnd != GetForegroundWindow()) return;
+        const bool full = coversItsScreen(hwnd);
+        if (full != g_window->fullscreen()) g_window->report(Platform::foregroundApp(), full);
+        return;
+    }
     g_window->report(Platform::foregroundApp(), coversItsScreen(hwnd));
 }
 }
@@ -73,13 +88,16 @@ ActiveWindow::ActiveWindow(QObject *parent) : QObject(parent) {
     g_window = this;
     g_hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, onForeground, 0, 0,
                              WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
+    g_moveHook = SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, onForeground, 0, 0,
+                                 WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
     report(Platform::foregroundApp(), coversItsScreen(GetForegroundWindow()));
 }
 
 ActiveWindow::~ActiveWindow() {
     if (g_window != this) return;
     if (g_hook) UnhookWinEvent(g_hook);
-    g_hook = nullptr;
+    if (g_moveHook) UnhookWinEvent(g_moveHook);
+    g_hook = g_moveHook = nullptr;
 }
 
 void ActiveWindow::report(const QString &resourceClass, bool fullscreen) {
