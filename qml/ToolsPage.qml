@@ -81,19 +81,9 @@ ColumnLayout {
                 else if (hold.progress < 1) { holdAnim.stop(); hold.progress = 0 }
             }
         }
-        ToolTipLabel { visible: holdHover.hovered && hold.needsHold; text: qsTr("Hold to confirm") }
+        Tip { target: hold; shown: holdHover.hovered && hold.needsHold; above: true; fill: "#1E1E26"; fontSize: 11; text: qsTr("Hold to confirm") }
     }
 
-    component ToolTipLabel: Rectangle {
-        property alias text: tipText.text
-        z: 10
-        anchors.bottom: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: tipText.implicitWidth + 14; height: tipText.implicitHeight + 8
-        radius: 6
-        color: "#1E1E26"
-        Text { id: tipText; anchors.centerIn: parent; color: Ui.text; font.pixelSize: 11 }
-    }
 
     // ---- timer · stopwatch · focus
     Rectangle {

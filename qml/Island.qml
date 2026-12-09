@@ -90,8 +90,9 @@ Window {
     Timer { id: noticeTimer; onTriggered: win.notice = null }
     Connections {
         target: power
-        function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good) }
+        function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good); sounds.play("plug") }
         function onUnplugged(percent, minutesLeft) {
+            sounds.play("unplug")
             win.showNotice(Ui.icons.battery, qsTr("On battery"), percent + "%" + (minutesLeft > 0 ? "  ·  " + qsTr("%1 left").arg(Math.floor(minutesLeft / 60) + ":" + String(minutesLeft % 60).padStart(2, "0")) : ""), Ui.dim)
         }
         function onLow(percent) { win.showNotice(Ui.icons.battery, qsTr("Battery low"), percent + "%", Ui.bad, 8000); sounds.play("needs") }
@@ -1055,15 +1056,13 @@ Window {
                                     HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
                                     TapHandler { onTapped: win.tab = railItem.modelData.id }
                                     // the name, for the pages showing only an icon
-                                    Rectangle {
-                                        visible: railHover.hovered && !railItem.current
-                                        z: 10
-                                        anchors.bottom: parent.top; anchors.bottomMargin: 6
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        width: railTip.implicitWidth + 14; height: railTip.implicitHeight + 8
-                                        radius: 6
-                                        color: "#1E1E26"
-                                        Text { id: railTip; anchors.centerIn: parent; text: railItem.modelData.label; color: Ui.text; font.pixelSize: 11 }
+                                    Tip {
+                                        target: railItem
+                                        shown: railHover.hovered && !railItem.current
+                                        above: true
+                                        fill: "#1E1E26"
+                                        fontSize: 11
+                                        text: railItem.modelData.label
                                     }
                                 }
                             }

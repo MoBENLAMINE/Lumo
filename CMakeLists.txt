@@ -8,6 +8,10 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Quick QuickControls2 Network Multimedia DBus)
+if(WIN32)
+    # Windows' notification database is SQLite
+    find_package(Qt6 REQUIRED COMPONENTS Sql)
+endif()
 
 # sherpa-onnx (offline speech recognition): the C API, onnxruntime included.
 # Linux: fetched by scripts/fetch-sherpa.sh. Windows: downloaded here, checked
@@ -104,10 +108,10 @@ qt_add_executable(lumo
     src/Vocabulary.cpp src/Vocabulary.h
     src/PlanUsage.cpp src/PlanUsage.h
     src/CloudSessions.cpp src/CloudSessions.h
-    src/Music.cpp src/Music.h
+    src/Music.cpp src/MusicWin.cpp src/Music.h
     src/Beat.cpp src/Beat.h
     src/SystemStats.cpp src/SystemStats.h
-    src/Controls.cpp src/Controls.h
+    src/Controls.cpp src/ControlsWin.cpp src/Controls.h
     src/Power.cpp src/Power.h
     src/Tools.cpp src/Tools.h
     src/Weather.cpp src/Weather.h
@@ -138,7 +142,7 @@ elseif(LUMO_TS)
     message(WARNING "Qt Linguist tools not found: Lumo is built in English only (install qt6-tools).")
 endif()
 set(LUMO_QML Island Mascot Ui SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
-    Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard)
+    Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard)
 set(LUMO_QML_FILES)
 foreach(name IN LISTS LUMO_QML)
     # Served from the module root so they all see the module's own qmldir (and the Ui singleton).
@@ -160,7 +164,12 @@ add_dependencies(lumo lumo-hook)
 if(WIN32)
     # A GUI app: no console window behind the island.
     set_target_properties(lumo PROPERTIES WIN32_EXECUTABLE TRUE)
-    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof)
+    # lumo.exe's icon (packaging/lumo.ico, rendered from the same SVG as the Linux one)
+    target_sources(lumo PRIVATE packaging/lumo.rc)
+    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi
+        windowsapp wlanapi wbemuuid dxva2 version dwmapi)
+    target_compile_options(lumo PRIVATE /bigobj)
+    target_link_libraries(lumo PRIVATE Qt6::Sql)
     # sherpa's DLLs next to lumo.exe, so it starts from the build folder.
     add_custom_command(TARGET lumo POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)
@@ -225,12 +234,18 @@ if(LUMO_BUILD_TESTS)
     qt_add_executable(test_notifications tests/test_notifications.cpp src/Notifications.cpp)
     target_include_directories(test_notifications PRIVATE src)
     target_link_libraries(test_notifications PRIVATE Qt6::Core Qt6::Test)
+    if(WIN32)
+        target_link_libraries(test_notifications PRIVATE Qt6::Sql)
+    endif()
     add_test(NAME notifications COMMAND test_notifications)
 
     # The beat tracker, on synthetic songs.
     qt_add_executable(test_beat tests/test_beat.cpp src/Beat.cpp)
     target_include_directories(test_beat PRIVATE src)
     target_link_libraries(test_beat PRIVATE Qt6::Core Qt6::Test)
+    if(WIN32)
+        target_link_libraries(test_beat PRIVATE ole32)
+    endif()
     add_test(NAME beat COMMAND test_beat)
 
     # Needs the Parakeet model (skipped otherwise).
@@ -250,8 +265,10 @@ if(LUMO_BUILD_TESTS)
     add_test(NAME vocabulary COMMAND test_vocabulary)
 
     # Needs an MPRIS player named org.mpris.MediaPlayer2.lumotest (skipped otherwise).
-    qt_add_executable(test_music tests/test_music.cpp src/Music.cpp)
-    target_include_directories(test_music PRIVATE src)
-    target_link_libraries(test_music PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
-    add_test(NAME music COMMAND test_music)
+    if(NOT WIN32)
+        qt_add_executable(test_music tests/test_music.cpp src/Music.cpp)
+        target_include_directories(test_music PRIVATE src)
+        target_link_libraries(test_music PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::DBus Qt6::Test)
+        add_test(NAME music COMMAND test_music)
+    endif()
 endif()

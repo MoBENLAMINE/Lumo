@@ -8,6 +8,9 @@
 #include <QVariantList>
 #include <QVector>
 
+#include <atomic>
+#include <thread>
+
 // Finds the beat in mono 16-bit audio, fed in any chunk size. Pure: time is
 // counted in samples, so the same audio always gives the same beats (tests).
 //
@@ -106,7 +109,14 @@ private:
     void stop();
     void tryNext();
     void onAudio();
+    void consume(const QByteArray &bytes);
     void setListening(bool on);
+#ifdef Q_OS_WIN
+    // WASAPI loopback of the default output, on its own thread
+    std::thread m_capture;
+    std::atomic<bool> m_stopCapture{false};
+    void stopCapture();
+#endif
 
     bool m_active = false, m_listening = false;
     QProcess *m_proc = nullptr;

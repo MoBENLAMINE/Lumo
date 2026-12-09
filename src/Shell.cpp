@@ -261,6 +261,34 @@ void Shell::setBlur(bool on) {
 
 // Only the island's own shape is blurred, not the window around it.
 void Shell::applyBlur() {
+#ifdef Q_OS_WIN
+    // DWM blurs whatever the window region leaves: give the region the
+    // island's rounded bottom corners, then ask for blur behind it.
+    if (!m_island) return;
+    const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
+    if (m_blur && !m_lastMask.isEmpty()) {
+        const qreal dpr = m_island->devicePixelRatio();
+        const QRect px(QPoint(qRound(m_lastMask.left() * dpr), qRound(m_lastMask.top() * dpr)),
+                       QSize(qRound(m_lastMask.width() * dpr), qRound(m_lastMask.height() * dpr)));
+        const int r = qRound((m_lastMask.height() > 80 ? 28 : 19) * dpr);
+        // The top corners sit above the window, so only the bottom ones round.
+        if (HRGN rgn = CreateRoundRectRgn(px.left(), px.top() - r, px.right() + 2, px.bottom() + 2, 2 * r, 2 * r))
+            SetWindowRgn(hwnd, rgn, TRUE);   // the system owns rgn now
+    } else if (!m_blur) {
+        m_island->setMask(QRegion());
+        m_island->setMask(QRegion(m_lastMask));
+    }
+    struct AccentPolicy { int state; int flags; quint32 color; int animation; };
+    struct CompositionData { int attribute; void *data; SIZE_T size; };
+    using SetWca = BOOL(WINAPI *)(HWND, CompositionData *);
+    static const auto setWca = reinterpret_cast<SetWca>(
+        reinterpret_cast<void *>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetWindowCompositionAttribute")));
+    if (!setWca) return;
+    AccentPolicy accent{m_blur ? 3 /* ACCENT_ENABLE_BLURBEHIND */ : 0, 0, 0, 0};
+    CompositionData data{19 /* WCA_ACCENT_POLICY */, &accent, sizeof accent};
+    setWca(hwnd, &data);
+    return;
+#endif
 #ifdef LUMO_HAVE_KWINDOWSYSTEM
     if (!m_island) return;
     KWindowEffects::enableBlurBehind(m_island, m_blur, QRegion(m_lastMask, QRegion::Rectangle));
