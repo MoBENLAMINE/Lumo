@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Window
 
 // A round button with an Icon, and a tooltip below it while hovered.
 Rectangle {
@@ -31,28 +30,5 @@ Rectangle {
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; onTapped: b.clicked() }
 
-    // Drawn on the window's top layer, so nothing below the button (the
-    // page's tabs) covers it.
-    Rectangle {
-        id: tipBox
-        readonly property bool shown: hover.hovered && b.tip.length > 0
-        readonly property point at: shown ? b.mapToItem(parent, b.width / 2, b.height) : Qt.point(0, 0)
-        parent: b.Window.window ? b.Window.window.contentItem : b
-        visible: shown
-        z: 10000
-        x: Math.max(4, Math.min(at.x - width / 2, parent.width - width - 4))
-        y: at.y + 6
-        width: tipText.implicitWidth + 16
-        height: tipText.implicitHeight + 10
-        radius: 6
-        color: Ui.cardHover
-        border.color: Ui.line
-        Text {
-            id: tipText
-            anchors.centerIn: parent
-            text: b.tip
-            color: Ui.text
-            font.pixelSize: Ui.small
-        }
-    }
+    Tip { target: b; shown: hover.hovered && b.tip.length > 0; text: b.tip }
 }

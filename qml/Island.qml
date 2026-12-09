@@ -1055,15 +1055,13 @@ Window {
                                     HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
                                     TapHandler { onTapped: win.tab = railItem.modelData.id }
                                     // the name, for the pages showing only an icon
-                                    Rectangle {
-                                        visible: railHover.hovered && !railItem.current
-                                        z: 10
-                                        anchors.bottom: parent.top; anchors.bottomMargin: 6
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        width: railTip.implicitWidth + 14; height: railTip.implicitHeight + 8
-                                        radius: 6
-                                        color: "#1E1E26"
-                                        Text { id: railTip; anchors.centerIn: parent; text: railItem.modelData.label; color: Ui.text; font.pixelSize: 11 }
+                                    Tip {
+                                        target: railItem
+                                        shown: railHover.hovered && !railItem.current
+                                        above: true
+                                        fill: "#1E1E26"
+                                        fontSize: 11
+                                        text: railItem.modelData.label
                                     }
                                 }
                             }

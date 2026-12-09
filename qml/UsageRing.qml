@@ -45,24 +45,12 @@ Item {
     }
 
     HoverHandler { id: hover }
-    Rectangle {
-        visible: hover.hovered && ring.resetsAt > 0
-        z: 10
-        anchors.top: parent.bottom
-        anchors.topMargin: 14
-        anchors.right: parent.right
-        width: tip.implicitWidth + 16
-        height: tip.implicitHeight + 10
-        radius: 6
-        color: Ui.cardHover
-        border.color: Ui.line
-        Text {
-            id: tip
-            anchors.centerIn: parent
-            color: Ui.text
-            font.pixelSize: Ui.small
-            text: qsTr("%1% used · resets %2").arg(Math.round(ring.percent))
-                  .arg(new Date(ring.resetsAt * 1000).toLocaleString(Qt.locale(), "ddd HH:mm"))
-        }
+    Tip {
+        target: ring
+        shown: hover.hovered && ring.resetsAt > 0
+        alignRight: true
+        gap: 14
+        text: qsTr("%1% used · resets %2").arg(Math.round(ring.percent))
+              .arg(new Date(ring.resetsAt * 1000).toLocaleString(Qt.locale(), "ddd HH:mm"))
     }
 }
