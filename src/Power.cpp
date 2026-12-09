@@ -12,6 +12,9 @@
 #ifdef Q_OS_WIN
 #include <QTimer>
 
+#include <memory>
+#include <tuple>
+
 #include <windows.h>
 #include <batclass.h>
 #include <devguid.h>
@@ -126,10 +129,23 @@ Power::Power(QObject *parent) : QObject(parent) {
         return m_hasBattery;
     };
     if (readWindows(true)) {
+        // Plugging in or out must show at once: the cheap system status is
+        // checked every 2 s, and the battery's driver read again when it
+        // changed (or every 30 s, for the rate and time left).
         auto *timer = new QTimer(this);
-        timer->setTimerType(Qt::VeryCoarseTimer);
-        connect(timer, &QTimer::timeout, this, [readWindows] { readWindows(false); });
-        timer->start(20000);
+        auto last = std::make_shared<std::tuple<int, int, int>>();
+        auto ticks = std::make_shared<int>(0);
+        connect(timer, &QTimer::timeout, this, [readWindows, last, ticks] {
+            SYSTEM_POWER_STATUS s{};
+            if (!GetSystemPowerStatus(&s)) return;
+            const std::tuple<int, int, int> now{s.ACLineStatus, s.BatteryFlag & 8, s.BatteryLifePercent};
+            if (now != *last || ++*ticks >= 15) {
+                *last = now;
+                *ticks = 0;
+                readWindows(false);
+            }
+        });
+        timer->start(2000);
     }
     return;
 #endif
