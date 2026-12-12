@@ -117,6 +117,10 @@ qt_add_executable(lumo
     src/Calendar.cpp src/Calendar.h
 )
 target_include_directories(lumo PRIVATE hook)
+if(WIN32)
+    # DwmEnableBlurBehindWindow: the glass island's blur, limited to its shape (src/Shell.cpp).
+    target_link_libraries(lumo PRIVATE dwmapi)
+endif()
 # Finds sherpa's libraries next to the build, and in lib/lumo once installed.
 set_target_properties(lumo PROPERTIES
     BUILD_RPATH ${SHERPA_DIR}/lib
