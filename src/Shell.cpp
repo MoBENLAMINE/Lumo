@@ -26,6 +26,7 @@
 #include <functional>
 #include <QClipboard>
 #include <windows.h>
+#include <dwmapi.h>
 #else
 #include <KGlobalAccel>
 #include <LayerShellQt/Window>
@@ -264,6 +265,25 @@ void Shell::applyBlur() {
 #ifdef LUMO_HAVE_KWINDOWSYSTEM
     if (!m_island) return;
     KWindowEffects::enableBlurBehind(m_island, m_blur, QRegion(m_lastMask, QRegion::Rectangle));
+#elif defined(Q_OS_WIN)
+    if (!m_island) return;
+    // The island's window is as tall as the screen and translucent around the
+    // island. Without a region, DWM blurs that whole rectangle behind the
+    // glass theme, which shows as a blurred panel over the desktop and
+    // Settings. Give DWM the island's own rectangle only (in device pixels),
+    // and switch the blur off when the theme doesn't ask for it.
+    // An empty region would mean the whole window: no blur until the island has a shape.
+    const bool on = m_blur && !m_lastMask.isEmpty();
+    const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
+    const qreal dpr = m_island->devicePixelRatio();
+    const QRectF r(QPointF(m_lastMask.topLeft()) * dpr, QSizeF(m_lastMask.size()) * dpr);
+    HRGN region = CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()));
+    DWM_BLURBEHIND blur = {};
+    blur.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;
+    blur.fEnable = on;
+    blur.hRgnBlur = region;
+    DwmEnableBlurBehindWindow(hwnd, &blur);
+    DeleteObject(region);
 #endif
 }
 
