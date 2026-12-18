@@ -16,26 +16,26 @@ android {
         versionName = "0.1.0"
     }
 
+    // The release key lives outside the repository: CI writes it from the
+    // ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS secrets and
+    // passes its path here. Without it (a local build, a fork), the debug key signs the APK.
+    val releaseKeystore = System.getenv("LUMO_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
-        // A fixed key, kept in the repository, so every APK from CI installs over the
-        // last one. It is NOT a secret: for a store release, sign with your own key.
-        create("shared") {
-            storeFile = file("lumo-companion.keystore")
-            storePassword = "lumo-companion"
-            keyAlias = "lumo"
-            keyPassword = "lumo-companion"
+        if (releaseKeystore != null) create("release") {
+            storeFile = releaseKeystore
+            storeType = "pkcs12"
+            storePassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("LUMO_KEY_ALIAS")?.ifBlank { null } ?: "lumo"
+            keyPassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
         }
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("shared")
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
