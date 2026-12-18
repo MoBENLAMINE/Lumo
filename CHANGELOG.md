@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
+  on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
+  from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer
+  from your phone*; it works on your local network, with every request signed, and is off until you turn it on.
+
 ### Fixed
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.
 
