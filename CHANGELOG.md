@@ -6,7 +6,14 @@
 - Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
   on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
   from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer
-  from your phone*; it works on your local network, with every request signed, and is off until you turn it on.
+  from your phone*; it works on your local network, with every request signed and everything encrypted
+  (ChaCha20-Poly1305), and is off until you turn it on. The app follows several computers at once, asks for
+  your fingerprint before a risky command (rm -rf, git push, sudo…), renders plans and answers as Markdown,
+  keeps a history of your answers and finished sessions, warns when plan usage crosses 80 % and 95 %, has its
+  own sounds, a home-screen widget, a Quick Settings tile, a light theme and wallpaper colors, and a two-pane
+  layout on tablets. A GitHub release workflow publishes the APK for Obtainium.
+  Deny with a note tells Claude why (or what to do instead); the island's own Deny is unchanged. A long press
+  on the app icon offers *Scan a code*.
 ### Changed
 - Instinct no longer asks for a WhatsApp number. "Send to Instinct" copies the text and opens WhatsApp with it typed in, so you pick Instinct's chat and press Send.
 

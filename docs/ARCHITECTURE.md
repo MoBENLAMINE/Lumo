@@ -101,7 +101,16 @@ waits for the Notion one, and allows only its read tools unless you switch edits
 `lumo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Every request carries
 `X-Lumo-Time` (ms) and `X-Lumo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Lumo refuses a time more
 than 5 minutes off (and answers its own time, so a phone with a wrong clock can correct itself) and a signature it
-has seen before. The secret never crosses the network; the traffic itself is plain HTTP.
+has seen before. The secret never crosses the network.
+
+Bodies are encrypted both ways with ChaCha20-Poly1305 (RFC 8439; Monocypher on the computer, the platform's
+cipher on the phone, hence Android 9+). The key is HMAC-SHA256(secret, `lumo-enc-v1`); a box is
+`nonce(12) ‖ ciphertext ‖ tag(16)`. A request's box is bound to `METHOD\nTARGET\nTIME` (its associated data) and
+the answer's to the request's signature, so neither can be replayed elsewhere. Requests say `X-Lumo-Enc: 1`; one
+without it gets `426` (an app from before encryption), and only the `401` that carries Lumo's clock is plain.
+
+The app pairs with several computers at once, one long poll each. Away from the local network, run both on a
+mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv4 the computer has).
 
 - `GET /v1/state?since=N` answers at once if the state changed since N, else waits up to 25 s: the phone keeps
   one such long poll open, from a foreground service while it's in the background.

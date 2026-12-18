@@ -1586,7 +1586,7 @@ Window {
 
                     Group {
                         title: qsTr("Phone")
-                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Each request from the phone is signed with the secret in the code, but the traffic isn't encrypted: turn this on at home or on a network you trust. A new code unpairs every phone.")
+                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
                         SettingRow {
                             title: qsTr("Answer from your phone")
                             description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")

@@ -1056,8 +1056,8 @@ Drop a file here to ask about it.</source>
         <translation>الهاتف</translation>
     </message>
     <message>
-        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Each request from the phone is signed with the secret in the code, but the traffic isn't encrypted: turn this on at home or on a network you trust. A new code unpairs every phone.</source>
-        <translation>يعرض تطبيق Lumo لأندرويد جلساتك ويجيب على الطلبات من هاتفك، على نفس الشبكة التي يتصل بها هذا الحاسوب. كل طلب من الهاتف موقّع بالسر الموجود في الرمز، لكن الاتصال غير مشفّر: فعّله في المنزل أو على شبكة تثق بها. الرمز الجديد يلغي اقتران كل الهواتف.</translation>
+        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.</source>
+        <translation>يعرض تطبيق Lumo لأندرويد جلساتك ويجيب على الطلبات من هاتفك، على نفس الشبكة التي يتصل بها هذا الحاسوب. كل ما يمر بينهما موقّع ومشفّر بالسر الموجود في الرمز. الرمز الجديد يلغي اقتران كل الهواتف. خارج المنزل، ضع الجهازين على Tailscale.</translation>
     </message>
     <message>
         <source>Answer from your phone</source>

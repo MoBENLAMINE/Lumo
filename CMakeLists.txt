@@ -122,6 +122,7 @@ qt_add_executable(lumo
     src/Companion.cpp src/Companion.h
     src/qrcodegen/qrcodegen.cpp src/qrcodegen/qrcodegen.hpp
     src/Backdrop.cpp src/Backdrop.h
+    src/monocypher/monocypher.c src/monocypher/monocypher.h
 )
 # src: the QML type registration includes Backdrop.h by its bare name
 target_include_directories(lumo PRIVATE src hook)
@@ -265,7 +266,7 @@ if(LUMO_BUILD_TESTS)
     add_test(NAME beat COMMAND test_beat)
 
     # The phone companion: signed requests, long polls and answers, over real sockets.
-    qt_add_executable(test_companion tests/test_companion.cpp src/Companion.cpp src/qrcodegen/qrcodegen.cpp
+    qt_add_executable(test_companion tests/test_companion.cpp src/Companion.cpp src/qrcodegen/qrcodegen.cpp src/monocypher/monocypher.c
         src/AgentHub.cpp src/MapListModel.cpp src/Diff.cpp)
     target_include_directories(test_companion PRIVATE src hook)
     target_link_libraries(test_companion PRIVATE Qt6::Core Qt6::Network Qt6::Test)

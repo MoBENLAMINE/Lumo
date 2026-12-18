@@ -61,13 +61,18 @@ data class Pairing(
 
         private const val PREFS = "pairing"
 
-        fun load(context: Context): Pairing? =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("link", null)?.let(::parse)
+        /** Every paired computer, oldest first (and the single one of older versions). */
+        fun loadAll(context: Context): List<Pairing> {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val links = prefs.getString("links", null)?.split('\n') ?: listOfNotNull(prefs.getString("link", null))
+            return links.mapNotNull(::parse).distinctBy { it.id }
+        }
 
-        fun save(context: Context, pairing: Pairing?) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
-                if (pairing == null) remove("link") else putString("link", pairing.toLink())
-            }.apply()
+        fun saveAll(context: Context, pairings: List<Pairing>) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("links", pairings.joinToString("\n") { it.toLink() })
+                .remove("link")
+                .apply()
         }
 
         /** The signature Lumo checks: HMAC-SHA256 over method, target, time and body, in hex. */

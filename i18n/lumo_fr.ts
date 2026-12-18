@@ -1056,8 +1056,8 @@ Déposez un fichier ici pour poser une question dessus.</translation>
         <translation>Téléphone</translation>
     </message>
     <message>
-        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Each request from the phone is signed with the secret in the code, but the traffic isn't encrypted: turn this on at home or on a network you trust. A new code unpairs every phone.</source>
-        <translation>L’app Lumo pour Android affiche vos sessions et répond aux demandes depuis votre téléphone, sur le même réseau que cet ordinateur. Chaque demande du téléphone est signée avec le secret du code, mais les échanges ne sont pas chiffrés : activez-la chez vous ou sur un réseau de confiance. Un nouveau code dissocie tous les téléphones.</translation>
+        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.</source>
+        <translation>L’app Lumo pour Android affiche vos sessions et répond aux demandes depuis votre téléphone, sur le même réseau que cet ordinateur. Tous les échanges sont signés et chiffrés avec le secret du code. Un nouveau code dissocie tous les téléphones. Hors de chez vous, mettez les deux sur Tailscale.</translation>
     </message>
     <message>
         <source>Answer from your phone</source>

@@ -2,6 +2,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    // Screenshots of the screens, drawn on the JVM by Robolectric (./gradlew recordRoborazziDebug).
+    id("io.github.takahirom.roborazzi")
 }
 
 android {
@@ -10,32 +12,33 @@ android {
 
     defaultConfig {
         applicationId = "io.github.mobenlamine.lumo.companion"
-        minSdk = 26
+        minSdk = 28 // ChaCha20-Poly1305 in the platform
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // On CI, minutes since 2026: every build installs over the one before. Locally, 1.
+        versionCode = if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1
+        versionName = System.getenv("LUMO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
     }
 
+    // The release key lives outside the repository: CI writes it from the
+    // ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS secrets and
+    // passes its path here. Without it (a local build, a fork), the debug key signs the APK.
+    val releaseKeystore = System.getenv("LUMO_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
-        // A fixed key, kept in the repository, so every APK from CI installs over the
-        // last one. It is NOT a secret: for a store release, sign with your own key.
-        create("shared") {
-            storeFile = file("lumo-companion.keystore")
-            storePassword = "lumo-companion"
-            keyAlias = "lumo"
-            keyPassword = "lumo-companion"
+        if (releaseKeystore != null) create("release") {
+            storeFile = releaseKeystore
+            storeType = "pkcs12"
+            storePassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("LUMO_KEY_ALIAS")?.ifBlank { null } ?: "lumo"
+            keyPassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
         }
     }
 
     buildTypes {
-        debug {
-            signingConfig = signingConfigs.getByName("shared")
-        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -52,6 +55,7 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -64,6 +68,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    // Fingerprint, face or screen lock before a risky Allow.
+    implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // The QR scanner for pairing (ZXing, no Google services needed).
@@ -71,4 +78,10 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.40.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.40.1")
+    testImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

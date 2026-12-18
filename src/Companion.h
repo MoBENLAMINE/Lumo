@@ -10,6 +10,8 @@
 #include <QUdpSocket>
 #include <QVariantList>
 
+#include <optional>
+
 class AgentHub;
 class QTcpSocket;
 
@@ -21,7 +23,8 @@ class QTcpSocket;
 // secret; every request from the phone is signed with it (HMAC-SHA256 over the
 // method, path, time and body), is refused if its time is more than 5 minutes
 // off, and can't be replayed. The secret itself never crosses the network.
-// The traffic is not encrypted: use it on a network you trust.
+// Bodies both ways are encrypted with a key derived from the same secret
+// (ChaCha20-Poly1305); an answer is bound to the request it answers.
 //
 // Endpoints (all signed):
 //   GET  /v1/hello                       who this is: {name, version, id}
@@ -75,6 +78,12 @@ public:
     QString pairingId() const;
     int stateVersion() const { return m_version; }
 
+    // Encryption, both ways: ChaCha20-Poly1305 (RFC 8439) with a key derived from the
+    // secret. A box is nonce (12) + ciphertext + tag (16). open() is empty on failure.
+    static QByteArray encryptionKey(const QByteArray &secret);
+    static QByteArray seal(const QByteArray &key, const QByteArray &plain, const QByteArray &aad, const QByteArray &nonce = {});
+    static std::optional<QByteArray> open(const QByteArray &key, const QByteArray &box, const QByteArray &aad);
+
     // The signature the phone puts in X-Lumo-Sig (lowercase hex).
     static QByteArray sign(const QByteArray &secret, const QByteArray &method, const QByteArray &target,
                            const QByteArray &time, const QByteArray &body);
@@ -89,6 +98,8 @@ private:
         QTimer *deadline = nullptr;
         bool parked = false;     // a long poll waiting for news
         int since = -1;
+        bool sealed = false;     // the answer goes back encrypted…
+        QByteArray sealAad;      // …bound to the request's signature
     };
     struct Request {
         QByteArray method, target, path, body;
@@ -114,6 +125,7 @@ private:
     bool m_persist;
     bool m_enabled = false;
     QByteArray m_secret;
+    QByteArray m_key; // encryption key, derived from m_secret
     quint16 m_preferredPort = kDefaultPort;
     QTcpServer m_server;
     QUdpSocket m_udp;
