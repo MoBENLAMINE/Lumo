@@ -1,0 +1,80 @@
+package io.github.mobenlamine.lumo.wear
+
+import android.content.Context
+import com.google.android.gms.wearable.DataMapItem
+import com.google.android.gms.wearable.Wearable
+import kotlinx.coroutines.tasks.await
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** What the phone shares with the watch (see WearBridge in the phone app). */
+data class WatchState(
+    val paired: Boolean,
+    val online: Boolean,
+    val mood: String,
+    val headline: String,
+    val working: Int,
+    val fiveHour: Double,
+    val requests: List<WatchRequest>,
+) {
+    companion object {
+        const val STATE_PATH = "/lumo/state"
+        const val ACT_PATH = "/lumo/act"
+        private const val PREFS = "state"
+
+        fun parse(json: String): WatchState? = runCatching {
+            val o = JSONObject(json)
+            val a = o.optJSONArray("requests") ?: JSONArray()
+            WatchState(
+                o.optBoolean("paired"), o.optBoolean("online"), o.optString("mood", "idle"), o.optString("headline"),
+                o.optInt("working"), o.optDouble("fiveHour", -1.0),
+                (0 until a.length()).map { WatchRequest.parse(a.getJSONObject(it)) },
+            )
+        }.getOrNull()
+
+        /** The last state seen, kept so the complication and a cold start have something to show. */
+        fun cached(context: Context): WatchState? =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("json", null)?.let(::parse)
+
+        fun cache(context: Context, json: String) =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("json", json).apply()
+
+        /** Asks the Data Layer for the phone's latest state. */
+        suspend fun fetch(context: Context): String? = runCatching {
+            val items = Wearable.getDataClient(context).dataItems.await()
+            try {
+                items.firstOrNull { it.uri.path == STATE_PATH }?.let { DataMapItem.fromDataItem(it).dataMap.getString("json") }
+            } finally {
+                items.release()
+            }
+        }.getOrNull()
+    }
+}
+
+data class WatchQuestion(val text: String, val options: List<String>)
+
+data class WatchRequest(
+    val computer: String,
+    val computerName: String,
+    val id: String,
+    val kind: String,
+    val title: String,
+    val project: String,
+    val detail: String,
+    val question: WatchQuestion?,
+    val canAlways: Boolean,
+    val guarded: Boolean,
+    val risky: Boolean,
+) {
+    companion object {
+        fun parse(o: JSONObject) = WatchRequest(
+            o.optString("computer"), o.optString("computerName"), o.optString("id"), o.optString("kind"), o.optString("title"),
+            o.optString("project"), o.optString("detail"),
+            o.optJSONObject("question")?.let { q ->
+                val opts = q.optJSONArray("options") ?: JSONArray()
+                WatchQuestion(q.optString("text"), (0 until opts.length()).map { opts.getString(it) })
+            },
+            o.optBoolean("canAlways"), o.optBoolean("guarded"), o.optBoolean("risky"),
+        )
+    }
+}

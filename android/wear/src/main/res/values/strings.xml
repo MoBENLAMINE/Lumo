@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lumo</string>
+    <string name="complication_label">Lumo requests</string>
+    <string name="all_quiet">All quiet</string>
+    <string name="open_phone">Open Lumo on your phone once.</string>
+    <string name="not_paired">Pair a computer in the phone app.</string>
+    <string name="offline">The phone can’t reach your computer.</string>
+    <string name="allow_on_phone">Allow on the phone</string>
+    <string name="answer_on_phone">Answer on the phone</string>
+    <string name="usage">Plan: %1$d%% (5 h)</string>
+    <plurals name="waiting">
+        <item quantity="one">%d request waits</item>
+        <item quantity="other">%d requests wait</item>
+    </plurals>
+    <plurals name="working">
+        <item quantity="one">%d agent working</item>
+        <item quantity="other">%d agents working</item>
+    </plurals>
+</resources>

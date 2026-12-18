@@ -49,6 +49,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    sourceSets["main"].java.srcDir("../common/src")
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -71,6 +73,8 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     // Fingerprint, face or screen lock before a risky Allow.
     implementation("androidx.biometric:biometric:1.1.0")
+    // The Wear OS Data Layer, to reach the Lumo app on a watch.
+    implementation("com.google.android.gms:play-services-wearable:18.2.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // The QR scanner for pairing (ZXing, no Google services needed).

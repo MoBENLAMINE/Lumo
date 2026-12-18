@@ -148,9 +148,15 @@ jobs:
           LUMO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           LUMO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: ./gradlew --no-daemon assembleRelease
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk Lumo-android.apk
+      - name: Name the APKs
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Lumo-android.apk
+          cp wear/build/outputs/apk/release/wear-release.apk Lumo-wear.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Lumo-android
           path: android/Lumo-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumo-wear
+          path: android/Lumo-wear.apk

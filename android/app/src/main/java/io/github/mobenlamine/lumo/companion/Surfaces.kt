@@ -50,6 +50,7 @@ object Surfaces {
     private var last: Summary.Now? = null
 
     fun refresh(context: Context) {
+        WearBridge.publish(context)
         val now = Summary.now(context)
         synchronized(this) {
             if (now == last) return

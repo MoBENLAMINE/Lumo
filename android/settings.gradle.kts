@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "LumoCompanion"
-include(":app")
+include(":app", ":wear")

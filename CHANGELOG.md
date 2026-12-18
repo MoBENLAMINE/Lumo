@@ -17,6 +17,10 @@
   The app looks like the desktop: Lumo is drawn live with his moods, blinks and glances (tap him), the
   black island glows with his mood, a request swipes right to allow and left to deny, pulling down
   reconnects, sessions filter by state, and pages slide.
+- Lumo for Wear OS, shipped with the phone app (Lumo-wear.apk): Lumo on your wrist with his moods, the
+  requests waiting on you with Allow and Deny (a fingerprint-guarded Allow stays on the phone), answers to
+  Claude's questions, and a watch-face complication with the count. It talks to the computer through the
+  phone, over the Wear OS Data Layer: nothing to pair on the watch.
 
 ### Fixed
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.

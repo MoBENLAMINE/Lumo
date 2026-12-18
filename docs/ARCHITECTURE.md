@@ -109,6 +109,12 @@ cipher on the phone, hence Android 9+). The key is HMAC-SHA256(secret, `lumo-enc
 the answer's to the request's signature, so neither can be replayed elsewhere. Requests say `X-Lumo-Enc: 1`; one
 without it gets `426` (an app from before encryption), and only the `401` that carries Lumo's clock is plain.
 
+The watch app (`android/wear`, same application id and key as the phone app) never talks to Lumo itself:
+the phone publishes a small summary as the Data Layer item `/lumo/state` (JSON: mood, headline, waiting
+requests with a `guarded` flag) and takes answers as `/lumo/act` messages, which go through the same
+`Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. `android/common` holds the
+Compose-drawn Lumo both apps use.
+
 The app pairs with several computers at once, one long poll each. Away from the local network, run both on a
 mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv4 the computer has).
 

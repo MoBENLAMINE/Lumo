@@ -47,6 +47,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk "Lumo-android-$VERSION.apk"
-          gh release create "android-v$VERSION" "Lumo-android-$VERSION.apk" \
+          cp wear/build/outputs/apk/release/wear-release.apk "Lumo-wear-$VERSION.apk"
+          gh release create "android-v$VERSION" "Lumo-android-$VERSION.apk" "Lumo-wear-$VERSION.apk" \
             --target "$GITHUB_SHA" --title "Lumo for Android $VERSION" \
             --notes "Install the APK on your phone, or follow this repository's releases in Obtainium (filter: android-v)."
