@@ -117,9 +117,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      # Unit tests, and pictures of the app's cards drawn by Robolectric.
-      - name: Unit tests and screenshots
-        run: ./gradlew --no-daemon recordRoborazziDebug
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest -PskipScreenshots
+      # Pictures of the app's cards drawn by Robolectric. Its runtime comes from Maven Central, which
+      # sometimes refuses (429): a failure here is reported but doesn't stop the APK.
+      - name: Screenshots
+        continue-on-error: true
+        run: ./gradlew --no-daemon recordRoborazziDebug --tests '*ScreenshotTest'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

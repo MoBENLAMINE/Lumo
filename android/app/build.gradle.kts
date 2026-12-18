@@ -85,3 +85,9 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// CI runs the screenshots on their own (Robolectric downloads its Android runtime, which can be rate-limited):
+// -PskipScreenshots leaves them out of the plain unit tests, so they never hold back the APK.
+tasks.withType<Test>().configureEach {
+    if (project.hasProperty("skipScreenshots")) exclude("**/ScreenshotTest*")
+}
