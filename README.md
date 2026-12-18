@@ -49,6 +49,14 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 - **Cloud sessions**: your sessions on claude.ai/code, working, needing you, done or failed. ↗ opens one in Claude
   Desktop. A switch in Settings turns the list off.
 
+### On your phone
+
+- **Lumo for Android** (in `android/`): your sessions, their diffs and steps, and every request, on your phone.
+  Allow, Deny, Always, approve a plan or answer Claude's questions from the app, or right from the notification.
+- **Pairing by QR code**: Settings → Claude Code → *Answer from your phone*, then scan. Same Wi-Fi, no account, no
+  cloud. Each request is signed with the secret in the code; the phone finds the computer again if its address
+  changes.
+
 ### Your voice, anywhere
 
 - **Hold <kbd>Left Ctrl</kbd>, speak, let go**: the words are pasted where you type. Two taps for hands-free,
@@ -159,6 +167,10 @@ Then start **Lumo** from your app menu.
 3. **Chat**: sign in to the `claude` CLI; Lumo uses that login. For Notion, connect Notion at claude.ai → Settings →
    Connectors.
 
+4. **Phone** (optional): install the APK from the latest CI run (`Lumo-android`), then Settings → Claude Code →
+   *Answer from your phone* and scan the code with the app. Lumo listens on TCP 47800 (UDP 47801 to be found
+   again); on Windows, allow it through the firewall on private networks when asked.
+
 | Shortcut | |
 |---|---|
 | Hold <kbd>Left Ctrl</kbd> | Dictate (two taps: hands-free) |
@@ -172,7 +184,9 @@ Then start **Lumo** from your app menu.
 No telemetry, no account. Lumo talks only to what you use: Anthropic (through the Claude Code CLI, its usage
 endpoint, and the list of your cloud sessions, all with your Claude login; the cloud list can be switched off in
 Settings → Claude Code), your local Ollama, the Notion connector of your Claude account, and GitHub once to
-download the speech engine. Speech is recognized on your computer. Nothing is sent, published or approved without your
+download the speech engine. Speech is recognized on your computer. The phone companion is off until you turn it on; it then speaks
+only to phones holding the pairing secret, on your local network, and everything it sends is encrypted
+(ChaCha20-Poly1305). Nothing is sent, published or approved without your
 click.
 
 ## How it works
@@ -197,7 +211,8 @@ dictation pipeline and more. Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.m
 
 Inspired by [Coucou](https://github.com/Louis-CFM/coucou) by Louis Raillé. Lumo is an independent rewrite: no code,
 character, sounds or icons come from Coucou. Lumo is a cousin of Claude's Clawd in spirit, drawn from scratch. Speech
-recognition: NVIDIA Parakeet through k2-fsa's sherpa-onnx.
+recognition: NVIDIA Parakeet through k2-fsa's sherpa-onnx. QR codes: Project Nayuki's QR Code generator (MIT). Phone
+scanner: ZXing Android Embedded (Apache 2.0).
 
 ## License
 

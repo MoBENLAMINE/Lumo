@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="complication_label">Demandes Lumo</string>
+    <string name="all_quiet">Tout est calme</string>
+    <string name="open_phone">Ouvrez Lumo une fois sur votre téléphone.</string>
+    <string name="not_paired">Associez un ordinateur dans l’app du téléphone.</string>
+    <string name="offline">Le téléphone ne joint pas votre ordinateur.</string>
+    <string name="allow_on_phone">Autoriser sur le téléphone</string>
+    <string name="answer_on_phone">Répondre sur le téléphone</string>
+    <string name="usage">Forfait : %1$d%% (5 h)</string>
+    <plurals name="waiting">
+        <item quantity="one">%d demande attend</item>
+        <item quantity="many">%d demandes attendent</item>
+        <item quantity="other">%d demandes attendent</item>
+    </plurals>
+    <plurals name="working">
+        <item quantity="one">%d agent au travail</item>
+        <item quantity="many">%d agents au travail</item>
+        <item quantity="other">%d agents au travail</item>
+    </plurals>
+</resources>

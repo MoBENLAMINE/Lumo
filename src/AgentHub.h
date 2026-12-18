@@ -47,7 +47,7 @@ public:
 
     Q_INVOKABLE void allow(const QString &requestId);
     Q_INVOKABLE void always(const QString &requestId);
-    Q_INVOKABLE void deny(const QString &requestId);
+    Q_INVOKABLE void deny(const QString &requestId, const QString &reason = QString());
     // Sends a plan back: Claude stays in plan mode, with your feedback if any.
     Q_INVOKABLE void keepPlanning(const QString &requestId, const QString &feedback);
     // answers: {questionText: label | [labels]}

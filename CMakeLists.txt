@@ -115,6 +115,9 @@ qt_add_executable(lumo
     src/Prefs.cpp src/Prefs.h src/Vivid.h
     src/Lyrics.cpp src/Lyrics.h
     src/Calendar.cpp src/Calendar.h
+    src/Companion.cpp src/Companion.h
+    src/qrcodegen/qrcodegen.cpp src/qrcodegen/qrcodegen.hpp
+    src/monocypher/monocypher.c src/monocypher/monocypher.h
 )
 target_include_directories(lumo PRIVATE hook)
 # Finds sherpa's libraries next to the build, and in lib/lumo once installed.
@@ -232,6 +235,13 @@ if(LUMO_BUILD_TESTS)
     target_include_directories(test_beat PRIVATE src)
     target_link_libraries(test_beat PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME beat COMMAND test_beat)
+
+    # The phone companion: signed requests, long polls and answers, over real sockets.
+    qt_add_executable(test_companion tests/test_companion.cpp src/Companion.cpp src/qrcodegen/qrcodegen.cpp src/monocypher/monocypher.c
+        src/AgentHub.cpp src/MapListModel.cpp src/Diff.cpp)
+    target_include_directories(test_companion PRIVATE src hook)
+    target_link_libraries(test_companion PRIVATE Qt6::Core Qt6::Network Qt6::Test)
+    add_test(NAME companion COMMAND test_companion)
 
     # Needs the Parakeet model (skipped otherwise).
     qt_add_executable(test_speech tests/test_speech.cpp src/Speech.cpp)

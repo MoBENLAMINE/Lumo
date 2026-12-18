@@ -491,10 +491,13 @@ void AgentHub::keepPlanning(const QString &requestId, const QString &feedback) {
                                                                              : QStringLiteral("The user wants changes to the plan: ") + f}}));
 }
 
-void AgentHub::deny(const QString &requestId) {
+void AgentHub::deny(const QString &requestId, const QString &reason) {
     if (!m_pending.contains(requestId)) return;
+    // A note says why, and Claude reads it: "use the staging database instead".
+    const QString r = reason.trimmed().left(2000);
     release(requestId, decisionLine({{QStringLiteral("behavior"), QStringLiteral("deny")},
-                                     {QStringLiteral("message"), QStringLiteral("Denied from Lumo")}}));
+                                     {QStringLiteral("message"), r.isEmpty() ? QStringLiteral("Denied from Lumo")
+                                                                             : QStringLiteral("Denied from Lumo. The user says: ") + r}}));
 }
 
 void AgentHub::answer(const QString &requestId, const QVariantMap &answers) {

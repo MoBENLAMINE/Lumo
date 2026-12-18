@@ -13,6 +13,7 @@
 #include "ActiveWindow.h"
 #include "AgentHub.h"
 #include "CloudSessions.h"
+#include "Companion.h"
 #include "ChatBackend.h"
 #include "Dictation.h"
 #include "HookInstaller.h"
@@ -110,6 +111,7 @@ int main(int argc, char *argv[]) {
     Prefs prefs;
     Lyrics lyrics;
     Calendar calendar;
+    Companion companion(&hub);
     QDBusConnection::sessionBus().registerObject(QStringLiteral("/Dictation"), &dictation, QDBusConnection::ExportScriptableSlots);
 
     QObject::connect(&server, &HookServer::hookEvent, &hub, &AgentHub::onHookEvent);
@@ -150,6 +152,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("lyrics"), &lyrics);
     engine.rootContext()->setContextProperty(QStringLiteral("calendar"), &calendar);
     engine.rootContext()->setContextProperty(QStringLiteral("cloud"), &cloud);
+    engine.rootContext()->setContextProperty(QStringLiteral("companion"), &companion);
     engine.loadFromModule("Lumo", "Island");
     if (engine.rootObjects().isEmpty()) return 1;
 
