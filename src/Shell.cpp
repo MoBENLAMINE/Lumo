@@ -486,18 +486,6 @@ void Shell::setOutfit(const QString &outfit) {
     emit outfitChanged();
 }
 
-QString Shell::instinctNumber() const { return QSettings().value(QStringLiteral("instinct/whatsapp")).toString(); }
-
-void Shell::setInstinctNumber(const QString &number) {
-    // Digits only, as wa.me wants them (country code first, no + or spaces).
-    QString digits;
-    for (const QChar c : number)
-        if (c.isDigit()) digits += c;
-    if (digits == instinctNumber()) return;
-    QSettings().setValue(QStringLiteral("instinct/whatsapp"), digits);
-    emit instinctNumberChanged();
-}
-
 void Shell::copyText(const QString &text) {
 #ifdef Q_OS_WIN
     QGuiApplication::clipboard()->setText(text);
@@ -511,17 +499,28 @@ void Shell::copyText(const QString &text) {
     p.waitForFinished(800);
 }
 
+QString Shell::instinctEmail() const {
+    return QSettings().value(QStringLiteral("instinct/email"), QStringLiteral("5yac0a@mail.instinct.com")).toString();
+}
+
+void Shell::setInstinctEmail(const QString &address) {
+    const QString email = address.trimmed();
+    if (email == instinctEmail()) return;
+    QSettings().setValue(QStringLiteral("instinct/email"), email);
+    emit instinctEmailChanged();
+}
+
 QString Shell::sendToInstinct(const QString &text) {
     const QString message = tr("From Claude, via Lumo:") + QStringLiteral("\n\n") + text.trimmed();
-    copyText(message);
-    const QString number = instinctNumber();
-    if (number.isEmpty()) return tr("Copied — paste it to Instinct on WhatsApp.");
-    QUrl url(QStringLiteral("https://wa.me/") + number);
-    QUrlQuery query;
-    query.addQueryItem(QStringLiteral("text"), message);
-    url.setQuery(query);
-    QDesktopServices::openUrl(url);
-    return tr("WhatsApp is open with the text — review it and press Send.");
+    copyText(message);   // also on the clipboard, in case the mail app cuts a long body
+    const QString email = instinctEmail();
+    if (email.isEmpty()) return tr("Copied — paste it to Instinct.");
+    // mailto: with subject and body percent-encoded, so the mail app opens a draft.
+    const QByteArray link = "mailto:" + email.toUtf8()
+        + "?subject=" + QUrl::toPercentEncoding(tr("From Lumo"))
+        + "&body=" + QUrl::toPercentEncoding(message);
+    QDesktopServices::openUrl(QUrl::fromEncoded(link));
+    return tr("Your mail app is open with the text — review it and press Send.");
 }
 
 void Shell::quit() {
