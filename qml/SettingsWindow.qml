@@ -1644,7 +1644,24 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens WhatsApp with it typed in — you pick Instinct's chat, review it and press Send. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        SettingRow {
+                            title: qsTr("Instinct email")
+                            TextField {
+                                id: instinctField
+                                implicitWidth: 220
+                                implicitHeight: 32
+                                text: shell.instinctEmail
+                                placeholderText: qsTr("name@example.com")
+                                placeholderTextColor: Ui.faint
+                                color: Ui.text
+                                font.pixelSize: Ui.body
+                                leftPadding: 12
+                                background: Rectangle { radius: 8; color: Ui.card; border.color: instinctField.activeFocus ? Ui.accent : settings.groupLine }
+                                onAccepted: shell.instinctEmail = text
+                            }
+                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctEmail = instinctField.text }
+                        }
                     }
                 }
 
