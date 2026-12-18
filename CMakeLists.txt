@@ -7,7 +7,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Quick QuickControls2 Network Multimedia DBus)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Quick QuickControls2 Network Multimedia DBus ShaderTools)
 if(WIN32)
     # Windows' notification database is SQLite
     find_package(Qt6 REQUIRED COMPONENTS Sql)
@@ -121,8 +121,10 @@ qt_add_executable(lumo
     src/Calendar.cpp src/Calendar.h
     src/Companion.cpp src/Companion.h
     src/qrcodegen/qrcodegen.cpp src/qrcodegen/qrcodegen.hpp
+    src/Backdrop.cpp src/Backdrop.h
 )
-target_include_directories(lumo PRIVATE hook)
+# src: the QML type registration includes Backdrop.h by its bare name
+target_include_directories(lumo PRIVATE src hook)
 if(WIN32)
     # DwmEnableBlurBehindWindow: the glass island's blur, limited to its shape (src/Shell.cpp).
     target_link_libraries(lumo PRIVATE dwmapi)
@@ -148,7 +150,8 @@ elseif(LUMO_TS)
     message(WARNING "Qt Linguist tools not found: Lumo is built in English only (install qt6-tools).")
 endif()
 set(LUMO_QML Island Mascot Ui SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
-    Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard)
+    Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard
+    LiquidGlass)
 set(LUMO_QML_FILES)
 foreach(name IN LISTS LUMO_QML)
     # Served from the module root so they all see the module's own qmldir (and the Ui singleton).
@@ -161,6 +164,13 @@ qt_add_qml_module(lumo
     URI Lumo
     VERSION 1.0
     QML_FILES ${LUMO_QML_FILES}
+)
+
+# The liquid glass theme's shader (qml/LiquidGlass.qml), as qrc:/lumo/shaders/*.qsb
+qt_add_shaders(lumo "lumo_shaders"
+    PREFIX "/lumo"
+    BASE qml
+    FILES qml/shaders/liquidglass.frag
 )
 
 target_link_libraries(lumo PRIVATE

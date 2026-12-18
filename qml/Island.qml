@@ -75,8 +75,10 @@ Window {
     Binding { target: Ui; property: "theme"; value: prefs.theme }
     Binding { target: Ui; property: "customBackground"; value: prefs.customBackground }
     Binding { target: Ui; property: "surfaceOpacity"; value: prefs.opacity }
-    // glass: the desktop shows through the island, blurred by KWin
-    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" }
+    // glass: the desktop shows through the island, blurred by KWin (or DWM);
+    // on Windows the island draws liquid glass itself instead
+    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" && !liquidGlass.running }
+    Binding { target: Ui; property: "liquid"; value: liquidGlass.running }
 
     // ------------------------------------------------------------ notices
     // A short pill for what happens around you: the battery, a timer, a
@@ -471,6 +473,23 @@ Window {
                 sounds.play("pop")
                 mascot.poke()
             }
+        }
+
+        // Liquid glass under the shape: the island's visible part (its top
+        // is the screen edge), following the body as it springs.
+        LiquidGlass {
+            id: liquidGlass
+            x: body.x
+            y: 0
+            width: body.width
+            height: Math.max(0, win.bodyH)
+            radius: body.r
+            opacity: body.opacity
+            active: prefs.theme === "glass" && win.visible && win.mode !== "hidden" && win.bodyH > 2
+            interval: win.mode === "open" ? 33 : 50
+            pointerIn: rootHover.hovered
+            pointer: rootHover.hovered ? mapFromItem(root, rootHover.point.position.x, rootHover.point.position.y) : Qt.point(0, 0)
+            transform: Translate { x: win.shakeX }
         }
 
         // The ripple behind the shape (tinted by the reaction playing).

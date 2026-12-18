@@ -9,7 +9,11 @@ QtObject {
     property real surfaceOpacity: 1.0
     readonly property bool light: theme === "light" || (theme === "custom" && customBackground.hslLightness > 0.6)
     function alpha(c, a) { const k = Qt.lighter(c, 1.0); return Qt.rgba(k.r, k.g, k.b, a) }
-    readonly property real _a: theme === "glass" ? Math.min(surfaceOpacity, 0.6) : surfaceOpacity
+    // The island shows liquid glass (Windows): its own tint stays light, from
+    // clear (the Glass slider at its lowest) to a smoky 35 %.
+    property bool liquid: false
+    readonly property real _a: theme === "glass" ? (liquid ? (surfaceOpacity - 0.5) * 0.7 : Math.min(surfaceOpacity, 0.6))
+                                                 : surfaceOpacity
 
     readonly property color island: theme === "light" ? alpha("#F3F3F6", _a)
                                   : theme === "custom" ? alpha(customBackground, _a)
