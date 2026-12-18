@@ -121,6 +121,11 @@
     <string name="deny_send">Deny and send</string>
     <string name="shortcut_scan_short">Scan a code</string>
     <string name="shortcut_scan_long">Pair a computer</string>
+    <string name="filter_all">All</string>
+    <string name="filter_working">Working</string>
+    <string name="filter_waiting">Waiting</string>
+    <string name="filter_finished">Finished</string>
+    <string name="no_sessions_here">No sessions in this list.</string>
     <plurals name="status_waiting">
         <item quantity="one">%d request waits on you</item>
         <item quantity="other">%d requests wait on you</item>

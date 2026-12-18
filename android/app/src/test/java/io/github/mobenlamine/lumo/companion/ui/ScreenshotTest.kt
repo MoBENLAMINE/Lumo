@@ -46,7 +46,7 @@ class ScreenshotTest {
     )
     private val session = Session(
         id = "s", agent = "claude", agentName = "Claude Code", agentColor = "#D97757", project = "lumo", cwd = "/home/me/lumo",
-        status = "working", activity = "Editing Companion.cpp", prompt = "Encrypt the phone link", lastMessage = "", added = 120,
+        status = "done", activity = "Finished: 14 tests pass", prompt = "Encrypt the phone link", lastMessage = "", added = 120,
         removed = 14, tools = 9, model = "opus", startedAt = now - 600_000, updatedAt = now - 30_000, url = "", steps = emptyList(),
         diffs = emptyList(),
     )

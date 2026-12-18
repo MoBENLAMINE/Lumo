@@ -123,6 +123,7 @@ jobs:
       # sometimes refuses (429): a failure here is reported but doesn't stop the APK.
       - name: Screenshots
         continue-on-error: true
+        timeout-minutes: 10
         run: ./gradlew --no-daemon recordRoborazziDebug --tests '*ScreenshotTest'
       - uses: actions/upload-artifact@v4
         if: always()

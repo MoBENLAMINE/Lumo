@@ -6,6 +6,23 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -47,6 +64,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -116,22 +135,44 @@ fun LumoScreen(pair: PairActions) {
     Surface(Modifier.fillMaxSize(), color = Palette.night) {
         Box(Modifier.safeDrawingPadding()) {
             val selected = computers.firstOrNull { it.id == selectedId } ?: computers.firstOrNull()
-            when {
-                selected == null -> PairScreen(pair, onCancel = null)
-                pair.adding -> {
-                    BackHandler { pair.setAdding(false) }
-                    PairScreen(pair, onCancel = { pair.setAdding(false) })
-                }
-                page == Page.Settings -> {
-                    BackHandler { page = Page.Home }
-                    SettingsScreen(computers, onAdd = { pair.setAdding(true) }) { page = Page.Home }
-                }
-                page == Page.History -> {
-                    BackHandler { page = Page.Home }
-                    HistoryScreen { page = Page.Home }
-                }
-                else -> key(selected.id) {
-                    Home(selected, computers, openSession, onSession = { openSession = it }, onPage = { page = it })
+            val screen = when {
+                selected == null -> "pair"
+                pair.adding -> "add"
+                page == Page.Settings -> "settings"
+                page == Page.History -> "history"
+                else -> "home:" + selected.id
+            }
+            // Pages slide in from the side, and back.
+            AnimatedContent(
+                screen,
+                transitionSpec = {
+                    val forward = initialState.startsWith("home") || initialState == "pair"
+                    val dir = if (forward) 1 else -1
+                    (slideInHorizontally(tween(260)) { it * dir / 4 } + fadeIn(tween(260))) togetherWith
+                        (slideOutHorizontally(tween(200)) { -it * dir / 4 } + fadeOut(tween(200)))
+                },
+                label = "screen",
+            ) { target ->
+                when {
+                    target == "pair" -> PairScreen(pair, onCancel = null)
+                    target == "add" -> {
+                        BackHandler { pair.setAdding(false) }
+                        PairScreen(pair, onCancel = { pair.setAdding(false) })
+                    }
+                    target == "settings" -> {
+                        BackHandler { page = Page.Home }
+                        SettingsScreen(computers, onAdd = { pair.setAdding(true) }) { page = Page.Home }
+                    }
+                    target == "history" -> {
+                        BackHandler { page = Page.Home }
+                        HistoryScreen { page = Page.Home }
+                    }
+                    else -> {
+                        val c = computers.firstOrNull { "home:" + it.id == target }
+                        if (c != null) key(c.id) {
+                            Home(c, computers, openSession, onSession = { openSession = it }, onPage = { page = it })
+                        }
+                    }
                 }
             }
         }
@@ -161,11 +202,24 @@ private fun Home(c: Computer, all: List<Computer>, openSession: String?, onSessi
                     )
                 }
             }
-        } else if (session != null) {
-            BackHandler { onSession(null) }
-            SessionScreen(c.id, session, state!!.now, showBack = true) { onSession(null) }
         } else {
-            HomeScreen(c, all, state, link, waiting, onSession = onSession, onPage = onPage)
+            AnimatedContent(
+                session?.id,
+                transitionSpec = {
+                    val opening = targetState != null
+                    (slideInHorizontally(tween(260)) { if (opening) it / 3 else -it / 3 } + fadeIn(tween(260))) togetherWith
+                        (slideOutHorizontally(tween(200)) { if (opening) -it / 4 else it / 4 } + fadeOut(tween(200)))
+                },
+                label = "session",
+            ) { id ->
+                val open = state?.sessions?.firstOrNull { it.id == id }
+                if (open != null) {
+                    BackHandler { onSession(null) }
+                    SessionScreen(c.id, open, state!!.now, showBack = true) { onSession(null) }
+                } else {
+                    HomeScreen(c, all, state, link, waiting, onSession = onSession, onPage = onPage)
+                }
+            }
         }
     }
 }
@@ -238,6 +292,7 @@ private fun PairScreen(pair: PairActions, onCancel: (() -> Unit)?) {
 
 // ---------------------------------------------------------------- home
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(
     c: Computer, all: List<Computer>, state: LumoState?, link: Link, waiting: List<Pair<Computer, Request>>,
@@ -246,6 +301,19 @@ private fun HomeScreen(
     val pairing by c.pairing.collectAsStateWithLifecycle()
     val name = state?.name?.ifEmpty { null } ?: pairing.name
     val many = all.size > 1
+    var filter by rememberSaveable { mutableStateOf(Filter.All) }
+    var refreshing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // Pull down: try every computer again now.
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            refreshing = true
+            Lumo.retry()
+            scope.launch { kotlinx.coroutines.delay(900); refreshing = false }
+        },
+        modifier = Modifier.fillMaxSize(),
+    ) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -271,7 +339,7 @@ private fun HomeScreen(
             }
         }
         if (many) item { ComputerChips(all, c.id) }
-        item { Hero(state, link) }
+        item { Hero(state, link, waiting.size) }
         when (link) {
             Link.Rejected -> item { Banner(stringResource(R.string.rejected_help)) }
             Link.Outdated -> item { Banner(stringResource(R.string.outdated_help)) }
@@ -282,15 +350,58 @@ private fun HomeScreen(
         if (waiting.isNotEmpty()) {
             item { Section(stringResource(R.string.needs_you)) }
             items(waiting, key = { (comp, r) -> "r" + comp.id + r.id }) { (comp, r) ->
-                RequestCard(comp.id, r, computer = if (many) comp.name else null)
+                Box(Modifier.animateItem()) { RequestCard(comp.id, r, computer = if (many) comp.name else null) }
             }
         }
-        val sessions = state?.sessions.orEmpty()
-        if (state != null) item { Section(stringResource(R.string.sessions)) }
-        if (state != null && sessions.isEmpty()) item {
-            Text(stringResource(R.string.no_sessions), color = Palette.dim, fontSize = 14.sp, modifier = Modifier.padding(4.dp))
+        val allSessions = state?.sessions.orEmpty()
+        val sessions = allSessions.filter { filter.keeps(it.status) }
+        if (state != null) item(key = "sessions") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Section(stringResource(R.string.sessions))
+                Spacer(Modifier.weight(1f))
+            }
         }
-        items(sessions, key = { "s" + it.id }) { s -> SessionRow(s, state!!.now) { onSession(s.id) } }
+        // All / Working / Waiting / Finished, once there are enough sessions to sort.
+        if (allSessions.size > 2) item(key = "filters") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (f in Filter.entries) {
+                    val n = allSessions.count { f.keeps(it.status) }
+                    FilterChip(
+                        selected = filter == f, onClick = { filter = f },
+                        label = { Text("${stringResource(f.label)} · $n") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Palette.accent.copy(alpha = 0.2f), selectedLabelColor = Palette.text, labelColor = Palette.dim,
+                        ),
+                    )
+                }
+            }
+        }
+        if (state != null && sessions.isEmpty()) item(key = "empty") {
+            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Mascot("sleeping", 72.dp)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(if (allSessions.isEmpty()) R.string.no_sessions else R.string.no_sessions_here),
+                    color = Palette.dim, fontSize = 14.sp, textAlign = TextAlign.Center,
+                )
+            }
+        }
+        items(sessions, key = { "s" + it.id }) { s ->
+            Box(Modifier.animateItem()) { SessionRow(s, state!!.now) { onSession(s.id) } }
+        }
+    }
+    }
+}
+
+/** Which sessions the list shows. */
+private enum class Filter(val label: Int) {
+    All(R.string.filter_all), Working(R.string.filter_working), Waiting(R.string.filter_waiting), Finished(R.string.filter_finished);
+
+    fun keeps(status: String) = when (this) {
+        All -> true
+        Working -> status == "working"
+        Waiting -> status == "waiting"
+        Finished -> status == "done" || status == "error" || status == "idle"
     }
 }
 
@@ -317,34 +428,68 @@ private fun ComputerChips(all: List<Computer>, selected: String) {
     }
 }
 
+/**
+ * The island, as on the computer: a black capsule with Lumo, what he's on now,
+ * and the plan usage. It glows in the colour of his mood and grows with its news.
+ */
 @Composable
-private fun Hero(state: LumoState?, link: Link) {
-    Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(22.dp)) {
-        Column(Modifier.fillMaxWidth().padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Mascot(if (link == Link.Online) state?.mood ?: "idle" else "sad", 96.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                    val headline = when {
-                        link != Link.Online && state == null -> stringResource(R.string.link_connecting)
-                        state == null -> ""
-                        state.headline.isNotBlank() -> state.headline
-                        else -> stringResource(R.string.all_quiet)
-                    }
-                    Text(headline, color = Palette.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    if (!state?.headlineProject.isNullOrBlank())
-                        Text(state!!.headlineProject, color = Palette.parse(state.headlineColor), fontSize = 13.sp)
+private fun Hero(state: LumoState?, link: Link, waiting: Int) {
+    val mood = if (link == Link.Online) state?.mood ?: "idle" else "sad"
+    val glow by animateColorAsState(if (waiting > 0) Palette.warn else Palette.mood(mood), tween(500), label = "glow")
+    val pulse by rememberInfiniteTransition(label = "island").animateFloat(
+        0.25f, if (waiting > 0) 0.8f else 0.4f, infiniteRepeatable(tween(if (waiting > 0) 700 else 2000), RepeatMode.Reverse), label = "edge",
+    )
+    val islandText = Color(0xFFF3F3F7)
+    val islandDim = Color(0xFF9C9CAA)
+    Column(
+        Modifier.fillMaxWidth()
+            .shadow(18.dp, RoundedCornerShape(34.dp), ambientColor = glow, spotColor = glow)
+            .clip(RoundedCornerShape(34.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF111117), Color(0xFF050507))))
+            .border(1.dp, glow.copy(alpha = pulse), RoundedCornerShape(34.dp))
+            .animateContentSize()
+            .padding(horizontal = 18.dp, vertical = 16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Mascot(mood, 92.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                val headline = when {
+                    link != Link.Online && state == null -> stringResource(R.string.link_connecting)
+                    state == null -> ""
+                    state.headline.isNotBlank() -> state.headline
+                    else -> stringResource(R.string.all_quiet)
+                }
+                AnimatedContent(
+                    headline,
+                    transitionSpec = { (fadeIn(tween(250)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(150)) },
+                    label = "headline",
+                ) { h ->
+                    Text(h, color = islandText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+                if (!state?.headlineProject.isNullOrBlank())
+                    Text(state!!.headlineProject, color = Palette.parse(state.headlineColor), fontSize = 13.sp)
+                if (waiting > 0) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        pluralStringResource(R.plurals.status_waiting, waiting, waiting),
+                        color = Color(0xFF1B1200), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFF5C451)).padding(horizontal = 10.dp, vertical = 3.dp),
+                    )
+                } else {
+                    val working = state?.sessions?.count { it.status == "working" } ?: 0
+                    if (working > 0) Text(pluralStringResource(R.plurals.status_working, working, working), color = islandDim, fontSize = 12.sp)
                 }
             }
-            val usage = state?.usage
-            if (usage != null && usage.has) {
-                Spacer(Modifier.height(14.dp))
-                HorizontalDivider(color = Palette.line)
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    UsageRing(stringResource(R.string.five_hours), usage.fiveHour, usage.fiveHourReset, state!!.now)
-                    UsageRing(stringResource(R.string.seven_days), usage.sevenDay, usage.sevenDayReset, state!!.now)
-                }
+        }
+        val usage = state?.usage
+        if (usage != null && usage.has) {
+            Spacer(Modifier.height(14.dp))
+            HorizontalDivider(color = Color(0xFF26262E))
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                UsageRing(stringResource(R.string.five_hours), usage.fiveHour, usage.fiveHourReset, state!!.now, onDark = true)
+                UsageRing(stringResource(R.string.seven_days), usage.sevenDay, usage.sevenDayReset, state!!.now, onDark = true)
             }
         }
     }

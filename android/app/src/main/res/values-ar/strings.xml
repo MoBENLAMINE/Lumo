@@ -120,6 +120,11 @@
     <string name="deny_send">رفض وإرسال</string>
     <string name="shortcut_scan_short">مسح رمز</string>
     <string name="shortcut_scan_long">اقتران حاسوب</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_working">قيد العمل</string>
+    <string name="filter_waiting">بانتظارك</string>
+    <string name="filter_finished">منتهية</string>
+    <string name="no_sessions_here">لا توجد جلسات في هذه القائمة.</string>
     <plurals name="status_waiting">
         <item quantity="zero">لا توجد طلبات</item>
         <item quantity="one">طلب واحد ينتظرك</item>

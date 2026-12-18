@@ -120,6 +120,11 @@
     <string name="deny_send">Refuser et envoyer</string>
     <string name="shortcut_scan_short">Scanner un code</string>
     <string name="shortcut_scan_long">Associer un ordinateur</string>
+    <string name="filter_all">Toutes</string>
+    <string name="filter_working">En cours</string>
+    <string name="filter_waiting">En attente</string>
+    <string name="filter_finished">Terminées</string>
+    <string name="no_sessions_here">Aucune session dans cette liste.</string>
     <plurals name="status_waiting">
         <item quantity="one">%d demande vous attend</item>
         <item quantity="many">%d demandes vous attendent</item>

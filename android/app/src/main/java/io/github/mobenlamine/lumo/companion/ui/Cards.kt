@@ -48,6 +48,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -93,6 +106,8 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
     val risky = request.kind == "permission" && Risk.isRisky(request)
 
     val agentColor = Palette.parse(request.agentColor)
+    // A permission can be answered with a swipe: right to allow, left to deny.
+    Swipeable(request.kind == "permission", onAllow = { send("allow") }, onDeny = { send("deny") }) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Palette.card),
         border = BorderStroke(1.dp, Palette.warn.copy(alpha = 0.45f)),
@@ -178,6 +193,43 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
             }
         }
     }
+    }
+}
+
+/** Swipe right to allow, left to deny; the card springs back and the answer goes out (guarded like a tap). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Swipeable(enabled: Boolean, onAllow: () -> Unit, onDeny: () -> Unit, content: @Composable () -> Unit) {
+    if (!enabled) {
+        content()
+        return
+    }
+    val state = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
+        when (v) {
+            SwipeToDismissBoxValue.StartToEnd -> onAllow()
+            SwipeToDismissBoxValue.EndToStart -> onDeny()
+            SwipeToDismissBoxValue.Settled -> {}
+        }
+        false
+    })
+    SwipeToDismissBox(
+        state,
+        backgroundContent = {
+            val toAllow = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+            val toDeny = state.dismissDirection == SwipeToDismissBoxValue.EndToStart
+            val tint = if (toAllow) Palette.good else if (toDeny) Palette.bad else Color.Transparent
+            Row(
+                Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(tint.copy(alpha = 0.22f)).padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (toDeny) Arrangement.End else Arrangement.Start,
+            ) {
+                if (toAllow || toDeny) Text(
+                    stringResource(if (toAllow) R.string.allow else R.string.deny),
+                    color = tint, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                )
+            }
+        },
+    ) { content() }
 }
 
 /** The command, the diff or the plan: a few lines, and the rest on a tap. */
@@ -307,7 +359,7 @@ fun SessionRow(session: Session, now: Long, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Dot(Palette.status(session.status), 10.dp)
+            StatusLight(session.status)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -333,5 +385,22 @@ fun SessionRow(session: Session, now: Long, onClick: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** A session's light; while it works, a ring pulses out of it. */
+@Composable
+private fun StatusLight(status: String) {
+    val color = Palette.status(status)
+    Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+        if (status == "working" || status == "waiting") {
+            val t by rememberInfiniteTransition(label = "pulse").animateFloat(
+                0f, 1f, infiniteRepeatable(tween(if (status == "waiting") 900 else 1400)), label = "ring",
+            )
+            Box(
+                Modifier.size((10 + 8 * t).dp).clip(CircleShape).background(color.copy(alpha = 0.45f * (1 - t)))
+            )
+        }
+        Dot(color, 10.dp)
     }
 }
