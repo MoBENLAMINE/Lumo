@@ -506,18 +506,6 @@ void Shell::setOutfit(const QString &outfit) {
     emit outfitChanged();
 }
 
-QString Shell::instinctNumber() const { return QSettings().value(QStringLiteral("instinct/whatsapp")).toString(); }
-
-void Shell::setInstinctNumber(const QString &number) {
-    // Digits only, as wa.me wants them (country code first, no + or spaces).
-    QString digits;
-    for (const QChar c : number)
-        if (c.isDigit()) digits += c;
-    if (digits == instinctNumber()) return;
-    QSettings().setValue(QStringLiteral("instinct/whatsapp"), digits);
-    emit instinctNumberChanged();
-}
-
 void Shell::copyText(const QString &text) {
 #ifdef Q_OS_WIN
     QGuiApplication::clipboard()->setText(text);
@@ -534,14 +522,13 @@ void Shell::copyText(const QString &text) {
 QString Shell::sendToInstinct(const QString &text) {
     const QString message = tr("From Claude, via Lumo:") + QStringLiteral("\n\n") + text.trimmed();
     copyText(message);
-    const QString number = instinctNumber();
-    if (number.isEmpty()) return tr("Copied — paste it to Instinct on WhatsApp.");
-    QUrl url(QStringLiteral("https://wa.me/") + number);
+    // No number: wa.me without one lets you pick Instinct's chat in WhatsApp.
+    QUrl url(QStringLiteral("https://wa.me/"));
     QUrlQuery query;
     query.addQueryItem(QStringLiteral("text"), message);
     url.setQuery(query);
     QDesktopServices::openUrl(url);
-    return tr("WhatsApp is open with the text — review it and press Send.");
+    return tr("WhatsApp is open with the text — pick Instinct, review it and press Send.");
 }
 
 void Shell::quit() {

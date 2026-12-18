@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Instinct no longer asks for a WhatsApp number. "Send to Instinct" copies the text and opens WhatsApp with it typed in, so you pick Instinct's chat and press Send.
+
 ### Fixed
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.
 
