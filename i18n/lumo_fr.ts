@@ -250,6 +250,13 @@ Déposez un fichier ici pour poser une question dessus.</translation>
     </message>
 </context>
 <context>
+    <name>Companion</name>
+    <message>
+        <source>Couldn't open a port for the phone: %1</source>
+        <translation>Impossible d’ouvrir un port pour le téléphone : %1</translation>
+    </message>
+</context>
+<context>
     <name>ControlsPage</name>
     <message>
         <source>Power saver</source>
@@ -1044,6 +1051,54 @@ Déposez un fichier ici pour poser une question dessus.</translation>
 </context>
 <context>
     <name>SettingsWindow</name>
+    <message>
+        <source>Phone</source>
+        <translation>Téléphone</translation>
+    </message>
+    <message>
+        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Each request from the phone is signed with the secret in the code, but the traffic isn't encrypted: turn this on at home or on a network you trust. A new code unpairs every phone.</source>
+        <translation>L’app Lumo pour Android affiche vos sessions et répond aux demandes depuis votre téléphone, sur le même réseau que cet ordinateur. Chaque demande du téléphone est signée avec le secret du code, mais les échanges ne sont pas chiffrés : activez-la chez vous ou sur un réseau de confiance. Un nouveau code dissocie tous les téléphones.</translation>
+    </message>
+    <message>
+        <source>Answer from your phone</source>
+        <translation>Répondre depuis votre téléphone</translation>
+    </message>
+    <message>
+        <source>Off: Lumo listens to nothing on the network.</source>
+        <translation>Désactivé : Lumo n’écoute rien sur le réseau.</translation>
+    </message>
+    <message>
+        <source>Your phone is connected.</source>
+        <translation>Votre téléphone est connecté.</translation>
+    </message>
+    <message>
+        <source>Open Lumo on your phone, tap Pair and scan the code.</source>
+        <translation>Ouvrez Lumo sur votre téléphone, touchez Associer et scannez le code.</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>En attente</translation>
+    </message>
+    <message>
+        <source>Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.</source>
+        <translation>Scannez-le avec l’app Lumo. Le téléphone retrouve cet ordinateur tout seul si son adresse change.</translation>
+    </message>
+    <message>
+        <source>This computer: %1, port %2</source>
+        <translation>Cet ordinateur : %1, port %2</translation>
+    </message>
+    <message>
+        <source>no network</source>
+        <translation>aucun réseau</translation>
+    </message>
+    <message>
+        <source>Copy the link</source>
+        <translation>Copier le lien</translation>
+    </message>
+    <message>
+        <source>New code</source>
+        <translation>Nouveau code</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>Paramètres</translation>

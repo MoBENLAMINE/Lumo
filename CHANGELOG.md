@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+- Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
+  on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
+  from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer
+  from your phone*; it works on your local network, with every request signed, and is off until you turn it on.
 ### Changed
 - Instinct no longer asks for a WhatsApp number. "Send to Instinct" copies the text and opens WhatsApp with it typed in, so you pick Instinct's chat and press Send.
 

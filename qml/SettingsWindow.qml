@@ -1585,6 +1585,71 @@ Window {
                     }
 
                     Group {
+                        title: qsTr("Phone")
+                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Each request from the phone is signed with the secret in the code, but the traffic isn't encrypted: turn this on at home or on a network you trust. A new code unpairs every phone.")
+                        SettingRow {
+                            title: qsTr("Answer from your phone")
+                            description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")
+                                       : companion.error.length > 0 ? companion.error
+                                       : companion.phoneConnected ? qsTr("Your phone is connected.")
+                                       : qsTr("Open Lumo on your phone, tap Pair and scan the code.")
+                            StatusPill {
+                                visible: companion.enabled && companion.error.length === 0
+                                text: companion.phoneConnected ? qsTr("Connected") : qsTr("Waiting")
+                                tint: companion.phoneConnected ? Ui.good : Ui.warn
+                            }
+                            Toggle { on: companion.enabled; onToggled: (v) => companion.enabled = v }
+                        }
+                        Pane {
+                            visible: companion.enabled && companion.qrSize > 0
+                            RowLayout {
+                                spacing: 20
+                                Layout.fillWidth: true
+                                // The pairing code, black on white with a quiet zone, as scanners like it.
+                                Rectangle {
+                                    implicitWidth: 196
+                                    implicitHeight: 196
+                                    radius: 10
+                                    color: "white"
+                                    Grid {
+                                        id: qrGrid
+                                        readonly property real cell: Math.floor(172 / Math.max(1, companion.qrSize))
+                                        anchors.centerIn: parent
+                                        columns: companion.qrSize
+                                        Repeater {
+                                            model: companion.qr
+                                            Rectangle {
+                                                required property bool modelData
+                                                width: qrGrid.cell
+                                                height: qrGrid.cell
+                                                color: modelData ? "black" : "white"
+                                            }
+                                        }
+                                    }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Note {
+                                        Layout.fillWidth: true
+                                        color: Ui.text
+                                        text: qsTr("Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.")
+                                    }
+                                    Note {
+                                        Layout.fillWidth: true
+                                        text: qsTr("This computer: %1, port %2").arg(companion.addresses.join(", ") || qsTr("no network")).arg(companion.port)
+                                    }
+                                    RowLayout {
+                                        spacing: 8
+                                        ActionButton { text: qsTr("Copy the link"); onClicked: shell.copyText(companion.pairingLink) }
+                                        ActionButton { text: qsTr("New code"); onClicked: companion.resetPairing() }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Group {
                         visible: installer.message.length > 0 || installer.preview.length > 0
                         title: qsTr("Review the change")
                         Pane {
