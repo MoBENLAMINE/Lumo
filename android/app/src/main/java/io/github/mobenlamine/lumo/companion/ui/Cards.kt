@@ -1,0 +1,337 @@
+package io.github.mobenlamine.lumo.companion.ui
+
+import android.widget.Toast
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.mobenlamine.lumo.companion.Lumo
+import io.github.mobenlamine.lumo.companion.Prefs
+import io.github.mobenlamine.lumo.companion.Risk
+import io.github.mobenlamine.lumo.companion.R
+import io.github.mobenlamine.lumo.companion.Request
+import io.github.mobenlamine.lumo.companion.Session
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Asks for your fingerprint (or screen lock) before a risky Allow; true once you gave it. */
+val LocalGuard = staticCompositionLocalOf<suspend (String) -> Boolean> { { true } }
+
+/** A request waiting on you, with the island's answers. [computer] names its computer when there are several. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun RequestCard(computerId: String, request: Request, computer: String? = null) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val guard = LocalGuard.current
+    val haptics = LocalHapticFeedback.current
+    val hapticsOn by Prefs.haptics.collectAsStateWithLifecycle()
+    var busy by remember(request.id) { mutableStateOf(false) }
+    val failed = stringResource(R.string.answer_failed)
+
+    fun send(action: String, extra: JSONObject.() -> Unit = {}) {
+        if (busy) return
+        busy = true
+        if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        scope.launch {
+            val allowing = action == "allow" || action == "always"
+            if (allowing && Prefs.needsBiometric(request) && !guard(request.title)) {
+                busy = false
+                return@launch
+            }
+            if (!Lumo.act(computerId, request.id, action, extra)) Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            busy = false
+        }
+    }
+    val risky = request.kind == "permission" && Risk.isRisky(request)
+
+    val agentColor = Palette.parse(request.agentColor)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Palette.card),
+        border = BorderStroke(1.dp, Palette.warn.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Dot(agentColor)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    listOfNotNull(request.project.ifEmpty { stringResource(R.string.an_agent) }, computer).joinToString(" · "),
+                    color = Palette.dim, fontSize = 13.sp,
+                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                if (risky) {
+                    Tag(stringResource(R.string.risky), Palette.bad)
+                    Spacer(Modifier.width(6.dp))
+                }
+                Tag(
+                    when (request.kind) {
+                        "plan" -> stringResource(R.string.kind_plan)
+                        "question" -> stringResource(R.string.kind_question)
+                        "notice" -> stringResource(R.string.kind_notice)
+                        else -> stringResource(R.string.kind_permission)
+                    },
+                    Palette.warn,
+                )
+            }
+            Text(request.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Palette.text)
+
+            when (request.kind) {
+                "question" -> Questions(request, busy) { answers -> send("answer") { put("answers", answers) } }
+                "plan" -> Plan(request, busy, ::send)
+                "notice" -> {
+                    Detail(request.detail, mono = true)
+                    Text(stringResource(R.string.notice_about), color = Palette.dim, fontSize = 13.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { send("terminal") }, enabled = !busy) { Text(stringResource(R.string.ok)) }
+                    }
+                }
+                else -> {
+                    Detail(request.detail, mono = true)
+                    var noting by remember(request.id) { mutableStateOf(false) }
+                    var note by remember(request.id) { mutableStateOf("") }
+                    if (noting) {
+                        // Claude reads the note: "use the staging database instead".
+                        OutlinedTextField(
+                            value = note, onValueChange = { note = it },
+                            placeholder = { Text(stringResource(R.string.deny_note_hint)) },
+                            modifier = Modifier.fillMaxWidth(), minLines = 1, maxLines = 4,
+                        )
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                            TextButton(onClick = { noting = false }, enabled = !busy) { Text(stringResource(R.string.cancel), color = Palette.dim) }
+                            Button(
+                                onClick = { send("deny") { put("reason", note) } }, enabled = !busy && note.isNotBlank(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Palette.bad, contentColor = Color.White),
+                            ) { Text(stringResource(R.string.deny_send), fontWeight = FontWeight.Bold) }
+                        }
+                    } else FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                        TextButton(onClick = { send("terminal") }, enabled = !busy) {
+                            Text(stringResource(R.string.in_terminal), color = Palette.dim)
+                        }
+                        TextButton(onClick = { noting = true }, enabled = !busy) {
+                            Text(stringResource(R.string.deny_note), color = Palette.bad)
+                        }
+                        OutlinedButton(
+                            onClick = { send("deny") }, enabled = !busy,
+                            border = BorderStroke(1.dp, Palette.bad.copy(alpha = 0.6f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.bad),
+                        ) { Text(stringResource(R.string.deny)) }
+                        if (request.canAlways) OutlinedButton(
+                            onClick = { send("always") }, enabled = !busy,
+                            border = BorderStroke(1.dp, Palette.good.copy(alpha = 0.6f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.good),
+                        ) { Text(stringResource(R.string.always)) }
+                        Button(
+                            onClick = { send("allow") }, enabled = !busy,
+                            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Palette.onGood),
+                        ) { Text(stringResource(R.string.allow), fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The command, the diff or the plan: a few lines, and the rest on a tap. */
+@Composable
+private fun Detail(text: String, mono: Boolean) {
+    if (text.isBlank()) return
+    var open by remember { mutableStateOf(false) }
+    val long = text.lines().size > 10 || text.length > 600
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.night)
+            .clickable(enabled = long) { open = !open }.padding(12.dp)
+    ) {
+        if (mono) {
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                Column {
+                    for (line in (if (open || !long) text.lines() else text.lines().take(10))) {
+                        val color = when {
+                            line.startsWith("+ ") -> Palette.good
+                            line.startsWith("- ") -> Palette.bad
+                            line.startsWith("$ ") -> Palette.info
+                            else -> Palette.text
+                        }
+                        Text(line, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = color, softWrap = false)
+                    }
+                }
+            }
+        } else {
+            Text(
+                text, color = Palette.text, fontSize = 14.sp, lineHeight = 20.sp,
+                maxLines = if (open || !long) Int.MAX_VALUE else 10, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (long) Text(
+            stringResource(if (open) R.string.show_less else R.string.show_more), color = Palette.accent, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Plan(request: Request, busy: Boolean, send: (String, JSONObject.() -> Unit) -> Unit) {
+    var feedback by remember(request.id) { mutableStateOf("") }
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(12.dp)).background(Palette.night)
+            .verticalScroll(rememberScrollState()).padding(12.dp)
+    ) {
+        MarkdownText(request.detail)
+    }
+    OutlinedTextField(
+        value = feedback, onValueChange = { feedback = it },
+        placeholder = { Text(stringResource(R.string.plan_feedback)) },
+        modifier = Modifier.fillMaxWidth(), minLines = 1, maxLines = 4,
+    )
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+        OutlinedButton(
+            onClick = { send("keepPlanning") { put("feedback", feedback) } }, enabled = !busy,
+            border = BorderStroke(1.dp, Palette.warn.copy(alpha = 0.6f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.warn),
+        ) { Text(stringResource(R.string.keep_planning)) }
+        if (request.canAlways) OutlinedButton(
+            onClick = { send("always") {} }, enabled = !busy,
+            border = BorderStroke(1.dp, Palette.good.copy(alpha = 0.6f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.good),
+        ) { Text(stringResource(R.string.approve_auto)) }
+        Button(
+            onClick = { send("allow") {} }, enabled = !busy,
+            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Palette.onGood),
+        ) { Text(stringResource(R.string.approve), fontWeight = FontWeight.Bold) }
+    }
+}
+
+/** Claude's questions: pick one option (or several), then send them all. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Questions(request: Request, busy: Boolean, submit: (JSONObject) -> Unit) {
+    val picks = remember(request.id) { mutableStateMapOf<String, List<String>>() }
+    for (q in request.questions) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (q.header.isNotBlank()) Tag(q.header, Palette.info)
+            Text(q.question, color = Palette.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            for (o in q.options) {
+                val chosen = picks[q.question].orEmpty().contains(o.label)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .background(if (chosen) Palette.accent.copy(alpha = 0.14f) else Color.Transparent)
+                        .clickable {
+                            val now = picks[q.question].orEmpty()
+                            picks[q.question] = if (q.multiSelect) (if (chosen) now - o.label else now + o.label) else listOf(o.label)
+                        }
+                        .padding(vertical = 4.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (q.multiSelect) Checkbox(checked = chosen, onCheckedChange = null)
+                    else RadioButton(selected = chosen, onClick = null)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(o.label, color = Palette.text, fontSize = 14.sp)
+                        if (o.description.isNotBlank()) Text(o.description, color = Palette.dim, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+    }
+    val complete = request.questions.isNotEmpty() && request.questions.all { picks[it.question].orEmpty().isNotEmpty() }
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+        Button(
+            onClick = {
+                val answers = JSONObject()
+                for (q in request.questions) {
+                    val p = picks[q.question].orEmpty()
+                    answers.put(q.question, if (q.multiSelect) JSONArray(p) else p.first())
+                }
+                submit(answers)
+            },
+            enabled = complete && !busy,
+        ) { Text(stringResource(R.string.send_answer), fontWeight = FontWeight.Bold) }
+    }
+}
+
+/** A session in the list: its light, its project, what it does now. */
+@Composable
+fun SessionRow(session: Session, now: Long, onClick: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Palette.card),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Dot(Palette.status(session.status), 10.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        session.project.ifEmpty { session.agentName }, color = Palette.text, fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(session.agentName, color = Palette.parse(session.agentColor), fontSize = 12.sp, maxLines = 1)
+                }
+                Text(
+                    session.activity, color = Palette.dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(ago(session.updatedAt, now), color = Palette.faint, fontSize = 11.sp)
+                if (session.added + session.removed > 0) Row {
+                    Text("+${session.added}", color = Palette.good, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                    Spacer(Modifier.width(4.dp))
+                    Text("−${session.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                }
+            }
+        }
+    }
+}

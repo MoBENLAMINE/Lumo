@@ -34,4 +34,10 @@ private:
 
     QProcess *m_monitor = nullptr;
     QByteArray m_buffer;
+#ifdef Q_OS_WIN
+    // Windows: new rows in the user's own notification database, every 2 s
+    void poll();
+    class QTimer *m_poll = nullptr;
+    qint64 m_lastId = -1;
+#endif
 };

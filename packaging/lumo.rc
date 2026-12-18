@@ -1,0 +1,2 @@
+// lumo.exe's own icon, for Explorer, shortcuts and the taskbar before Lumo draws its own
+IDI_ICON1 ICON "lumo.ico"

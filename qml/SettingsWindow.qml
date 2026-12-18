@@ -852,10 +852,10 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Accent color")
-                            description: qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
+                            description: shell.windows ? qsTr("Lumo's color: Claude's terracotta, Windows' accent, your wallpaper's, the album art's while music plays, or your own.") : qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
                             LumoCombo {
                                 readonly property var choices: [
-                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: qsTr("KDE accent") },
+                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: shell.windows ? qsTr("Windows accent") : qsTr("KDE accent") },
                                     { id: "wallpaper", label: qsTr("Wallpaper") }, { id: "album", label: qsTr("Album art") },
                                     { id: "custom", label: qsTr("Custom") }
                                 ]
@@ -1084,7 +1084,7 @@ Window {
                         title: qsTr("Notifications")
                         SettingRow {
                             title: qsTr("Show notifications as pills")
-                            description: qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
+                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
                             Toggle { on: notifications.enabled; onToggled: (v) => notifications.enabled = v }
                         }
                         SettingRow {
@@ -1585,6 +1585,71 @@ Window {
                     }
 
                     Group {
+                        title: qsTr("Phone")
+                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
+                        SettingRow {
+                            title: qsTr("Answer from your phone")
+                            description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")
+                                       : companion.error.length > 0 ? companion.error
+                                       : companion.phoneConnected ? qsTr("Your phone is connected.")
+                                       : qsTr("Open Lumo on your phone, tap Pair and scan the code.")
+                            StatusPill {
+                                visible: companion.enabled && companion.error.length === 0
+                                text: companion.phoneConnected ? qsTr("Connected") : qsTr("Waiting")
+                                tint: companion.phoneConnected ? Ui.good : Ui.warn
+                            }
+                            Toggle { on: companion.enabled; onToggled: (v) => companion.enabled = v }
+                        }
+                        Pane {
+                            visible: companion.enabled && companion.qrSize > 0
+                            RowLayout {
+                                spacing: 20
+                                Layout.fillWidth: true
+                                // The pairing code, black on white with a quiet zone, as scanners like it.
+                                Rectangle {
+                                    implicitWidth: 196
+                                    implicitHeight: 196
+                                    radius: 10
+                                    color: "white"
+                                    Grid {
+                                        id: qrGrid
+                                        readonly property real cell: Math.floor(172 / Math.max(1, companion.qrSize))
+                                        anchors.centerIn: parent
+                                        columns: companion.qrSize
+                                        Repeater {
+                                            model: companion.qr
+                                            Rectangle {
+                                                required property bool modelData
+                                                width: qrGrid.cell
+                                                height: qrGrid.cell
+                                                color: modelData ? "black" : "white"
+                                            }
+                                        }
+                                    }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Note {
+                                        Layout.fillWidth: true
+                                        color: Ui.text
+                                        text: qsTr("Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.")
+                                    }
+                                    Note {
+                                        Layout.fillWidth: true
+                                        text: qsTr("This computer: %1, port %2").arg(companion.addresses.join(", ") || qsTr("no network")).arg(companion.port)
+                                    }
+                                    RowLayout {
+                                        spacing: 8
+                                        ActionButton { text: qsTr("Copy the link"); onClicked: shell.copyText(companion.pairingLink) }
+                                        ActionButton { text: qsTr("New code"); onClicked: companion.resetPairing() }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Group {
                         visible: installer.message.length > 0 || installer.preview.length > 0
                         title: qsTr("Review the change")
                         Pane {
@@ -1644,23 +1709,23 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your WhatsApp chat with Instinct with it typed in — you review it and press Send. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
                         SettingRow {
-                            title: qsTr("WhatsApp number")
+                            title: qsTr("Instinct email")
                             TextField {
                                 id: instinctField
                                 implicitWidth: 220
                                 implicitHeight: 32
-                                text: shell.instinctNumber ? "+" + shell.instinctNumber : ""
-                                placeholderText: qsTr("+212 6…")
+                                text: shell.instinctEmail
+                                placeholderText: qsTr("name@example.com")
                                 placeholderTextColor: Ui.faint
                                 color: Ui.text
                                 font.pixelSize: Ui.body
                                 leftPadding: 12
                                 background: Rectangle { radius: 8; color: Ui.card; border.color: instinctField.activeFocus ? Ui.accent : settings.groupLine }
-                                onAccepted: shell.instinctNumber = text
+                                onAccepted: shell.instinctEmail = text
                             }
-                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctNumber = instinctField.text }
+                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctEmail = instinctField.text }
                         }
                     }
                 }

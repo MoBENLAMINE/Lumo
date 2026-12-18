@@ -12,6 +12,7 @@ src/
   ChatBackend       chat through `claude -p` (subscription), the Notion connector, or Ollama
   PlanUsage         5-hour / weekly usage from Anthropic with the Claude Code login
   CloudSessions     your claude.ai/code sessions, listed every minute with the same login
+  Companion         the phone companion's server: signed HTTP + long polls on the LAN, QR pairing, UDP discovery
   Dictation         push-to-talk: key → microphone → Parakeet → paste
   Speech            sherpa-onnx offline recognizer (Parakeet TDT 0.6B v3, int8)
   Vocabulary        your words and spoken replacements, applied to transcripts
@@ -93,3 +94,28 @@ stays closed until its status changes. Approvals still happen on claude.ai.
 `claude -p --output-format stream-json --include-partial-messages` with no built-in tools and no hooks. Any API key in
 the environment is removed so the subscription is always what's used. The Notion chat keeps the claude.ai connectors,
 waits for the Notion one, and allows only its read tools unless you switch edits on.
+
+## The phone companion
+
+`src/Companion` serves the Android app (`android/`) when you turn it on. Pairing is a QR code holding
+`lumo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Every request carries
+`X-Lumo-Time` (ms) and `X-Lumo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Lumo refuses a time more
+than 5 minutes off (and answers its own time, so a phone with a wrong clock can correct itself) and a signature it
+has seen before. The secret never crosses the network.
+
+Bodies are encrypted both ways with ChaCha20-Poly1305 (RFC 8439; Monocypher on the computer, the platform's
+cipher on the phone, hence Android 9+). The key is HMAC-SHA256(secret, `lumo-enc-v1`); a box is
+`nonce(12) ‖ ciphertext ‖ tag(16)`. A request's box is bound to `METHOD\nTARGET\nTIME` (its associated data) and
+the answer's to the request's signature, so neither can be replayed elsewhere. Requests say `X-Lumo-Enc: 1`; one
+without it gets `426` (an app from before encryption), and only the `401` that carries Lumo's clock is plain.
+
+The app pairs with several computers at once, one long poll each. Away from the local network, run both on a
+mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv4 the computer has).
+
+- `GET /v1/state?since=N` answers at once if the state changed since N, else waits up to 25 s: the phone keeps
+  one such long poll open, from a foreground service while it's in the background.
+- `POST /v1/requests/<id>` with `{"action": "allow" | "always" | "deny" | "terminal" | "keepPlanning" | "answer"}`
+  calls the same `AgentHub` methods as the island's buttons, so the same checks apply (answers must be the
+  question's own labels).
+- If its address changed, the phone broadcasts `lumo-discover <id>` on UDP 47801, where `<id>` is a hash of the
+  secret; only the Lumo with that secret answers, with its port.

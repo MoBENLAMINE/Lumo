@@ -18,6 +18,17 @@
 
 #include <cmath>
 
+#ifdef Q_OS_WIN
+#include <QCursor>
+#include <QKeyEvent>
+#include <QPainter>
+#include <QPointer>
+#include <QScreen>
+#include <QWidget>
+#include <functional>
+#include <memory>
+#endif
+
 namespace {
 constexpr int kShelfMax = 10;
 const QString kShot = QStringLiteral("org.freedesktop.portal.Screenshot");
@@ -118,7 +129,93 @@ void Tools::openShelfItem(int index) {
         QDesktopServices::openUrl(QUrl(item.value(QStringLiteral("value")).toString()));
 }
 
+#ifdef Q_OS_WIN
+namespace {
+// A frozen copy of one screen, shown full screen with a loupe under the
+// pointer: a click takes the pixel's color, Escape or a right click cancels.
+class PickerOverlay : public QWidget {
+public:
+    using Done = std::function<void(const QColor &)>;
+    PickerOverlay(QScreen *screen, Done done) : m_done(std::move(done)) {
+        setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint | Qt::Tool);
+        setAttribute(Qt::WA_DeleteOnClose);
+        setMouseTracking(true);
+        setCursor(Qt::CrossCursor);
+        m_shot = screen->grabWindow(0);
+        m_image = m_shot.toImage();
+        setGeometry(screen->geometry());
+    }
+
+protected:
+    QColor colorAt(QPoint p) const {
+        const qreal dpr = m_shot.devicePixelRatio();
+        const QPoint px(qBound(0, int(p.x() * dpr), m_image.width() - 1), qBound(0, int(p.y() * dpr), m_image.height() - 1));
+        return m_image.pixelColor(px);
+    }
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);
+        p.drawPixmap(rect(), m_shot);
+        if (!m_hover) return;
+        const QPoint at = mapFromGlobal(QCursor::pos());
+        const qreal dpr = m_shot.devicePixelRatio();
+        constexpr int cells = 11, zoom = 10, size = cells * zoom;
+        const QRect src(int(at.x() * dpr) - cells / 2, int(at.y() * dpr) - cells / 2, cells, cells);
+        QRect loupe(at + QPoint(24, 24), QSize(size, size));
+        if (loupe.right() > width()) loupe.moveRight(at.x() - 24);
+        if (loupe.bottom() - 0 + 30 > height()) loupe.moveBottom(at.y() - 54);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, false);
+        p.drawImage(loupe, m_image.copy(src));
+        p.setPen(QPen(Qt::white, 2));
+        p.drawRect(loupe);
+        p.setPen(QPen(Qt::black, 1));
+        p.drawRect(QRect(loupe.topLeft() + QPoint(cells / 2 * zoom, cells / 2 * zoom), QSize(zoom, zoom)));
+        const QColor c = colorAt(at);
+        const QRect label(loupe.left(), loupe.bottom() + 6, size, 24);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 200));
+        p.drawRoundedRect(label, 6, 6);
+        p.setBrush(c);
+        p.drawEllipse(QRect(label.left() + 6, label.top() + 6, 12, 12));
+        p.setPen(Qt::white);
+        p.drawText(label.adjusted(24, 0, 0, 0), Qt::AlignVCenter, c.name().toUpper());
+    }
+    void mouseMoveEvent(QMouseEvent *) override { m_hover = true; update(); }
+    void enterEvent(QEnterEvent *) override { activateWindow(); setFocus(); }
+    void leaveEvent(QEvent *) override { m_hover = false; update(); }
+    void mousePressEvent(QMouseEvent *e) override { finish(e->button() == Qt::LeftButton ? colorAt(e->position().toPoint()) : QColor()); }
+    void keyPressEvent(QKeyEvent *e) override { if (e->key() == Qt::Key_Escape) finish(QColor()); }
+
+private:
+    void finish(const QColor &c) { if (m_done) { auto d = std::move(m_done); m_done = nullptr; d(c); } }
+
+    Done m_done;
+    QPixmap m_shot;
+    QImage m_image;
+    bool m_hover = false;
+};
+}
+#endif
+
 void Tools::pickColor() {
+#ifdef Q_OS_WIN
+    // Windows has no color picking service: freeze every screen and let a click choose.
+    auto overlays = std::make_shared<QList<QPointer<PickerOverlay>>>();
+    auto done = [this, overlays](const QColor &c) {
+        for (const auto &o : std::as_const(*overlays)) if (o) o->close();
+        if (!c.isValid()) return;
+        m_color = c.name().toUpper();
+        QGuiApplication::clipboard()->setText(m_color);
+        emit colorPicked(m_color);
+        emit notice(tr("%1 copied").arg(m_color));
+    };
+    for (QScreen *screen : QGuiApplication::screens()) overlays->append(new PickerOverlay(screen, done));
+    for (const auto &o : std::as_const(*overlays)) o->show();
+    if (QScreen *here = QGuiApplication::screenAt(QCursor::pos()))
+        for (const auto &o : std::as_const(*overlays))
+            if (o->screen() == here) { o->raise(); o->activateWindow(); o->setFocus(); }
+    return;
+#endif
     Portal::request(kShot, QStringLiteral("PickColor"), {QString()}, {}, this, [this](uint code, const QVariantMap &results) {
         if (code != 0) return;   // cancelled
         const QDBusArgument arg = results.value(QStringLiteral("color")).value<QDBusArgument>();

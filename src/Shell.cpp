@@ -26,6 +26,7 @@
 #include <functional>
 #include <QClipboard>
 #include <windows.h>
+#include <dwmapi.h>
 #else
 #include <KGlobalAccel>
 #include <LayerShellQt/Window>
@@ -264,6 +265,25 @@ void Shell::applyBlur() {
 #ifdef LUMO_HAVE_KWINDOWSYSTEM
     if (!m_island) return;
     KWindowEffects::enableBlurBehind(m_island, m_blur, QRegion(m_lastMask, QRegion::Rectangle));
+#elif defined(Q_OS_WIN)
+    if (!m_island) return;
+    // The island's window is as tall as the screen and translucent around the
+    // island. Without a region, DWM blurs that whole rectangle behind the
+    // glass theme, which shows as a blurred panel over the desktop and
+    // Settings. Give DWM the island's own rectangle only (in device pixels),
+    // and switch the blur off when the theme doesn't ask for it.
+    // An empty region would mean the whole window: no blur until the island has a shape.
+    const bool on = m_blur && !m_lastMask.isEmpty();
+    const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
+    const qreal dpr = m_island->devicePixelRatio();
+    const QRectF r(QPointF(m_lastMask.topLeft()) * dpr, QSizeF(m_lastMask.size()) * dpr);
+    HRGN region = CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()));
+    DWM_BLURBEHIND blur = {};
+    blur.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;
+    blur.fEnable = on;
+    blur.hRgnBlur = region;
+    DwmEnableBlurBehindWindow(hwnd, &blur);
+    DeleteObject(region);
 #endif
 }
 
@@ -486,18 +506,6 @@ void Shell::setOutfit(const QString &outfit) {
     emit outfitChanged();
 }
 
-QString Shell::instinctNumber() const { return QSettings().value(QStringLiteral("instinct/whatsapp")).toString(); }
-
-void Shell::setInstinctNumber(const QString &number) {
-    // Digits only, as wa.me wants them (country code first, no + or spaces).
-    QString digits;
-    for (const QChar c : number)
-        if (c.isDigit()) digits += c;
-    if (digits == instinctNumber()) return;
-    QSettings().setValue(QStringLiteral("instinct/whatsapp"), digits);
-    emit instinctNumberChanged();
-}
-
 void Shell::copyText(const QString &text) {
 #ifdef Q_OS_WIN
     QGuiApplication::clipboard()->setText(text);
@@ -511,17 +519,28 @@ void Shell::copyText(const QString &text) {
     p.waitForFinished(800);
 }
 
+QString Shell::instinctEmail() const {
+    return QSettings().value(QStringLiteral("instinct/email"), QStringLiteral("5yac0a@mail.instinct.com")).toString();
+}
+
+void Shell::setInstinctEmail(const QString &address) {
+    const QString email = address.trimmed();
+    if (email == instinctEmail()) return;
+    QSettings().setValue(QStringLiteral("instinct/email"), email);
+    emit instinctEmailChanged();
+}
+
 QString Shell::sendToInstinct(const QString &text) {
     const QString message = tr("From Claude, via Lumo:") + QStringLiteral("\n\n") + text.trimmed();
-    copyText(message);
-    const QString number = instinctNumber();
-    if (number.isEmpty()) return tr("Copied — paste it to Instinct on WhatsApp.");
-    QUrl url(QStringLiteral("https://wa.me/") + number);
-    QUrlQuery query;
-    query.addQueryItem(QStringLiteral("text"), message);
-    url.setQuery(query);
-    QDesktopServices::openUrl(url);
-    return tr("WhatsApp is open with the text — review it and press Send.");
+    copyText(message);   // also on the clipboard, in case the mail app cuts a long body
+    const QString email = instinctEmail();
+    if (email.isEmpty()) return tr("Copied — paste it to Instinct.");
+    // mailto: with subject and body percent-encoded, so the mail app opens a draft.
+    const QByteArray link = "mailto:" + email.toUtf8()
+        + "?subject=" + QUrl::toPercentEncoding(tr("From Lumo"))
+        + "&body=" + QUrl::toPercentEncoding(message);
+    QDesktopServices::openUrl(QUrl::fromEncoded(link));
+    return tr("Your mail app is open with the text — review it and press Send.");
 }
 
 void Shell::quit() {

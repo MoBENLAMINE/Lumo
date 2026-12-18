@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-sioe5b]
   pull_request:
 
 env:
@@ -52,14 +52,14 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
           -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
           -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
-      # The hook relay, the socket server and the settings.json merge: the parts that touch untrusted input.
+      # The hook relay, the socket server, the settings.json merge and the phone server: the parts that touch untrusted input.
       - name: Build
-        run: cmake --build build -j"$(nproc)" --target lumo-hook test_hub test_installer test_vocabulary
+        run: cmake --build build -j"$(nproc)" --target lumo-hook test_hub test_installer test_vocabulary test_companion
       - name: Test
         env:
           ASAN_OPTIONS: detect_leaks=1
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-        run: ctest --test-dir build --output-on-failure -R "hub|installer|vocabulary"
+        run: ctest --test-dir build --output-on-failure -R "hub|installer|vocabulary|companion"
 
   windows:
     runs-on: windows-latest
@@ -103,3 +103,53 @@ jobs:
         with:
           name: Lumo-windows-x64
           path: Lumo
+
+  # The phone companion (android/): unit tests, then an APK ready to install.
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest -PskipScreenshots
+      # Pictures of the app's cards drawn by Robolectric. Its runtime comes from Maven Central, which
+      # sometimes refuses (429): a failure here is reported but doesn't stop the APK.
+      - name: Screenshots
+        continue-on-error: true
+        run: ./gradlew --no-daemon recordRoborazziDebug --tests '*ScreenshotTest'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumo-android-screens
+          path: android/app/build/outputs/roborazzi
+          if-no-files-found: ignore
+      # The signing key comes from the repository's secrets; without them the APK is
+      # signed with a throwaway debug key (and won't install over the real one).
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/lumo-release.p12"
+            echo "LUMO_KEYSTORE=$RUNNER_TEMP/lumo-release.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: the APK is signed with a debug key."
+          fi
+      - name: Build
+        env:
+          LUMO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          LUMO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk Lumo-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumo-android
+          path: android/Lumo-android.apk

@@ -250,6 +250,13 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>Companion</name>
+    <message>
+        <source>Couldn't open a port for the phone: %1</source>
+        <translation>تعذّر فتح منفذ للهاتف: %1</translation>
+    </message>
+</context>
+<context>
     <name>ControlsPage</name>
     <message>
         <source>Power saver</source>
@@ -1044,6 +1051,54 @@ Drop a file here to ask about it.</source>
 </context>
 <context>
     <name>SettingsWindow</name>
+    <message>
+        <source>Phone</source>
+        <translation>الهاتف</translation>
+    </message>
+    <message>
+        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.</source>
+        <translation>يعرض تطبيق Lumo لأندرويد جلساتك ويجيب على الطلبات من هاتفك، على نفس الشبكة التي يتصل بها هذا الحاسوب. كل ما يمر بينهما موقّع ومشفّر بالسر الموجود في الرمز. الرمز الجديد يلغي اقتران كل الهواتف. خارج المنزل، ضع الجهازين على Tailscale.</translation>
+    </message>
+    <message>
+        <source>Answer from your phone</source>
+        <translation>الرد من هاتفك</translation>
+    </message>
+    <message>
+        <source>Off: Lumo listens to nothing on the network.</source>
+        <translation>متوقف: لا يستمع Lumo إلى أي شيء على الشبكة.</translation>
+    </message>
+    <message>
+        <source>Your phone is connected.</source>
+        <translation>هاتفك متصل.</translation>
+    </message>
+    <message>
+        <source>Open Lumo on your phone, tap Pair and scan the code.</source>
+        <translation>افتح Lumo على هاتفك، واضغط اقتران وامسح الرمز.</translation>
+    </message>
+    <message>
+        <source>Waiting</source>
+        <translation>في الانتظار</translation>
+    </message>
+    <message>
+        <source>Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.</source>
+        <translation>امسحه بتطبيق Lumo. يجد الهاتف هذا الحاسوب من جديد بنفسه إذا تغيّر عنوانه.</translation>
+    </message>
+    <message>
+        <source>This computer: %1, port %2</source>
+        <translation>هذا الحاسوب: %1، المنفذ %2</translation>
+    </message>
+    <message>
+        <source>no network</source>
+        <translation>لا توجد شبكة</translation>
+    </message>
+    <message>
+        <source>Copy the link</source>
+        <translation>نسخ الرابط</translation>
+    </message>
+    <message>
+        <source>New code</source>
+        <translation>رمز جديد</translation>
+    </message>
     <message>
         <source>Settings</source>
         <translation>الإعدادات</translation>

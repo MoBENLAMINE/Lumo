@@ -158,4 +158,10 @@ private:
     QString m_joining, m_wifiError;
     void readNetworks();
     void withWifiDevice(std::function<void()> then);
+#ifdef Q_OS_WIN
+    // Windows: Core Audio, WMI, WLAN API and WinRT radios/Bluetooth (ControlsWin.cpp)
+    struct Win;
+    Win *m_win = nullptr;
+    void publishDevices();
+#endif
 };
