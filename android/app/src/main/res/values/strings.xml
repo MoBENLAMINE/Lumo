@@ -116,6 +116,11 @@
     <string name="dynamic_color_about">Use Material You colors instead of Lumo’s terracotta.</string>
     <string name="haptics">Vibrate on answer</string>
     <string name="haptics_about">A short buzz when you tap Allow, Deny or Send.</string>
+    <string name="deny_note">Deny with a note</string>
+    <string name="deny_note_hint">Tell Claude why, or what to do instead</string>
+    <string name="deny_send">Deny and send</string>
+    <string name="shortcut_scan_short">Scan a code</string>
+    <string name="shortcut_scan_long">Pair a computer</string>
     <plurals name="status_waiting">
         <item quantity="one">%d request waits on you</item>
         <item quantity="other">%d requests wait on you</item>

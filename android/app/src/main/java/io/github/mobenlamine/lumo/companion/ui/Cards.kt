@@ -136,9 +136,28 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                 }
                 else -> {
                     Detail(request.detail, mono = true)
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    var noting by remember(request.id) { mutableStateOf(false) }
+                    var note by remember(request.id) { mutableStateOf("") }
+                    if (noting) {
+                        // Claude reads the note: "use the staging database instead".
+                        OutlinedTextField(
+                            value = note, onValueChange = { note = it },
+                            placeholder = { Text(stringResource(R.string.deny_note_hint)) },
+                            modifier = Modifier.fillMaxWidth(), minLines = 1, maxLines = 4,
+                        )
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                            TextButton(onClick = { noting = false }, enabled = !busy) { Text(stringResource(R.string.cancel), color = Palette.dim) }
+                            Button(
+                                onClick = { send("deny") { put("reason", note) } }, enabled = !busy && note.isNotBlank(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Palette.bad, contentColor = Color.White),
+                            ) { Text(stringResource(R.string.deny_send), fontWeight = FontWeight.Bold) }
+                        }
+                    } else FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         TextButton(onClick = { send("terminal") }, enabled = !busy) {
                             Text(stringResource(R.string.in_terminal), color = Palette.dim)
+                        }
+                        TextButton(onClick = { noting = true }, enabled = !busy) {
+                            Text(stringResource(R.string.deny_note), color = Palette.bad)
                         }
                         OutlinedButton(
                             onClick = { send("deny") }, enabled = !busy,

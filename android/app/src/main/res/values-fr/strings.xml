@@ -115,6 +115,11 @@
     <string name="dynamic_color_about">Utiliser les couleurs Material You au lieu du terracotta de Lumo.</string>
     <string name="haptics">Vibrer en répondant</string>
     <string name="haptics_about">Une courte vibration quand vous touchez Autoriser, Refuser ou Envoyer.</string>
+    <string name="deny_note">Refuser avec une note</string>
+    <string name="deny_note_hint">Dites à Claude pourquoi, ou quoi faire à la place</string>
+    <string name="deny_send">Refuser et envoyer</string>
+    <string name="shortcut_scan_short">Scanner un code</string>
+    <string name="shortcut_scan_long">Associer un ordinateur</string>
     <plurals name="status_waiting">
         <item quantity="one">%d demande vous attend</item>
         <item quantity="many">%d demandes vous attendent</item>

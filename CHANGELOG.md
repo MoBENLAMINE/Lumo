@@ -12,6 +12,8 @@
   keeps a history of your answers and finished sessions, warns when plan usage crosses 80 % and 95 %, has its
   own sounds, a home-screen widget, a Quick Settings tile, a light theme and wallpaper colors, and a two-pane
   layout on tablets. A GitHub release workflow publishes the APK for Obtainium.
+  Deny with a note tells Claude why (or what to do instead); the island's own Deny is unchanged. A long press
+  on the app icon offers *Scan a code*.
 
 ### Fixed
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.

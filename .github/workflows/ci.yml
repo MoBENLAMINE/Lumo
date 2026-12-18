@@ -117,8 +117,15 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
+      # Unit tests, and pictures of the app's cards drawn by Robolectric.
+      - name: Unit tests and screenshots
+        run: ./gradlew --no-daemon recordRoborazziDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumo-android-screens
+          path: android/app/build/outputs/roborazzi
+          if-no-files-found: ignore
       # The signing key comes from the repository's secrets; without them the APK is
       # signed with a throwaway debug key (and won't install over the real one).
       - name: Signing key

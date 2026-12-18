@@ -1,0 +1,96 @@
+package io.github.mobenlamine.lumo.companion.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.mobenlamine.lumo.companion.Option
+import io.github.mobenlamine.lumo.companion.Prefs
+import io.github.mobenlamine.lumo.companion.Question
+import io.github.mobenlamine.lumo.companion.Request
+import io.github.mobenlamine.lumo.companion.Session
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Draws the app's cards in both themes, so a change that breaks a screen shows up
+ * in CI (the pictures are kept as the Lumo-android-screens artifact).
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w400dp-h1000dp-xhdpi")
+class ScreenshotTest {
+    private val now = 1_766_000_000_000L
+
+    private fun request(kind: String, tool: String, title: String, detail: String, questions: List<Question> = emptyList()) = Request(
+        id = kind, sessionId = "s", agent = "claude", agentColor = "#D97757", project = "lumo", kind = kind, tool = tool,
+        title = title, detail = detail, questions = questions, canAlways = kind != "question", createdAt = now,
+    )
+
+    private val permission = request("permission", "Bash", "Run a command", "$ git push --force origin main")
+    private val plan = request(
+        "plan", "ExitPlanMode", "Approve the plan",
+        "## Plan\n1. Add **encryption** to `Companion.cpp`\n2. Seal every answer\n- Tests for both sides\n\n```kotlin\nval box = Crypto.seal(key, body)\n```",
+    )
+    private val question = request(
+        "question", "AskUserQuestion", "Claude asks", "",
+        listOf(Question("Which database?", "Storage", false, listOf(Option("SQLite", "One file"), Option("Postgres", "A server")))),
+    )
+    private val session = Session(
+        id = "s", agent = "claude", agentName = "Claude Code", agentColor = "#D97757", project = "lumo", cwd = "/home/me/lumo",
+        status = "working", activity = "Editing Companion.cpp", prompt = "Encrypt the phone link", lastMessage = "", added = 120,
+        removed = 14, tools = 9, model = "opus", startedAt = now - 600_000, updatedAt = now - 30_000, url = "", steps = emptyList(),
+        diffs = emptyList(),
+    )
+
+    @Composable
+    private fun Gallery() {
+        LumoTheme {
+            Surface(color = Palette.night) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    RequestCard("pc", permission, computer = "desk")
+                    RequestCard("pc", plan)
+                    RequestCard("pc", question)
+                    SessionRow(session, now) {}
+                }
+            }
+        }
+    }
+
+    @After
+    fun reset() = Prefs.setTheme(Prefs.Theme.System)
+
+    @Test
+    fun dark() {
+        Prefs.setTheme(Prefs.Theme.Dark)
+        captureRoboImage("build/outputs/roborazzi/cards_dark.png") { Gallery() }
+    }
+
+    @Test
+    fun light() {
+        Prefs.setTheme(Prefs.Theme.Light)
+        captureRoboImage("build/outputs/roborazzi/cards_light.png") { Gallery() }
+    }
+
+    @Test
+    fun markdown() {
+        captureRoboImage("build/outputs/roborazzi/markdown.png") {
+            LumoTheme {
+                Surface(color = Palette.night) {
+                    MarkdownText(
+                        "# Done\nI **encrypted** the link and added `Crypto.kt`.\n\n- 14 tests pass\n- CI is green\n> Next: the widget",
+                        Modifier.padding(16.dp),
+                    )
+                }
+            }
+        }
+    }
+}

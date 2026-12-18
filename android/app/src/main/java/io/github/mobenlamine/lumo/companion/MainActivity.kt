@@ -80,6 +80,12 @@ class MainActivity : FragmentActivity() {
     /** A lumo://pair link opened from the camera app or a browser, or a notification for one computer. */
     private fun handle(intent: Intent?) {
         intent?.getStringExtra(EXTRA_COMPUTER)?.let { id -> if (Lumo.computer(id) != null) Lumo.selected.value = id }
+        // The "Scan a code" shortcut on the app icon.
+        if (intent?.action == ACTION_SCAN) {
+            if (Lumo.computers.value.isNotEmpty()) adding = true
+            scan()
+            return
+        }
         val data = intent?.data ?: return
         if (data.scheme == "lumo") pairWith(data.toString())
     }
@@ -153,5 +159,6 @@ class MainActivity : FragmentActivity() {
 
     companion object {
         const val EXTRA_COMPUTER = "computer"
+        const val ACTION_SCAN = "io.github.mobenlamine.lumo.companion.SCAN"
     }
 }

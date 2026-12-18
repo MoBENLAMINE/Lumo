@@ -105,6 +105,14 @@ private slots:
         QCOMPARE(decision(out).value(QStringLiteral("behavior")).toString(), QStringLiteral("deny"));
     }
 
+    // A note from the phone tells Claude why.
+    void denyWithAReason() {
+        const auto out = run(QStringLiteral("PermissionRequest"), bash(QStringLiteral("s1")),
+                             [&](const QString &id) { m_hub->deny(id, QStringLiteral("  use staging  ")); });
+        QCOMPARE(decision(out).value(QStringLiteral("behavior")).toString(), QStringLiteral("deny"));
+        QVERIFY(decision(out).value(QStringLiteral("message")).toString().endsWith(QStringLiteral("The user says: use staging")));
+    }
+
     void terminalPrintsNothing() {
         QByteArray raw;
         run(QStringLiteral("PermissionRequest"), bash(QStringLiteral("s1")), [&](const QString &id) { m_hub->replyInTerminal(id); }, &raw);

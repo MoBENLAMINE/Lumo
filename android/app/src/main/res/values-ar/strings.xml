@@ -115,6 +115,11 @@
     <string name="dynamic_color_about">استخدام ألوان Material You بدل لون Lumo.</string>
     <string name="haptics">اهتزاز عند الرد</string>
     <string name="haptics_about">اهتزاز قصير عند لمس سماح أو رفض أو إرسال.</string>
+    <string name="deny_note">رفض مع ملاحظة</string>
+    <string name="deny_note_hint">أخبر Claude بالسبب أو بما يفعله بدلًا من ذلك</string>
+    <string name="deny_send">رفض وإرسال</string>
+    <string name="shortcut_scan_short">مسح رمز</string>
+    <string name="shortcut_scan_long">اقتران حاسوب</string>
     <plurals name="status_waiting">
         <item quantity="zero">لا توجد طلبات</item>
         <item quantity="one">طلب واحد ينتظرك</item>

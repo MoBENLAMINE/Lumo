@@ -423,7 +423,7 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
         const QString action = o.value(QStringLiteral("action")).toString();
         if (action == QLatin1String("allow")) m_hub->allow(id);
         else if (action == QLatin1String("always")) m_hub->always(id);
-        else if (action == QLatin1String("deny")) m_hub->deny(id);
+        else if (action == QLatin1String("deny")) m_hub->deny(id, o.value(QStringLiteral("reason")).toString());
         else if (action == QLatin1String("terminal")) m_hub->replyInTerminal(id);
         else if (action == QLatin1String("keepPlanning")) m_hub->keepPlanning(id, o.value(QStringLiteral("feedback")).toString());
         else if (action == QLatin1String("answer")) m_hub->answer(id, o.value(QStringLiteral("answers")).toObject().toVariantMap());

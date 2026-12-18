@@ -200,7 +200,7 @@ object Lumo {
                 if (request != null) History.add(
                     History.Entry(
                         "answer", System.currentTimeMillis(), c.name, request.project, request.title,
-                        body.optString("feedback").ifEmpty { body.optJSONObject("answers")?.toString().orEmpty() }, action,
+                        body.optString("feedback").ifEmpty { body.optString("reason") }.ifEmpty { body.optJSONObject("answers")?.toString().orEmpty() }, action,
                     )
                 )
                 Surfaces.refresh(app)
