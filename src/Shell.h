@@ -39,6 +39,8 @@ class Shell : public QObject {
     Q_PROPERTY(bool dance READ dance WRITE setDance NOTIFY danceChanged)
     // Lumo's outfit: "auto" follows the seasons, "" is none.
     Q_PROPERTY(QString outfit READ outfit WRITE setOutfit NOTIFY outfitChanged)
+    // Where "Send to Instinct" writes: an email address for Instinct.
+    Q_PROPERTY(QString instinctEmail READ instinctEmail WRITE setInstinctEmail NOTIFY instinctEmailChanged)
     // KWin blurs what's behind the island (the glass theme), where it can.
     Q_PROPERTY(bool blur READ blur WRITE setBlur NOTIFY blurChanged)
     // Lumo's accent: its icon takes it, in the tray, the windows and the launcher.
@@ -82,10 +84,12 @@ public:
     QColor accent() const { return m_accent; }
     void setAccent(const QColor &color);
     void setBlur(bool on);
+    QString instinctEmail() const;
+    void setInstinctEmail(const QString &address);
 
     // The relay Instinct's own brief describes: there is no direct link between
-    // Claude and Instinct, so the text goes through you. It is copied, and
-    // WhatsApp opens with it typed in so you pick Instinct's chat, review it and
+    // Claude and Instinct, so the text goes through you. It is copied, and your
+    // mail app opens an email to Instinct with it written in; you review it and
     // press Send. Returns a line for the UI.
     Q_INVOKABLE QString sendToInstinct(const QString &text);
     Q_INVOKABLE void copyText(const QString &text);
@@ -115,6 +119,7 @@ signals:
     void showMusicChanged();
     void danceChanged();
     void outfitChanged();
+    void instinctEmailChanged();
     void toggleRequested();
     void chatRequested();
     // The global shortcuts for the request at the top of the island.

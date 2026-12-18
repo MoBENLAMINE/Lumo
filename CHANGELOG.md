@@ -15,7 +15,7 @@
   Deny with a note tells Claude why (or what to do instead); the island's own Deny is unchanged. A long press
   on the app icon offers *Scan a code*.
 ### Changed
-- Instinct no longer asks for a WhatsApp number. "Send to Instinct" copies the text and opens WhatsApp with it typed in, so you pick Instinct's chat and press Send.
+- Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.
 
 ### Fixed
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.
