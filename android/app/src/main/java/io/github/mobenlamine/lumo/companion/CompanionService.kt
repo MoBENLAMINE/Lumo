@@ -7,13 +7,14 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.delay
 
 /**
- * Keeps the connection to Lumo while the app is in the background, so requests
+ * Keeps the connections to Lumo while the app is in the background, so requests
  * reach the phone as notifications the moment an agent asks.
  */
 class CompanionService : Service() {
@@ -24,22 +25,28 @@ class CompanionService : Service() {
     override fun onCreate() {
         super.onCreate()
         ServiceCompat.startForeground(
-            this, Notifier.SERVICE_ID, status(Link.Connecting, null),
+            this, Notifier.SERVICE_ID, status(),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
         )
         Lumo.acquire()
+        // The ongoing notification says how things are, refreshed every few seconds at most.
         watch = Lumo.launch {
-            combine(Lumo.link, Lumo.state) { link, state -> link to state }.collect { (link, state) ->
-                if (Lumo.pairing.value == null) {
+            var last = ""
+            while (true) {
+                if (Lumo.computers.value.isEmpty()) {
                     stopSelf()
-                } else {
-                    androidx.core.app.NotificationManagerCompat.from(this@CompanionService).let {
-                        try {
-                            it.notify(Notifier.SERVICE_ID, status(link, state))
-                        } catch (_: SecurityException) {
-                        }
+                    return@launch
+                }
+                val n = status()
+                val key = n.extras.getCharSequence("android.text").toString() + n.extras.getCharSequence("android.title")
+                if (key != last) {
+                    last = key
+                    try {
+                        NotificationManagerCompat.from(this@CompanionService).notify(Notifier.SERVICE_ID, n)
+                    } catch (_: SecurityException) {
                     }
                 }
+                delay(3_000)
             }
         }
     }
@@ -52,27 +59,13 @@ class CompanionService : Service() {
         super.onDestroy()
     }
 
-    private fun status(link: Link, state: LumoState?): android.app.Notification {
-        val name = Lumo.pairing.value?.name ?: getString(R.string.app_name)
-        val text = when (link) {
-            Link.Online -> {
-                val waiting = state?.requests?.size ?: 0
-                val working = state?.sessions?.count { it.status == "working" } ?: 0
-                when {
-                    waiting > 0 -> resources.getQuantityString(R.plurals.status_waiting, waiting, waiting)
-                    working > 0 -> resources.getQuantityString(R.plurals.status_working, working, working)
-                    else -> getString(R.string.status_quiet)
-                }
-            }
-            Link.Rejected -> getString(R.string.link_rejected)
-            Link.Offline -> getString(R.string.link_offline)
-            else -> getString(R.string.link_connecting)
-        }
+    private fun status(): android.app.Notification {
+        val s = Summary.now(this)
         return NotificationCompat.Builder(this, Notifier.CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(0xFFD97757.toInt())
-            .setContentTitle(getString(R.string.status_title, name))
-            .setContentText(text)
+            .setContentTitle(getString(R.string.status_title, s.computers))
+            .setContentText(s.text)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(Notifier.openApp(this))
@@ -91,7 +84,7 @@ class CompanionService : Service() {
         }
 
         fun start(context: Context) {
-            if (Lumo.pairing.value == null || !wanted(context)) return
+            if (Lumo.computers.value.isEmpty() || !wanted(context)) return
             try {
                 ContextCompat.startForegroundService(context, Intent(context, CompanionService::class.java))
             } catch (_: Exception) {

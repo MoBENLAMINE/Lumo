@@ -47,7 +47,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.mobenlamine.lumo.companion.Lumo
+import io.github.mobenlamine.lumo.companion.Prefs
+import io.github.mobenlamine.lumo.companion.Risk
 import io.github.mobenlamine.lumo.companion.R
 import io.github.mobenlamine.lumo.companion.Request
 import io.github.mobenlamine.lumo.companion.Session
@@ -55,23 +61,36 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** A request waiting on you, with the island's answers. */
+/** Asks for your fingerprint (or screen lock) before a risky Allow; true once you gave it. */
+val LocalGuard = staticCompositionLocalOf<suspend (String) -> Boolean> { { true } }
+
+/** A request waiting on you, with the island's answers. [computer] names its computer when there are several. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun RequestCard(request: Request) {
+fun RequestCard(computerId: String, request: Request, computer: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val guard = LocalGuard.current
+    val haptics = LocalHapticFeedback.current
+    val hapticsOn by Prefs.haptics.collectAsStateWithLifecycle()
     var busy by remember(request.id) { mutableStateOf(false) }
     val failed = stringResource(R.string.answer_failed)
 
     fun send(action: String, extra: JSONObject.() -> Unit = {}) {
         if (busy) return
         busy = true
+        if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         scope.launch {
-            if (!Lumo.act(request.id, action, extra)) Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            val allowing = action == "allow" || action == "always"
+            if (allowing && Prefs.needsBiometric(request) && !guard(request.title)) {
+                busy = false
+                return@launch
+            }
+            if (!Lumo.act(computerId, request.id, action, extra)) Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
             busy = false
         }
     }
+    val risky = request.kind == "permission" && Risk.isRisky(request)
 
     val agentColor = Palette.parse(request.agentColor)
     Card(
@@ -85,9 +104,14 @@ fun RequestCard(request: Request) {
                 Dot(agentColor)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    request.project.ifEmpty { stringResource(R.string.an_agent) }, color = Palette.dim, fontSize = 13.sp,
+                    listOfNotNull(request.project.ifEmpty { stringResource(R.string.an_agent) }, computer).joinToString(" · "),
+                    color = Palette.dim, fontSize = 13.sp,
                     modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
+                if (risky) {
+                    Tag(stringResource(R.string.risky), Palette.bad)
+                    Spacer(Modifier.width(6.dp))
+                }
                 Tag(
                     when (request.kind) {
                         "plan" -> stringResource(R.string.kind_plan)
@@ -128,7 +152,7 @@ fun RequestCard(request: Request) {
                         ) { Text(stringResource(R.string.always)) }
                         Button(
                             onClick = { send("allow") }, enabled = !busy,
-                            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Color(0xFF06210F)),
+                            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Palette.onGood),
                         ) { Text(stringResource(R.string.allow), fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -182,7 +206,7 @@ private fun Plan(request: Request, busy: Boolean, send: (String, JSONObject.() -
         Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(12.dp)).background(Palette.night)
             .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text(request.detail, color = Palette.text, fontSize = 14.sp, lineHeight = 20.sp)
+        MarkdownText(request.detail)
     }
     OutlinedTextField(
         value = feedback, onValueChange = { feedback = it },
@@ -202,7 +226,7 @@ private fun Plan(request: Request, busy: Boolean, send: (String, JSONObject.() -
         ) { Text(stringResource(R.string.approve_auto)) }
         Button(
             onClick = { send("allow") {} }, enabled = !busy,
-            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Color(0xFF06210F)),
+            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Palette.onGood),
         ) { Text(stringResource(R.string.approve), fontWeight = FontWeight.Bold) }
     }
 }

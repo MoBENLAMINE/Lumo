@@ -10,10 +10,11 @@ android {
 
     defaultConfig {
         applicationId = "io.github.mobenlamine.lumo.companion"
-        minSdk = 26
+        minSdk = 28 // ChaCha20-Poly1305 in the platform
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // On CI, minutes since 2026: every build installs over the one before. Locally, 1.
+        versionCode = if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1
+        versionName = System.getenv("LUMO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
     }
 
     // The release key lives outside the repository: CI writes it from the
@@ -64,6 +65,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    // Fingerprint, face or screen lock before a risky Allow.
+    implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // The QR scanner for pairing (ZXing, no Google services needed).

@@ -185,8 +185,8 @@ No telemetry, no account. Lumo talks only to what you use: Anthropic (through th
 endpoint, and the list of your cloud sessions, all with your Claude login; the cloud list can be switched off in
 Settings → Claude Code), your local Ollama, the Notion connector of your Claude account, and GitHub once to
 download the speech engine. Speech is recognized on your computer. The phone companion is off until you turn it on; it then speaks
-only to phones holding the pairing secret, on your local network, without encryption (use it on a network you
-trust). Nothing is sent, published or approved without your
+only to phones holding the pairing secret, on your local network, and everything it sends is encrypted
+(ChaCha20-Poly1305). Nothing is sent, published or approved without your
 click.
 
 ## How it works

@@ -2,6 +2,7 @@ package io.github.mobenlamine.lumo.companion.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
@@ -10,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,13 +23,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -35,26 +41,37 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -64,11 +81,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.mobenlamine.lumo.companion.BuildConfig
 import io.github.mobenlamine.lumo.companion.CompanionService
+import io.github.mobenlamine.lumo.companion.Computer
 import io.github.mobenlamine.lumo.companion.FileDiff
+import io.github.mobenlamine.lumo.companion.History
 import io.github.mobenlamine.lumo.companion.Link
 import io.github.mobenlamine.lumo.companion.Lumo
 import io.github.mobenlamine.lumo.companion.LumoState
+import io.github.mobenlamine.lumo.companion.Prefs
 import io.github.mobenlamine.lumo.companion.R
+import io.github.mobenlamine.lumo.companion.Request
 import io.github.mobenlamine.lumo.companion.Session
 import kotlinx.coroutines.launch
 
@@ -78,39 +99,92 @@ class PairActions(
     val pairLink: (String) -> Unit,
     val busy: Boolean,
     val error: String?,
+    /** The pairing screen is open to add one more computer. */
+    val adding: Boolean = false,
+    val setAdding: (Boolean) -> Unit = {},
 )
+
+private enum class Page { Home, Settings, History }
 
 @Composable
 fun LumoScreen(pair: PairActions) {
-    val pairing by Lumo.pairing.collectAsStateWithLifecycle()
-    val state by Lumo.state.collectAsStateWithLifecycle()
-    val link by Lumo.link.collectAsStateWithLifecycle()
+    val computers by Lumo.computers.collectAsStateWithLifecycle()
+    val selectedId by Lumo.selected.collectAsStateWithLifecycle()
+    var page by rememberSaveable { mutableStateOf(Page.Home) }
     var openSession by rememberSaveable { mutableStateOf<String?>(null) }
-    var settings by rememberSaveable { mutableStateOf(false) }
 
     Surface(Modifier.fillMaxSize(), color = Palette.night) {
         Box(Modifier.safeDrawingPadding()) {
-            val session = state?.sessions?.firstOrNull { it.id == openSession }
+            val selected = computers.firstOrNull { it.id == selectedId } ?: computers.firstOrNull()
             when {
-                pairing == null -> PairScreen(pair)
-                settings -> {
-                    BackHandler { settings = false }
-                    SettingsScreen(link) { settings = false }
+                selected == null -> PairScreen(pair, onCancel = null)
+                pair.adding -> {
+                    BackHandler { pair.setAdding(false) }
+                    PairScreen(pair, onCancel = { pair.setAdding(false) })
                 }
-                session != null -> {
-                    BackHandler { openSession = null }
-                    SessionScreen(session, state!!.now) { openSession = null }
+                page == Page.Settings -> {
+                    BackHandler { page = Page.Home }
+                    SettingsScreen(computers, onAdd = { pair.setAdding(true) }) { page = Page.Home }
                 }
-                else -> HomeScreen(state, link, pairing!!.name, onSession = { openSession = it }, onSettings = { settings = true })
+                page == Page.History -> {
+                    BackHandler { page = Page.Home }
+                    HistoryScreen { page = Page.Home }
+                }
+                else -> key(selected.id) {
+                    Home(selected, computers, openSession, onSession = { openSession = it }, onPage = { page = it })
+                }
             }
         }
     }
 }
 
+/** The list, and the open session beside it on a wide screen or over it on a phone. */
+@Composable
+private fun Home(c: Computer, all: List<Computer>, openSession: String?, onSession: (String?) -> Unit, onPage: (Page) -> Unit) {
+    val state by c.state.collectAsStateWithLifecycle()
+    val link by c.link.collectAsStateWithLifecycle()
+    val waiting = allRequests(all)
+    val session = state?.sessions?.firstOrNull { it.id == openSession }
+    BoxWithConstraints {
+        val wide = maxWidth >= 840.dp
+        if (wide) {
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    HomeScreen(c, all, state, link, waiting, onSession = onSession, onPage = onPage)
+                }
+                VerticalDivider(color = Palette.line)
+                Box(Modifier.weight(1.2f)) {
+                    if (session != null) SessionScreen(c.id, session, state!!.now, showBack = false) { onSession(null) }
+                    else Text(
+                        stringResource(R.string.pick_session), color = Palette.faint, fontSize = 15.sp,
+                        modifier = Modifier.align(Alignment.Center).padding(32.dp), textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        } else if (session != null) {
+            BackHandler { onSession(null) }
+            SessionScreen(c.id, session, state!!.now, showBack = true) { onSession(null) }
+        } else {
+            HomeScreen(c, all, state, link, waiting, onSession = onSession, onPage = onPage)
+        }
+    }
+}
+
+/** Every request waiting on you, on any paired computer. */
+@Composable
+private fun allRequests(all: List<Computer>): List<Pair<Computer, Request>> {
+    val out = mutableListOf<Pair<Computer, Request>>()
+    for (c in all) key(c.id) {
+        val s by c.state.collectAsStateWithLifecycle()
+        s?.requests?.forEach { out += c to it }
+    }
+    return out
+}
+
 // ---------------------------------------------------------------- pairing
 
 @Composable
-private fun PairScreen(pair: PairActions) {
+private fun PairScreen(pair: PairActions, onCancel: (() -> Unit)?) {
     var paste by remember { mutableStateOf("") }
     var showPaste by remember { mutableStateOf(false) }
     Column(
@@ -118,17 +192,20 @@ private fun PairScreen(pair: PairActions) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
+        if (onCancel != null) Row(Modifier.fillMaxWidth()) {
+            IconButton(onClick = onCancel) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text) }
+        } else Spacer(Modifier.height(24.dp))
         Mascot("idle", 180.dp)
         Text(
-            stringResource(R.string.pair_title), fontSize = 26.sp, fontWeight = FontWeight.Bold,
-            color = Palette.text, textAlign = TextAlign.Center,
+            stringResource(if (onCancel != null) R.string.add_computer else R.string.pair_title), fontSize = 26.sp,
+            fontWeight = FontWeight.Bold, color = Palette.text, textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
         )
         Text(stringResource(R.string.pair_subtitle), color = Palette.dim, fontSize = 15.sp, textAlign = TextAlign.Center)
-        Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(18.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(18.dp), modifier = Modifier.widthIn(max = 560.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for ((i, step) in listOf(R.string.pair_step1, R.string.pair_step2, R.string.pair_step3).withIndex()) {
-                    Row(verticalAlignment = Alignment.Top) {
+                    Row(verticalAlignment = Alignment.Top, modifier = Modifier.semantics(mergeDescendants = true) {}) {
                         Box(
                             Modifier.size(24.dp).clip(RoundedCornerShape(50)).background(Palette.accent.copy(alpha = 0.2f)),
                             contentAlignment = Alignment.Center,
@@ -143,13 +220,13 @@ private fun PairScreen(pair: PairActions) {
             CircularProgressIndicator(color = Palette.accent)
             Text(stringResource(R.string.pairing_now), color = Palette.dim)
         } else {
-            Button(onClick = pair.scan, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Button(onClick = pair.scan, modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().height(52.dp)) {
                 Text(stringResource(R.string.scan_code), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = { showPaste = !showPaste }) { Text(stringResource(R.string.paste_link), color = Palette.dim) }
             if (showPaste) {
                 OutlinedTextField(
-                    value = paste, onValueChange = { paste = it }, modifier = Modifier.fillMaxWidth(),
+                    value = paste, onValueChange = { paste = it }, modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
                     placeholder = { Text("lumo://pair?…") }, singleLine = true,
                 )
                 OutlinedButton(onClick = { pair.pairLink(paste) }, enabled = paste.isNotBlank()) { Text(stringResource(R.string.pair)) }
@@ -162,7 +239,13 @@ private fun PairScreen(pair: PairActions) {
 // ---------------------------------------------------------------- home
 
 @Composable
-private fun HomeScreen(state: LumoState?, link: Link, name: String, onSession: (String) -> Unit, onSettings: () -> Unit) {
+private fun HomeScreen(
+    c: Computer, all: List<Computer>, state: LumoState?, link: Link, waiting: List<Pair<Computer, Request>>,
+    onSession: (String) -> Unit, onPage: (Page) -> Unit,
+) {
+    val pairing by c.pairing.collectAsStateWithLifecycle()
+    val name = state?.name?.ifEmpty { null } ?: pairing.name
+    val many = all.size > 1
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -170,28 +253,37 @@ private fun HomeScreen(state: LumoState?, link: Link, name: String, onSession: (
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(state?.name?.ifEmpty { null } ?: name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text)
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                    Text(name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text, modifier = Modifier.semantics { heading() })
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Dot(linkColor(link))
                         Spacer(Modifier.width(6.dp))
                         Text(linkText(link, name), color = Palette.dim, fontSize = 13.sp)
                     }
                 }
-                if (link == Link.Offline || link == Link.Rejected) IconButton(onClick = { Lumo.retry() }) {
+                if (link != Link.Online && link != Link.Connecting) IconButton(onClick = { Lumo.retry() }) {
                     Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = Palette.dim)
                 }
-                IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Palette.dim) }
+                IconButton(onClick = { onPage(Page.History) }) {
+                    Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.history), tint = Palette.dim)
+                }
+                IconButton(onClick = { onPage(Page.Settings) }) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Palette.dim) }
             }
         }
+        if (many) item { ComputerChips(all, c.id) }
         item { Hero(state, link) }
-        if (link == Link.Rejected) item { Banner(stringResource(R.string.rejected_help)) }
-        else if (link == Link.Offline && state == null) item { Banner(stringResource(R.string.offline_help)) }
+        when (link) {
+            Link.Rejected -> item { Banner(stringResource(R.string.rejected_help)) }
+            Link.Outdated -> item { Banner(stringResource(R.string.outdated_help)) }
+            Link.Offline -> if (state == null) item { Banner(stringResource(R.string.offline_help)) }
+            else -> {}
+        }
 
-        val requests = state?.requests.orEmpty()
-        if (requests.isNotEmpty()) {
+        if (waiting.isNotEmpty()) {
             item { Section(stringResource(R.string.needs_you)) }
-            items(requests, key = { "r" + it.id }) { RequestCard(it) }
+            items(waiting, key = { (comp, r) -> "r" + comp.id + r.id }) { (comp, r) ->
+                RequestCard(comp.id, r, computer = if (many) comp.name else null)
+            }
         }
         val sessions = state?.sessions.orEmpty()
         if (state != null) item { Section(stringResource(R.string.sessions)) }
@@ -202,6 +294,29 @@ private fun HomeScreen(state: LumoState?, link: Link, name: String, onSession: (
     }
 }
 
+/** One chip per computer, with how many requests wait there. */
+@Composable
+private fun ComputerChips(all: List<Computer>, selected: String) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (c in all) key(c.id) {
+            val s by c.state.collectAsStateWithLifecycle()
+            val l by c.link.collectAsStateWithLifecycle()
+            val n = s?.requests?.size ?: 0
+            FilterChip(
+                selected = c.id == selected,
+                onClick = { Lumo.selected.value = c.id },
+                label = { Text(if (n > 0) "${c.name} · $n" else c.name) },
+                leadingIcon = { Dot(linkColor(l)) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = Palette.accent.copy(alpha = 0.2f),
+                    selectedLabelColor = Palette.text,
+                    labelColor = Palette.dim,
+                ),
+            )
+        }
+    }
+}
+
 @Composable
 private fun Hero(state: LumoState?, link: Link) {
     Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(22.dp)) {
@@ -209,7 +324,7 @@ private fun Hero(state: LumoState?, link: Link) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Mascot(if (link == Link.Online) state?.mood ?: "idle" else "sad", 96.dp)
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     val headline = when {
                         link != Link.Online && state == null -> stringResource(R.string.link_connecting)
                         state == null -> ""
@@ -239,7 +354,7 @@ private fun Hero(state: LumoState?, link: Link) {
 private fun Section(title: String) {
     Text(
         title.uppercase(), color = Palette.dim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.sp, modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+        letterSpacing = 1.sp, modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
     )
 }
 
@@ -253,8 +368,8 @@ private fun Banner(text: String) {
 
 private fun linkColor(link: Link) = when (link) {
     Link.Online -> Palette.good
-    Link.Offline, Link.Rejected -> Palette.bad
-    else -> Palette.warn
+    Link.Offline, Link.Rejected, Link.Outdated -> Palette.bad
+    Link.Connecting -> Palette.warn
 }
 
 @Composable
@@ -262,20 +377,27 @@ private fun linkText(link: Link, name: String) = when (link) {
     Link.Online -> stringResource(R.string.link_online)
     Link.Offline -> stringResource(R.string.link_offline)
     Link.Rejected -> stringResource(R.string.link_rejected)
-    else -> stringResource(R.string.looking_for, name)
+    Link.Outdated -> stringResource(R.string.link_outdated)
+    Link.Connecting -> stringResource(R.string.looking_for, name)
 }
 
 // ---------------------------------------------------------------- one session
 
 @Composable
-private fun SessionScreen(session: Session, now: Long, onBack: () -> Unit) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+private fun SessionScreen(computerId: String, session: Session, now: Long, showBack: Boolean, onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text) }
-                Column(Modifier.weight(1f)) {
-                    Text(session.project.ifEmpty { session.agentName }, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text)
+                if (showBack) IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text)
+                }
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                    Text(
+                        session.project.ifEmpty { session.agentName }, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text,
+                        modifier = Modifier.semantics { heading() },
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Dot(Palette.status(session.status))
                         Spacer(Modifier.width(6.dp))
@@ -288,7 +410,7 @@ private fun SessionScreen(session: Session, now: Long, onBack: () -> Unit) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Tag(session.agentName, Palette.parse(session.agentColor))
                 if (session.model.isNotBlank()) Tag(session.model, Palette.dim)
-                if (session.tools > 0) Tag(androidx.compose.ui.res.pluralStringResource(R.plurals.tools, session.tools, session.tools), Palette.dim)
+                if (session.tools > 0) Tag(pluralStringResource(R.plurals.tools, session.tools, session.tools), Palette.dim)
                 Tag("+${session.added} −${session.removed}", Palette.good)
                 Tag(ago(session.startedAt, now), Palette.dim)
             }
@@ -296,8 +418,14 @@ private fun SessionScreen(session: Session, now: Long, onBack: () -> Unit) {
         if (session.cwd.isNotBlank()) item {
             Text(session.cwd, color = Palette.faint, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
         }
-        if (session.prompt.isNotBlank()) item { Block(stringResource(R.string.you_asked), session.prompt, Palette.accent) }
-        if (session.lastMessage.isNotBlank()) item { Block(stringResource(R.string.answer), session.lastMessage, Palette.good) }
+        // A cloud session (claude.ai/code and the like) opens in the browser.
+        if (session.url.startsWith("https://")) item {
+            OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(session.url))) } }) {
+                Text(stringResource(R.string.open_in_browser))
+            }
+        }
+        if (session.prompt.isNotBlank()) item { Block(stringResource(R.string.you_asked), session.prompt, Palette.accent, markdown = false) }
+        if (session.lastMessage.isNotBlank()) item { Block(stringResource(R.string.answer), session.lastMessage, Palette.good, markdown = true) }
         if (session.diffs.isNotEmpty()) {
             item { Section(stringResource(R.string.files_changed)) }
             items(session.diffs, key = { "d" + it.at + it.path }) { DiffCard(it) }
@@ -305,7 +433,7 @@ private fun SessionScreen(session: Session, now: Long, onBack: () -> Unit) {
         if (session.steps.isNotEmpty()) {
             item { Section(stringResource(R.string.steps)) }
             items(session.steps, key = { "t" + it.at + it.text }) { step ->
-                Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
+                Row(Modifier.padding(horizontal = 4.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {
                     Box(Modifier.padding(top = 6.dp)) {
                         Dot(
                             when (step.kind) {
@@ -324,7 +452,7 @@ private fun SessionScreen(session: Session, now: Long, onBack: () -> Unit) {
             }
         }
         if (session.status == "done" || session.status == "idle" || session.status == "error") item {
-            TextButton(onClick = { scope.launch { if (Lumo.dismiss(session.id)) onBack() } }) {
+            TextButton(onClick = { scope.launch { if (Lumo.dismiss(computerId, session.id)) onBack() } }) {
                 Text(stringResource(R.string.dismiss), color = Palette.dim)
             }
         }
@@ -332,13 +460,14 @@ private fun SessionScreen(session: Session, now: Long, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Block(title: String, text: String, tint: androidx.compose.ui.graphics.Color) {
+private fun Block(title: String, text: String, tint: Color, markdown: Boolean) {
     var open by remember { mutableStateOf(false) }
     Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.fillMaxWidth().clickable { open = !open }.padding(14.dp)) {
             Text(title, color = tint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
-            Text(
+            if (markdown) MarkdownText(text, maxBlocks = if (open) Int.MAX_VALUE else 6)
+            else Text(
                 text, color = Palette.text, fontSize = 14.sp, lineHeight = 20.sp,
                 maxLines = if (open) Int.MAX_VALUE else 8, overflow = TextOverflow.Ellipsis,
             )
@@ -362,9 +491,9 @@ private fun DiffCard(diff: FileDiff) {
             ) {
                 for (line in diff.lines) {
                     val (color, bg) = when (line.type) {
-                        "+" -> Palette.good to Palette.good.copy(alpha = 0.08f)
-                        "-" -> Palette.bad to Palette.bad.copy(alpha = 0.08f)
-                        else -> Palette.dim to androidx.compose.ui.graphics.Color.Transparent
+                        "+" -> Palette.good to Palette.good.copy(alpha = 0.10f)
+                        "-" -> Palette.bad to Palette.bad.copy(alpha = 0.10f)
+                        else -> Palette.dim to Color.Transparent
                     }
                     Text(
                         "${line.type.ifBlank { " " }} ${line.text}", color = color, fontFamily = FontFamily.Monospace,
@@ -372,7 +501,7 @@ private fun DiffCard(diff: FileDiff) {
                     )
                 }
                 if (diff.cut > 0) Text(
-                    androidx.compose.ui.res.pluralStringResource(R.plurals.more_lines, diff.cut, diff.cut),
+                    pluralStringResource(R.plurals.more_lines, diff.cut, diff.cut),
                     color = Palette.faint, fontSize = 12.sp,
                 )
             }
@@ -380,51 +509,133 @@ private fun DiffCard(diff: FileDiff) {
     }
 }
 
+// ---------------------------------------------------------------- history
+
+@Composable
+private fun HistoryScreen(onBack: () -> Unit) {
+    val entries by History.entries.collectAsStateWithLifecycle()
+    var confirmClear by remember { mutableStateOf(false) }
+    val now = System.currentTimeMillis()
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text) }
+                Text(
+                    stringResource(R.string.history), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                if (entries.isNotEmpty()) TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.clear), color = Palette.dim) }
+            }
+        }
+        if (entries.isEmpty()) item {
+            Text(stringResource(R.string.history_empty), color = Palette.dim, fontSize = 14.sp, modifier = Modifier.padding(4.dp))
+        }
+        items(entries, key = { "h" + it.at + it.kind + it.title.hashCode() }) { e ->
+            val (label, tone) = outcome(e.outcome)
+            Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Tag(label, tone)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            listOf(e.project, e.computer).filter { it.isNotBlank() }.joinToString(" · "),
+                            color = Palette.dim, fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(ago(e.at, now), color = Palette.faint, fontSize = 11.sp)
+                    }
+                    if (e.title.isNotBlank()) Text(e.title, color = Palette.text, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (e.detail.isNotBlank()) Text(
+                        io.github.mobenlamine.lumo.companion.Markdown.plain(e.detail), color = Palette.dim, fontSize = 13.sp,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (e.added + e.removed > 0) Row {
+                        Text("+${e.added}", color = Palette.good, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        Spacer(Modifier.width(4.dp))
+                        Text("−${e.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                    }
+                }
+            }
+        }
+    }
+    if (confirmClear) AlertDialog(
+        onDismissRequest = { confirmClear = false },
+        title = { Text(stringResource(R.string.clear_history)) },
+        confirmButton = { TextButton(onClick = { History.clear(); confirmClear = false }) { Text(stringResource(R.string.clear), color = Palette.bad) } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun outcome(o: String): Pair<String, Color> = when (o) {
+    "allow" -> stringResource(R.string.allow) to Palette.good
+    "always" -> stringResource(R.string.always) to Palette.good
+    "deny" -> stringResource(R.string.deny) to Palette.bad
+    "keepPlanning" -> stringResource(R.string.keep_planning) to Palette.warn
+    "answer" -> stringResource(R.string.answer) to Palette.info
+    "terminal" -> stringResource(R.string.in_terminal) to Palette.dim
+    "done" -> stringResource(R.string.finished) to Palette.good
+    "error" -> stringResource(R.string.failed) to Palette.bad
+    else -> o to Palette.dim
+}
+
 // ---------------------------------------------------------------- settings
 
 @Composable
-private fun SettingsScreen(link: Link, onBack: () -> Unit) {
+private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    val pairing by Lumo.pairing.collectAsStateWithLifecycle()
     var background by remember { mutableStateOf(CompanionService.wanted(context)) }
-    var confirmUnpair by remember { mutableStateOf(false) }
+    var confirmUnpair by remember { mutableStateOf<Computer?>(null) }
     val power = context.getSystemService(PowerManager::class.java)
     var unrestricted by remember { mutableStateOf(power.isIgnoringBatteryOptimizations(context.packageName)) }
+    val biometric by Prefs.biometric.collectAsStateWithLifecycle()
+    val theme by Prefs.theme.collectAsStateWithLifecycle()
+    val dynamic by Prefs.dynamicColor.collectAsStateWithLifecycle()
+    val haptics by Prefs.haptics.collectAsStateWithLifecycle()
+    val usageAlerts by Prefs.usageAlerts.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text) }
-            Text(stringResource(R.string.settings), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text)
+            Text(stringResource(R.string.settings), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text, modifier = Modifier.semantics { heading() })
         }
 
-        Section(stringResource(R.string.computer))
+        Section(stringResource(R.string.computers))
         SettingCard {
-            Text(pairing?.name.orEmpty(), color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Text(
-                listOfNotNull(pairing?.host ?: pairing?.hosts?.firstOrNull()).joinToString() + " · " + stringResource(R.string.port, pairing?.port ?: 0),
-                color = Palette.dim, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Dot(linkColor(link))
+            for ((i, c) in computers.withIndex()) key(c.id) {
+                if (i > 0) HorizontalDivider(color = Palette.line)
+                val p by c.pairing.collectAsStateWithLifecycle()
+                val l by c.link.collectAsStateWithLifecycle()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                        Text(c.name, color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            listOfNotNull(p.host ?: p.hosts.firstOrNull()).joinToString() + " · " + stringResource(R.string.port, p.port),
+                            color = Palette.dim, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Dot(linkColor(l))
+                            Spacer(Modifier.width(6.dp))
+                            Text(linkText(l, c.name), color = Palette.dim, fontSize = 13.sp)
+                        }
+                    }
+                    TextButton(onClick = { confirmUnpair = c }) { Text(stringResource(R.string.unpair), color = Palette.bad) }
+                }
+            }
+            HorizontalDivider(color = Palette.line)
+            TextButton(onClick = onAdd) {
+                Icon(Icons.Default.Add, null)
                 Spacer(Modifier.width(6.dp))
-                Text(linkText(link, pairing?.name.orEmpty()), color = Palette.dim, fontSize = 13.sp)
+                Text(stringResource(R.string.add_computer))
             }
         }
 
         Section(stringResource(R.string.notifications))
         SettingCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.background_title), color = Palette.text, fontSize = 15.sp)
-                    Text(stringResource(R.string.background_about), color = Palette.dim, fontSize = 13.sp)
-                }
-                Switch(checked = background, onCheckedChange = {
-                    background = it
-                    CompanionService.setWanted(context, it)
-                })
+            SwitchRow(stringResource(R.string.background_title), stringResource(R.string.background_about), background) {
+                background = it
+                CompanionService.setWanted(context, it)
             }
             if (background && !unrestricted) {
-                HorizontalDivider(color = Palette.line)
                 Text(stringResource(R.string.battery_about), color = Palette.dim, fontSize = 13.sp)
                 OutlinedButton(onClick = {
                     runCatching {
@@ -436,15 +647,32 @@ private fun SettingsScreen(link: Link, onBack: () -> Unit) {
                 }) { Text(stringResource(R.string.battery_button)) }
             }
             HorizontalDivider(color = Palette.line)
+            SwitchRow(stringResource(R.string.usage_alerts), stringResource(R.string.usage_alerts_about), usageAlerts, Prefs::setUsageAlerts)
+            HorizontalDivider(color = Palette.line)
             TextButton(onClick = {
                 context.startActivity(Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName))
             }) { Text(stringResource(R.string.notification_settings)) }
         }
 
-        Section(stringResource(R.string.pairing))
+        Section(stringResource(R.string.security))
         SettingCard {
-            Text(stringResource(R.string.unpair_about), color = Palette.dim, fontSize = 13.sp)
-            OutlinedButton(onClick = { confirmUnpair = true }) { Text(stringResource(R.string.unpair), color = Palette.bad) }
+            Text(stringResource(R.string.biometric_about), color = Palette.dim, fontSize = 13.sp)
+            Choice(stringResource(R.string.biometric_off), biometric == Prefs.Biometric.Off) { Prefs.setBiometric(Prefs.Biometric.Off) }
+            Choice(stringResource(R.string.biometric_risky), biometric == Prefs.Biometric.Risky) { Prefs.setBiometric(Prefs.Biometric.Risky) }
+            Choice(stringResource(R.string.biometric_always), biometric == Prefs.Biometric.Always) { Prefs.setBiometric(Prefs.Biometric.Always) }
+        }
+
+        Section(stringResource(R.string.appearance))
+        SettingCard {
+            Choice(stringResource(R.string.theme_system), theme == Prefs.Theme.System) { Prefs.setTheme(Prefs.Theme.System) }
+            Choice(stringResource(R.string.theme_dark), theme == Prefs.Theme.Dark) { Prefs.setTheme(Prefs.Theme.Dark) }
+            Choice(stringResource(R.string.theme_light), theme == Prefs.Theme.Light) { Prefs.setTheme(Prefs.Theme.Light) }
+            if (Build.VERSION.SDK_INT >= 31) {
+                HorizontalDivider(color = Palette.line)
+                SwitchRow(stringResource(R.string.dynamic_color), stringResource(R.string.dynamic_color_about), dynamic, Prefs::setDynamicColor)
+            }
+            HorizontalDivider(color = Palette.line)
+            SwitchRow(stringResource(R.string.haptics), stringResource(R.string.haptics_about), haptics, Prefs::setHaptics)
         }
 
         Text(
@@ -453,20 +681,52 @@ private fun SettingsScreen(link: Link, onBack: () -> Unit) {
         )
     }
 
-    if (confirmUnpair) AlertDialog(
-        onDismissRequest = { confirmUnpair = false },
-        title = { Text(stringResource(R.string.unpair_title)) },
-        text = { Text(stringResource(R.string.unpair_confirm, pairing?.name.orEmpty())) },
-        confirmButton = {
-            TextButton(onClick = {
-                confirmUnpair = false
-                CompanionService.stop(context)
-                Lumo.unpair()
-                onBack()
-            }) { Text(stringResource(R.string.unpair), color = Palette.bad) }
-        },
-        dismissButton = { TextButton(onClick = { confirmUnpair = false }) { Text(stringResource(R.string.cancel)) } },
-    )
+    confirmUnpair?.let { c ->
+        AlertDialog(
+            onDismissRequest = { confirmUnpair = null },
+            title = { Text(stringResource(R.string.unpair_title)) },
+            text = { Text(stringResource(R.string.unpair_confirm, c.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmUnpair = null
+                    Lumo.unpair(c.id)
+                    if (Lumo.computers.value.isEmpty()) {
+                        CompanionService.stop(context)
+                        onBack()
+                    }
+                }) { Text(stringResource(R.string.unpair), color = Palette.bad) }
+            },
+            dismissButton = { TextButton(onClick = { confirmUnpair = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, about: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = checked, role = Role.Switch) { onChange(!checked) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Palette.text, fontSize = 15.sp)
+            Text(about, color = Palette.dim, fontSize = 13.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(10.dp))
+        Text(label, color = Palette.text, fontSize = 15.sp)
+    }
 }
 
 @Composable

@@ -22,12 +22,16 @@ qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 class Call {
 public:
     Call(Companion &c, const QByteArray &method, const QByteArray &target, const QByteArray &body = {},
-         const QByteArray &secret = kSecret, qint64 time = 0) {
+         const QByteArray &secret = kSecret, qint64 time = 0, bool encrypted = true) {
         const QByteArray t = QByteArray::number(time ? time : nowMs());
+        // What the phone does: seal the body, sign what it sends, read the sealed answer.
+        m_key = Companion::encryptionKey(secret);
+        const QByteArray sent = body.isEmpty() ? body : Companion::seal(m_key, body, method + '\n' + target + '\n' + t);
+        m_sig = Companion::sign(secret, method, target, t, sent);
         QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: lumo\r\n";
-        if (!secret.isEmpty())
-            req += "X-Lumo-Time: " + t + "\r\nX-Lumo-Sig: " + Companion::sign(secret, method, target, t, body) + "\r\n";
-        req += "Content-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
+        if (!secret.isEmpty()) req += "X-Lumo-Time: " + t + "\r\nX-Lumo-Sig: " + m_sig + "\r\n";
+        if (encrypted) req += "X-Lumo-Enc: 1\r\n";
+        req += "Content-Length: " + QByteArray::number(sent.size()) + "\r\n\r\n" + sent;
         m_socket.setProxy(QNetworkProxy::NoProxy);
         QObject::connect(&m_socket, &QTcpSocket::readyRead, &m_socket, [this] { m_data += m_socket.readAll(); });
         m_socket.connectToHost(QHostAddress::LocalHost, c.port());
@@ -36,11 +40,18 @@ public:
     bool done() const { return m_socket.state() == QAbstractSocket::UnconnectedState; }
     bool wait(int ms = 5000) { return QTest::qWaitFor([this] { return done(); }, ms); }
     int status() const { return m_data.mid(9, 3).toInt(); }
-    QJsonObject json() const { return QJsonDocument::fromJson(m_data.mid(m_data.indexOf("\r\n\r\n") + 4)).object(); }
+    QByteArray rawBody() const { return m_data.mid(m_data.indexOf("\r\n\r\n") + 4); }
+    bool sealedAnswer() const { return m_data.contains("application/octet-stream"); }
+    QJsonObject json() const {
+        if (!sealedAnswer()) return QJsonDocument::fromJson(rawBody()).object();
+        const auto plain = Companion::open(m_key, rawBody(), m_sig);
+        return plain ? QJsonDocument::fromJson(*plain).object() : QJsonObject{{QStringLiteral("unreadable"), true}};
+    }
 
 private:
     QTcpSocket m_socket;
     QByteArray m_data;
+    QByteArray m_key, m_sig;
 };
 
 void hook(AgentHub &hub, const QString &agent, const QJsonObject &payload) {
@@ -89,6 +100,33 @@ private slots:
         QCOMPARE(Companion::sign(kSecret, "POST", "/v1/requests/7", "1700000000000", R"({"action":"allow"})"),
                  QByteArray("53a2e0a22a1bcf206cd5643d6d4a7a46f72effe45399117eea4dfa93462a4b32"));
         QCOMPARE(companion->pairingId(), QStringLiteral("38f2b928ad62dc25"));
+    }
+
+    // The same vector as the Android app's CryptoTest (made with Python's cryptography).
+    void sealsLikeThePhone() {
+        const QByteArray key = Companion::encryptionKey(kSecret);
+        QCOMPARE(key.toHex(), QByteArray("c5a571b3b19e3c35e80d4071f96e9665e5e8aa6f717f63ad9784299b2f116593"));
+        QByteArray nonce;
+        for (char i = 0; i < 12; ++i) nonce += i;
+        const QByteArray box = Companion::seal(key, R"({"action":"allow"})", "aad", nonce);
+        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b992ea2353e5b7cc159e622726011cb5a170a9663dc962488fc0f0e03cf92880c344f"));
+        QCOMPARE(Companion::open(key, box, "aad").value_or("?"), QByteArray(R"({"action":"allow"})"));
+        QVERIFY(!Companion::open(key, box, "other aad"));
+        QByteArray tampered = box;
+        tampered[14] = tampered[14] ^ 1;
+        QVERIFY(!Companion::open(key, tampered, "aad"));
+    }
+
+    void answersAreSealedAndOldAppsAreToldToUpdate() {
+        Call sealed(*companion, "GET", "/v1/hello");
+        QVERIFY(sealed.wait());
+        QVERIFY(sealed.sealedAnswer());
+        QVERIFY(!sealed.rawBody().contains(companion->pairingId().toLatin1())); // nothing readable on the wire
+        QCOMPARE(sealed.json().value(QStringLiteral("id")).toString(), companion->pairingId());
+
+        Call plain(*companion, "GET", "/v1/hello", {}, kSecret, 0, false);
+        QVERIFY(plain.wait());
+        QCOMPARE(plain.status(), 426);
     }
 
     void refusesUnsignedAndWrongSecret() {

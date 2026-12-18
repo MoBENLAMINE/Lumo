@@ -22,6 +22,7 @@
 
 #include "AgentHub.h"
 #include "MapListModel.h"
+#include "monocypher/monocypher.h"
 #include "qrcodegen/qrcodegen.hpp"
 
 namespace {
@@ -44,6 +45,7 @@ QByteArray statusText(int status) {
     case 404: return "Not Found";
     case 405: return "Method Not Allowed";
     case 413: return "Payload Too Large";
+    case 426: return "Upgrade Required";
     default: return "Error";
     }
 }
@@ -121,6 +123,7 @@ void Companion::setEnabled(bool on) {
 
 void Companion::setSecret(const QByteArray &secret) {
     m_secret = secret;
+    m_key = encryptionKey(secret);
     m_seenSigs.clear();
     rebuildQr();
     emit changed();
@@ -320,6 +323,40 @@ QByteArray Companion::sign(const QByteArray &secret, const QByteArray &method, c
     return QMessageAuthenticationCode::hash(message, secret, QCryptographicHash::Sha256).toHex();
 }
 
+QByteArray Companion::encryptionKey(const QByteArray &secret) {
+    return QMessageAuthenticationCode::hash("lumo-enc-v1", secret, QCryptographicHash::Sha256);
+}
+
+QByteArray Companion::seal(const QByteArray &key, const QByteArray &plain, const QByteArray &aad, const QByteArray &nonce) {
+    QByteArray n = nonce;
+    if (n.size() != 12) {
+        n.resize(12);
+        QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(n.data()), 3);
+    }
+    QByteArray out = n + QByteArray(plain.size() + 16, Qt::Uninitialized);
+    auto u = [](const QByteArray &b) { return reinterpret_cast<const uint8_t *>(b.constData()); };
+    auto *cipher = reinterpret_cast<uint8_t *>(out.data()) + 12;
+    crypto_aead_ctx ctx;
+    crypto_aead_init_ietf(&ctx, u(key), u(n));
+    crypto_aead_write(&ctx, cipher, cipher + plain.size(), u(aad), aad.size(), u(plain), plain.size());
+    crypto_wipe(&ctx, sizeof ctx);
+    return out;
+}
+
+std::optional<QByteArray> Companion::open(const QByteArray &key, const QByteArray &box, const QByteArray &aad) {
+    if (box.size() < 28 || key.size() != 32) return std::nullopt;
+    auto u = [](const QByteArray &b) { return reinterpret_cast<const uint8_t *>(b.constData()); };
+    const qsizetype size = box.size() - 28;
+    QByteArray plain(size, Qt::Uninitialized);
+    crypto_aead_ctx ctx;
+    crypto_aead_init_ietf(&ctx, u(key), u(box));
+    const int bad = crypto_aead_read(&ctx, reinterpret_cast<uint8_t *>(plain.data()), u(box) + 12 + size, u(aad), aad.size(),
+                                     u(box) + 12, size);
+    crypto_wipe(&ctx, sizeof ctx);
+    if (bad) return std::nullopt;
+    return plain;
+}
+
 void Companion::handle(QTcpSocket *socket, const Request &req) {
     if (!authorized(req)) {
         // The time lets a phone with a wrong clock correct itself; it says nothing else.
@@ -328,6 +365,25 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
         return;
     }
     seen();
+    // Everything past this point travels encrypted: an older app is told to update.
+    if (req.headers.value("x-lumo-enc") != "1") {
+        reply(socket, 426, errorJson("update the Lumo app"));
+        return;
+    }
+    {
+        Conn &c = m_conns[socket];
+        c.sealed = true;
+        c.sealAad = req.headers.value("x-lumo-sig").toLower();
+    }
+    QByteArray body;
+    if (!req.body.isEmpty()) {
+        const auto plain = open(m_key, req.body, req.method + '\n' + req.target + '\n' + req.headers.value("x-lumo-time"));
+        if (!plain) {
+            reply(socket, 400, errorJson("bad box"));
+            return;
+        }
+        body = *plain;
+    }
     const QList<QByteArray> parts = req.path.split('/'); // "", "v1", …
     if (parts.value(1) != "v1") {
         reply(socket, 404, errorJson("not found"));
@@ -363,14 +419,14 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
             reply(socket, 404, errorJson("no such request"));
             return;
         }
-        const QJsonObject body = QJsonDocument::fromJson(req.body).object();
-        const QString action = body.value(QStringLiteral("action")).toString();
+        const QJsonObject o = QJsonDocument::fromJson(body).object();
+        const QString action = o.value(QStringLiteral("action")).toString();
         if (action == QLatin1String("allow")) m_hub->allow(id);
         else if (action == QLatin1String("always")) m_hub->always(id);
         else if (action == QLatin1String("deny")) m_hub->deny(id);
         else if (action == QLatin1String("terminal")) m_hub->replyInTerminal(id);
-        else if (action == QLatin1String("keepPlanning")) m_hub->keepPlanning(id, body.value(QStringLiteral("feedback")).toString());
-        else if (action == QLatin1String("answer")) m_hub->answer(id, body.value(QStringLiteral("answers")).toObject().toVariantMap());
+        else if (action == QLatin1String("keepPlanning")) m_hub->keepPlanning(id, o.value(QStringLiteral("feedback")).toString());
+        else if (action == QLatin1String("answer")) m_hub->answer(id, o.value(QStringLiteral("answers")).toObject().toVariantMap());
         else {
             reply(socket, 400, errorJson("unknown action"));
             return;
@@ -395,11 +451,12 @@ void Companion::reply(QTcpSocket *socket, int status, const QByteArray &json) {
     Conn &c = m_conns[socket];
     c.parked = false;
     c.deadline->stop();
+    const QByteArray payload = c.sealed ? seal(m_key, json, c.sealAad) : json;
     QByteArray out = "HTTP/1.1 " + QByteArray::number(status) + ' ' + statusText(status) + "\r\n"
-                     "Content-Type: application/json; charset=utf-8\r\n"
+                     "Content-Type: " + QByteArray(c.sealed ? "application/octet-stream" : "application/json; charset=utf-8") + "\r\n"
                      "Cache-Control: no-store\r\n"
                      "Connection: close\r\n"
-                     "Content-Length: " + QByteArray::number(json.size()) + "\r\n\r\n" + json;
+                     "Content-Length: " + QByteArray::number(payload.size()) + "\r\n\r\n" + payload;
     socket->write(out);
     socket->disconnectFromHost();
 }

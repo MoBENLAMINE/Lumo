@@ -9,10 +9,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <!-- Lumo on your computer speaks plain HTTP on your own network (each request is signed). -->
+    <!-- Lumo on your computer speaks plain HTTP on your own network (each request is signed and encrypted). -->
     <application
         android:name=".LumoApp"
         android:allowBackup="false"
@@ -60,5 +61,33 @@
         <receiver
             android:name=".ActionReceiver"
             android:exported="false" />
+
+        <!-- The home-screen widget. -->
+        <receiver
+            android:name=".LumoWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lumo_widget" />
+        </receiver>
+
+        <!-- The Quick Settings tile. -->
+        <service
+            android:name=".LumoTile"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
     </application>
 </manifest>
