@@ -110,6 +110,8 @@ public:
     Q_INVOKABLE void setInputRect(const QRectF &rect);
     // Lets the island take keyboard focus (for the chat field) or give it back.
     Q_INVOKABLE void setKeyboard(bool on);
+    // The title bar Windows draws on a window, in the theme's colours.
+    Q_INVOKABLE void paintTitleBar(QObject *window, const QColor &ground, const QColor &ink);
     // Quit Lumo: the island says goodbye first (farewellRequested), then calls
     // quitNow(). If it doesn't within a few seconds, Lumo quits anyway.
     Q_INVOKABLE void quit();

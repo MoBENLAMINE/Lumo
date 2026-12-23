@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Dialogs
+import "Themes.js" as Themes
 
 // Lumo's settings: a sidebar of pages, each page a stack of grouped cards.
 Window {
@@ -21,7 +22,18 @@ Window {
 
     // ------------------------------------------------------------ palette
     readonly property color bg: Ui.look.bg2
-    readonly property color sidebar: Ui.ground
+    // The sidebar is the network's sign on the metro line, the plastic around the
+    // screen on the console, a floating pane on the glass, the dock and the orbits.
+    readonly property string kind: Ui.look.nav
+    readonly property bool handheld: Ui.look.frame === "console"
+    readonly property bool shelled: handheld || kind === "line"
+    readonly property bool afloat: !shelled && (Ui.seeThrough || kind === "dock" || kind === "orbit")
+    readonly property color sidebar: shelled ? Ui.shell : afloat ? Ui.card : kind === "words" ? "transparent" : Ui.ground
+    readonly property color sideGround: shelled ? Ui.shell : afloat ? Themes.over(String(Ui.look.card), String(Ui.look.bg)) : Ui.ground
+    readonly property color sideInk: shelled ? Ui.shellInk : Ui.text
+    readonly property color sideDim: shelled ? Ui.mix(Ui.shell, Ui.shellInk, 0.72) : Ui.dim
+    readonly property color sideCard: shelled ? Ui.mix(Ui.shell, Ui.shellInk, 0.1) : afloat ? Ui.control : Ui.card
+    readonly property color sideLine: shelled ? Ui.mix(Ui.shell, Ui.shellInk, 0.22) : groupLine
     readonly property color groupBg: Ui.card
     readonly property color groupLine: Ui.line
     readonly property color track: Ui.track
@@ -278,20 +290,10 @@ Window {
         visible: settings.page === index
         width: parent ? parent.width : 0
         spacing: 0
-        Text {
-            text: settings.pages[pg.index].title
-            color: Ui.text
-            font.pixelSize: Ui.px(26)
-            font.weight: Font.Bold
-        }
-        Text {
-            text: settings.pages[pg.index].subtitle
-            color: Ui.dim
-            font.pixelSize: Ui.body
-            Layout.topMargin: 4
+        SetHeader {
+            title: settings.pages[pg.index].title
+            subtitle: settings.pages[pg.index].subtitle
             Layout.bottomMargin: 26
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
         }
         ColumnLayout {
             id: pageBody
@@ -309,20 +311,13 @@ Window {
         default property alias rows: groupBody.data
         Layout.fillWidth: true
         spacing: 8
-        Text {
-            visible: g.title.length > 0
-            text: g.title.toUpperCase()
-            color: Ui.dim
-            font.pixelSize: Ui.px(11)
-            font.weight: Font.DemiBold
-            font.letterSpacing: 0.9
-            Layout.leftMargin: 4
-        }
+        SetTitle { visible: g.title.length > 0; text: g.title; Layout.leftMargin: 4 }
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: groupBody.implicitHeight
             radius: Ui.r(12)
             color: settings.groupBg
+            border.width: Math.max(1, Ui.edgeWidth)
             border.color: settings.groupLine
             ColumnLayout {
                 id: groupBody
@@ -430,20 +425,48 @@ Window {
 
     // ------------------------------------------------------------ layout
 
+    TitleBar { ground: settings.shelled ? Ui.shell : Ui.ground; ink: settings.sideInk }
+
+    // what the theme sets behind everything
+    Rectangle {
+        anchors.fill: parent
+        visible: Ui.seeThrough || settings.handheld
+        gradient: Gradient {
+            GradientStop { position: 0; color: settings.handheld ? Ui.shell : Ui.ground }
+            GradientStop { position: 1; color: settings.handheld ? Ui.shell : settings.bg }
+        }
+    }
+    Pattern {
+        anchors.fill: parent
+        visible: kind !== "zellige" && kind !== "screen" && kind !== "none"
+        lamp: Qt.point(42, 42)
+        // quieter than in the island: there is a lot to read here
+        strength: Ui.look.patternStrength * (kind === "light" ? 0.8 : 0.6)
+        paintWidth: settings.width
+        paintHeight: settings.height
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
         // ---------------------------------------------------- sidebar
-        Rectangle {
+        Item {
             Layout.fillHeight: true
             Layout.preferredWidth: 224
-            color: settings.sidebar
-            Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: settings.groupLine }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: settings.afloat ? 8 : 0
+                radius: settings.afloat ? Math.min(22, Ui.look.frameRadius * 0.7) : 0
+                color: settings.sidebar
+                border.width: settings.afloat ? 1 : 0
+                border.color: settings.groupLine
+            }
+            Rectangle { visible: !settings.afloat && !settings.shelled && settings.kind !== "words"; anchors.right: parent.right; width: 1; height: parent.height; color: settings.groupLine }
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 16
+                anchors.margins: settings.afloat ? 20 : 16
                 anchors.topMargin: 20
                 spacing: 2
 
@@ -460,8 +483,8 @@ Window {
                     }
                     ColumnLayout {
                         spacing: 0
-                        Text { text: "Lumo"; color: Ui.text; font.pixelSize: Ui.px(18); font.weight: Font.Bold }
-                        Text { text: qsTr("Settings"); color: Ui.dim; font.pixelSize: Ui.small + 1 }
+                        Text { text: "Lumo"; color: settings.sideInk; font.pixelSize: Ui.px(settings.handheld ? 26 : 18); font.weight: settings.handheld ? Font.Normal : Font.Bold; font.family: Ui.headFont }
+                        Text { text: qsTr("Settings"); color: settings.sideDim; font.pixelSize: Ui.small + 1 }
                     }
                 }
 
@@ -470,8 +493,8 @@ Window {
                     Layout.fillWidth: true
                     Layout.bottomMargin: 10
                     placeholderText: qsTr("Search settings")
-                    placeholderTextColor: Ui.faint
-                    color: Ui.text
+                    placeholderTextColor: settings.sideDim
+                    color: settings.sideInk
                     font.pixelSize: Ui.body
                     leftPadding: 34
                     onTextChanged: settings.query = text
@@ -479,48 +502,27 @@ Window {
                     background: Rectangle {
                         implicitHeight: 34
                         radius: Ui.r(9)
-                        color: Ui.card
-                        border.color: searchField.activeFocus ? Ui.accent : settings.groupLine
-                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: Ui.dim; size: 15 }
+                        color: settings.sideCard
+                        border.color: searchField.activeFocus ? Ui.accent : settings.sideLine
+                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: settings.sideDim; size: 15 }
                     }
                 }
 
                 Repeater {
                     model: settings.order.map(i => Object.assign({ at: i }, settings.pages[i]))
-                    Rectangle {
-                        id: nav
+                    SettingsNav {
                         required property var modelData
-                        readonly property bool current: settings.page === modelData.at
+                        required index
                         Layout.fillWidth: true
-                        implicitHeight: 38
-                        radius: Ui.r(9)
-                        color: current ? settings.accentSoft : navHover.hovered ? Ui.card : "transparent"
-                        Behavior on color { ColorAnimation { duration: 120 } }
-                        Rectangle {
-                            visible: nav.current
-                            width: 3; height: 18; radius: 1.5
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Ui.accent
-                        }
-                        Row {
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: 14
-                            spacing: 12
-                            Icon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                path: nav.modelData.icon
-                                tint: nav.current ? Ui.accent : Ui.dim
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: nav.modelData.title
-                                color: nav.current ? Ui.text : Ui.dim
-                                font.pixelSize: Ui.body + 1
-                                font.weight: nav.current ? Font.DemiBold : Font.Normal
-                            }
-                        }
-                        HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: settings.page = nav.modelData.at }
+                        title: modelData.title
+                        icon: modelData.icon
+                        count: settings.order.length
+                        at: settings.order.indexOf(settings.page)
+                        ground: settings.sideGround
+                        ink: settings.sideInk
+                        dim: settings.sideDim
+                        card: settings.sideCard
+                        onPicked: settings.page = modelData.at
                     }
                 }
 
@@ -531,8 +533,8 @@ Window {
                     Layout.fillWidth: true
                     implicitHeight: footerCol.implicitHeight + 24
                     radius: Ui.r(10)
-                    color: footerHover.hovered ? Ui.card : "transparent"
-                    border.color: settings.groupLine
+                    color: footerHover.hovered ? settings.sideCard : "transparent"
+                    border.color: settings.sideLine
                     ColumnLayout {
                         id: footerCol
                         x: 12; y: 12
@@ -540,18 +542,18 @@ Window {
                         spacing: 6
                         RowLayout {
                             spacing: 8
-                            Rectangle { width: 8; height: 8; radius: 4; color: installer.installed ? Ui.good : Ui.warn }
+                            Rectangle { width: 8; height: 8; radius: 4; color: Ui.readableOn(installer.installed ? Ui.good : Ui.warn, settings.sideGround) }
                             Text {
                                 text: installer.installed ? qsTr("Claude Code connected") : qsTr("Claude Code not connected")
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                                color: Ui.text
+                                color: settings.sideInk
                                 font.pixelSize: Ui.small + 1
                                 font.weight: Font.Medium
                             }
                         }
                         Text {
                             text: qsTr("Version %1").arg(Qt.application.version || "0.1")
-                            color: Ui.faint
+                            color: settings.sideDim
                             font.pixelSize: Ui.small
                         }
                     }
@@ -561,11 +563,36 @@ Window {
             }
         }
 
+        // ---------------------------------------------------- the page
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            // the console's screen
+            Rectangle {
+                visible: settings.handheld
+                anchors.fill: parent
+                anchors.margins: 10
+                anchors.leftMargin: 0
+                radius: 12
+                color: settings.bg
+                border.width: 8
+                border.color: Ui.light ? "#4A4F5B" : "#10141A"
+                Pattern { anchors.fill: parent; anchors.margins: 8; visible: kind === "screen"; strength: Ui.look.patternStrength * 0.6; paintWidth: settings.width; paintHeight: settings.height }
+            }
+            // a band of zellige over the page
+            Pattern { id: band; visible: kind === "zellige"; width: parent.width; height: 34; paintWidth: settings.width }
+
+            Item {
+            id: stage
+            anchors.fill: parent
+            anchors.margins: settings.handheld ? 18 : 0
+            anchors.leftMargin: settings.handheld ? 8 : 0
+            anchors.topMargin: band.visible ? band.height : settings.handheld ? 18 : 0
+
         // ---------------------------------------------------- search results
         Flickable {
             visible: settings.query.trim().length > 0
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.fill: parent
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
@@ -581,6 +608,7 @@ Window {
                     color: Ui.text
                     font.pixelSize: Ui.px(26)
                     font.weight: Font.Bold
+                    font.family: Ui.headFont
                 }
                 Text {
                     Layout.bottomMargin: 16
@@ -642,15 +670,13 @@ Window {
             id: themesPage
             active: settings.visible && (settings.page === settings.themes || settings.query.trim().length > 0) || item !== null
             visible: settings.query.trim().length === 0 && settings.page === settings.themes
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.fill: parent
             source: "ThemesPage.qml"
         }
         Flickable {
             id: scroller
             visible: settings.query.trim().length === 0 && settings.page !== settings.themes
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.fill: parent
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
@@ -1775,7 +1801,7 @@ Window {
                                     outfit: Ui.outfitChoice(shell.outfit)
                                 }
                             }
-                            Text { Layout.alignment: Qt.AlignHCenter; text: "Lumo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: "Lumo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold; font.family: Ui.headFont }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: qsTr("Version %1").arg(Qt.application.version || "0.1")
@@ -1853,6 +1879,8 @@ Window {
                         }
                     }
                 }
+            }
+        }
             }
         }
     }

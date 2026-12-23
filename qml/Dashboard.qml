@@ -29,6 +29,7 @@ Window {
     readonly property int columns: width / zoom > 1300 ? 3 : 2
 
     property date now: new Date()
+    TitleBar {}
     Timer { running: dash.visible; interval: 1000; repeat: true; triggeredOnStart: true; onTriggered: dash.now = new Date() }
 
     Item {

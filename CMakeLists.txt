@@ -171,7 +171,7 @@ endif()
 set(LUMO_QML Island Mascot Ui SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
     Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard
     LiquidGlass Field Pick HoldButton NewSession ReviewWindow RecapCard CommandPalette Roamer Welcome
-    SetGroup SetRow AgentSettings IslandSettings HealthSettings
+    SetGroup SetHeader SettingsNav SetTitle TitleBar SetRow AgentSettings IslandSettings HealthSettings
     IslandFrame PageNav Pattern ThemesPage ThemePreview LookThumb)
 set(LUMO_QML_FILES)
 foreach(name IN LISTS LUMO_QML)

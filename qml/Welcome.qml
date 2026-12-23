@@ -17,6 +17,7 @@ Window {
 
     // Shown once: left open behind other windows, it mustn't come back at each start.
     function open() { options.welcomed = true; step = 0; show(); raise(); requestActivate() }
+    TitleBar {}
     Shortcut { sequences: ["Escape"]; onActivated: win.close() }
 
     component Line: RowLayout {
@@ -37,6 +38,12 @@ Window {
         RowLayout { id: box; spacing: 6 }
     }
 
+    Pattern {
+        anchors.fill: parent
+        visible: kind !== "none" && kind !== "zellige"
+        lamp: Qt.point(70, 70)
+        strength: Ui.look.patternStrength * 0.6
+    }
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 32

@@ -289,6 +289,25 @@ void Shell::applyBlur() {
 #endif
 }
 
+void Shell::paintTitleBar(QObject *window, const QColor &ground, const QColor &ink) {
+#ifdef Q_OS_WIN
+    auto *w = qobject_cast<QWindow *>(window);
+    if (!w || !w->handle() || !ground.isValid() || !ink.isValid()) return;
+    const HWND hwnd = reinterpret_cast<HWND>(w->winId());
+    // Numbers, as older SDKs don't name them. The colours are Windows 11's (22000);
+    // Windows 10 refuses them and only takes the dark or light bar.
+    constexpr DWORD darkMode = 20, borderColor = 34, captionColor = 35, textColor = 36;
+    const BOOL dark = ground.lightnessF() < 0.5;
+    const COLORREF back = RGB(ground.red(), ground.green(), ground.blue()), text = RGB(ink.red(), ink.green(), ink.blue());
+    DwmSetWindowAttribute(hwnd, darkMode, &dark, sizeof dark);
+    DwmSetWindowAttribute(hwnd, captionColor, &back, sizeof back);
+    DwmSetWindowAttribute(hwnd, borderColor, &back, sizeof back);
+    DwmSetWindowAttribute(hwnd, textColor, &text, sizeof text);
+#else
+    Q_UNUSED(window) Q_UNUSED(ground) Q_UNUSED(ink)
+#endif
+}
+
 void Shell::setKeyboard(bool on) {
     if (!m_island) return;
 #ifdef Q_OS_WIN

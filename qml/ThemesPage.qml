@@ -339,10 +339,9 @@ Item {
             width: flick.width - 48
             spacing: 24
 
-            ColumnLayout {
-                spacing: 4
-                Text { text: qsTr("Themes"); color: Ui.text; font.pixelSize: Ui.px(26); font.weight: Font.Bold; font.family: Ui.headFont }
-                Text { Layout.fillWidth: true; text: qsTr("Try anything: the preview follows every choice. Lumo changes when you apply it."); color: Ui.dim; font.pixelSize: Ui.body; wrapMode: Text.Wrap }
+            SetHeader {
+                title: qsTr("Themes")
+                subtitle: qsTr("Try anything: the preview follows every choice. Lumo changes when you apply it.")
             }
 
             // ------------------------------------------------ light or dark
@@ -392,7 +391,7 @@ Item {
                 spacing: 12
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { Layout.fillWidth: true; Layout.leftMargin: 4; text: qsTr("Pick a theme").toUpperCase(); color: Ui.dim; font.pixelSize: Ui.px(11); font.weight: Font.DemiBold; font.letterSpacing: 0.9 }
+                    SetTitle { Layout.fillWidth: true; Layout.leftMargin: 4; text: qsTr("Pick a theme") }
                     PillButton { text: qsTr("Surprise me"); implicitHeight: 28; onClicked: page.wear(Themes.surprise(page.draft, page.locked)) }
                 }
                 Grid_ {
@@ -407,7 +406,7 @@ Item {
                         }
                     }
                 }
-                Text { visible: page.mine.length > 0; Layout.leftMargin: 4; Layout.topMargin: 8; text: qsTr("Yours").toUpperCase(); color: Ui.dim; font.pixelSize: Ui.px(11); font.weight: Font.DemiBold; font.letterSpacing: 0.9 }
+                SetTitle { visible: page.mine.length > 0; Layout.leftMargin: 4; Layout.topMargin: 8; text: qsTr("Yours") }
                 Grid_ {
                     visible: page.mine.length > 0
                     Repeater {

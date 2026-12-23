@@ -13,6 +13,9 @@ Item {
     property point lamp: Qt.point(36, 32)
     // the zellige covers only this much, above the page
     property real head: height
+    // painted this wide: Settings' window is wider than the island
+    property real paintWidth: 720
+    property real paintHeight: 900
     readonly property bool painted: ["zellige", "screen", "dots", "grid", "network", "orbits", "waves"].indexOf(kind) >= 0
     clip: true
 
@@ -96,7 +99,7 @@ Item {
         clip: true
         Canvas {
             id: canvas
-            width: 720; height: pattern.kind === "zellige" ? 200 : 900
+            width: pattern.paintWidth; height: pattern.kind === "zellige" ? 200 : pattern.paintHeight
             opacity: Math.min(1, pattern.strength)
             readonly property var signature: [pattern.kind, Ui.look, Ui.accent]
             onSignatureChanged: requestPaint()
@@ -146,7 +149,7 @@ Item {
                 } else if (pattern.kind === "orbits") {
                     const cx = pattern.width * 0.5, cy = -40
                     c.strokeStyle = tint(Ui.text, 0.16); c.lineWidth = 1
-                    for (let r = 150; r < 980; r += 92) { c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.stroke() }
+                    for (let r = 150; r < Math.max(980, w); r += 92) { c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.stroke() }
                     const planets = [[242, 0.5, 5, Ui.accent], [334, 2.35, 8, Ui.info], [518, 1.0, 6, Ui.good], [702, 2.0, 10, Ui.accent]]
                     for (const q of planets) { c.fillStyle = tint(q[3], 0.45); c.beginPath(); c.arc(cx + Math.cos(q[1]) * q[0], cy + Math.sin(q[1]) * q[0], q[2], 0, 2 * Math.PI); c.fill() }
                 } else {   // waves

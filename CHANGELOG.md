@@ -43,6 +43,8 @@
   Claude's questions, and a watch-face complication with the count. It talks to the computer through the
   phone, over the Wear OS Data Layer: nothing to pair on the watch.
 ### Changed
+- Settings wears the whole theme, not only its colours: its sidebar, its titles, its background and, on Windows 11, its title
+  bar (the tour, the dashboard and the review window too).
 - The theme, accent and opacity settings moved to Settings → Themes. What you had chosen is kept as a theme.
 - The wardrobe has two halves, head and body, that you can mix.
 - Settings → Claude Code no longer mentions other companies' agents: the Codex, Gemini and Cursor code is gone.

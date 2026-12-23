@@ -40,6 +40,7 @@ Window {
         close()
     }
 
+    TitleBar {}
     Connections {
         target: git
         function onChanges(folder, files, error) {
