@@ -1,4 +1,5 @@
 #include "PhoneDesk.h"
+#include <algorithm>
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -96,9 +97,12 @@ bool PhoneDesk::owns(const QVariantList &pieces, const QString &id) const {
 }
 
 QJsonObject PhoneDesk::extra() const {
+    // "auto", or a hat from before the wardrobe had two halves: nothing on the body.
+    QString outfit = m.shell->outfit();
+    if (std::none_of(m_outfits.begin(), m_outfits.end(), [&](const QVariant &v) { return v.toMap().value(QStringLiteral("id")).toString() == outfit; })) outfit.clear();
     return {{QStringLiteral("wear"), QJsonObject{{QStringLiteral("head"), m.shell->head()},
                                                  {QStringLiteral("worn"), worn()},
-                                                 {QStringLiteral("outfit"), m.shell->outfit()},
+                                                 {QStringLiteral("outfit"), outfit},
                                                  {QStringLiteral("finished"), m.stats->finished()}}},
             {QStringLiteral("timers"), QJsonObject::fromVariantMap(m_timers)},
             {QStringLiteral("pullRequests"), QJsonObject::fromVariantMap(m.git->pullRequests())},

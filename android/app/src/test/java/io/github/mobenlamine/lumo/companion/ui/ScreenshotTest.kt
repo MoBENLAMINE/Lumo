@@ -163,7 +163,7 @@ class ScreenshotTest {
     @Test
     fun wardrobe() {
         val wear = LumoState.parse(JSONObject(worn)).wear!!
-        captureRoboImage("build/outputs/roborazzi/wardrobe.png") {
+        captureRoboImage("build/outputs/roborazzi/page_wardrobe.png") {
             LumoTheme { WardrobePage("desk", "happy", wear, Rack.Costumes, {}, {}) { _, _ -> } }
         }
     }
@@ -176,7 +176,7 @@ class ScreenshotTest {
                 "sound": {"has": true, "volume": 64}, "screen": {"has": true, "brightness": 70}, "power": {"has": true, "percent": 81},
                 "system": {"cpu": 34, "memory": 61, "uptime": "3 h"}, "notes": [{"text": "Buy tea", "at": 1}]}""",
         ))
-        captureRoboImage("build/outputs/roborazzi/remote.png") {
+        captureRoboImage("build/outputs/roborazzi/page_remote.png") {
             LumoTheme {
                 Surface(color = Palette.night) {
                     DeskPage("desk", LumoState.parse(JSONObject(worn)), desk, null, { _, _ -> }, {}, {}, {}) { Recap(34, 12, 220, 81, 1200, 340, listOf("lumo" to 180), emptyList()) }

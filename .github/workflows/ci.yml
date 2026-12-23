@@ -156,7 +156,7 @@ jobs:
           python3 - <<'PY'
           import base64, glob, io
           from PIL import Image
-          for kind in ("theme", "cards"):
+          for kind in ("theme", "cards", "page"):
               pictures = [Image.open(f).convert("RGB") for f in sorted(glob.glob(kind + "_*.png"))]
               if not pictures: continue
               for p in pictures: p.thumbnail((620, 760))
