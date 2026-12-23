@@ -1,5 +1,7 @@
 package io.github.mobenlamine.lumo.companion.ui
 
+import android.content.Context
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.mobenlamine.lumo.companion.Looks
@@ -21,6 +24,7 @@ import io.github.mobenlamine.lumo.companion.Request
 import io.github.mobenlamine.lumo.companion.Session
 import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -69,6 +73,13 @@ class ScreenshotTest {
                 }
             }
         }
+    }
+
+    /** Animations off, as in the phone's accessibility settings: a loop that never ends would hold the picture. */
+    @Before
+    fun still() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
     }
 
     @After
