@@ -80,12 +80,14 @@ void migrateFromNook() {
 }
 
 namespace {
-// The diagnostic page (Settings → About): what Lumo needs, and what to do about it.
-void addChecks(Health &health, bool listening, HookInstaller &installer, Dictation &dictation, Ocr &ocr, Companion &companion) {
+// The diagnostic page (Settings → Updates): what Lumo needs, and what to do about it.
+struct Checks {
+    Q_DECLARE_TR_FUNCTIONS(Health)
+public:
+    static void add(Health &health, bool listening, HookInstaller &installer, Dictation &dictation, Ocr &ocr, Companion &companion) {
     auto row = [](const QString &title, bool ok, const QString &detail, const QString &fix = {}) {
         return QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("ok"), ok}, {QStringLiteral("detail"), detail}, {QStringLiteral("fix"), fix}};
     };
-    auto tr = [](const char *text) { return QCoreApplication::translate("Health", text); };
     health.add({QStringLiteral("claude"), [=] {
         const bool ok = !QStandardPaths::findExecutable(Platform::claudeProgram()).isEmpty() || QFileInfo(Platform::claudeProgram()).isExecutable();
         return row(tr("Claude Code"), ok, ok ? tr("Installed") : tr("Lumo can't find the claude command. Install Claude Code, then sign in."), ok ? QString() : tr("Open the guide"));
@@ -123,8 +125,13 @@ void addChecks(Health &health, bool listening, HookInstaller &installer, Dictati
         return row(tr("Dictation key"), ok, ok ? dictation.keyLabel() : dictation.keyProblem());
     }, {}});
 #endif
+#ifdef Q_OS_WIN
+    const QString how = tr("Add your language, with its text recognition, in Windows' language settings.");
+#else
+    const QString how = tr("Install tesseract and its language files.");
+#endif
     health.add({QStringLiteral("ocr"), [=, &ocr] {
-        return row(tr("Text in pictures"), ocr.available(), ocr.available() ? tr("Ready") : tr("Install tesseract and its language files."));
+        return row(tr("Text in pictures"), ocr.available(), ocr.available() ? tr("Ready") : how);
     }, {}});
     health.add({QStringLiteral("gh"), [=] {
         const bool ok = !QStandardPaths::findExecutable(QStringLiteral("gh")).isEmpty();
@@ -136,6 +143,7 @@ void addChecks(Health &health, bool listening, HookInstaller &installer, Dictati
         return row(tr("Phone"), companion.listening(), companion.listening() ? (companion.phoneConnected() ? tr("Connected") : tr("Waiting for the phone")) : companion.error());
     }, {}});
 }
+};
 }
 
 int main(int argc, char *argv[]) {
@@ -277,7 +285,7 @@ int main(int argc, char *argv[]) {
 
     const bool listening = server.listen();
     if (!listening) qWarning("Lumo couldn't listen on %s", qPrintable(HookServer::socketPath()));
-    addChecks(health, listening, installer, dictation, ocr, companion);
+    Checks::add(health, listening, installer, dictation, ocr, companion);
 
     QQmlApplicationEngine engine;
     QObject::connect(&shell, &Shell::languageChanged, &engine, [&] {

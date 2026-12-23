@@ -140,6 +140,10 @@
         <translation>يتابع…</translation>
     </message>
     <message>
+        <source>Sub-agent</source>
+        <translation>وكيل فرعي</translation>
+    </message>
+    <message>
         <source>Working in the cloud</source>
         <translation>يعمل في السحابة</translation>
     </message>
@@ -153,9 +157,296 @@
     </message>
 </context>
 <context>
+    <name>AgentSettings</name>
+    <message>
+        <source>Requests</source>
+        <translation>الطلبات</translation>
+    </message>
+    <message>
+        <source>Hold to allow risky requests</source>
+        <translation>اضغط مطولًا للسماح بالطلبات الخطرة</translation>
+    </message>
+    <message>
+        <source>Deleting files, publishing, running as administrator: the button must be held, and the keyboard shortcut doesn&apos;t allow them.</source>
+        <translation>حذف الملفات أو النشر أو التشغيل كمسؤول: يجب الضغط مطولًا على الزر، واختصار لوحة المفاتيح لا يسمح بها.</translation>
+    </message>
+    <message>
+        <source>Time to answer in the island</source>
+        <translation>مهلة الرد في الجزيرة</translation>
+    </message>
+    <message>
+        <source>After that, Claude Code asks in its own terminal.</source>
+        <translation>بعدها يسأل Claude Code في طرفيته.</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 ث</translation>
+    </message>
+    <message>
+        <source>%1 min %2</source>
+        <translation>%1 د %2</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 د</translation>
+    </message>
+    <message>
+        <source>Listen after a session finishes</source>
+        <translation>الاستماع بعد انتهاء الجلسة</translation>
+    </message>
+    <message>
+        <source>For that long, your message from the island or the phone goes straight in. The terminal waits meanwhile.</source>
+        <translation>خلال هذه المدة تصل رسالتك من الجزيرة أو الهاتف مباشرة. وتنتظر الطرفية.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
+    </message>
+    <message>
+        <source>What Lumo tells you</source>
+        <translation>ما يخبرك به Lumo</translation>
+    </message>
+    <message>
+        <source>When a session finishes</source>
+        <translation>عند انتهاء جلسة</translation>
+    </message>
+    <message>
+        <source>The project and the first words of the answer.</source>
+        <translation>المشروع وأول كلمات الإجابة.</translation>
+    </message>
+    <message>
+        <source>When a plan limit gets close</source>
+        <translation>عند الاقتراب من حد الاشتراك</translation>
+    </message>
+    <message>
+        <source>At 80 and 95 %, and when it&apos;s back.</source>
+        <translation>عند 80 و95 %، وعند عودتها.</translation>
+    </message>
+    <message>
+        <source>Pull requests and their checks</source>
+        <translation>طلبات السحب وفحوصها</translation>
+    </message>
+    <message>
+        <source>On each session&apos;s card, with GitHub&apos;s gh command.</source>
+        <translation>على بطاقة كل جلسة، عبر أمر gh من GitHub.</translation>
+    </message>
+    <message>
+        <source>Projects</source>
+        <translation>المشاريع</translation>
+    </message>
+    <message>
+        <source>A color, an outfit and a sound of its own, to tell your projects apart at a glance.</source>
+        <translation>لون وزي وصوت خاص بكل مشروع، لتميّزها بنظرة.</translation>
+    </message>
+    <message>
+        <source>No project yet</source>
+        <translation>لا مشاريع بعد</translation>
+    </message>
+    <message>
+        <source>They show up here after their first session.</source>
+        <translation>تظهر هنا بعد أول جلسة لها.</translation>
+    </message>
+    <message>
+        <source>No outfit</source>
+        <translation>بلا زي</translation>
+    </message>
+    <message>
+        <source>Usual sound</source>
+        <translation>الصوت المعتاد</translation>
+    </message>
+    <message>
+        <source>Finished</source>
+        <translation>انتهى</translation>
+    </message>
+    <message>
+        <source>Chime</source>
+        <translation>رنين</translation>
+    </message>
+    <message>
+        <source>Pop</source>
+        <translation>فرقعة</translation>
+    </message>
+    <message>
+        <source>Giggle</source>
+        <translation>ضحكة</translation>
+    </message>
+    <message>
+        <source>Love</source>
+        <translation>حب</translation>
+    </message>
+    <message>
+        <source>Wink</source>
+        <translation>غمزة</translation>
+    </message>
+    <message>
+        <source>Permission rules</source>
+        <translation>قواعد الأذونات</translation>
+    </message>
+    <message>
+        <source>What Claude Code may do without asking, from its own settings files. Removing a rule makes it ask again.</source>
+        <translation>ما يمكن لـ Claude Code فعله دون سؤال، من ملفات إعداداته. حذف قاعدة يجعله يسأل من جديد.</translation>
+    </message>
+    <message>
+        <source>%1 rules</source>
+        <translation>%1 قواعد</translation>
+    </message>
+    <message>
+        <source>No rule yet</source>
+        <translation>لا قواعد بعد</translation>
+    </message>
+    <message>
+        <source>“Always” in a request adds one.</source>
+        <translation>زر «دائمًا» في طلب يضيف قاعدة.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Allowed</source>
+        <translation>مسموح</translation>
+    </message>
+    <message>
+        <source>Refused</source>
+        <translation>مرفوض</translation>
+    </message>
+    <message>
+        <source>Asks every time</source>
+        <translation>يسأل كل مرة</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
+    </message>
+    <message>
+        <source>Automations</source>
+        <translation>الأتمتة</translation>
+    </message>
+    <message>
+        <source>An automation can tell you something, play a sound, or send the session a message you wrote. None can allow a request.</source>
+        <translation>يمكن للأتمتة أن تخبرك أو تشغّل صوتًا أو ترسل إلى الجلسة رسالة كتبتها. ولا يمكن لأي منها السماح بطلب.</translation>
+    </message>
+    <message>
+        <source>a session finishes</source>
+        <translation>تنتهي جلسة</translation>
+    </message>
+    <message>
+        <source>a session fails</source>
+        <translation>تفشل جلسة</translation>
+    </message>
+    <message>
+        <source>Claude needs you</source>
+        <translation>يحتاجك Claude</translation>
+    </message>
+    <message>
+        <source>the checks pass</source>
+        <translation>تنجح الفحوص</translation>
+    </message>
+    <message>
+        <source>the checks fail</source>
+        <translation>تفشل الفحوص</translation>
+    </message>
+    <message>
+        <source>show a notice</source>
+        <translation>عرض إشعار</translation>
+    </message>
+    <message>
+        <source>play a sound</source>
+        <translation>تشغيل صوت</translation>
+    </message>
+    <message>
+        <source>write to the session</source>
+        <translation>الكتابة إلى الجلسة</translation>
+    </message>
+    <message>
+        <source>When %1, %2</source>
+        <translation>عندما %1، %2</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>New automation</source>
+        <translation>أتمتة جديدة</translation>
+    </message>
+    <message>
+        <source>When</source>
+        <translation>عندما</translation>
+    </message>
+    <message>
+        <source>Only in this project (its name; empty: all)</source>
+        <translation>في هذا المشروع فقط (اسمه؛ فارغ: الكل)</translation>
+    </message>
+    <message>
+        <source>Your message, e.g. run the tests</source>
+        <translation>رسالتك، مثل: شغّل الاختبارات</translation>
+    </message>
+    <message>
+        <source>What the notice says</source>
+        <translation>نص الإشعار</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>Other machines</source>
+        <translation>أجهزة أخرى</translation>
+    </message>
+    <message>
+        <source>Claude Code on a server or in a virtual machine shows up here too, through your own SSH connection. Nothing is opened to the network.</source>
+        <translation>يظهر هنا أيضًا Claude Code على خادم أو جهاز افتراضي، عبر اتصال SSH الخاص بك. لا يُفتح شيء على الشبكة.</translation>
+    </message>
+    <message>
+        <source>Sessions over SSH</source>
+        <translation>جلسات عبر SSH</translation>
+    </message>
+    <message>
+        <source>Ready.</source>
+        <translation>جاهز.</translation>
+    </message>
+    <message>
+        <source>Its port is taken by another program.</source>
+        <translation>منفذه مستخدم من برنامج آخر.</translation>
+    </message>
+    <message>
+        <source>Set a machine up</source>
+        <translation>إعداد جهاز</translation>
+    </message>
+    <message>
+        <source>Its name as ssh knows it. Lumo writes a script; you run it, once.</source>
+        <translation>اسمه كما يعرفه ssh. يكتب Lumo نصًا برمجيًا تشغّله مرة واحدة.</translation>
+    </message>
+    <message>
+        <source>me@server</source>
+        <translation>me@server</translation>
+    </message>
+    <message>
+        <source>Write the script</source>
+        <translation>كتابة النص البرمجي</translation>
+    </message>
+    <message>
+        <source>That isn&apos;t a machine name.</source>
+        <translation>هذا ليس اسم جهاز.</translation>
+    </message>
+    <message>
+        <source>Run it in a terminal (Git Bash on Windows):</source>
+        <translation>شغّله في طرفية (Git Bash على Windows):</translation>
+    </message>
+    <message>
+        <source>Then add this to ~/.ssh/config:</source>
+        <translation>ثم أضف هذا إلى ~/.ssh/config:</translation>
+    </message>
+    <message>
+        <source>Copy the SSH settings</source>
+        <translation>نسخ إعدادات SSH</translation>
+    </message>
+</context>
+<context>
     <name>Calendar</name>
     <message>
-        <source>A calendar link couldn't be read.</source>
+        <source>A calendar link couldn&apos;t be read.</source>
         <translation>تعذّرت قراءة رابط تقويم.</translation>
     </message>
 </context>
@@ -166,7 +457,7 @@
         <translation>توقف Claude Code (الرمز %1).</translation>
     </message>
     <message>
-        <source>Couldn't start `claude`. Install Claude Code and sign in, or pick another provider.</source>
+        <source>Couldn&apos;t start `claude`. Install Claude Code and sign in, or pick another provider.</source>
         <translation>تعذّر تشغيل `claude`. ثبّت Claude Code وسجّل الدخول، أو اختر مزوّدًا آخر.</translation>
     </message>
     <message>
@@ -174,7 +465,7 @@
         <translation>حسابك في Claude ليس فيه موصل Notion. أضفه من claude.ai ← الإعدادات ← الموصلات.</translation>
     </message>
     <message>
-        <source>Notion isn't answering right now (its connector is %1). Try again in a moment.</source>
+        <source>Notion isn&apos;t answering right now (its connector is %1). Try again in a moment.</source>
         <translation>لا يستجيب Notion الآن (موصله %1). حاول مجددًا بعد قليل.</translation>
     </message>
     <message>
@@ -182,7 +473,7 @@
         <translation>يتصل بـ Notion…</translation>
     </message>
     <message>
-        <source>Ollama isn't answering on 127.0.0.1:11434 (%1).</source>
+        <source>Ollama isn&apos;t answering on 127.0.0.1:11434 (%1).</source>
         <translation>لا يستجيب Ollama على 127.0.0.1:11434 (%1).</translation>
     </message>
 </context>
@@ -225,20 +516,40 @@
         <translation>لم يُعثر على نماذج</translation>
     </message>
     <message>
+        <source>Conversations</source>
+        <translation>المحادثات</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation>جديد</translation>
     </message>
     <message>
-        <source>Ask about your Notion: find a page, summarize notes, list what's due…
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Your conversations will be listed here.</source>
+        <translation>ستظهر محادثاتك هنا.</translation>
+    </message>
+    <message>
+        <source>Conversations aren&apos;t kept.</source>
+        <translation>لا تُحفظ المحادثات.</translation>
+    </message>
+    <message>
+        <source>Keep my conversations on this computer</source>
+        <translation>احتفظ بمحادثاتي على هذا الحاسوب</translation>
+    </message>
+    <message>
+        <source>Ask about your Notion: find a page, summarize notes, list what&apos;s due…
 Runs on your Claude Pro plan through your Notion connector. The first answer takes a little while to connect.</source>
         <translation>اسأل عن Notion الخاص بك: ابحث عن صفحة، لخّص ملاحظات، اعرض ما هو مستحق…
 يعمل عبر خطة Claude Pro وموصل Notion الخاص بك. أول رد يحتاج لحظة للاتصال.</translation>
     </message>
     <message>
         <source>Ask anything. Runs on your Claude Pro subscription through Claude Code — no API key.
-Drop a file here to ask about it.</source>
-        <translation>اسأل عن أي شيء. يعمل عبر اشتراك Claude Pro من خلال Claude Code — بلا مفتاح API.
-أفلت ملفًا هنا لتسأل عنه.</translation>
+Drop a file, a picture or a PDF here to ask about it.</source>
+        <translation>اسأل ما تشاء. يعمل باشتراكك في Claude Pro عبر Claude Code، دون مفتاح API.
+أفلت هنا ملفًا أو صورة أو PDF لتسأل عنه.</translation>
     </message>
     <message>
         <source>Chat with a local model through Ollama.</source>
@@ -250,10 +561,200 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>CommandPalette</name>
+    <message>
+        <source>Page</source>
+        <translation>صفحة</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>جلسة</translation>
+    </message>
+    <message>
+        <source>New Claude Code session</source>
+        <translation>جلسة Claude Code جديدة</translation>
+    </message>
+    <message>
+        <source>Agents</source>
+        <translation>الوكلاء</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>المحادثة</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>الموسيقى</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>التحكم</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>النظام</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>الأدوات</translation>
+    </message>
+    <message>
+        <source>Screenshot</source>
+        <translation>لقطة شاشة</translation>
+    </message>
+    <message>
+        <source>Pick a color</source>
+        <translation>اختيار لون</translation>
+    </message>
+    <message>
+        <source>Copy text from the screen</source>
+        <translation>نسخ نص من الشاشة</translation>
+    </message>
+    <message>
+        <source>Dictate</source>
+        <translation>إملاء</translation>
+    </message>
+    <message>
+        <source>Voice note</source>
+        <translation>ملاحظة صوتية</translation>
+    </message>
+    <message>
+        <source>Let the computer sleep</source>
+        <translation>السماح للحاسوب بالسكون</translation>
+    </message>
+    <message>
+        <source>Keep the computer awake</source>
+        <translation>إبقاء الحاسوب مستيقظًا</translation>
+    </message>
+    <message>
+        <source>Stop focusing</source>
+        <translation>إيقاف التركيز</translation>
+    </message>
+    <message>
+        <source>Start focusing</source>
+        <translation>بدء التركيز</translation>
+    </message>
+    <message>
+        <source>Turn sounds on</source>
+        <translation>تشغيل الأصوات</translation>
+    </message>
+    <message>
+        <source>Turn sounds off</source>
+        <translation>كتم الأصوات</translation>
+    </message>
+    <message>
+        <source>Pause the music</source>
+        <translation>إيقاف الموسيقى مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Play the music</source>
+        <translation>تشغيل الموسيقى</translation>
+    </message>
+    <message>
+        <source>Lock the screen</source>
+        <translation>قفل الشاشة</translation>
+    </message>
+    <message>
+        <source>General settings</source>
+        <translation>الإعدادات العامة</translation>
+    </message>
+    <message>
+        <source>Widget settings</source>
+        <translation>إعدادات الأدوات المصغّرة</translation>
+    </message>
+    <message>
+        <source>Dictation settings</source>
+        <translation>إعدادات الإملاء</translation>
+    </message>
+    <message>
+        <source>Claude Code settings</source>
+        <translation>إعدادات Claude Code</translation>
+    </message>
+    <message>
+        <source>Agent settings</source>
+        <translation>إعدادات الوكلاء</translation>
+    </message>
+    <message>
+        <source>Island and reading settings</source>
+        <translation>إعدادات الجزيرة والقراءة</translation>
+    </message>
+    <message>
+        <source>Updates and diagnostic</source>
+        <translation>التحديثات والتشخيص</translation>
+    </message>
+    <message>
+        <source>Timer “%1”, %2 min</source>
+        <translation>مؤقت «%1»، %2 د</translation>
+    </message>
+    <message>
+        <source>Timer, %1 min</source>
+        <translation>مؤقت، %1 د</translation>
+    </message>
+    <message>
+        <source>Ask Claude: %1</source>
+        <translation>اسأل Claude: %1</translation>
+    </message>
+    <message>
+        <source>What do you want to do?</source>
+        <translation>ماذا تريد أن تفعل؟</translation>
+    </message>
+</context>
+<context>
     <name>Companion</name>
     <message>
-        <source>Couldn't open a port for the phone: %1</source>
+        <source>Phone</source>
+        <translation>هاتف</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t open a port for the phone: %1</source>
         <translation>تعذّر فتح منفذ للهاتف: %1</translation>
+    </message>
+</context>
+<context>
+    <name>Controls</name>
+    <message>
+        <source>Couldn&apos;t join %1</source>
+        <translation>تعذر الاتصال بـ %1</translation>
+    </message>
+    <message>
+        <source>App %1</source>
+        <translation>تطبيق %1</translation>
+    </message>
+    <message>
+        <source>Windows doesn&apos;t let apps switch radios: allow it in Settings › Privacy › Radios</source>
+        <translation>لا يسمح Windows للتطبيقات بتبديل أجهزة الراديو: اسمح بذلك في الإعدادات › الخصوصية › الراديو</translation>
+    </message>
+    <message>
+        <source>Windows refused to switch the radio</source>
+        <translation>رفض Windows تبديل الراديو</translation>
+    </message>
+    <message>
+        <source>Windows shows Wi-Fi networks only to apps that may use location: turn on Settings › Privacy › Location › Let desktop apps access your location</source>
+        <translation>لا يعرض Windows شبكات Wi-Fi إلا للتطبيقات المسموح لها بالموقع: فعّل الإعدادات › الخصوصية › الموقع › السماح لتطبيقات سطح المكتب بالوصول إلى موقعك</translation>
+    </message>
+    <message>
+        <source>Windows didn&apos;t list the Wi-Fi networks</source>
+        <translation>لم يعرض Windows شبكات Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Windows shows Wi-Fi networks</source>
+        <translation>يعرض Windows شبكات Wi-Fi</translation>
+    </message>
+    <message>
+        <source>No Wi-Fi adapter</source>
+        <translation>لا يوجد محول Wi-Fi</translation>
+    </message>
+    <message>
+        <source>%1 needs a password</source>
+        <translation>%1 يتطلب كلمة مرور</translation>
     </message>
 </context>
 <context>
@@ -481,6 +982,14 @@ Drop a file here to ask about it.</source>
         <translation>Ctrl الأيسر</translation>
     </message>
     <message>
+        <source>That&apos;s too much text at once.</source>
+        <translation>النص طويل جدًا دفعة واحدة.</translation>
+    </message>
+    <message>
+        <source>Select some text first.</source>
+        <translation>حدد نصًا أولًا.</translation>
+    </message>
+    <message>
         <source>Install the Parakeet model in Settings → Dictation.</source>
         <translation>ثبّت نموذج Parakeet من الإعدادات ← الإملاء.</translation>
     </message>
@@ -489,16 +998,32 @@ Drop a file here to ask about it.</source>
         <translation>لم يُعثر على ميكروفون.</translation>
     </message>
     <message>
-        <source>The microphone couldn't be opened.</source>
+        <source>The microphone couldn&apos;t be opened.</source>
         <translation>تعذّر فتح الميكروفون.</translation>
     </message>
     <message>
-        <source>Didn't catch that.</source>
+        <source>Didn&apos;t catch that.</source>
         <translation>لم أفهم ذلك.</translation>
+    </message>
+    <message>
+        <source>Kept in your notes</source>
+        <translation>حُفظ في ملاحظاتك</translation>
     </message>
     <message>
         <source>Polishing…</source>
         <translation>يحسّن…</translation>
+    </message>
+    <message>
+        <source>Translating…</source>
+        <translation>جارٍ الترجمة…</translation>
+    </message>
+    <message>
+        <source>Changing the text…</source>
+        <translation>جارٍ تعديل النص…</translation>
+    </message>
+    <message>
+        <source>Claude couldn&apos;t change it. Your text is as it was.</source>
+        <translation>لم يستطع Claude تعديله. نصك كما كان.</translation>
     </message>
     <message>
         <source>wl-copy is missing (install wl-clipboard).</source>
@@ -508,12 +1033,24 @@ Drop a file here to ask about it.</source>
 <context>
     <name>DictationBar</name>
     <message>
+        <source>say what to change</source>
+        <translation>قل ما يجب تغييره</translation>
+    </message>
+    <message>
+        <source>voice note</source>
+        <translation>ملاحظة صوتية</translation>
+    </message>
+    <message>
         <source>hands-free</source>
         <translation>بدون يدين</translation>
     </message>
     <message>
         <source>Writing it down…</source>
         <translation>يكتبه…</translation>
+    </message>
+    <message>
+        <source>Rewriting…</source>
+        <translation>جارٍ إعادة الصياغة…</translation>
     </message>
 </context>
 <context>
@@ -548,13 +1085,219 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>Health</name>
+    <message>
+        <source>Claude Code</source>
+        <translation>Claude Code</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>مثبّت</translation>
+    </message>
+    <message>
+        <source>Lumo can&apos;t find the claude command. Install Claude Code, then sign in.</source>
+        <translation>لا يجد Lumo الأمر claude. ثبّت Claude Code ثم سجّل الدخول.</translation>
+    </message>
+    <message>
+        <source>Open the guide</source>
+        <translation>فتح الدليل</translation>
+    </message>
+    <message>
+        <source>Link with the hooks</source>
+        <translation>الارتباط بالـ hooks</translation>
+    </message>
+    <message>
+        <source>Listening</source>
+        <translation>يستمع</translation>
+    </message>
+    <message>
+        <source>Another program holds Lumo&apos;s socket. Restart Lumo.</source>
+        <translation>برنامج آخر يشغل منفذ Lumo. أعد تشغيل Lumo.</translation>
+    </message>
+    <message>
+        <source>Claude Code hooks</source>
+        <translation>ارتباطات (hooks) Claude Code</translation>
+    </message>
+    <message>
+        <source>Not connected: Lumo can&apos;t see your sessions.</source>
+        <translation>غير متصل: لا يستطيع Lumo رؤية جلساتك.</translation>
+    </message>
+    <message>
+        <source>Connect…</source>
+        <translation>ربط…</translation>
+    </message>
+    <message>
+        <source>The relay program is missing.</source>
+        <translation>برنامج الوسيط مفقود.</translation>
+    </message>
+    <message>
+        <source>Put it back</source>
+        <translation>إعادته</translation>
+    </message>
+    <message>
+        <source>Installed by an older Lumo: some features need the new ones.</source>
+        <translation>ثبّتها إصدار أقدم من Lumo: بعض الميزات تحتاج إلى الجديدة.</translation>
+    </message>
+    <message>
+        <source>Update…</source>
+        <translation>تحديث…</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>متصل</translation>
+    </message>
+    <message>
+        <source>Voice model</source>
+        <translation>نموذج الصوت</translation>
+    </message>
+    <message>
+        <source>Dictation needs the Parakeet model (about 640 MB).</source>
+        <translation>يحتاج الإملاء إلى نموذج Parakeet (حوالي 640 ميغابايت).</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>تنزيل</translation>
+    </message>
+    <message>
+        <source>Microphone</source>
+        <translation>الميكروفون</translation>
+    </message>
+    <message>
+        <source>Found</source>
+        <translation>موجود</translation>
+    </message>
+    <message>
+        <source>No microphone found.</source>
+        <translation>لم يُعثر على ميكروفون.</translation>
+    </message>
+    <message>
+        <source>Clipboard</source>
+        <translation>الحافظة</translation>
+    </message>
+    <message>
+        <source>wl-clipboard is installed</source>
+        <translation>‏wl-clipboard مثبّت</translation>
+    </message>
+    <message>
+        <source>Install wl-clipboard: dictation pastes with it.</source>
+        <translation>ثبّت wl-clipboard: يلصق الإملاء بواسطته.</translation>
+    </message>
+    <message>
+        <source>Dictation key</source>
+        <translation>مفتاح الإملاء</translation>
+    </message>
+    <message>
+        <source>Add your language, with its text recognition, in Windows&apos; language settings.</source>
+        <translation>أضف لغتك مع التعرف على نصها في إعدادات اللغة في Windows.</translation>
+    </message>
+    <message>
+        <source>Install tesseract and its language files.</source>
+        <translation>ثبّت tesseract وملفات لغته.</translation>
+    </message>
+    <message>
+        <source>Text in pictures</source>
+        <translation>النص في الصور</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>جاهز</translation>
+    </message>
+    <message>
+        <source>Pull requests</source>
+        <translation>طلبات السحب</translation>
+    </message>
+    <message>
+        <source>The gh command is installed</source>
+        <translation>الأمر gh مثبّت</translation>
+    </message>
+    <message>
+        <source>Optional: install GitHub&apos;s gh command and sign in to follow your pull requests.</source>
+        <translation>اختياري: ثبّت أمر gh من GitHub وسجّل الدخول لمتابعة طلبات السحب.</translation>
+    </message>
+    <message>
+        <source>Phone</source>
+        <translation>الهاتف</translation>
+    </message>
+    <message>
+        <source>Waiting for the phone</source>
+        <translation>في انتظار الهاتف</translation>
+    </message>
+</context>
+<context>
+    <name>HealthSettings</name>
+    <message>
+        <source>Updates</source>
+        <translation>التحديثات</translation>
+    </message>
+    <message>
+        <source>Lumo %1 is out</source>
+        <translation>صدر Lumo %1</translation>
+    </message>
+    <message>
+        <source>Lumo %1</source>
+        <translation>Lumo %1</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>تحقق الآن</translation>
+    </message>
+    <message>
+        <source>What&apos;s new</source>
+        <translation>ما الجديد</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Look for updates</source>
+        <translation>البحث عن تحديثات</translation>
+    </message>
+    <message>
+        <source>Once a day, on GitHub. Nothing installs without your click.</source>
+        <translation>مرة في اليوم، على GitHub. لا يُثبّت شيء دون نقرتك.</translation>
+    </message>
+    <message>
+        <source>Diagnostic</source>
+        <translation>التشخيص</translation>
+    </message>
+    <message>
+        <source>The report has versions and what is on or off. No text of yours, no keys.</source>
+        <translation>يحتوي التقرير على الإصدارات وما هو مفعّل أو متوقف. لا نصوص لك ولا مفاتيح.</translation>
+    </message>
+    <message>
+        <source>Something wrong?</source>
+        <translation>هل من مشكلة؟</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>تحقق مجددًا</translation>
+    </message>
+    <message>
+        <source>Copy the report</source>
+        <translation>نسخ التقرير</translation>
+    </message>
+    <message>
+        <source>First steps</source>
+        <translation>الخطوات الأولى</translation>
+    </message>
+    <message>
+        <source>The short tour from the first start.</source>
+        <translation>الجولة القصيرة من أول تشغيل.</translation>
+    </message>
+    <message>
+        <source>Show it again</source>
+        <translation>عرضها مجددًا</translation>
+    </message>
+</context>
+<context>
     <name>HoldShortcut</name>
     <message>
         <source>The desktop has no shortcut portal.</source>
         <translation>سطح المكتب لا يملك بوابة اختصارات.</translation>
     </message>
     <message>
-        <source>The shortcut wasn't granted.</source>
+        <source>The shortcut wasn&apos;t granted.</source>
         <translation>لم يُمنح الاختصار.</translation>
     </message>
 </context>
@@ -569,15 +1312,15 @@ Drop a file here to ask about it.</source>
         <translation>لا شيء للتغيير.</translation>
     </message>
     <message>
-        <source>Couldn't copy lumo-hook to %1.</source>
+        <source>Couldn&apos;t copy lumo-hook to %1.</source>
         <translation>تعذّر نسخ lumo-hook إلى %1.</translation>
     </message>
     <message>
-        <source>Couldn't back up settings.json; nothing was changed.</source>
+        <source>Couldn&apos;t back up settings.json; nothing was changed.</source>
         <translation>تعذّر حفظ نسخة احتياطية من settings.json؛ لم يتغير شيء.</translation>
     </message>
     <message>
-        <source>Couldn't write settings.json.</source>
+        <source>Couldn&apos;t write settings.json.</source>
         <translation>تعذّرت كتابة settings.json.</translation>
     </message>
     <message>
@@ -585,7 +1328,7 @@ Drop a file here to ask about it.</source>
         <translation>تم. ستظهر جلسات Claude Code الجديدة في Lumo.</translation>
     </message>
     <message>
-        <source>~/.claude/settings.json isn't valid JSON, so Lumo won't touch it. Fix the file and try again.</source>
+        <source>~/.claude/settings.json isn&apos;t valid JSON, so Lumo won&apos;t touch it. Fix the file and try again.</source>
         <translation>الملف ~/.claude/settings.json ليس JSON صالحًا، لذا لن يلمسه Lumo. أصلح الملف ثم حاول مجددًا.</translation>
     </message>
 </context>
@@ -667,6 +1410,82 @@ Drop a file here to ask about it.</source>
         <translation>إخفاء عند الخمول</translation>
     </message>
     <message>
+        <source>Finished</source>
+        <translation>انتهى</translation>
+    </message>
+    <message>
+        <source>5-hour limit at %1%</source>
+        <translation>حد 5 ساعات عند %1%</translation>
+    </message>
+    <message>
+        <source>Weekly limit at %1%</source>
+        <translation>الحد الأسبوعي عند %1%</translation>
+    </message>
+    <message>
+        <source>Your limit is back</source>
+        <translation>عاد رصيدك</translation>
+    </message>
+    <message>
+        <source>5 hours</source>
+        <translation>5 ساعات</translation>
+    </message>
+    <message>
+        <source>The week</source>
+        <translation>الأسبوع</translation>
+    </message>
+    <message>
+        <source>Checks passed</source>
+        <translation>نجحت الفحوص</translation>
+    </message>
+    <message>
+        <source>Checks failed</source>
+        <translation>فشلت الفحوص</translation>
+    </message>
+    <message>
+        <source>in %1 min</source>
+        <translation>بعد %1 د</translation>
+    </message>
+    <message>
+        <source>now</source>
+        <translation>الآن</translation>
+    </message>
+    <message>
+        <source>click to join</source>
+        <translation>انقر للانضمام</translation>
+    </message>
+    <message>
+        <source>Text copied</source>
+        <translation>نُسخ النص</translation>
+    </message>
+    <message>
+        <source>From your phone</source>
+        <translation>من هاتفك</translation>
+    </message>
+    <message>
+        <source>Lumo %1 is out</source>
+        <translation>صدر Lumo %1</translation>
+    </message>
+    <message>
+        <source>click to see it</source>
+        <translation>انقر لرؤيته</translation>
+    </message>
+    <message>
+        <source>1 thing waited while you focused</source>
+        <translation>شيء واحد انتظر أثناء تركيزك</translation>
+    </message>
+    <message>
+        <source>%1 things waited while you focused</source>
+        <translation>%1 أشياء انتظرت أثناء تركيزك</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>التحديد</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>جلسة</translation>
+    </message>
+    <message>
         <source>Always show</source>
         <translation>إظهار دائمًا</translation>
     </message>
@@ -691,7 +1510,23 @@ Drop a file here to ask about it.</source>
         <translation>خزانة الملابس — مرّر المؤشر على زيّ لتجربته</translation>
     </message>
     <message>
-        <source>Nook is now Lumo. Update the Claude Code connection to the new hook path (you'll see the change first).</source>
+        <source>New session</source>
+        <translation>جلسة جديدة</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>الجلسات السابقة</translation>
+    </message>
+    <message>
+        <source>Recap</source>
+        <translation>الملخص</translation>
+    </message>
+    <message>
+        <source>Lumo can do more with Claude Code now. Update the connection (you&apos;ll see the change first).</source>
+        <translation>يستطيع Lumo الآن فعل المزيد مع Claude Code. حدّث الاتصال (سترى التغيير أولًا).</translation>
+    </message>
+    <message>
+        <source>Nook is now Lumo. Update the Claude Code connection to the new hook path (you&apos;ll see the change first).</source>
         <translation>أصبح اسم Nook الآن Lumo. حدّث الاتصال بـ Claude Code إلى مسار الخطّاف الجديد (سترى التغيير أولًا).</translation>
     </message>
     <message>
@@ -752,6 +1587,125 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>IslandSettings</name>
+    <message>
+        <source>Pages of the island</source>
+        <translation>صفحات الجزيرة</translation>
+    </message>
+    <message>
+        <source>Agents</source>
+        <translation>الوكلاء</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>المحادثة</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>الموسيقى</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>التحكم</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>النظام</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>الأدوات</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>أبكر</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>لاحقًا</translation>
+    </message>
+    <message>
+        <source>Reading</source>
+        <translation>القراءة</translation>
+    </message>
+    <message>
+        <source>Text size</source>
+        <translation>حجم النص</translation>
+    </message>
+    <message>
+        <source>In the island and in Settings.</source>
+        <translation>في الجزيرة وفي الإعدادات.</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>صغير</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>عادي</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>كبير</translation>
+    </message>
+    <message>
+        <source>Very large</source>
+        <translation>كبير جدًا</translation>
+    </message>
+    <message>
+        <source>High contrast</source>
+        <translation>تباين عالٍ</translation>
+    </message>
+    <message>
+        <source>Brighter text and clearer edges.</source>
+        <translation>نص أوضح وحواف أبرز.</translation>
+    </message>
+    <message>
+        <source>Reminders and quiet</source>
+        <translation>التذكيرات والهدوء</translation>
+    </message>
+    <message>
+        <source>Before an event</source>
+        <translation>قبل موعد</translation>
+    </message>
+    <message>
+        <source>From your calendar, with a button to join the call.</source>
+        <translation>من تقويمك، مع زر للانضمام إلى المكالمة.</translation>
+    </message>
+    <message>
+        <source>%1 min before</source>
+        <translation>قبل %1 د</translation>
+    </message>
+    <message>
+        <source>No reminder</source>
+        <translation>بلا تذكير</translation>
+    </message>
+    <message>
+        <source>Quiet</source>
+        <translation>هدوء</translation>
+    </message>
+    <message>
+        <source>Only requests, reminders and timers get through; the rest waits. Focus sessions turn it on by themselves.</source>
+        <translation>تمر الطلبات والتذكيرات والمؤقتات فقط؛ والباقي ينتظر. جلسات التركيز تفعّله تلقائيًا.</translation>
+    </message>
+    <message>
+        <source>Lumo on the desktop</source>
+        <translation>Lumo على سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Let Lumo out of the island</source>
+        <translation>دع Lumo يخرج من الجزيرة</translation>
+    </message>
+    <message>
+        <source>It stands above the taskbar, shows its mood and takes a few steps now and then. Drag it, click it to open the island, right-click to send it home.</source>
+        <translation>يقف فوق شريط المهام ويُظهر مزاجه ويمشي بضع خطوات أحيانًا. اسحبه، انقر عليه لفتح الجزيرة، وانقر بالزر الأيمن لإعادته.</translation>
+    </message>
+</context>
+<context>
     <name>KeyboardRemote</name>
     <message>
         <source>No remote-desktop portal.</source>
@@ -787,6 +1741,84 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Fullscreen</source>
         <translation>ملء الشاشة</translation>
+    </message>
+</context>
+<context>
+    <name>NewSession</name>
+    <message>
+        <source>The project&apos;s folder</source>
+        <translation>مجلد المشروع</translation>
+    </message>
+    <message>
+        <source>New session</source>
+        <translation>جلسة جديدة</translation>
+    </message>
+    <message>
+        <source>Past sessions</source>
+        <translation>الجلسات السابقة</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>إغلاق</translation>
+    </message>
+    <message>
+        <source>Another folder…</source>
+        <translation>مجلد آخر…</translation>
+    </message>
+    <message>
+        <source>What should Claude do? (optional)</source>
+        <translation>ماذا يفعل Claude؟ (اختياري)</translation>
+    </message>
+    <message>
+        <source>Open in a terminal</source>
+        <translation>فتح في طرفية</translation>
+    </message>
+    <message>
+        <source>Search everything that was said</source>
+        <translation>ابحث في كل ما قيل</translation>
+    </message>
+    <message>
+        <source>Searching…</source>
+        <translation>جارٍ البحث…</translation>
+    </message>
+    <message>
+        <source>Nothing found.</source>
+        <translation>لم يُعثر على شيء.</translation>
+    </message>
+    <message>
+        <source>Untitled</source>
+        <translation>بلا عنوان</translation>
+    </message>
+    <message>
+        <source>Ask about it in the chat</source>
+        <translation>اسأل عنها في المحادثة</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>استئناف</translation>
+    </message>
+</context>
+<context>
+    <name>Ocr</name>
+    <message>
+        <source>Couldn&apos;t take the picture.</source>
+        <translation>تعذر التقاط الصورة.</translation>
+    </message>
+    <message>
+        <source>Selecting a region needs Spectacle.</source>
+        <translation>تحديد منطقة يتطلب Spectacle.</translation>
+    </message>
+    <message>
+        <source>This file isn&apos;t a picture Lumo can read.</source>
+        <translation>هذا الملف ليس صورة يستطيع Lumo قراءتها.</translation>
+    </message>
+    <message>
+        <source>Windows has no text recognition for your languages. Add it in Windows&apos; language settings.</source>
+        <translation>ليس لدى Windows تعرّف على النص للغاتك. أضفه في إعدادات اللغة في Windows.</translation>
+    </message>
+    <message>
+        <source>Reading text in pictures needs tesseract.</source>
+        <translation>قراءة النص في الصور تتطلب tesseract.</translation>
     </message>
 </context>
 <context>
@@ -836,6 +1868,69 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>RecapCard</name>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 د</translation>
+    </message>
+    <message>
+        <source>%1 h %2</source>
+        <translation>%1 س %2</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>This week</source>
+        <translation>هذا الأسبوع</translation>
+    </message>
+    <message>
+        <source>On the shelf (Tools)</source>
+        <translation>على الرف (الأدوات)</translation>
+    </message>
+    <message>
+        <source>Make a picture</source>
+        <translation>إنشاء صورة</translation>
+    </message>
+    <message>
+        <source>My day with Claude</source>
+        <translation>يومي مع Claude</translation>
+    </message>
+    <message>
+        <source>My week with Claude</source>
+        <translation>أسبوعي مع Claude</translation>
+    </message>
+    <message>
+        <source>of work</source>
+        <translation>من العمل</translation>
+    </message>
+    <message>
+        <source>requests</source>
+        <translation>طلبات</translation>
+    </message>
+    <message>
+        <source>finished</source>
+        <translation>منتهية</translation>
+    </message>
+    <message>
+        <source>lines</source>
+        <translation>أسطر</translation>
+    </message>
+    <message>
+        <source>At this pace, your 5-hour limit runs out at %1.</source>
+        <translation>بهذه الوتيرة، ينفد حد 5 ساعات عند %1.</translation>
+    </message>
+    <message>
+        <source>At this pace, your weekly limit runs out %1.</source>
+        <translation>بهذه الوتيرة، ينفد حدك الأسبوعي %1.</translation>
+    </message>
+    <message>
+        <source>At this pace, your plan lasts until it resets.</source>
+        <translation>بهذه الوتيرة، يكفي اشتراكك حتى إعادة ضبطه.</translation>
+    </message>
+</context>
+<context>
     <name>RequestCard</name>
     <message>
         <source>Answer in terminal</source>
@@ -882,12 +1977,100 @@ Drop a file here to ask about it.</source>
         <translation>اختر واحدًا أو أكثر</translation>
     </message>
     <message>
+        <source>Other… say it in your own words</source>
+        <translation>غير ذلك… قلها بكلماتك</translation>
+    </message>
+    <message>
         <source>Send</source>
         <translation>إرسال</translation>
     </message>
     <message>
         <source>approve</source>
         <translation>موافقة</translation>
+    </message>
+    <message>
+        <source>Deletes files for good</source>
+        <translation>يحذف ملفات نهائيًا</translation>
+    </message>
+    <message>
+        <source>Runs with administrator rights</source>
+        <translation>يعمل بصلاحيات المسؤول</translation>
+    </message>
+    <message>
+        <source>Sends work to other people</source>
+        <translation>يرسل العمل إلى أشخاص آخرين</translation>
+    </message>
+    <message>
+        <source>Throws away changes or history</source>
+        <translation>يتخلص من تغييرات أو من السجل</translation>
+    </message>
+    <message>
+        <source>Forces its way past a safety check</source>
+        <translation>يتجاوز فحص أمان بالقوة</translation>
+    </message>
+    <message>
+        <source>Downloads a script and runs it</source>
+        <translation>ينزّل نصًا برمجيًا ويشغّله</translation>
+    </message>
+    <message>
+        <source>Opens files to everyone on this computer</source>
+        <translation>يفتح ملفات لكل من على هذا الحاسوب</translation>
+    </message>
+    <message>
+        <source>Writes straight to a disk</source>
+        <translation>يكتب مباشرة على قرص</translation>
+    </message>
+    <message>
+        <source>Deletes a database table</source>
+        <translation>يحذف جدولًا من قاعدة بيانات</translation>
+    </message>
+    <message>
+        <source>Turns this computer off</source>
+        <translation>يطفئ هذا الحاسوب</translation>
+    </message>
+    <message>
+        <source>Acts on a service outside this computer</source>
+        <translation>يتصرف في خدمة خارج هذا الحاسوب</translation>
+    </message>
+    <message>
+        <source>Worth a second look</source>
+        <translation>يستحق نظرة ثانية</translation>
+    </message>
+    <message>
+        <source>The command to run</source>
+        <translation>الأمر المراد تشغيله</translation>
+    </message>
+    <message>
+        <source>Tell Claude what to do instead</source>
+        <translation>أخبر Claude بما يفعله بدلًا من ذلك</translation>
+    </message>
+    <message>
+        <source>“Always” adds: %1</source>
+        <translation>«دائمًا» يضيف: %1</translation>
+    </message>
+    <message>
+        <source>Keep the command as it is</source>
+        <translation>إبقاء الأمر كما هو</translation>
+    </message>
+    <message>
+        <source>Edit the command</source>
+        <translation>تعديل الأمر</translation>
+    </message>
+    <message>
+        <source>Deny without a word</source>
+        <translation>رفض دون كلمة</translation>
+    </message>
+    <message>
+        <source>Deny with a note</source>
+        <translation>رفض مع ملاحظة</translation>
+    </message>
+    <message>
+        <source>Hold to allow</source>
+        <translation>اضغط مطولًا للسماح</translation>
+    </message>
+    <message>
+        <source>Allow the change</source>
+        <translation>السماح بالتغيير</translation>
     </message>
     <message>
         <source>allow</source>
@@ -903,7 +2086,100 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>ReviewWindow</name>
+    <message>
+        <source>Review the changes</source>
+        <translation>مراجعة التغييرات</translation>
+    </message>
+    <message>
+        <source>My review of your changes:</source>
+        <translation>مراجعتي لتغييراتك:</translation>
+    </message>
+    <message>
+        <source>This session can&apos;t be reached any more.</source>
+        <translation>لم يعد الوصول إلى هذه الجلسة ممكنًا.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Reading the changes…</source>
+        <translation>جارٍ قراءة التغييرات…</translation>
+    </message>
+    <message>
+        <source>No change since the last commit.</source>
+        <translation>لا تغيير منذ آخر commit.</translation>
+    </message>
+    <message>
+        <source>What should change here? Enter to keep the note</source>
+        <translation>ما الذي يجب تغييره هنا؟ Enter لحفظ الملاحظة</translation>
+    </message>
+    <message>
+        <source>Click a line to leave a note for Claude.</source>
+        <translation>انقر على سطر لترك ملاحظة لـ Claude.</translation>
+    </message>
+    <message>
+        <source>1 note</source>
+        <translation>ملاحظة واحدة</translation>
+    </message>
+    <message>
+        <source>%1 notes</source>
+        <translation>%1 ملاحظات</translation>
+    </message>
+    <message>
+        <source>Send to the session</source>
+        <translation>إرسال إلى الجلسة</translation>
+    </message>
+</context>
+<context>
+    <name>Roamer</name>
+    <message>
+        <source>Lumo on the desktop</source>
+        <translation>Lumo على سطح المكتب</translation>
+    </message>
+</context>
+<context>
+    <name>Rules</name>
+    <message>
+        <source>Everywhere</source>
+        <translation>في كل مكان</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t make a backup, so nothing was changed.</source>
+        <translation>تعذر إنشاء نسخة احتياطية، فلم يتغير شيء.</translation>
+    </message>
+    <message>
+        <source>Rule removed: Claude will ask again</source>
+        <translation>أُزيلت القاعدة: سيسأل Claude من جديد</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write %1.</source>
+        <translation>تعذرت كتابة %1.</translation>
+    </message>
+</context>
+<context>
     <name>SessionCard</name>
+    <message>
+        <source>Sent</source>
+        <translation>أُرسل</translation>
+    </message>
+    <message>
+        <source>Claude reads it at the end of this turn</source>
+        <translation>سيقرؤه Claude في نهاية هذا الدور</translation>
+    </message>
+    <message>
+        <source>Typed in its terminal</source>
+        <translation>كُتب في طرفيته</translation>
+    </message>
+    <message>
+        <source>Claude carries on in the background</source>
+        <translation>يواصل Claude في الخلفية</translation>
+    </message>
+    <message>
+        <source>This session can&apos;t be reached from here</source>
+        <translation>لا يمكن الوصول إلى هذه الجلسة من هنا</translation>
+    </message>
     <message>
         <source>%1 s</source>
         <translation>%1 ث</translation>
@@ -1013,6 +2289,70 @@ Drop a file here to ask about it.</source>
         <translation>%1 ملفات</translation>
     </message>
     <message>
+        <source>1 sub-agent</source>
+        <translation>وكيل فرعي واحد</translation>
+    </message>
+    <message>
+        <source>%1 sub-agents</source>
+        <translation>%1 وكلاء فرعيين</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 من %2</translation>
+    </message>
+    <message>
+        <source>PR %1</source>
+        <translation>PR %1</translation>
+    </message>
+    <message>
+        <source>merged</source>
+        <translation>مدموج</translation>
+    </message>
+    <message>
+        <source>closed</source>
+        <translation>مغلق</translation>
+    </message>
+    <message>
+        <source>checks failed</source>
+        <translation>فشلت الفحوص</translation>
+    </message>
+    <message>
+        <source>checks passed</source>
+        <translation>نجحت الفحوص</translation>
+    </message>
+    <message>
+        <source>checks %1/%2</source>
+        <translation>الفحوص %1/%2</translation>
+    </message>
+    <message>
+        <source>context %1%</source>
+        <translation>السياق %1%</translation>
+    </message>
+    <message>
+        <source>≈ $%1</source>
+        <translation>≈ $%1</translation>
+    </message>
+    <message>
+        <source>Its memory is nearly full: Claude will summarize the conversation soon.</source>
+        <translation>ذاكرته شبه ممتلئة: سيلخص Claude المحادثة قريبًا.</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>المهام</translation>
+    </message>
+    <message>
+        <source>Sub-agents</source>
+        <translation>وكلاء فرعيون</translation>
+    </message>
+    <message>
+        <source>working</source>
+        <translation>يعمل</translation>
+    </message>
+    <message>
+        <source>done</source>
+        <translation>انتهى</translation>
+    </message>
+    <message>
         <source>You asked</source>
         <translation>طلبتَ</translation>
     </message>
@@ -1027,6 +2367,50 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Files changed: </source>
         <translation>الملفات المتغيرة: </translation>
+    </message>
+    <message>
+        <source>Show less</source>
+        <translation>عرض أقل</translation>
+    </message>
+    <message>
+        <source>Show the whole answer</source>
+        <translation>عرض الإجابة كاملة</translation>
+    </message>
+    <message>
+        <source>Next:</source>
+        <translation>التالي:</translation>
+    </message>
+    <message>
+        <source>Don&apos;t send it</source>
+        <translation>لا ترسلها</translation>
+    </message>
+    <message>
+        <source>Message for the end of this turn…</source>
+        <translation>رسالة لنهاية هذا الدور…</translation>
+    </message>
+    <message>
+        <source>Write to this session…</source>
+        <translation>اكتب إلى هذه الجلسة…</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>إرسال</translation>
+    </message>
+    <message>
+        <source>It listens to you here; its terminal waits.</source>
+        <translation>تستمع إليك هنا؛ وطرفيتها تنتظر.</translation>
+    </message>
+    <message>
+        <source>Give the terminal back</source>
+        <translation>إعادة الطرفية</translation>
+    </message>
+    <message>
+        <source>Review the changes</source>
+        <translation>مراجعة التغييرات</translation>
+    </message>
+    <message>
+        <source>Talk about it in the chat</source>
+        <translation>تحدث عنها في المحادثة</translation>
     </message>
     <message>
         <source>Files changed</source>
@@ -1047,6 +2431,45 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Show all %1</source>
         <translation>عرض الكل (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>Sessions</name>
+    <message>
+        <source>This session can&apos;t take a message right now.</source>
+        <translation>لا يمكن لهذه الجلسة استلام رسالة الآن.</translation>
+    </message>
+    <message>
+        <source>Typed in the session&apos;s terminal</source>
+        <translation>كُتب في طرفية الجلسة</translation>
+    </message>
+    <message>
+        <source>The terminal didn&apos;t take the message.</source>
+        <translation>لم تستلم الطرفية الرسالة.</translation>
+    </message>
+    <message>
+        <source>Claude couldn&apos;t pick the session up: %1</source>
+        <translation>لم يستطع Claude استئناف الجلسة: %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t start Claude Code.</source>
+        <translation>تعذر تشغيل Claude Code.</translation>
+    </message>
+    <message>
+        <source>Claude carries on in the background</source>
+        <translation>يواصل Claude في الخلفية</translation>
+    </message>
+    <message>
+        <source>Starting Claude Code in %1</source>
+        <translation>جارٍ تشغيل Claude Code في %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t open a terminal there.</source>
+        <translation>تعذر فتح طرفية هناك.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t open this session again. Is its folder still there?</source>
+        <translation>تعذر فتح هذه الجلسة مجددًا. هل مجلدها لا يزال موجودًا؟</translation>
     </message>
 </context>
 <context>
@@ -1184,7 +2607,7 @@ Drop a file here to ask about it.</source>
         <translation>اللغة</translation>
     </message>
     <message>
-        <source>Lumo's own words. System follows your desktop.</source>
+        <source>Lumo&apos;s own words. System follows your desktop.</source>
         <translation>كلمات Lumo نفسه. النظام يتبع سطح مكتبك.</translation>
     </message>
     <message>
@@ -1224,7 +2647,7 @@ Drop a file here to ask about it.</source>
         <translation>الشاشة</translation>
     </message>
     <message>
-        <source>Where the island sits. If that screen is unplugged, the primary one takes it until it's back.</source>
+        <source>Where the island sits. If that screen is unplugged, the primary one takes it until it&apos;s back.</source>
         <translation>مكان الجزيرة. إذا فُصلت تلك الشاشة، تتولاها الشاشة الرئيسية حتى تعود.</translation>
     </message>
     <message>
@@ -1244,7 +2667,27 @@ Drop a file here to ask about it.</source>
         <translation>الموسيقى</translation>
     </message>
     <message>
-        <source>Show what's playing</source>
+        <source>Agents</source>
+        <translation>الوكلاء</translation>
+    </message>
+    <message>
+        <source>Requests, projects, permission rules, automations and other machines.</source>
+        <translation>الطلبات والمشاريع وقواعد الأذونات والأتمتة والأجهزة الأخرى.</translation>
+    </message>
+    <message>
+        <source>Its pages, text size, reminders and Lumo on the desktop.</source>
+        <translation>صفحاتها وحجم النص والتذكيرات وLumo على سطح المكتب.</translation>
+    </message>
+    <message>
+        <source>Updates</source>
+        <translation>التحديثات</translation>
+    </message>
+    <message>
+        <source>New versions, and what to do when something doesn&apos;t work.</source>
+        <translation>الإصدارات الجديدة، وما العمل عندما لا يعمل شيء ما.</translation>
+    </message>
+    <message>
+        <source>Show what&apos;s playing</source>
         <translation>إظهار ما يُشغَّل</translation>
     </message>
     <message>
@@ -1292,7 +2735,7 @@ Drop a file here to ask about it.</source>
         <translation>خزانة الملابس</translation>
     </message>
     <message>
-        <source>Auto puts Lumo's headphones on while music plays. You can also right-click Lumo in the island.</source>
+        <source>Auto puts Lumo&apos;s headphones on while music plays. You can also right-click Lumo in the island.</source>
         <translation>Auto يضع السماعات على Lumo أثناء تشغيل الموسيقى. يمكنك أيضًا النقر بزر الفأرة الأيمن على Lumo في الجزيرة.</translation>
     </message>
     <message>
@@ -1302,6 +2745,10 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Change them in System Settings → Shortcuts → Lumo.</source>
         <translation>غيّرها من إعدادات النظام ← الاختصارات ← Lumo.</translation>
+    </message>
+    <message>
+        <source>Fixed on Windows. If another app took one first, that shortcut does nothing.</source>
+        <translation>ثابتة على Windows. إذا أخذ تطبيق آخر أحدها أولًا، فلن يفعل ذلك الاختصار شيئًا.</translation>
     </message>
     <message>
         <source>Open the chat</source>
@@ -1330,6 +2777,18 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Not running on Wayland: the island uses a plain always-on-top window.</source>
         <translation>لا يعمل على Wayland: الجزيرة نافذة عادية فوق كل شيء.</translation>
+    </message>
+    <message>
+        <source>Lumo&apos;s color: Claude&apos;s terracotta, Windows&apos; accent, your wallpaper&apos;s, the album art&apos;s while music plays, or your own.</source>
+        <translation>لون Lumo: طين Claude المحروق، أو لون Windows المميز، أو لون خلفيتك، أو لون غلاف الألبوم أثناء الموسيقى، أو لونك.</translation>
+    </message>
+    <message>
+        <source>Windows accent</source>
+        <translation>لون Windows المميز</translation>
+    </message>
+    <message>
+        <source>Your apps&apos; notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.</source>
+        <translation>تظهر إشعارات تطبيقاتك في الجزيرة أيضًا. يحتفظ Windows بها؛ وLumo يقرؤها فقط، على هذا الحاسوب.</translation>
     </message>
     <message>
         <source>Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Lumo switches by itself. Note that any app you run can then read the keyboard.</source>
@@ -1528,7 +2987,7 @@ Drop a file here to ask about it.</source>
         <translation>الأساليب</translation>
     </message>
     <message>
-        <source>Natural and Polished hand your words to Claude through the `claude` CLI on your plan, then paste the result; it takes a few seconds, and if Claude can't, your words are pasted as said. As said keeps everything on this computer.</source>
+        <source>Natural and Polished hand your words to Claude through the `claude` CLI on your plan, then paste the result; it takes a few seconds, and if Claude can&apos;t, your words are pasted as said. As said keeps everything on this computer.</source>
         <translation>طبيعي ومصقول يمرّران كلماتك إلى Claude عبر `claude` CLI في خطتك ثم يلصقان النتيجة؛ يستغرق ذلك بضع ثوانٍ، وإن تعذّر على Claude ذلك تُلصق كلماتك كما قلتها. كما قيل يبقي كل شيء على هذا الحاسوب.</translation>
     </message>
     <message>
@@ -1550,6 +3009,50 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Polished</source>
         <translation>مصقول</translation>
+    </message>
+    <message>
+        <source>Translated</source>
+        <translation>مترجم</translation>
+    </message>
+    <message>
+        <source>Translate into</source>
+        <translation>الترجمة إلى</translation>
+    </message>
+    <message>
+        <source>For the Translated style.</source>
+        <translation>لأسلوب «مترجم».</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>الإنجليزية</translation>
+    </message>
+    <message>
+        <source>French</source>
+        <translation>الفرنسية</translation>
+    </message>
+    <message>
+        <source>Arabic</source>
+        <translation>العربية</translation>
+    </message>
+    <message>
+        <source>Spanish</source>
+        <translation>الإسبانية</translation>
+    </message>
+    <message>
+        <source>German</source>
+        <translation>الألمانية</translation>
+    </message>
+    <message>
+        <source>Italian</source>
+        <translation>الإيطالية</translation>
+    </message>
+    <message>
+        <source>Show the words while I speak</source>
+        <translation>إظهار الكلمات أثناء حديثي</translation>
+    </message>
+    <message>
+        <source>Works out the sentence every second or so, on this computer: it uses the processor more.</source>
+        <translation>يتعرّف على الجملة كل ثانية تقريبًا، على هذا الحاسوب: يستهلك المعالج أكثر.</translation>
     </message>
     <message>
         <source>In this app only</source>
@@ -1592,7 +3095,7 @@ Drop a file here to ask about it.</source>
         <translation>الاتصال</translation>
     </message>
     <message>
-        <source>Lumo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Lumo isn't running, the hook exits at once and Claude Code carries on as usual.</source>
+        <source>Lumo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Lumo isn&apos;t running, the hook exits at once and Claude Code carries on as usual.</source>
         <translation>يضيف Lumo خطّافه (%1) إلى ~/.claude/settings.json حتى تصل كل جلسة وأداة وطلب إذن وسؤال إلى الجزيرة. إذا لم يكن Lumo يعمل، يخرج الخطّاف فورًا ويواصل Claude Code كالمعتاد.</translation>
     </message>
     <message>
@@ -1608,7 +3111,7 @@ Drop a file here to ask about it.</source>
         <translation>تظهر الجلسات الجديدة في الجزيرة.</translation>
     </message>
     <message>
-        <source>Connect once; you'll see every change before it's written.</source>
+        <source>Connect once; you&apos;ll see every change before it&apos;s written.</source>
         <translation>اربطه مرة واحدة؛ سترى كل تغيير قبل كتابته.</translation>
     </message>
     <message>
@@ -1620,7 +3123,7 @@ Drop a file here to ask about it.</source>
         <translation>متوقف</translation>
     </message>
     <message>
-        <source>Replace Coucou's hooks</source>
+        <source>Replace Coucou&apos;s hooks</source>
         <translation>استبدال خطّافات Coucou</translation>
     </message>
     <message>
@@ -1632,7 +3135,7 @@ Drop a file here to ask about it.</source>
         <translation>إظهار استخدام الخطة</translation>
     </message>
     <message>
-        <source>Your 5-hour and weekly limits, through Claude Code's status line. Your own status line keeps working.</source>
+        <source>Your 5-hour and weekly limits, through Claude Code&apos;s status line. Your own status line keeps working.</source>
         <translation>حدودك لكل 5 ساعات وكل أسبوع، عبر سطر حالة Claude Code. سطر الحالة الخاص بك يبقى يعمل.</translation>
     </message>
     <message>
@@ -1654,6 +3157,30 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Disconnect…</source>
         <translation>فصل…</translation>
+    </message>
+    <message>
+        <source>Tailscale is on: the phone reaches this computer away from home too.</source>
+        <translation>Tailscale يعمل: يصل الهاتف إلى هذا الحاسوب خارج المنزل أيضًا.</translation>
+    </message>
+    <message>
+        <source>Away from home: install Tailscale on both, then pair the phone again.</source>
+        <translation>خارج المنزل: ثبّت Tailscale على الجهازين، ثم أعد إقران الهاتف.</translation>
+    </message>
+    <message>
+        <source>Paired phones</source>
+        <translation>الهواتف المقترنة</translation>
+    </message>
+    <message>
+        <source>Each phone has a secret of its own: forgetting one leaves the others connected.</source>
+        <translation>لكل هاتف سره الخاص: نسيان أحدها يبقي الباقي متصلًا.</translation>
+    </message>
+    <message>
+        <source>Last seen %1</source>
+        <translation>آخر ظهور %1</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>نسيان</translation>
     </message>
     <message>
         <source>Review the change</source>
@@ -1708,18 +3235,6 @@ Drop a file here to ask about it.</source>
         <translation>متوقف: قراءة فقط. مفعّل: يمكن لـ Claude إنشاء الصفحات وتغييرها، ويخبرك أولًا بما سيفعله.</translation>
     </message>
     <message>
-        <source>Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your WhatsApp chat with Instinct with it typed in — you review it and press Send. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.</source>
-        <translation>لا يوجد اتصال مباشر بين Instinct وClaude، لذا يمرّر Lumo عبرك. “أرسل إلى Instinct” (تحت ردود الدردشة والجلسات المنتهية والإملاءات) ينسخ النص ويفتح دردشتك على WhatsApp مع Instinct والنص مكتوب مسبقًا — تراجعه وتضغط إرسال. في دردشة Notion، يجد “من Instinct” الصفحات التي وسمها Instinct بـ “(Made by Instinct)”، وتُقرأ كمعلومات فقط.</translation>
-    </message>
-    <message>
-        <source>WhatsApp number</source>
-        <translation>رقم WhatsApp</translation>
-    </message>
-    <message>
-        <source>+212 6…</source>
-        <translation>+212 6…</translation>
-    </message>
-    <message>
         <source>Save</source>
         <translation>حفظ</translation>
     </message>
@@ -1736,7 +3251,7 @@ Drop a file here to ask about it.</source>
         <translation>بلا قياس عن بُعد، بلا حساب</translation>
     </message>
     <message>
-        <source>Lumo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.</source>
+        <source>Lumo only talks to what you use: Claude Code, Anthropic&apos;s usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.</source>
         <translation>لا يتحدث Lumo إلا مع ما تستخدمه: Claude Code، ونقطة استخدام Anthropic بتسجيل دخولك إلى Claude، وOllama المحلي، وموصل Notion الخاص بك. لا يُرسل شيء ولا يُوافق عليه دون نقرتك.</translation>
     </message>
     <message>
@@ -1764,7 +3279,7 @@ Drop a file here to ask about it.</source>
         <translation>إنهاء Lumo</translation>
     </message>
     <message>
-        <source>The island, dictation and the hook's answers stop until you start it again.</source>
+        <source>The island, dictation and the hook&apos;s answers stop until you start it again.</source>
         <translation>تتوقف الجزيرة والإملاء وردود الخطّاف حتى تشغّله مجددًا.</translation>
     </message>
     <message>
@@ -1820,7 +3335,7 @@ Drop a file here to ask about it.</source>
         <translation>الأدوات المصغّرة</translation>
     </message>
     <message>
-        <source>Lumo's look, the resting pill, the weather, notifications and the battery.</source>
+        <source>Lumo&apos;s look, the resting pill, the weather, notifications and the battery.</source>
         <translation>مظهر Lumo، والحبة في وضع الراحة، والطقس، والإشعارات، والبطارية.</translation>
     </message>
     <message>
@@ -1856,7 +3371,7 @@ Drop a file here to ask about it.</source>
         <translation>لون التمييز</translation>
     </message>
     <message>
-        <source>Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.</source>
+        <source>Lumo&apos;s color: Claude&apos;s terracotta, KDE&apos;s accent, your wallpaper&apos;s, the album art&apos;s while music plays, or your own.</source>
         <translation>لون Lumo: الطين المحروق لـ Claude، أو لون تمييز KDE، أو لون خلفيتك، أو لون الغلاف أثناء الموسيقى، أو لونك الخاص.</translation>
     </message>
     <message>
@@ -1948,7 +3463,7 @@ Drop a file here to ask about it.</source>
         <translation>إظهار الإشعارات كحبوب</translation>
     </message>
     <message>
-        <source>Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.</source>
+        <source>Your apps&apos; notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.</source>
         <translation>تظهر إشعارات تطبيقاتك أيضًا في الجزيرة. يحتفظ Plasma بإشعاراته؛ ويكتفي Lumo بقراءتها على هذا الحاسوب.</translation>
     </message>
     <message>
@@ -1980,6 +3495,22 @@ Drop a file here to ask about it.</source>
         <translation>في صفحة النظام، يُطلب من api.ipify.org مرة كل 10 دقائق على الأكثر أثناء عرضها.</translation>
     </message>
     <message>
+        <source>Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.</source>
+        <translation>لا اتصال مباشر بين Instinct وClaude، لذا يمر Lumo عبرك. «إرسال إلى Instinct» (تحت إجابات المحادثة والجلسات المنتهية والإملاءات) ينسخ النص ويفتح تطبيق بريدك برسالة جاهزة إلى Instinct؛ تراجعها وتضغط إرسال. يرد Instinct بالبريد. في محادثة Notion، «من Instinct» يجد الصفحات التي وسمها Instinct بـ «(Made by Instinct)»، وتُقرأ كمعلومات فقط.</translation>
+    </message>
+    <message>
+        <source>Instinct email</source>
+        <translation>بريد Instinct</translation>
+    </message>
+    <message>
+        <source>name@example.com</source>
+        <translation>name@example.com</translation>
+    </message>
+    <message>
+        <source>A native Qt Quick companion for your AI coding agents, on Windows.</source>
+        <translation>رفيق Qt Quick أصلي لوكلاء البرمجة لديك، على Windows.</translation>
+    </message>
+    <message>
         <source>Backup</source>
         <translation>النسخ الاحتياطي</translation>
     </message>
@@ -2008,7 +3539,7 @@ Drop a file here to ask about it.</source>
         <translation>الإبلاغ عن مشكلة</translation>
     </message>
     <message>
-        <source>Copies a short report: Lumo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.</source>
+        <source>Copies a short report: Lumo&apos;s version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.</source>
         <translation>ينسخ تقريرًا قصيرًا: إصدار Lumo ونظامك وإعداداته البسيطة، دون أسمائك. لا يُرسل شيء: تقرؤه ثم تلصقه حيث تشاء.</translation>
     </message>
     <message>
@@ -2104,7 +3635,7 @@ Drop a file here to ask about it.</source>
         <translation>لوحة المعلومات</translation>
     </message>
     <message>
-        <source>Also in Lumo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.</source>
+        <source>Also in Lumo&apos;s menu in the system tray. Esc closes it; nothing in it runs once it&apos;s closed.</source>
         <translation>موجودة أيضًا في قائمة Lumo في شريط النظام. يغلقها Esc؛ ولا يعمل فيها شيء بعد إغلاقها.</translation>
     </message>
     <message>
@@ -2211,46 +3742,66 @@ Drop a file here to ask about it.</source>
         <translation>إظهار جزيرة Lumo أو إخفاؤها</translation>
     </message>
     <message>
+        <source>Ask Claude about the selected text</source>
+        <translation>اسأل Claude عن النص المحدد</translation>
+    </message>
+    <message>
+        <source>Change the selected text by voice</source>
+        <translation>تعديل النص المحدد بالصوت</translation>
+    </message>
+    <message>
+        <source>Keep a voice note</source>
+        <translation>حفظ ملاحظة صوتية</translation>
+    </message>
+    <message>
+        <source>Open Lumo&apos;s command palette</source>
+        <translation>فتح لوحة أوامر Lumo</translation>
+    </message>
+    <message>
         <source>From Claude, via Lumo:</source>
         <translation>من Claude، عبر Lumo:</translation>
     </message>
     <message>
-        <source>Copied — paste it to Instinct on WhatsApp.</source>
-        <translation>نُسخ — ألصقه لـ Instinct على WhatsApp.</translation>
+        <source>Copied — paste it to Instinct.</source>
+        <translation>نُسخ: ألصقه في Instinct.</translation>
     </message>
     <message>
-        <source>WhatsApp is open with the text — review it and press Send.</source>
-        <translation>WhatsApp مفتوح والنص جاهز — راجعه واضغط إرسال.</translation>
+        <source>From Lumo</source>
+        <translation>من Lumo</translation>
+    </message>
+    <message>
+        <source>Your mail app is open with the text — review it and press Send.</source>
+        <translation>تطبيق بريدك مفتوح بالنص: راجعه واضغط إرسال.</translation>
     </message>
     <message>
         <source>Dashboard</source>
         <translation>لوحة المعلومات</translation>
     </message>
     <message>
-        <source>Allow Lumo's top request</source>
+        <source>Allow Lumo&apos;s top request</source>
         <translation>السماح بطلب Lumo العلوي</translation>
     </message>
     <message>
-        <source>Deny Lumo's top request</source>
+        <source>Deny Lumo&apos;s top request</source>
         <translation>رفض طلب Lumo العلوي</translation>
     </message>
 </context>
 <context>
     <name>Speech</name>
     <message>
-        <source>Parakeet couldn't be loaded.</source>
+        <source>Parakeet couldn&apos;t be loaded.</source>
         <translation>تعذّر تحميل Parakeet.</translation>
     </message>
     <message>
-        <source>The Parakeet model isn't installed.</source>
+        <source>The Parakeet model isn&apos;t installed.</source>
         <translation>نموذج Parakeet غير مثبّت.</translation>
     </message>
     <message>
-        <source>Can't write to %1.</source>
+        <source>Can&apos;t write to %1.</source>
         <translation>لا يمكن الكتابة في %1.</translation>
     </message>
     <message>
-        <source>Couldn't unpack the model.</source>
+        <source>Couldn&apos;t unpack the model.</source>
         <translation>تعذّر فك ضغط النموذج.</translation>
     </message>
 </context>
@@ -2319,7 +3870,11 @@ Drop a file here to ask about it.</source>
 <context>
     <name>Timers</name>
     <message>
-        <source>Time's up</source>
+        <source>%1 min</source>
+        <translation>%1 د</translation>
+    </message>
+    <message>
+        <source>Time&apos;s up</source>
         <translation>انتهى الوقت</translation>
     </message>
     <message>
@@ -2338,6 +3893,26 @@ Drop a file here to ask about it.</source>
 <context>
     <name>TodayPage</name>
     <message>
+        <source>Notifications</source>
+        <translation>الإشعارات</translation>
+    </message>
+    <message>
+        <source>Show fewer</source>
+        <translation>عرض أقل</translation>
+    </message>
+    <message>
+        <source>Show all %1</source>
+        <translation>عرض الكل (%1)</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>نسيان</translation>
+    </message>
+    <message>
         <source>H %1  L %2</source>
         <translation>العليا %1  الدنيا %2</translation>
     </message>
@@ -2350,11 +3925,15 @@ Drop a file here to ask about it.</source>
         <translation>طوال اليوم</translation>
     </message>
     <message>
+        <source>Join</source>
+        <translation>انضمام</translation>
+    </message>
+    <message>
         <source>Nothing that day.</source>
         <translation>لا شيء في هذا اليوم.</translation>
     </message>
     <message>
-        <source>Nothing that day. Add your calendar's private link in Settings → Widgets → Calendar.</source>
+        <source>Nothing that day. Add your calendar&apos;s private link in Settings → Widgets → Calendar.</source>
         <translation>لا شيء في هذا اليوم. أضف الرابط الخاص بتقويمك في الإعدادات ← الأدوات المصغّرة ← التقويم.</translation>
     </message>
 </context>
@@ -2410,6 +3989,14 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Reset</source>
         <translation>إعادة ضبط</translation>
+    </message>
+    <message>
+        <source>Another timer: its name</source>
+        <translation>مؤقت آخر: اسمه</translation>
+    </message>
+    <message>
+        <source>Start %1 min</source>
+        <translation>بدء %1 د</translation>
     </message>
     <message>
         <source>Lap</source>
@@ -2472,6 +4059,78 @@ Drop a file here to ask about it.</source>
         <translation>متوقف</translation>
     </message>
     <message>
+        <source>Text in a picture</source>
+        <translation>نص في صورة</translation>
+    </message>
+    <message>
+        <source>Reading…</source>
+        <translation>جارٍ القراءة…</translation>
+    </message>
+    <message>
+        <source>Pick a region, get its text</source>
+        <translation>اختر منطقة واحصل على نصها</translation>
+    </message>
+    <message>
+        <source>Not available here</source>
+        <translation>غير متاح هنا</translation>
+    </message>
+    <message>
+        <source>Voice note</source>
+        <translation>ملاحظة صوتية</translation>
+    </message>
+    <message>
+        <source>Speak, it&apos;s written down</source>
+        <translation>تحدث فيُكتب</translation>
+    </message>
+    <message>
+        <source>Quiet</source>
+        <translation>هدوء</translation>
+    </message>
+    <message>
+        <source>Only requests get through</source>
+        <translation>تمر الطلبات فقط</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>الملاحظات</translation>
+    </message>
+    <message>
+        <source>Show fewer</source>
+        <translation>عرض أقل</translation>
+    </message>
+    <message>
+        <source>Show all %1</source>
+        <translation>عرض الكل (%1)</translation>
+    </message>
+    <message>
+        <source>Write a note</source>
+        <translation>اكتب ملاحظة</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>نسخ</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Clipboard history</source>
+        <translation>سجل الحافظة</translation>
+    </message>
+    <message>
+        <source>The texts you copy will show up here.</source>
+        <translation>ستظهر هنا النصوص التي تنسخها.</translation>
+    </message>
+    <message>
+        <source>Off. When it&apos;s on, the last texts you copied stay in memory until Lumo quits; what a password manager copies is left out.</source>
+        <translation>متوقف. عند تفعيله، تبقى آخر النصوص المنسوخة في الذاكرة حتى إغلاق Lumo؛ ويُستثنى ما ينسخه مدير كلمات المرور.</translation>
+    </message>
+    <message>
+        <source>Forget</source>
+        <translation>نسيان</translation>
+    </message>
+    <message>
         <source>Shelf</source>
         <translation>الرف</translation>
     </message>
@@ -2482,6 +4141,10 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Drop files or text on the island to keep them here. Drag them out again to drop them anywhere, or click one to copy it.</source>
         <translation>أفلت ملفات أو نصًا على الجزيرة لتحتفظ بها هنا. اسحبها للخارج لإفلاتها في أي مكان، أو انقر لنسخها.</translation>
+    </message>
+    <message>
+        <source>Copy its text</source>
+        <translation>نسخ نصها</translation>
     </message>
     <message>
         <source>Keep after restart</source>
@@ -2551,6 +4214,18 @@ Drop a file here to ask about it.</source>
         <translation>نظارات شمسية</translation>
     </message>
     <message>
+        <source>Medal</source>
+        <translation>ميدالية</translation>
+    </message>
+    <message>
+        <source>Wizard</source>
+        <translation>ساحر</translation>
+    </message>
+    <message>
+        <source>Astronaut</source>
+        <translation>رائد فضاء</translation>
+    </message>
+    <message>
         <source>now</source>
         <translation>الآن</translation>
     </message>
@@ -2568,10 +4243,52 @@ Drop a file here to ask about it.</source>
     </message>
 </context>
 <context>
+    <name>Updates</name>
+    <message>
+        <source>Looking for a new version…</source>
+        <translation>البحث عن إصدار جديد…</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t reach GitHub.</source>
+        <translation>تعذر الوصول إلى GitHub.</translation>
+    </message>
+    <message>
+        <source>Lumo is up to date.</source>
+        <translation>Lumo محدّث.</translation>
+    </message>
+    <message>
+        <source>Downloading Lumo %1…</source>
+        <translation>جارٍ تنزيل Lumo %1…</translation>
+    </message>
+    <message>
+        <source>The download failed.</source>
+        <translation>فشل التنزيل.</translation>
+    </message>
+    <message>
+        <source>The download isn&apos;t the file GitHub describes, so it was thrown away.</source>
+        <translation>الملف المنزَّل ليس ما يصفه GitHub، فتم التخلص منه.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the installer.</source>
+        <translation>تعذر حفظ المثبّت.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t start the installer.</source>
+        <translation>تعذر تشغيل المثبّت.</translation>
+    </message>
+</context>
+<context>
     <name>UsageRing</name>
     <message>
         <source>%1% used · resets %2</source>
         <translation>%1% مستخدم · يُعاد %2</translation>
+    </message>
+</context>
+<context>
+    <name>Wardrobe</name>
+    <message>
+        <source>in %1 sessions</source>
+        <translation>بعد %1 جلسات</translation>
     </message>
 </context>
 <context>
@@ -2581,7 +4298,7 @@ Drop a file here to ask about it.</source>
         <translation>اكتب مدينتك في الإعدادات ← الأدوات المصغّرة ← الطقس.</translation>
     </message>
     <message>
-        <source>The weather can't be reached right now.</source>
+        <source>The weather can&apos;t be reached right now.</source>
         <translation>لا يمكن الوصول إلى الطقس الآن.</translation>
     </message>
     <message>
@@ -2628,6 +4345,145 @@ Drop a file here to ask about it.</source>
     <message>
         <source>Thunderstorm</source>
         <translation>عاصفة رعدية</translation>
+    </message>
+</context>
+<context>
+    <name>Welcome</name>
+    <message>
+        <source>Welcome to Lumo</source>
+        <translation>مرحبًا بك في Lumo</translation>
+    </message>
+    <message>
+        <source>Hello, I&apos;m Lumo</source>
+        <translation>مرحبًا، أنا Lumo</translation>
+    </message>
+    <message>
+        <source>Speak instead of typing</source>
+        <translation>تحدث بدل الكتابة</translation>
+    </message>
+    <message>
+        <source>Even from the sofa</source>
+        <translation>حتى من الأريكة</translation>
+    </message>
+    <message>
+        <source>The keys worth knowing</source>
+        <translation>مفاتيح تستحق المعرفة</translation>
+    </message>
+    <message>
+        <source>I live at the top of your screen and follow Claude Code for you.</source>
+        <translation>أعيش أعلى شاشتك وأتابع Claude Code من أجلك.</translation>
+    </message>
+    <message>
+        <source>Your voice stays on this computer.</source>
+        <translation>صوتك يبقى على هذا الحاسوب.</translation>
+    </message>
+    <message>
+        <source>Your phone can answer Claude when you&apos;re away.</source>
+        <translation>يمكن لهاتفك الرد على Claude عندما تكون بعيدًا.</translation>
+    </message>
+    <message>
+        <source>They work from any app.</source>
+        <translation>تعمل من أي تطبيق.</translation>
+    </message>
+    <message>
+        <source>Connect Claude Code</source>
+        <translation>ربط Claude Code</translation>
+    </message>
+    <message>
+        <source>Connected: your sessions show up by themselves.</source>
+        <translation>متصل: تظهر جلساتك تلقائيًا.</translation>
+    </message>
+    <message>
+        <source>You&apos;ll see every change before it&apos;s written.</source>
+        <translation>سترى كل تغيير قبل كتابته.</translation>
+    </message>
+    <message>
+        <source>Connect…</source>
+        <translation>ربط…</translation>
+    </message>
+    <message>
+        <source>Hold the button for risky requests</source>
+        <translation>الضغط المطوّل للطلبات الخطرة</translation>
+    </message>
+    <message>
+        <source>Deleting, publishing, running as administrator: a slip can&apos;t allow them.</source>
+        <translation>الحذف والنشر والتشغيل كمسؤول: لا يمكن لنقرة خاطئة أن تسمح بها.</translation>
+    </message>
+    <message>
+        <source>Dictation</source>
+        <translation>الإملاء</translation>
+    </message>
+    <message>
+        <source>Hold the key, speak, let go: the words land where you were typing.</source>
+        <translation>اضغط المفتاح مطولًا وتحدث ثم اتركه: تصل الكلمات حيث كنت تكتب.</translation>
+    </message>
+    <message>
+        <source>The voice model</source>
+        <translation>نموذج الصوت</translation>
+    </message>
+    <message>
+        <source>Ready.</source>
+        <translation>جاهز.</translation>
+    </message>
+    <message>
+        <source>About 640 MB, once.</source>
+        <translation>حوالي 640 ميغابايت، مرة واحدة.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>تنزيل</translation>
+    </message>
+    <message>
+        <source>The Lumo app for Android</source>
+        <translation>تطبيق Lumo لأندرويد</translation>
+    </message>
+    <message>
+        <source>Pair it by scanning a code in Settings → Claude Code.</source>
+        <translation>أقرنه بمسح رمز في الإعدادات ← Claude Code.</translation>
+    </message>
+    <message>
+        <source>Calendar reminders</source>
+        <translation>تذكيرات التقويم</translation>
+    </message>
+    <message>
+        <source>Add your calendar&apos;s private link in Settings → Widgets.</source>
+        <translation>أضف الرابط الخاص لتقويمك في الإعدادات ← الأدوات المصغّرة.</translation>
+    </message>
+    <message>
+        <source>Allow the request at the top</source>
+        <translation>السماح بالطلب الأعلى</translation>
+    </message>
+    <message>
+        <source>Deny it</source>
+        <translation>رفضه</translation>
+    </message>
+    <message>
+        <source>Do anything by name</source>
+        <translation>فعل أي شيء باسمه</translation>
+    </message>
+    <message>
+        <source>Ask Claude about the selected text</source>
+        <translation>اسأل Claude عن النص المحدد</translation>
+    </message>
+    <message>
+        <source>Rewrite the selected text by voice</source>
+        <translation>إعادة صياغة النص المحدد بالصوت</translation>
+    </message>
+    <message>
+        <source>Voice note</source>
+        <translation>ملاحظة صوتية</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>رجوع</translation>
+    </message>
+    <message>
+        <source>Let&apos;s go</source>
+        <translation>هيا بنا</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>التالي</translation>
     </message>
 </context>
 </TS>
