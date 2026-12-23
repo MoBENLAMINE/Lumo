@@ -9,6 +9,10 @@
     <string name="allow_on_phone">Allow on the phone</string>
     <string name="answer_on_phone">Answer on the phone</string>
     <string name="usage">Plan: %1$d%% (5 h)</string>
+    <string name="reply">Reply</string>
+    <string name="reply_sent">Sent to your phone</string>
+    <string name="say_why">Deny and say why</string>
+    <string name="say_change">Say what to change</string>
     <plurals name="waiting">
         <item quantity="one">%d request waits</item>
         <item quantity="other">%d requests wait</item>

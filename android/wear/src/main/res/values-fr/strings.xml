@@ -8,6 +8,10 @@
     <string name="allow_on_phone">Autoriser sur le téléphone</string>
     <string name="answer_on_phone">Répondre sur le téléphone</string>
     <string name="usage">Forfait : %1$d%% (5 h)</string>
+    <string name="reply">Répondre</string>
+    <string name="reply_sent">Transmis au téléphone</string>
+    <string name="say_why">Refuser et dire pourquoi</string>
+    <string name="say_change">Dire quoi changer</string>
     <plurals name="waiting">
         <item quantity="one">%d demande attend</item>
         <item quantity="many">%d demandes attendent</item>

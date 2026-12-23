@@ -4,6 +4,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -19,6 +21,7 @@ import kotlinx.coroutines.delay
  */
 class CompanionService : Service() {
     private var watch: Job? = null
+    private var network: ConnectivityManager.NetworkCallback? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -29,6 +32,19 @@ class CompanionService : Service() {
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0,
         )
         Lumo.acquire()
+        // From the Wi-Fi to mobile data and back: reach the computer again at once, not at the next attempt.
+        val net = object : ConnectivityManager.NetworkCallback() {
+            private var last: Network? = null
+            override fun onAvailable(network: Network) {
+                val moved = last != null && last != network
+                last = network
+                if (moved) Lumo.launch { Lumo.reconnect() } else Lumo.launch { Lumo.retry() }
+            }
+        }
+        runCatching {
+            getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(net)
+            network = net
+        }
         // The ongoing notification says how things are, refreshed every few seconds at most.
         watch = Lumo.launch {
             var last = ""
@@ -37,6 +53,7 @@ class CompanionService : Service() {
                     stopSelf()
                     return@launch
                 }
+                Notifier.live(this@CompanionService)
                 val n = status()
                 val key = n.extras.getCharSequence("android.text").toString() + n.extras.getCharSequence("android.title")
                 if (key != last) {
@@ -55,6 +72,8 @@ class CompanionService : Service() {
 
     override fun onDestroy() {
         watch?.cancel()
+        network?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
+        Notifier.endLive(this)
         Lumo.release()
         super.onDestroy()
     }

@@ -49,4 +49,32 @@
             android:textColor="#FF9C9CAA"
             android:textSize="12sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_deny"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/widget_deny"
+        android:contentDescription="@string/deny"
+        android:gravity="center"
+        android:text="✕"
+        android:textColor="#FF101014"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_allow"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/widget_allow"
+        android:contentDescription="@string/allow"
+        android:gravity="center"
+        android:text="✓"
+        android:textColor="#FF101014"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 </LinearLayout>

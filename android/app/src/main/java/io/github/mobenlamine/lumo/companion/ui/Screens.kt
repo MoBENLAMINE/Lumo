@@ -1,10 +1,13 @@
 package io.github.mobenlamine.lumo.companion.ui
 
+import android.app.TimePickerDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings as AndroidSettings
+import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -106,6 +109,7 @@ import io.github.mobenlamine.lumo.companion.History
 import io.github.mobenlamine.lumo.companion.Link
 import io.github.mobenlamine.lumo.companion.Lumo
 import io.github.mobenlamine.lumo.companion.LumoState
+import io.github.mobenlamine.lumo.companion.Notifier
 import io.github.mobenlamine.lumo.companion.Prefs
 import io.github.mobenlamine.lumo.companion.R
 import io.github.mobenlamine.lumo.companion.Request
@@ -571,6 +575,7 @@ private fun SessionScreen(computerId: String, session: Session, now: Long, showB
         }
         if (session.prompt.isNotBlank()) item { Block(stringResource(R.string.you_asked), session.prompt, Palette.accent, markdown = false) }
         if (session.lastMessage.isNotBlank()) item { Block(stringResource(R.string.answer), session.lastMessage, Palette.good, markdown = true) }
+        if (session.canTell) item(key = "tell") { Tell(computerId, session) }
         if (session.diffs.isNotEmpty()) {
             item { Section(stringResource(R.string.files_changed)) }
             items(session.diffs, key = { "d" + it.at + it.path }) { DiffCard(it) }
@@ -596,9 +601,57 @@ private fun SessionScreen(computerId: String, session: Session, now: Long, showB
                 }
             }
         }
+        if (session.project.isNotBlank()) item(key = "mute") {
+            val muted by Prefs.muted.collectAsStateWithLifecycle()
+            SwitchRow(
+                stringResource(R.string.mute_project), stringResource(R.string.mute_project_about, session.project),
+                session.project in muted,
+            ) { Prefs.setMuted(session.project, it) }
+        }
         if (session.status == "done" || session.status == "idle" || session.status == "error") item {
             TextButton(onClick = { scope.launch { if (Lumo.dismiss(computerId, session.id)) onBack() } }) {
                 Text(stringResource(R.string.dismiss), color = Palette.dim)
+            }
+        }
+    }
+}
+
+/** Write to the session: Claude reads it now, or when it finishes what it is doing. */
+@Composable
+private fun Tell(computerId: String, session: Session) {
+    val scope = rememberCoroutineScope()
+    var text by rememberSaveable(session.id) { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var outcome by remember(session.id) { mutableStateOf<Int?>(null) }
+    Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (q in session.queued) Text(
+                stringResource(R.string.tell_waiting, q), color = Palette.dim, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            OutlinedTextField(
+                value = text, onValueChange = { text = it; outcome = null }, minLines = 1, maxLines = 6,
+                placeholder = { Text(stringResource(if (session.status == "working") R.string.tell_working else R.string.reply_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    outcome?.let { stringResource(it) }.orEmpty(), fontSize = 13.sp, modifier = Modifier.weight(1f),
+                    color = if (outcome == R.string.tell_failed) Palette.bad else Palette.dim,
+                )
+                Button(enabled = !busy && text.isNotBlank(), onClick = {
+                    busy = true
+                    scope.launch {
+                        val how = Lumo.tell(computerId, session.id, text.trim())
+                        outcome = when (how) {
+                            null -> R.string.tell_failed
+                            "sent" -> R.string.tell_sent
+                            "queued" -> R.string.tell_queued
+                            else -> R.string.tell_resumed
+                        }
+                        if (how != null) text = ""
+                        busy = false
+                    }
+                }) { Text(stringResource(R.string.send_answer), fontWeight = FontWeight.Bold) }
             }
         }
     }
@@ -737,6 +790,11 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
     val dynamic by Prefs.dynamicColor.collectAsStateWithLifecycle()
     val haptics by Prefs.haptics.collectAsStateWithLifecycle()
     val usageAlerts by Prefs.usageAlerts.collectAsStateWithLifecycle()
+    val finishedAlerts by Prefs.finishedAlerts.collectAsStateWithLifecycle()
+    val onlyAway by Prefs.onlyAway.collectAsStateWithLifecycle()
+    val quiet by Prefs.quiet.collectAsStateWithLifecycle()
+    val muted by Prefs.muted.collectAsStateWithLifecycle()
+    val live by Prefs.live.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -792,7 +850,32 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
                 }) { Text(stringResource(R.string.battery_button)) }
             }
             HorizontalDivider(color = Palette.line)
+            SwitchRow(stringResource(R.string.finished_alerts), stringResource(R.string.finished_alerts_about), finishedAlerts, Prefs::setFinishedAlerts)
+            HorizontalDivider(color = Palette.line)
             SwitchRow(stringResource(R.string.usage_alerts), stringResource(R.string.usage_alerts_about), usageAlerts, Prefs::setUsageAlerts)
+            HorizontalDivider(color = Palette.line)
+            SwitchRow(stringResource(R.string.only_away), stringResource(R.string.only_away_about), onlyAway, Prefs::setOnlyAway)
+            HorizontalDivider(color = Palette.line)
+            SwitchRow(stringResource(R.string.quiet), stringResource(R.string.quiet_about), quiet.on) { Prefs.setQuiet(quiet.copy(on = it)) }
+            if (quiet.on) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimeButton(stringResource(R.string.quiet_from, clock(context, quiet.from)), quiet.from) { Prefs.setQuiet(quiet.copy(from = it)) }
+                TimeButton(stringResource(R.string.quiet_to, clock(context, quiet.to)), quiet.to) { Prefs.setQuiet(quiet.copy(to = it)) }
+            }
+            if (Notifier.hasLive) {
+                HorizontalDivider(color = Palette.line)
+                SwitchRow(stringResource(R.string.live), stringResource(R.string.live_about), live) {
+                    Prefs.setLive(it)
+                    Notifier.live(context)
+                }
+            }
+            if (muted.isNotEmpty()) {
+                HorizontalDivider(color = Palette.line)
+                Text(stringResource(R.string.muted_projects), color = Palette.dim, fontSize = 13.sp)
+                for (p in muted.sorted()) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(p, color = Palette.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { Prefs.setMuted(p, false) }) { Text(stringResource(R.string.unmute)) }
+                }
+            }
             HorizontalDivider(color = Palette.line)
             TextButton(onClick = {
                 context.startActivity(Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(AndroidSettings.EXTRA_APP_PACKAGE, context.packageName))
@@ -844,6 +927,23 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
             dismissButton = { TextButton(onClick = { confirmUnpair = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** "22:00", the way the phone writes a time. */
+private fun clock(context: Context, minutes: Int): String {
+    val at = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, minutes / 60)
+        set(java.util.Calendar.MINUTE, minutes % 60)
+    }
+    return DateFormat.getTimeFormat(context).format(at.time)
+}
+
+@Composable
+private fun TimeButton(label: String, minutes: Int, onPick: (Int) -> Unit) {
+    val context = LocalContext.current
+    OutlinedButton(onClick = {
+        TimePickerDialog(context, { _, h, m -> onPick(h * 60 + m) }, minutes / 60, minutes % 60, DateFormat.is24HourFormat(context)).show()
+    }) { Text(label) }
 }
 
 @Composable

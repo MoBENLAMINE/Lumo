@@ -10,6 +10,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
@@ -24,10 +26,12 @@ object Notifier {
     const val CHANNEL_SESSIONS = "sessions.v2"
     const val CHANNEL_USAGE = "usage"
     const val CHANNEL_SERVICE = "service"
+    const val CHANNEL_LIVE = "live"
     const val SERVICE_ID = 1
     private const val REQUEST_ID = 2
     private const val SESSION_ID = 3
     private const val USAGE_ID = 4
+    private const val LIVE_ID = 5
     private const val ACCENT = 0xFFD97757.toInt()
     const val KEY_FEEDBACK = "feedback"
 
@@ -75,7 +79,51 @@ object Notifier {
                 setShowBadge(false)
             }
         )
+        // Silent, but not "minimal": Android 16 only promotes a Live Update from a channel above that.
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_LIVE, context.getString(R.string.channel_live), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_live_about)
+                setShowBadge(false)
+            }
+        )
     }
+
+    /** What the agents do now, in the status bar and on the lock screen while they work (Android 16's Live Updates). */
+    fun live(context: Context) {
+        val nm = NotificationManagerCompat.from(context)
+        val working = Lumo.computers.value.flatMap { c -> c.state.value?.sessions.orEmpty().filter { it.status == "working" }.map { c to it } }
+        if (!hasLive || !Prefs.live.value || working.isEmpty()) {
+            nm.cancel(LIVE_ID)
+            return
+        }
+        val (computer, first) = working.maxBy { (_, s) -> s.updatedAt }
+        val count = context.resources.getQuantityString(R.plurals.status_working, working.size, working.size)
+        val n = NotificationCompat.Builder(context, CHANNEL_LIVE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ACCENT)
+            .setContentTitle(first.project.ifEmpty { first.agentName })
+            .setContentText(first.activity.ifEmpty { count })
+            .setSubText(if (working.size > 1) count else null)
+            .setOngoing(true)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setContentIntent(openApp(context, computer.id))
+            // Notification.EXTRA_REQUEST_PROMOTED_ONGOING and EXTRA_SHORT_CRITICAL_TEXT, new in Android 16.
+            .addExtras(Bundle().apply {
+                putBoolean("android.requestPromotedOngoing", true)
+                putString("android.shortCriticalText", context.getString(R.string.live_chip, working.size))
+            })
+            .build()
+        try {
+            nm.notify(LIVE_ID, n)
+        } catch (_: SecurityException) {
+        }
+    }
+
+    val hasLive: Boolean get() = Build.VERSION.SDK_INT >= 36
+
+    fun endLive(context: Context) = NotificationManagerCompat.from(context).cancel(LIVE_ID)
 
     fun openApp(context: Context, computerId: String? = null): PendingIntent = PendingIntent.getActivity(
         context, computerId?.hashCode() ?: 0,
@@ -96,17 +144,19 @@ object Notifier {
             posted.remove(key)
         }
         usage(context, nm, computer, previous, state)
-        if (inFront) return
+        // You are at the computer and asked to be left alone then: once you leave, what still waits notifies.
+        if (inFront || (Prefs.onlyAway.value && !state.away)) return
+        val muted = Prefs.muted.value
         val many = Lumo.computers.value.size > 1
-        for (r in state.requests) if (prefix + r.id !in posted) {
+        for (r in state.requests) if (prefix + r.id !in posted && r.project !in muted) {
             notify(nm, prefix + r.id, REQUEST_ID, requestNotification(context, computer, r, many))
             posted.add(prefix + r.id)
         }
-        if (previous == null) return
+        if (previous == null || !Prefs.finishedAlerts.value) return
         val before = previous.sessions.associateBy { it.id }
         for (s in state.sessions) {
             val was = before[s.id]?.status ?: continue
-            if (was == s.status || (s.status != "done" && s.status != "error")) continue
+            if (was == s.status || (s.status != "done" && s.status != "error") || s.project in muted) continue
             val title = context.getString(if (s.status == "done") R.string.notif_done else R.string.notif_failed, s.project.ifEmpty { s.agentName })
             val text = Markdown.plain(s.lastMessage.ifEmpty { s.prompt })
             notify(
@@ -120,8 +170,28 @@ object Notifier {
                     .setSubText(if (many) computer.name else null)
                     .setContentIntent(openApp(context, computer.id))
                     .setAutoCancel(true)
+                    .setSilent(Prefs.isQuiet())
+                    .apply { if (s.canTell) addAction(replyAction(context, computer.id, s.id)) }
                     .build(),
             )
+        }
+    }
+
+    /** What to do next, typed or said in the notification (a watch offers its microphone). */
+    private fun replyAction(context: Context, computerId: String, sessionId: String): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(
+            0, context.getString(R.string.reply), action(context, computerId, sessionId, "prompt", mutable = true),
+        ).addRemoteInput(RemoteInput.Builder(KEY_FEEDBACK).setLabel(context.getString(R.string.reply_hint)).build())
+            .setAllowGeneratedReplies(false)
+            .build()
+
+    /** The reply went out, or it didn't: then the notification comes back so you can try again. */
+    fun replied(context: Context, computerId: String, sessionId: String, ok: Boolean) {
+        val tag = "$computerId:$sessionId"
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (ok) nm.cancel(tag, SESSION_ID)
+        else nm.activeNotifications.firstOrNull { it.tag == tag && it.id == SESSION_ID }?.let {
+            notify(NotificationManagerCompat.from(context), tag, SESSION_ID, it.notification)
         }
     }
 
@@ -143,6 +213,7 @@ object Notifier {
                     .setContentText(context.getString(R.string.usage_alert_text, context.getString(label), now.toInt()))
                     .setContentIntent(openApp(context, computer.id))
                     .setAutoCancel(true)
+                    .setSilent(Prefs.isQuiet())
                     .build(),
             )
             return
@@ -184,6 +255,7 @@ object Notifier {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openApp(context, computer.id))
             .setOnlyAlertOnce(true)
+            .setSilent(Prefs.isQuiet())
             .setAutoCancel(r.kind == "notice")
         // Allowing a guarded request takes your fingerprint, in the app: the notification doesn't allow it.
         val guarded = Prefs.needsBiometric(r)
@@ -218,7 +290,7 @@ object Notifier {
         return b.build()
     }
 
-    private fun action(
+    fun action(
         context: Context, computerId: String, requestId: String, action: String,
         question: String? = null, label: String? = null, mutable: Boolean = false,
     ): PendingIntent {

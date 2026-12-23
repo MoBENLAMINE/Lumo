@@ -16,6 +16,7 @@ data class WatchState(
     val working: Int,
     val fiveHour: Double,
     val requests: List<WatchRequest>,
+    val sessions: List<WatchSession> = emptyList(),
 ) {
     companion object {
         const val STATE_PATH = "/lumo/state"
@@ -29,6 +30,7 @@ data class WatchState(
                 o.optBoolean("paired"), o.optBoolean("online"), o.optString("mood", "idle"), o.optString("headline"),
                 o.optInt("working"), o.optDouble("fiveHour", -1.0),
                 (0 until a.length()).map { WatchRequest.parse(a.getJSONObject(it)) },
+                (o.optJSONArray("sessions") ?: JSONArray()).let { s -> (0 until s.length()).map { WatchSession.parse(s.getJSONObject(it)) } },
             )
         }.getOrNull()
 
@@ -48,6 +50,14 @@ data class WatchState(
                 items.release()
             }
         }.getOrNull()
+    }
+}
+
+/** A session that finished: say what comes next. */
+data class WatchSession(val computer: String, val id: String, val project: String, val text: String, val failed: Boolean) {
+    companion object {
+        fun parse(o: JSONObject) =
+            WatchSession(o.optString("computer"), o.optString("id"), o.optString("project"), o.optString("text"), o.optBoolean("failed"))
     }
 }
 

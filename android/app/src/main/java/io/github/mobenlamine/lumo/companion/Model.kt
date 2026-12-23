@@ -15,6 +15,8 @@ data class LumoState(
     val usage: Usage,
     val sessions: List<Session>,
     val requests: List<Request>,
+    /** Nobody is at the computer: its screen is locked, or untouched for a while. */
+    val away: Boolean = false,
 ) {
     companion object {
         fun parse(o: JSONObject) = LumoState(
@@ -28,6 +30,7 @@ data class LumoState(
             usage = Usage.parse(o.optJSONObject("usage") ?: JSONObject()),
             sessions = o.optJSONArray("sessions").objects().map(Session::parse),
             requests = o.optJSONArray("requests").objects().map(Request::parse),
+            away = o.optBoolean("away"),
         )
     }
 }
@@ -68,7 +71,12 @@ data class Session(
     val url: String,
     val steps: List<Step>,
     val diffs: List<FileDiff>,
+    /** Messages Claude reads when it finishes what it is doing. */
+    val queued: List<String> = emptyList(),
 ) {
+    /** A session in the cloud has its own page to write in. */
+    val canTell: Boolean get() = !id.startsWith("cloud:")
+
     companion object {
         fun parse(o: JSONObject) = Session(
             id = o.optString("sessionId"),
@@ -98,6 +106,7 @@ data class Session(
                     d.optInt("cut"), d.optLong("at"),
                 )
             },
+            queued = o.optJSONArray("queued").let { a -> if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) } },
         )
     }
 }
@@ -120,6 +129,8 @@ data class Request(
     val questions: List<Question>,
     val canAlways: Boolean,
     val createdAt: Long,
+    /** What it could do ("delete", "publish"…), "" when nothing special, null from a Lumo that doesn't say. */
+    val risk: String? = null,
 ) {
     companion object {
         fun parse(o: JSONObject) = Request(
@@ -140,6 +151,7 @@ data class Request(
             },
             canAlways = o.optBoolean("canAlways"),
             createdAt = o.optLong("createdAt"),
+            risk = if (o.has("risk")) o.optString("risk") else null,
         )
     }
 }

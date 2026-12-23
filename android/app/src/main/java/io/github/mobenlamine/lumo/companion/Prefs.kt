@@ -25,6 +25,20 @@ object Prefs {
     private val _usageAlerts = MutableStateFlow(true)
     val usageAlerts: StateFlow<Boolean> = _usageAlerts.asStateFlow()
 
+    private val _finishedAlerts = MutableStateFlow(true)
+    val finishedAlerts: StateFlow<Boolean> = _finishedAlerts.asStateFlow()
+    /** Notify only while nobody is at the computer. */
+    private val _onlyAway = MutableStateFlow(false)
+    val onlyAway: StateFlow<Boolean> = _onlyAway.asStateFlow()
+    private val _quiet = MutableStateFlow(Quiet(false, 22 * 60, 7 * 60))
+    val quiet: StateFlow<Quiet> = _quiet.asStateFlow()
+    /** Projects that never notify. */
+    private val _muted = MutableStateFlow<Set<String>>(emptySet())
+    val muted: StateFlow<Set<String>> = _muted.asStateFlow()
+    /** The work in progress as a Live Update (Android 16). */
+    private val _live = MutableStateFlow(true)
+    val live: StateFlow<Boolean> = _live.asStateFlow()
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         _biometric.value = runCatching { Biometric.valueOf(prefs.getString("biometric", null)!!) }.getOrDefault(Biometric.Risky)
@@ -32,6 +46,11 @@ object Prefs {
         _dynamicColor.value = prefs.getBoolean("dynamicColor", false)
         _haptics.value = prefs.getBoolean("haptics", true)
         _usageAlerts.value = prefs.getBoolean("usageAlerts", true)
+        _finishedAlerts.value = prefs.getBoolean("finishedAlerts", true)
+        _onlyAway.value = prefs.getBoolean("onlyAway", false)
+        _quiet.value = Quiet(prefs.getBoolean("quiet", false), prefs.getInt("quietFrom", 22 * 60), prefs.getInt("quietTo", 7 * 60))
+        _muted.value = prefs.getStringSet("muted", null)?.toSet().orEmpty()
+        _live.value = prefs.getBoolean("live", true)
     }
 
     fun setBiometric(v: Biometric) { _biometric.value = v; prefs.edit().putString("biometric", v.name).apply() }
@@ -39,6 +58,24 @@ object Prefs {
     fun setDynamicColor(v: Boolean) { _dynamicColor.value = v; prefs.edit().putBoolean("dynamicColor", v).apply() }
     fun setHaptics(v: Boolean) { _haptics.value = v; prefs.edit().putBoolean("haptics", v).apply() }
     fun setUsageAlerts(v: Boolean) { _usageAlerts.value = v; prefs.edit().putBoolean("usageAlerts", v).apply() }
+
+    fun setFinishedAlerts(v: Boolean) { _finishedAlerts.value = v; prefs.edit().putBoolean("finishedAlerts", v).apply() }
+    fun setOnlyAway(v: Boolean) { _onlyAway.value = v; prefs.edit().putBoolean("onlyAway", v).apply() }
+    fun setQuiet(v: Quiet) {
+        _quiet.value = v
+        prefs.edit().putBoolean("quiet", v.on).putInt("quietFrom", v.from).putInt("quietTo", v.to).apply()
+    }
+    fun setMuted(project: String, on: Boolean) {
+        _muted.value = if (on) _muted.value + project else _muted.value - project
+        prefs.edit().putStringSet("muted", _muted.value).apply()
+    }
+    fun setLive(v: Boolean) { _live.value = v; prefs.edit().putBoolean("live", v).apply() }
+
+    /** Right now, by the phone's clock. */
+    fun isQuiet(): Boolean {
+        val now = java.util.Calendar.getInstance()
+        return _quiet.value.covers(now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE))
+    }
 
     /** Does allowing this request need your fingerprint first? */
     fun needsBiometric(r: Request): Boolean = when (_biometric.value) {
@@ -48,21 +85,35 @@ object Prefs {
     }
 }
 
-/** Commands worth a second look: they delete, publish, or reach outside the project. */
+/** Commands worth a second look. The computer uses the same patterns (src/Risk.h): keep the two in step. */
 object Risk {
+    private val any = setOf(RegexOption.IGNORE_CASE)
     private val patterns = listOf(
-        Regex("""\brm\s+(-\w*[rf]\w*\s+)+"""), Regex("""\brm\s+-\w*\s*/"""), Regex("""\bsudo\b"""),
-        Regex("""\bgit\s+push\b"""), Regex("""\bgit\s+reset\s+--hard\b"""), Regex("""\bgit\s+clean\b"""),
-        Regex("""--force\b|\s-f\s"""), Regex("""\b(curl|wget)\b[^|]*\|\s*(sh|bash|zsh|pwsh|iex)\b"""),
-        Regex("""\bchmod\s+(-R\s+)?777\b"""), Regex("""\b(dd|mkfs\w*|format|diskpart)\b"""),
-        Regex("""\bRemove-Item\b.*-Recurse"""), Regex("""\b(npm|pnpm|yarn|cargo|twine|gh)\s+(publish|release)\b"""),
-        Regex("""\bdrop\s+(table|database)\b""", RegexOption.IGNORE_CASE), Regex(""">\s*/dev/sd"""),
-        Regex("""\bshutdown\b|\breboot\b"""),
+        Regex("""\brm\s+(-\w*[rf]\w*\s+)+"""), Regex("""\bRemove-Item\b.*-Recurse""", any),
+        Regex("""\b(rmdir|rd|del)\s+/s\b""", any), Regex("""\bsudo\b"""),
+        Regex("""\bgit\s+push\b"""), Regex("""\b(npm|pnpm|yarn|cargo|twine|gh)\s+(publish|release)\b"""),
+        Regex("""\bgit\s+reset\s+--hard\b"""), Regex("""\bgit\s+clean\b"""),
+        Regex("""\b(curl|wget|irm|iwr)\b[^|]*\|\s*(sh|bash|zsh|pwsh|iex)\b"""),
+        Regex("""\bchmod\s+(-R\s+)?777\b"""),
+        Regex("""\b(dd\s+\w+=|mkfs\w*|diskpart)|\bformat\s+[a-z]:|>\s*/dev/sd""", any),
+        Regex("""\bdrop\s+(table|database)\b""", any), Regex("""\b(shutdown|reboot)\b"""),
+        Regex("""--force\b|\s-f\s"""),
     )
+    private val acts = Regex("delete|remove|send|publish|merge", RegexOption.IGNORE_CASE)
 
-    fun isRisky(r: Request): Boolean = when (r.tool) {
-        "Bash", "PowerShell" -> patterns.any { it.containsMatchIn(r.detail) }
-        "Write", "Edit", "MultiEdit" -> false
-        else -> r.tool.startsWith("mcp__") && Regex("delete|remove|send|publish|merge", RegexOption.IGNORE_CASE).containsMatchIn(r.tool)
+    fun isRisky(r: Request): Boolean = !r.risk.isNullOrEmpty() || when {
+        r.tool == "Bash" || r.tool == "PowerShell" -> patterns.any { it.containsMatchIn(r.detail) }
+        r.tool.startsWith("mcp__") -> acts.containsMatchIn(r.tool.substringAfter("mcp__").substringAfter("__", ""))
+        else -> false
+    }
+}
+
+/** Hours when notifications arrive without a sound, in minutes since midnight. */
+data class Quiet(val on: Boolean, val from: Int, val to: Int) {
+    /** "22:00 to 7:00" goes past midnight; the same time twice means the whole day. */
+    fun covers(minute: Int): Boolean = on && when {
+        from == to -> true
+        from < to -> minute in from until to
+        else -> minute >= from || minute < to
     }
 }

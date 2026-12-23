@@ -125,6 +125,16 @@ object Lumo {
         }
     }
 
+    /** The phone moved to another network: what was open on the old one is dead. */
+    @Synchronized
+    fun reconnect() {
+        for (c in _computers.value) {
+            c.job?.cancel()
+            c.job = null
+            start(c)
+        }
+    }
+
     private suspend fun loop(c: Computer) {
         var since = -1
         var backoff = 1_000L
@@ -220,15 +230,54 @@ object Lumo {
         }.getOrDefault(false)
     }
 
+    /**
+     * Writes to a session, like typing in its terminal. Returns how it went out:
+     * "sent", "queued" (Claude reads it when it finishes) or "other" (Lumo
+     * resumes the session with it on the computer); null when it didn't.
+     */
+    suspend fun tell(computerId: String, sessionId: String, text: String): String? {
+        val c = computer(computerId) ?: return null
+        val target = "/v1/sessions/${java.net.URLEncoder.encode(sessionId, "UTF-8")}/prompt"
+        return try {
+            c.client.request(c.pairing.value, "POST", target, JSONObject().put("text", text).toString())
+                .takeIf { it.code == 200 }?.json?.optString("how")?.ifEmpty { null }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Puts a text or a file on the computer's shelf. */
+    suspend fun share(computerId: String, what: JSONObject): Boolean {
+        val c = computer(computerId) ?: return false
+        return try {
+            c.client.request(c.pairing.value, "POST", "/v1/shelf", what.toString(), readTimeoutMs = 30_000).code == 200
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     /** Checks a freshly scanned pairing before keeping it. Returns the computer's name. */
     suspend fun hello(pairing: Pairing): Result<String> = runCatching {
         var current = pairing
         val probe = LumoClient { current = it }
-        val r = probe.request(pairing, "GET", "/v1/hello")
+        // The phone says its name, so the computer can list it. An older Lumo only knows the bare hello.
+        val device = JSONObject().put("device", deviceName()).toString()
+        val r = probe.request(pairing, "POST", "/v1/hello", device).takeIf { it.code == 200 }
+            ?: probe.request(current, "GET", "/v1/hello")
         if (r.code != 200) throw IllegalStateException("HTTP ${r.code}")
         val name = r.json.optString("name").ifBlank { pairing.name }
         pair(current.copy(name = name))
         name
+    }
+
+    private fun deviceName(): String {
+        val maker = android.os.Build.MANUFACTURER.orEmpty().replaceFirstChar { it.uppercase() }
+        val model = android.os.Build.MODEL.orEmpty()
+        return (if (model.startsWith(maker, ignoreCase = true)) model else "$maker $model").trim().ifEmpty { "Android" }
     }
 
     fun launch(block: suspend CoroutineScope.() -> Unit) = scope.launch(block = block)

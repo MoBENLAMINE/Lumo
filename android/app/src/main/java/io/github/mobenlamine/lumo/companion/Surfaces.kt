@@ -10,6 +10,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.view.View
 import android.widget.RemoteViews
 
 /** How things are, in one line, for the ongoing notification, the widget and the tile. */
@@ -21,6 +22,9 @@ object Summary {
         val working: Int,
         val online: Boolean,
         val headline: String,
+        /** A plain permission the widget can answer: nothing risky, nothing that needs your fingerprint. */
+        val computerId: String? = null,
+        val requestId: String? = null,
     )
 
     fun now(context: Context): Now {
@@ -41,7 +45,14 @@ object Summary {
         val headline = all.firstNotNullOfOrNull { c ->
             c.state.value?.requests?.firstOrNull()?.let { "${c.name} · ${it.title}" }
         } ?: states.firstNotNullOfOrNull { s -> s.headline.takeIf { it.isNotBlank() } }.orEmpty()
-        return Now(all.joinToString(", ") { it.name }.ifEmpty { "Lumo" }, text, waiting, working, online, headline)
+        // Only the request the headline names can be answered, so the buttons never mean another one.
+        val first = all.firstNotNullOfOrNull { c -> c.state.value?.requests?.firstOrNull()?.let { c.id to it } }
+            ?.takeIf { (_, r) -> r.kind == "permission" && !Risk.isRisky(r) && !Prefs.needsBiometric(r) }
+        val detail = first?.second?.detail?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
+        return Now(
+            all.joinToString(", ") { it.name }.ifEmpty { "Lumo" }, text, waiting, working, online,
+            if (detail != null) "$headline: $detail" else headline, first?.first, first?.second?.id,
+        )
     }
 }
 
@@ -85,6 +96,15 @@ class LumoWidget : AppWidgetProvider() {
                     },
                 )
                 setOnClickPendingIntent(R.id.widget_root, Notifier.openApp(context))
+                val computer = now.computerId
+                val request = now.requestId
+                val answers = if (computer != null && request != null) View.VISIBLE else View.GONE
+                setViewVisibility(R.id.widget_deny, answers)
+                setViewVisibility(R.id.widget_allow, answers)
+                if (computer != null && request != null) {
+                    setOnClickPendingIntent(R.id.widget_deny, Notifier.action(context, computer, request, "deny"))
+                    setOnClickPendingIntent(R.id.widget_allow, Notifier.action(context, computer, request, "allow"))
+                }
             }
             manager.updateAppWidget(ids, views)
         }
