@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -42,9 +43,9 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /**
- * Lumo as the computer draws him: a blocky terracotta body with little arms and
- * four stubby legs, a soft aura, and a dark screen for a face where the eyes and
- * mouth are drawn in light. The mood changes that light: cyan while working,
+ * Lumo as the computer draws him (qml/Mascot.qml, keep the two in step): a glossy,
+ * blocky terracotta body with little nubs and four stubby legs, a soft aura, and a
+ * wide dark screen for a face where the eyes and mouth are drawn in light. The mood changes that light: cyan while working,
  * amber when he needs you, arcs when happy, low slits when sad. He breathes,
  * blinks, looks around, and a tap makes him squash and wink.
  */
@@ -55,16 +56,20 @@ fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color 
         "waiting" -> "alert"
         else -> mood
     }
-    val light by animateColorAsState(
-        when (face) {
-            "working" -> Color(0xFF8FE3FF)
-            "thinking" -> Color(0xFFC4B8FF)
-            "alert" -> Color(0xFFFFC85C)
-            "sad" -> Color(0xFF8FB0FF)
-            "love" -> Color(0xFFFF7AA8)
-            else -> Color(0xFFEEF8FF)
-        },
-        tween(400), label = "light",
+    val moodLight = when (face) {
+        "working" -> Color(0xFF8FE3FF)
+        "thinking" -> Color(0xFFC4B8FF)
+        "alert" -> Color(0xFFFFC85C)
+        "sad" -> Color(0xFF8FB0FF)
+        "love" -> Color(0xFFFF7AA8)
+        "sleeping" -> Color(0xFF9AA9C2)
+        else -> null
+    }
+    val light by animateColorAsState(moodLight ?: Color(0xFFEEF8FF), tween(400), label = "light")
+    // The same light as it spills around the screen, on the body and in the aura.
+    val glow by animateColorAsState(
+        moodLight ?: if (face == "happy") Color(0xFF6FE3A5) else lerp(color, Color.White, 0.42f),
+        tween(400), label = "glow",
     )
     val body by animateColorAsState(if (face == "sad") lerp(color, Color.Black, 0.26f) else color, tween(500), label = "body")
 
@@ -121,8 +126,8 @@ fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color 
             }
     ) {
         val s = this.size.minDimension
-        // the soft aura in the colour of the light
-        drawCircle(Brush.radialGradient(listOf(light.copy(alpha = 0.42f * aura), Color.Transparent), center = center, radius = s * 0.62f), radius = s * 0.62f)
+        // the soft aura in the colour of the glow
+        drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.42f * aura), Color.Transparent), center = center, radius = s * 0.62f), radius = s * 0.62f)
         // the shadow
         drawOval(Color.Black.copy(alpha = 0.28f), Offset(s * 0.19f, s * 0.955f), Size(s * 0.62f, s * 0.05f))
 
@@ -130,100 +135,140 @@ fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color 
         // squash and stretch from the feet
         scale(1f + sq * 0.6f, 1f - sq, pivot = Offset(s / 2, s * 0.98f)) {
             translate(top = -breath * s * (if (lively) 0.02f else 0.008f)) {
-                bot(s, body, light, face, blink.value, gazeX.value, gazeY.value)
+                bot(s, body, light, glow, face, blink.value, gazeX.value, gazeY.value)
             }
         }
     }
 }
 
-private fun DrawScope.bot(s: Float, body: Color, light: Color, face: String, blink: Float, gx: Float, gy: Float) {
-    val dark1 = lerp(body, Color.Black, 0.08f)
-    val dark2 = lerp(body, Color.Black, 0.16f)
+// Drawn on a 100 x 100 square, like the computer's; u is one unit.
+private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face: String, blink: Float, gx: Float, gy: Float) {
+    val u = s / 100f
+    val shade = Color(0xFF2A0D06)
+    val ink = lerp(light, Color.White, 0.12f)
     // four stubby legs
-    for (x in listOf(0.24f, 0.36f, 0.55f, 0.67f)) {
-        drawRoundRect(dark2, Offset(x * s, 0.8f * s), Size(0.09f * s, 0.17f * s), CornerRadius(0.03f * s))
+    for (x in listOf(20f, 34f, 57f, 71f)) {
+        drawRoundRect(lerp(body, shade, 0.18f), Offset(x * u, 80f * u), Size(9f * u, 17f * u), CornerRadius(3.3f * u))
     }
-    // little arms on each side
-    for (x in listOf(0.0f, 0.86f)) {
-        drawRoundRect(dark1, Offset(x * s, 0.5f * s), Size(0.14f * s, 0.14f * s), CornerRadius(0.045f * s))
+    // little nubs on each side
+    for (x in listOf(0f, 86f)) {
+        drawRoundRect(lerp(body, shade, 0.08f), Offset(x * u, 50f * u), Size(14f * u, 14f * u), CornerRadius(5f * u))
     }
     // the body, lit from above
-    val bx = 0.06f * s; val by = 0.04f * s; val bw = 0.88f * s; val bh = 0.82f * s
     drawRoundRect(
-        Brush.verticalGradient(listOf(lerp(body, Color.White, 0.14f), body, lerp(body, Color.Black, 0.18f)), startY = by, endY = by + bh),
-        Offset(bx, by), Size(bw, bh), CornerRadius(bw * 0.26f),
+        Brush.verticalGradient(
+            0f to lerp(body, Color.White, 0.17f), 0.55f to body, 1f to lerp(body, shade, 0.22f),
+            startY = 3.5f * u, endY = 86f * u,
+        ),
+        Offset(5.5f * u, 3.5f * u), Size(89f * u, 82.5f * u), CornerRadius(24f * u),
     )
-    drawRoundRect(Color.White.copy(alpha = 0.22f), Offset(bx, by), Size(bw, bh), CornerRadius(bw * 0.26f), style = Stroke(s * 0.018f))
-    // a shine on the top
-    drawRoundRect(Color.White.copy(alpha = 0.32f), Offset(0.16f * s, 0.05f * s), Size(0.28f * s, 0.085f * s), CornerRadius(0.0425f * s))
-    // the screen
-    val sx = 0.15f * s; val sy = 0.26f * s; val sw = 0.70f * s; val sh = 0.42f * s
+    // the light of the screen on the body, and along its edge
+    val middle = Offset(50f * u, 44.75f * u)
+    drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.24f), glow.copy(alpha = 0f)), center = middle, radius = 41f * u), radius = 41f * u, center = middle)
     drawRoundRect(
-        Brush.verticalGradient(listOf(if (face == "sad") Color(0xFF1A1D2B) else Color(0xFF1D1D27), Color(0xFF0B0B10)), startY = sy, endY = sy + sh),
-        Offset(sx, sy), Size(sw, sh), CornerRadius(sh * 0.46f),
+        lerp(glow, Color.White, 0.3f).copy(alpha = 0.34f), Offset(6.65f * u, 4.65f * u), Size(86.7f * u, 80.2f * u),
+        CornerRadius(22.85f * u), style = Stroke(1.5f * u),
     )
+    // a gloss on the top
+    rotate(-9f, Offset(32.5f * u, 11.5f * u)) {
+        drawRoundRect(Color.White.copy(alpha = 0.33f), Offset(19.5f * u, 8f * u), Size(26f * u, 7f * u), CornerRadius(3.5f * u))
+    }
+    // the screen and its rim of light
+    drawRoundRect(
+        Brush.verticalGradient(listOf(Color(0xFF1C1C26), Color(0xFF09090E)), startY = 22f * u, endY = 70f * u),
+        Offset(13f * u, 22f * u), Size(74f * u, 48f * u), CornerRadius(21.5f * u),
+    )
+    drawRoundRect(
+        glow.copy(alpha = 0.72f), Offset(13.75f * u, 22.75f * u), Size(72.5f * u, 46.5f * u),
+        CornerRadius(20.75f * u), style = Stroke(1.5f * u),
+    )
+    // a blush, when happy
+    if (face == "happy") {
+        for (x in listOf(18f, 73.5f)) {
+            drawRoundRect(Color(0xFFFF8FA3).copy(alpha = 0.7f), Offset(x * u, 55.5f * u), Size(8.5f * u, 4.5f * u), CornerRadius(2.25f * u))
+        }
+    }
     // the eyes
-    val ew = 0.115f * s; val eh = 0.19f * s
+    val ew = 14f * u; val eh = 21.5f * u
     for (i in 0..1) {
-        val cx = (if (i == 0) 0.355f else 0.645f) * s + gx * s * 0.045f
-        val cy = 0.455f * s + gy * s * 0.035f
+        val cx = (if (i == 0) 34.3f else 65.7f) * u + gx * 4.5f * u
+        val cy = 44f * u + gy * 3.5f * u
+        val eye = Offset(cx, cy)
+        drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.4f), glow.copy(alpha = 0f)), center = eye, radius = eh * 0.75f), radius = eh * 0.75f, center = eye)
         val kind = when (face) {
             "happy" -> "arc"
             "wink" -> if (i == 1) "arc" else "open"
             "sleeping" -> "closed"
+            "sad" -> "sad"
             else -> "open"
         }
         when (kind) {
             "arc" -> {
                 val p = Path().apply {
-                    moveTo(cx - ew * 0.75f, cy + eh * 0.12f)
-                    quadraticTo(cx, cy - eh * 0.8f, cx + ew * 0.75f, cy + eh * 0.12f)
+                    moveTo(cx - ew * 0.75f, cy + eh * 0.27f)
+                    quadraticTo(cx, cy - eh * 0.65f, cx + ew * 0.75f, cy + eh * 0.27f)
                 }
-                drawPath(p, light, style = Stroke(s * 0.04f, cap = StrokeCap.Round))
+                drawPath(p, ink, style = Stroke(4.9f * u, cap = StrokeCap.Round))
             }
             "closed" -> {
                 val p = Path().apply {
-                    moveTo(cx - ew * 0.75f, cy)
-                    quadraticTo(cx, cy + eh * 0.45f, cx + ew * 0.75f, cy)
+                    moveTo(cx - ew * 0.75f, cy - eh * 0.15f)
+                    quadraticTo(cx, cy + eh * 0.3f, cx + ew * 0.75f, cy - eh * 0.15f)
                 }
-                drawPath(p, light, style = Stroke(s * 0.035f, cap = StrokeCap.Round))
+                drawPath(p, ink, style = Stroke(4f * u, cap = StrokeCap.Round))
             }
-            else -> {
-                val w = if (face == "sad") ew * 1.3f else ew
-                val h = (when (face) {
-                    "sad" -> eh * 0.42f
-                    "working" -> eh * 0.78f
-                    else -> eh
-                }) * blink
-                drawOval(light.copy(alpha = 0.16f), Offset(cx - ew * 1.05f, cy - eh * 0.75f), Size(ew * 2.1f, eh * 1.5f))
-                rotate(if (face == "sad") (if (i == 0) -16f else 16f) else 0f, Offset(cx, cy)) {
-                    drawRoundRect(light, Offset(cx - w / 2, cy - h / 2), Size(w, h), CornerRadius(minOf(w, h) * (if (face == "sad") 0.5f else 0.34f)))
+            // its top slants down on the outside
+            "sad" -> scale(1f, blink, eye) {
+                val left = cx - ew / 2; val right = cx + ew / 2; val top = cy - eh / 2
+                val p = Path().apply {
+                    moveTo(left, top + eh * (if (i == 0) 0.52f else 0.24f))
+                    lineTo(right, top + eh * (if (i == 0) 0.24f else 0.52f))
+                    lineTo(right, top + eh * 0.68f)
+                    quadraticTo(right, top + eh * 0.96f, cx, top + eh * 0.96f)
+                    quadraticTo(left, top + eh * 0.96f, left, top + eh * 0.68f)
+                    close()
                 }
+                drawPath(p, ink)
+                drawPath(p, ink, style = Stroke(2f * u, join = StrokeJoin.Round))
+            }
+            // a capsule of light, with a glint
+            else -> scale(1f, blink, eye) {
+                val big = if (face == "alert") 1.17f else 1f
+                val w = ew * big
+                val h = eh * big * (if (face == "working") 0.78f else 1f)
+                drawRoundRect(ink, Offset(cx - w / 2, cy - h / 2), Size(w, h), CornerRadius(w * 0.43f))
+                drawCircle(Color.White, w * 0.17f, Offset(cx + w * 0.16f, cy - h * 0.22f))
+            }
+        }
+        // a brow, only when it says something
+        if (face == "alert" || face == "sad") {
+            val by = cy - eh / 2 - (if (face == "alert") 6.8f else 5f) * u
+            rotate((if (i == 0) -1f else 1f) * (if (face == "alert") -8f else 18f), Offset(cx, by)) {
+                drawRoundRect(ink.copy(alpha = 0.9f), Offset(cx - 5.5f * u, by - 1.3f * u), Size(11f * u, 2.6f * u), CornerRadius(1.3f * u))
             }
         }
     }
     // the mouth
-    val my = 0.6f * s
     when (face) {
-        "alert" -> drawCircle(light, s * 0.0375f, Offset(s / 2, my), style = Stroke(s * 0.024f))
+        "alert" -> drawCircle(ink, 2.55f * u, Offset(50f * u, 60.2f * u), style = Stroke(2.4f * u))
         "happy", "wink" -> {
             val p = Path().apply {
-                moveTo(s * 0.46f, my - s * 0.01f)
-                quadraticTo(s * 0.5f, my + s * 0.035f, s * 0.54f, my - s * 0.01f)
+                moveTo(42.8f * u, 58.2f * u)
+                quadraticTo(50f * u, 65.4f * u, 57.2f * u, 58.2f * u)
             }
-            drawPath(p, light, style = Stroke(s * 0.024f, cap = StrokeCap.Round))
+            drawPath(p, ink, style = Stroke(3.2f * u, cap = StrokeCap.Round))
         }
         "sad" -> {
             val p = Path().apply {
-                moveTo(s * 0.46f, my + s * 0.015f)
-                quadraticTo(s * 0.5f, my - s * 0.02f, s * 0.54f, my + s * 0.015f)
+                moveTo(46f * u, 62.6f * u)
+                quadraticTo(50f * u, 56.6f * u, 54f * u, 62.6f * u)
             }
-            drawPath(p, light, style = Stroke(s * 0.022f, cap = StrokeCap.Round))
+            drawPath(p, ink, style = Stroke(3.2f * u, cap = StrokeCap.Round))
         }
         else -> {
-            val w = if (face == "working") s * 0.06f else s * 0.09f
-            val h = maxOf(1.2f, s * 0.028f)
-            drawRoundRect(light.copy(alpha = 0.85f), Offset(s / 2 - w / 2, my - h / 2), Size(w, h), CornerRadius(h / 2))
+            val w = (if (face == "working" || face == "sleeping") 6f else 9f) * u
+            val h = maxOf(1.2f, 2.8f * u)
+            drawRoundRect(ink.copy(alpha = 0.85f), Offset(50f * u - w / 2, 60.2f * u - h / 2), Size(w, h), CornerRadius(h / 2))
         }
     }
 }

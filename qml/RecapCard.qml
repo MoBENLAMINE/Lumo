@@ -20,7 +20,9 @@ Rectangle {
     Timer { id: shared; interval: 4000 }
 
     implicitHeight: col.implicitHeight + 24
-    radius: 14
+    radius: Ui.r(14)
+    border.width: Ui.edgeWidth
+    border.color: Ui.edge
     color: Ui.card
     ColumnLayout {
         id: col
@@ -39,7 +41,9 @@ Rectangle {
             id: picture
             Layout.fillWidth: true
             implicitHeight: inner.implicitHeight + 20
-            radius: 12
+            radius: Ui.r(12)
+            border.width: Ui.edgeWidth
+            border.color: Ui.edge
             color: Ui.card
             ColumnLayout {
                 id: inner
@@ -48,8 +52,8 @@ Rectangle {
                 spacing: 12
                 RowLayout {
                     spacing: 10
-                    Mascot { size: 30; alive: false; mood: "happy"; outfit: Ui.outfitFor(shell.outfit, false) }
-                    Text { text: card.days === 1 ? qsTr("My day with Claude") : qsTr("My week with Claude"); color: Ui.text; font.pixelSize: Ui.title; font.weight: Font.DemiBold }
+                    Mascot { size: 30; alive: false; mood: "happy"; head: Ui.headFor(shell.head, false); outfit: Ui.outfitChoice(shell.outfit) }
+                    Text { text: card.days === 1 ? qsTr("My day with Claude") : qsTr("My week with Claude"); color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold }
                 }
                 GridLayout {
                     Layout.fillWidth: true
@@ -59,7 +63,7 @@ Rectangle {
                         property string label
                         Layout.fillWidth: true
                         Layout.preferredWidth: 100
-                        Text { text: parent.value; color: Ui.text; font.pixelSize: 20; font.weight: Font.DemiBold }
+                        Text { text: parent.value; color: Ui.text; font.pixelSize: Ui.px(20); font.weight: Font.DemiBold }
                         Text { text: parent.label; color: Ui.dim; font.pixelSize: Ui.small }
                     }
                     Number_ { value: card.time(card.data_.minutes); label: qsTr("of work") }
@@ -85,7 +89,7 @@ Rectangle {
                                 width: parent.width; height: 46
                                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Math.max(2, 46 * modelData.minutes / bars.most); radius: 3; color: modelData.minutes ? Ui.accent : Ui.line }
                             }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.day; color: Ui.faint; font.pixelSize: 10 }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.day; color: Ui.faint; font.pixelSize: Ui.px(10) }
                         }
                     }
                 }

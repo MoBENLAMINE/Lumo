@@ -108,7 +108,7 @@
     <string name="biometric_risky">Commandes risquées seulement (rm -rf, git push, sudo…)</string>
     <string name="biometric_always">Chaque autorisation et chaque plan</string>
     <string name="appearance">Apparence</string>
-    <string name="theme_system">Comme le téléphone</string>
+    <string name="theme_system">Système</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>
     <string name="dynamic_color">Couleurs du fond d’écran</string>

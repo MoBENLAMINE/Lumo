@@ -14,7 +14,7 @@ Item {
 
     Layout.fillWidth: true
     implicitHeight: wide ? words.implicitHeight + box.implicitHeight + (words.visible ? 38 : 28) : Math.max(words.implicitHeight, box.implicitHeight) + 26
-    Rectangle { id: light; anchors.fill: parent; anchors.margins: 3; radius: 10; color: Ui.accent; opacity: 0 }
+    Rectangle { id: light; anchors.fill: parent; anchors.margins: 3; radius: Ui.r(10); color: Ui.accent; opacity: 0 }
     SequentialAnimation {
         id: glow
         NumberAnimation { target: light; property: "opacity"; to: 0.22; duration: 180 }

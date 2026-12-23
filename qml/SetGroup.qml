@@ -15,14 +15,15 @@ ColumnLayout {
         visible: g.title.length > 0
         text: g.title.toUpperCase()
         color: Ui.dim
-        font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.9
+        font.pixelSize: Ui.px(11); font.weight: Font.DemiBold; font.letterSpacing: 0.9
         Layout.leftMargin: 4
     }
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: body.implicitHeight
-        radius: 12
+        radius: Ui.r(12)
         color: Ui.card
+        border.width: Math.max(1, Ui.edgeWidth)
         border.color: Ui.line
         ColumnLayout { id: body; width: parent.width; spacing: 0 }
     }

@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added
+- Settings → Themes: twelve themes, each in a dark and a light version, following the system or fixed on one. Change
+  their colors, frame, navigation, cards, backdrop, fonts and motion, or take a part from another theme, on a small
+  island that shows the result; Lumo changes when you apply. Undo and redo, a warning when a text is hard to read,
+  a palette from one color or a picture, "Surprise me", themes of your own, and sharing by file or code.
+- Thirteen font families for the themes, under the SIL Open Font License (`qml/fonts/OFL.txt`).
+- Six costumes: Goku, Naruto, Luffy, Zoro, Zoro in Wano and a white jellaba.
 - Sessions: write to one from its card (queued until it finishes), start a new one, search and resume the past ones,
   see its tasks, sub-agents, model, context, cost, pull request and checks, and review its changes line by line.
 - Requests: what a risky command could do, a button to hold for it, the command to edit, a note with a refusal, what
@@ -37,6 +43,8 @@
   Claude's questions, and a watch-face complication with the count. It talks to the computer through the
   phone, over the Wear OS Data Layer: nothing to pair on the watch.
 ### Changed
+- The theme, accent and opacity settings moved to Settings → Themes. What you had chosen is kept as a theme.
+- The wardrobe has two halves, head and body, that you can mix.
 - Settings → Claude Code no longer mentions other companies' agents: the Codex, Gemini and Cursor code is gone.
 - Exported settings no longer carry the phone's pairing.
 - Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.

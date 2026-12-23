@@ -24,7 +24,9 @@ ColumnLayout {
         visible: notifications.history.length > 0
         Layout.fillWidth: true
         implicitHeight: heardCol.implicitHeight + 20
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: heardCol
@@ -57,7 +59,7 @@ ColumnLayout {
                             color: Ui.dim; font.pixelSize: Ui.small; elide: Text.ElideRight; textFormat: Text.PlainText
                         }
                     }
-                    Text { text: Ui.ago(heard.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                    Text { text: Ui.ago(heard.modelData.at); color: Ui.faint; font.pixelSize: Ui.px(10) }
                     IconButton { size: 22; iconSize: 10; filled: false; icon: Ui.icons.close; tint: Ui.faint; tip: qsTr("Forget"); onClicked: notifications.forget(heard.index) }
                 }
             }
@@ -68,7 +70,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 112
-        radius: 16
+        radius: Ui.r(16)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         RowLayout {
             anchors.fill: parent
@@ -84,7 +88,7 @@ ColumnLayout {
                 }
                 Text {
                     text: page.now.toLocaleDateString(Qt.locale(), "d MMMM")
-                    color: Ui.text; font.pixelSize: 26; font.weight: Font.DemiBold
+                    color: Ui.text; font.pixelSize: Ui.px(26); font.weight: Font.DemiBold
                 }
                 Text {
                     text: page.now.toLocaleTimeString(Qt.locale(), Ui.timeFormat())
@@ -103,7 +107,7 @@ ColumnLayout {
                     Icon { path: page.weatherIcon(weather.code, weather.day); size: 44; stroke: 1.5; tint: Ui.text; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { text: page.degrees(weather.temperature); color: Ui.text; font.pixelSize: 30; font.weight: Font.DemiBold }
+                        Text { text: page.degrees(weather.temperature); color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.DemiBold }
                         Text { text: weather.summary; color: Ui.dim; font.pixelSize: Ui.small }
                         Text {
                             text: qsTr("H %1  L %2").arg(page.degrees(weather.high)).arg(page.degrees(weather.low)) + "  ·  " + weather.city.split(",")[0]
@@ -128,7 +132,9 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: weather.enabled && weather.ready
         implicitHeight: 92
-        radius: 16
+        radius: Ui.r(16)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         Row {
             anchors.centerIn: parent
@@ -139,7 +145,7 @@ ColumnLayout {
                     required property var modelData
                     width: (page.width - 24) / 8
                     spacing: 6
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.time; color: Ui.faint; font.pixelSize: 10 }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.time; color: Ui.faint; font.pixelSize: Ui.px(10) }
                     Icon { anchors.horizontalCenter: parent.horizontalCenter; path: page.weatherIcon(modelData.code, true); size: 20; tint: Ui.text }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: page.degrees(modelData.temperature); color: Ui.text; font.pixelSize: Ui.body }
                 }
@@ -152,7 +158,9 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: weather.enabled && weather.ready
         implicitHeight: daysCol.implicitHeight + 20
-        radius: 16
+        radius: Ui.r(16)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         Column {
             id: daysCol
@@ -184,7 +192,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: monthCol.implicitHeight + 24
-        radius: 16
+        radius: Ui.r(16)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: monthCol
@@ -197,7 +207,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: calendar.month.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                     font.capitalization: Font.Capitalize
-                    color: Ui.text; font.pixelSize: Ui.title; font.weight: Font.DemiBold
+                    color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold
                 }
                 IconButton { size: 26; iconSize: 14; icon: "M15 6l-6 6l6 6"; onClicked: calendar.shiftMonth(-1) }
                 IconButton { size: 26; iconSize: 14; icon: Ui.icons.chevronRight; onClicked: calendar.shiftMonth(1) }
@@ -234,7 +244,7 @@ ColumnLayout {
                         width: grid.cell; height: 34
                         Rectangle {
                             anchors.centerIn: parent
-                            width: 30; height: 30; radius: 15
+                            width: 30; height: 30; radius: Ui.rc(30)
                             color: cell.today ? Ui.accent : cell.picked ? Ui.line : cellHover.hovered && cell.inMonth ? Ui.cardHover : "transparent"
                             border.width: cell.events.some(e => e.holiday) && !cell.today ? 1 : 0
                             border.color: Ui.warn
@@ -242,7 +252,7 @@ ColumnLayout {
                         Text {
                             anchors.centerIn: parent
                             text: cell.day.getDate()
-                            color: cell.today ? "#0A0A0C" : cell.inMonth ? Ui.text : Ui.faint
+                            color: cell.today ? Ui.accentInk : cell.inMonth ? Ui.text : Ui.faint
                             opacity: cell.inMonth ? 1 : 0.5
                             font.pixelSize: Ui.small
                             font.weight: cell.today ? Font.Bold : Font.Normal

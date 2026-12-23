@@ -108,7 +108,7 @@
     <string name="biometric_risky">الأوامر الخطرة فقط (rm -rf وgit push وsudo…)</string>
     <string name="biometric_always">كل إذن وكل خطة</string>
     <string name="appearance">المظهر</string>
-    <string name="theme_system">مثل الهاتف</string>
+    <string name="theme_system">النظام</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>
     <string name="dynamic_color">ألوان الخلفية</string>

@@ -7,8 +7,8 @@ Rectangle {
     property var lines: []
     property int maxHeight: 220
 
-    color: "#0F0F12"
-    radius: 8
+    color: Ui.well
+    radius: Ui.r(8)
     border.color: Ui.line
     implicitHeight: Math.min(maxHeight, list.contentHeight + 12)
     clip: true
@@ -24,15 +24,15 @@ Rectangle {
             required property var modelData
             width: ListView.view.width
             height: row.implicitHeight + 2
-            color: modelData.t === "+" ? "#123222" : modelData.t === "-" ? "#3A1618" : "transparent"
+            color: modelData.t === "+" ? Ui.added : modelData.t === "-" ? Ui.removed : "transparent"
             Text {
                 id: row
                 x: 6
                 width: parent.width - 12
                 text: modelData.t === "…" ? "⋯" : modelData.t + " " + modelData.s
-                color: modelData.t === "+" ? "#7EE2A8" : modelData.t === "-" ? "#FF9A9A" : modelData.t === "…" ? Ui.faint : Ui.dim
+                color: modelData.t === "+" ? Ui.good : modelData.t === "-" ? Ui.bad : modelData.t === "…" ? Ui.faint : Ui.dim
                 font.family: Ui.mono
-                font.pixelSize: 11
+                font.pixelSize: Ui.px(11)
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
             }

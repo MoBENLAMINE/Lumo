@@ -40,6 +40,7 @@
 #include "Beat.h"
 #include "Calendar.h"
 #include "Controls.h"
+#include "Looks.h"
 #include "Lyrics.h"
 #include "Notifications.h"
 #include "Platform.h"
@@ -196,6 +197,7 @@ int main(int argc, char *argv[]) {
     Weather weather;
     Notifications notifications;
     Prefs prefs;
+    Looks looks(&prefs);
     Lyrics lyrics;
     Calendar calendar;
     Companion companion(&hub);
@@ -258,6 +260,7 @@ int main(int argc, char *argv[]) {
     QObject::connect(&options, &Options::changed, &app, apply);
     QObject::connect(&installer, &HookInstaller::changed, &app, [&] { apply(QStringLiteral("answerSeconds")); });
     QObject::connect(&prefs, &Prefs::imported, &options, &Options::reload);
+    QObject::connect(&prefs, &Prefs::imported, &looks, &Looks::reload);
 
     auto remind = [&] { calendar.setRemindMinutes(options.value(QStringLiteral("remindMinutes")).toInt()); };
     remind();
@@ -309,6 +312,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("weather"), &weather);
     engine.rootContext()->setContextProperty(QStringLiteral("notifications"), &notifications);
     engine.rootContext()->setContextProperty(QStringLiteral("prefs"), &prefs);
+    engine.rootContext()->setContextProperty(QStringLiteral("looks"), &looks);
     engine.rootContext()->setContextProperty(QStringLiteral("lyrics"), &lyrics);
     engine.rootContext()->setContextProperty(QStringLiteral("calendar"), &calendar);
     engine.rootContext()->setContextProperty(QStringLiteral("cloud"), &cloud);

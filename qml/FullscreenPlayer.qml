@@ -130,7 +130,7 @@ Window {
                     Layout.preferredWidth: side
                     Layout.preferredHeight: side
                     Layout.alignment: Qt.AlignHCenter
-                    radius: 18
+                    radius: Ui.r(18)
                     color: Ui.line
                     clip: true
                     Image { anchors.fill: parent; source: music.artUrl; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(800, 800); asynchronous: true }
@@ -178,9 +178,9 @@ Window {
                         spacing: 18
                         IconButton { size: 46; iconSize: 22; filled: false; tint: "white"; icon: Ui.icons.skipBack; onClicked: music.previous() }
                         Rectangle {
-                            width: 64; height: 64; radius: 32
+                            width: 64; height: 64; radius: Ui.rc(64)
                             color: "white"
-                            Icon { anchors.centerIn: parent; path: music.playing ? Ui.icons.pause : Ui.icons.play; tint: "#0A0A0C"; size: 26; stroke: 2.4 }
+                            Icon { anchors.centerIn: parent; path: music.playing ? Ui.icons.pause : Ui.icons.play; tint: "#000000"; size: 26; stroke: 2.4 }
                             TapHandler { onTapped: music.playPause() }
                             HoverHandler { cursorShape: Qt.PointingHandCursor }
                         }
@@ -245,7 +245,7 @@ Window {
                     visible: lyrics.state === "looking"
                     text: qsTr("Finding the lyrics…")
                     color: Qt.rgba(1, 1, 1, 0.6)
-                    font.pixelSize: 18
+                    font.pixelSize: Ui.px(18)
                 }
             }
         }
@@ -260,13 +260,13 @@ Window {
                 visible: lyrics.enabled && lyrics.state === "none" && music.title.length > 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("No lyrics found for this song")
-                color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 13
+                color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: Ui.px(13)
             }
             Text {
                 visible: lyrics.offset !== 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Lyrics %1 s").arg((lyrics.offset > 0 ? "+" : "") + (lyrics.offset / 1000).toFixed(2))
-                color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: 13
+                color: Qt.rgba(1, 1, 1, 0.6); font.pixelSize: Ui.px(13)
             }
             IconButton { size: 38; iconSize: 18; icon: Ui.icons.lyrics; tip: lyrics.enabled ? qsTr("Hide lyrics") : qsTr("Show lyrics"); active: lyrics.enabled; activeTint: "white"; onClicked: lyrics.enabled = !lyrics.enabled }
             IconButton { size: 38; iconSize: 18; icon: Ui.icons.close; tip: qsTr("Leave (Esc)"); onClicked: fs.leave() }

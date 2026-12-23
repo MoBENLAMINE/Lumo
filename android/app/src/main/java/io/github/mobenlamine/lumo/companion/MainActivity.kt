@@ -3,8 +3,11 @@ package io.github.mobenlamine.lumo.companion
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,7 +46,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            LumoTheme {
+            LumoTheme(onDark = ::dress) {
                 CompositionLocalProvider(LocalGuard provides ::confirm) {
                     LumoScreen(
                         PairActions(
@@ -55,6 +58,15 @@ class MainActivity : FragmentActivity() {
             }
         }
         if (savedInstanceState == null) handle(intent)
+    }
+
+    /** The bars' icons and the window follow the app's theme, not only the phone's. */
+    private fun dress(dark: Boolean) {
+        enableEdgeToEdge(
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+            SystemBarStyle.auto(Color.argb(0xE6, 0xFF, 0xFF, 0xFF), Color.argb(0x80, 0x1B, 0x1B, 0x1B)) { dark },
+        )
+        window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0E0E13.toInt() else 0xFFF6F4F1.toInt()))
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -515,11 +515,27 @@ void Shell::setFlag(const QString &key, bool on, void (Shell::*changed)()) {
     emit (this->*changed)();
 }
 
+// Before the wardrobe had two halves, "island/outfit" held the only choice: until
+// you pick a head, it stands for both (qml/Ui.qml keeps what each half knows).
 QString Shell::outfit() const { return QSettings().value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString(); }
 
 void Shell::setOutfit(const QString &outfit) {
     if (outfit == this->outfit()) return;
-    QSettings().setValue(QStringLiteral("island/outfit"), outfit);
+    QSettings settings;
+    if (!settings.contains(QStringLiteral("island/head"))) settings.setValue(QStringLiteral("island/head"), head());
+    settings.setValue(QStringLiteral("island/outfit"), outfit);
+    emit outfitChanged();
+}
+
+QString Shell::head() const {
+    const QSettings settings;
+    const QVariant head = settings.value(QStringLiteral("island/head"));
+    return head.isValid() ? head.toString() : settings.value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString();
+}
+
+void Shell::setHead(const QString &head) {
+    if (head == this->head() && QSettings().contains(QStringLiteral("island/head"))) return;
+    QSettings().setValue(QStringLiteral("island/head"), head);
     emit outfitChanged();
 }
 

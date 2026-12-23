@@ -37,7 +37,9 @@ class Shell : public QObject {
     Q_PROPERTY(bool greeting READ greeting WRITE setGreeting NOTIFY greetingChanged)
     Q_PROPERTY(bool showMusic READ showMusic WRITE setShowMusic NOTIFY showMusicChanged)
     Q_PROPERTY(bool dance READ dance WRITE setDance NOTIFY danceChanged)
-    // Lumo's outfit: "auto" follows the seasons, "" is none.
+    // What Lumo wears on its head ("auto": headphones with music, "" is
+    // nothing) and on its body.
+    Q_PROPERTY(QString head READ head WRITE setHead NOTIFY outfitChanged)
     Q_PROPERTY(QString outfit READ outfit WRITE setOutfit NOTIFY outfitChanged)
     // Where "Send to Instinct" writes: an email address for Instinct.
     Q_PROPERTY(QString instinctEmail READ instinctEmail WRITE setInstinctEmail NOTIFY instinctEmailChanged)
@@ -78,6 +80,8 @@ public:
     void setShowMusic(bool on) { setFlag(QStringLiteral("island/showMusic"), on, &Shell::showMusicChanged); }
     bool dance() const { return flag(QStringLiteral("island/dance")); }
     void setDance(bool on) { setFlag(QStringLiteral("island/dance"), on, &Shell::danceChanged); }
+    QString head() const;
+    void setHead(const QString &head);
     QString outfit() const;
     void setOutfit(const QString &outfit);
     bool blur() const { return m_blur; }

@@ -6,18 +6,16 @@
 #include <QStringList>
 #include <QUrl>
 
-// How Lumo looks and behaves, beyond the basics in Shell: its accent color
-// (Claude's terracotta, KDE's accent, the wallpaper's or the album's), reduce
+// How Lumo behaves, beyond the basics in Shell and the theme in Looks: the
+// colors your desktop lends to a theme, reduce
 // motion, hiding in fullscreen, what the resting pill shows; plus exporting
 // and importing all settings, and a problem report for the clipboard.
 class Prefs : public QObject {
     Q_OBJECT
-    // claude | kde | wallpaper | album | custom
-    Q_PROPERTY(QString accentSource READ accentSource WRITE setAccentSource NOTIFY accentChanged)
-    Q_PROPERTY(QColor customAccent READ customAccent WRITE setCustomAccent NOTIFY accentChanged)
-    // The accent from the source, except "album", which the island blends in
-    // from the music while something plays.
-    Q_PROPERTY(QColor accent READ accent NOTIFY accentChanged)
+    // The desktop's own accent (Windows' or KDE's), and the wallpaper's: read
+    // when a theme asks for one, and again when they change.
+    Q_PROPERTY(QColor desktopAccent READ desktopAccent NOTIFY accentChanged)
+    Q_PROPERTY(QColor wallpaperAccent READ wallpaperAccent NOTIFY accentChanged)
     // the light behind the player that swells with the music
     Q_PROPERTY(bool visualizer READ visualizer WRITE setVisualizer NOTIFY changed)
     // the card takes the album art's colors
@@ -31,21 +29,15 @@ class Prefs : public QObject {
     // The long pill: a wider resting pill with more items, in your order.
     Q_PROPERTY(bool longPill READ longPill WRITE setLongPill NOTIFY changed)
     Q_PROPERTY(QStringList longPillItems READ longPillItems WRITE setLongPillItems NOTIFY changed)
-    // light | dark | glass | custom | starfall
-    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY changed)
-    Q_PROPERTY(QColor customBackground READ customBackground WRITE setCustomBackground NOTIFY changed)
-    Q_PROPERTY(double opacity READ opacity WRITE setOpacity NOTIFY changed)
     // The dashboard: a whole screen of tiles, in your order, on the screen you pick
     Q_PROPERTY(QStringList dashboardTiles READ dashboardTiles WRITE setDashboardTiles NOTIFY changed)
     Q_PROPERTY(QString dashboardScreen READ dashboardScreen WRITE setDashboardScreen NOTIFY changed)
 public:
     explicit Prefs(QObject *parent = nullptr);
 
-    QString accentSource() const;
-    void setAccentSource(const QString &source);
-    QColor customAccent() const;
-    void setCustomAccent(const QColor &color);
-    QColor accent() const { return m_accent; }
+    QColor desktopAccent() const;
+    QColor wallpaperAccent() const;
+    QString wallpaperPath() const;
     bool visualizer() const;
     void setVisualizer(bool on);
     bool albumColors() const;
@@ -62,16 +54,10 @@ public:
     void setLongPill(bool on);
     QStringList longPillItems() const;
     void setLongPillItems(const QStringList &items);
-    QString theme() const;
-    void setTheme(const QString &theme);
-    QColor customBackground() const;
-    void setCustomBackground(const QColor &color);
-    double opacity() const;
     QStringList dashboardTiles() const;
     void setDashboardTiles(const QStringList &tiles);
     QString dashboardScreen() const;
     void setDashboardScreen(const QString &name);
-    void setOpacity(double value);
 
     // Every setting, into one .ini file (Settings → General → Backup).
     Q_INVOKABLE bool exportSettings(const QUrl &file) const;
@@ -92,10 +78,8 @@ signals:
 
 private:
     void updateAccent();
-    QColor kdeAccent() const;
-    QColor wallpaperAccent() const;
-    QString wallpaperPath() const;
+    static QColor readDesktopAccent();
 
-    QColor m_accent;
+    mutable QColor m_desktop, m_wallpaper;   // invalid until asked for
     QFileSystemWatcher m_watcher;
 };

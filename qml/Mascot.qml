@@ -1,19 +1,21 @@
 import QtQuick
 import QtQuick.Shapes
+import "Clothes.js" as Clothes
 
 // Lumo: a small glowing companion, a cousin of Claude's own Clawd. A glossy,
-// blocky body in the agent's colour with little arms and four stubby legs, a
-// soft aura, and a dark screen for a face, where the eyes and mouth are drawn
-// in light. Each mood changes the shape and the colour of that light.
+// blocky body in the agent's colour with little nubs and four stubby legs, and
+// a wide dark screen for a face, where living eyes and a mouth are drawn in
+// light. Each mood changes the shape and the colour of that light, and the same
+// light runs along the edge of the body, around the screen and on the floor.
 //
 // Everything is plain scene-graph items moved by Animators, so it stays smooth
 // when the GUI thread is busy, and every loop stops when `alive` is false
-// (0 % CPU while hidden). Outfits share the same s × s coordinates (Outfit.qml).
+// (0 % CPU while hidden). Clothes share the same s × s coordinates (Outfit.qml).
 Item {
     id: mascot
 
     property real size: 32
-    property color color: Ui.accent
+    property color color: Ui.lumo
     // idle | working | alert | happy | sad | waiting | dizzy
     property string mood: "idle"
     property bool alive: true
@@ -22,7 +24,8 @@ Item {
     // Where to look, in Lumo's own coordinates; null lets the eyes wander.
     property var lookAt: null
 
-    // What Lumo wears (see Outfit.qml); "" for nothing.
+    // What Lumo wears, on its head and on its body (see Outfit.qml); "" for nothing.
+    property string head: ""
     property string outfit: ""
     signal wardrobeRequested()
 
@@ -155,7 +158,18 @@ Item {
                                  : face === "love" ? "#FF7AA8"
                                  : face === "sleeping" ? "#9AA9C2"
                                  : "#EEF8FF"
-    readonly property color bodyColor: face === "sad" ? Qt.darker(color, 1.35) : color
+    // The same, as the eyes and the mouth are drawn; and as it spills on the body.
+    readonly property color ink: mixed(light, "#FFFFFF", 0.12)
+    readonly property color glow: face === "happy" ? "#6FE3A5" : light != "#eef8ff" ? light : mixed(color, "#FFFFFF", 0.42)
+    readonly property color auraColor: face === "happy" ? "#6FE3A5" : light != "#eef8ff" ? light : mixed(color, "#FFD9B0", 0.45)
+    readonly property color shade: "#2A0D06"
+
+    function mixed(a, b, k) { a = Qt.color(a); b = Qt.color(b); return Qt.rgba(a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k, 1) }
+    function faded(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
+
+    // How the clothes dress the nubs and the legs (Clothes.js).
+    readonly property var sleeve: (Clothes.outfits[outfit] || {}).arm || null
+    readonly property var trousers: (Clothes.outfits[outfit] || {}).leg || null
 
     function poke() {
         pokes += 1
@@ -189,6 +203,66 @@ Item {
         // smaller while Lumo is up in the air
         scale: 1 + hop.y / mascot.size
     }
+    // Lumo's light on that floor
+    Glow {
+        visible: mascot.size >= 34
+        width: mascot.size * 0.84; height: width
+        x: (mascot.width - width) / 2; y: mascot.size * 0.975 - height / 2
+        tint: mascot.glow; strength: 0.42
+        transform: Scale { origin.y: mascot.size * 0.42; yScale: 0.13 }
+    }
+
+    // A round light, fading out: no hard edge.
+    component Glow: Shape {
+        id: light
+        property color tint: "white"
+        property real strength: 0.3
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: "transparent"
+            fillGradient: RadialGradient {
+                centerX: light.width / 2; centerY: light.height / 2; centerRadius: Math.max(1, light.width / 2)
+                focalX: centerX; focalY: centerY
+                GradientStop { position: 0; color: mascot.faded(light.tint, light.strength) }
+                GradientStop { position: 1; color: mascot.faded(light.tint, 0) }
+            }
+            startX: 0; startY: light.height / 2
+            PathArc { x: light.width; y: light.height / 2; radiusX: light.width / 2; radiusY: light.height / 2 }
+            PathArc { x: 0; y: light.height / 2; radiusX: light.width / 2; radiusY: light.height / 2 }
+        }
+    }
+
+    // A side nub in its sleeve; `out` is +1 on the right.
+    component Nub: Item {
+        id: nub
+        property int out: 1
+        property real u: mascot.size / 100
+        property real reach: 14
+        width: reach * u; height: 14 * u
+        Rectangle {
+            readonly property real more: mascot.sleeve ? nub.u : 0
+            x: -more; y: -more
+            width: parent.width + more; height: parent.height + 2 * more
+            radius: 5 * nub.u
+            color: mascot.sleeve ? mascot.sleeve.c : mascot.mixed(mascot.color, mascot.shade, 0.08)
+            antialiasing: true
+        }
+        Rectangle {
+            visible: !!mascot.sleeve && !!mascot.sleeve.cuff
+            x: nub.out < 0 ? -1.2 * nub.u : nub.width - 4.2 * nub.u
+            y: -1.2 * nub.u; width: 5.4 * nub.u; height: 16.4 * nub.u; radius: 2.2 * nub.u
+            color: visible ? mascot.sleeve.cuff : "transparent"
+            antialiasing: true
+        }
+        // a cloth tied around the right one
+        Loader {
+            active: nub.out > 0 && !!mascot.sleeve && !!mascot.sleeve.band
+            sourceComponent: Item {
+                Rectangle { x: nub.width - 9 * nub.u; y: 2.2 * nub.u; width: 10.4 * nub.u; height: 6.6 * nub.u; radius: 1.6 * nub.u; color: mascot.sleeve.band; antialiasing: true }
+                Rectangle { x: nub.width - 0.5 * nub.u; y: 7 * nub.u; width: 3.4 * nub.u; height: 7.5 * nub.u; radius: nub.u; rotation: -32; color: mascot.sleeve.band; antialiasing: true }
+            }
+        }
+    }
 
     // ------------------------------------------------------------ body
     Item {
@@ -202,17 +276,10 @@ Item {
             z: -2
             anchors.fill: parent
             readonly property bool lively: mascot.face === "working" || mascot.face === "alert" || mascot.face === "happy"
-            // soft rings of light, fading out: no hard edge
-            Repeater {
-                model: [[1.42, 0.035], [1.28, 0.05], [1.16, 0.07]]
-                Rectangle {
-                    required property var modelData
-                    anchors.centerIn: parent
-                    width: mascot.size * modelData[0]; height: width
-                    radius: width / 2
-                    color: mascot.bodyColor
-                    opacity: modelData[1]
-                }
+            Glow {
+                x: -mascot.size * 0.24; y: -mascot.size * 0.26
+                width: mascot.size * 1.48; height: width
+                tint: mascot.auraColor; strength: 0.34
             }
             SequentialAnimation on scale {
                 running: mascot.alive && aura.lively
@@ -223,60 +290,56 @@ Item {
             }
         }
 
-        // what is worn behind the body: a mane, ears
-        Outfit {
-            z: -1
-            s: mascot.size
-            name: mascot.outfit
-            back: true
-            visible: name.length > 0
-        }
+        // what is worn behind the body: a pack, swords, hair, a hood
+        Outfit { z: -1; s: mascot.size; name: mascot.outfit; depth: "back" }
+        Outfit { z: -1; s: mascot.size; name: mascot.head; half: "head"; depth: "back" }
 
-        // arms: little nubs on both sides (the right one rises to wave)
+        // little nubs on both sides (the right one rises to wave)
         Repeater {
             model: 2
-            Rectangle {
+            Nub {
                 required property int index
+                readonly property bool up: mascot.face === "happy" || mascot.face === "love"
                 visible: !(index === 1 && (mascot.waving || mascot.pumping))
                 z: -0.5
-                x: (index === 0 ? 0.0 : 0.86) * mascot.size
-                y: 0.5 * mascot.size
-                width: 0.14 * mascot.size; height: 0.14 * mascot.size
-                radius: width * 0.3
-                color: Qt.darker(mascot.bodyColor, 1.08)
-                antialiasing: true
+                out: index === 0 ? -1 : 1
+                reach: up || (mascot.face === "alert" && index === 1) ? 15.5 : 14
+                x: (index === 1 ? 86 : up ? -1.5 : 0) * u
+                y: (mascot.face === "sad" ? 53 : 50) * u
+                transformOrigin: index === 0 ? Item.Right : Item.Left
+                rotation: up ? out * 14 : mascot.face === "alert" && index === 1 ? -20 : 0
+                Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+                Behavior on y { NumberAnimation { duration: 180 } }
             }
         }
-        // four stubby legs, Clawd-style
+        // four stubby legs, Clawd-style, in their trousers and shoes
         Repeater {
-            model: [0.2, 0.34, 0.57, 0.71]
-            Rectangle {
+            model: [20, 34, 57, 71]
+            Item {
+                id: leg
                 required property var modelData
+                readonly property real u: mascot.size / 100
+                readonly property var wear: mascot.trousers || ({})
+                readonly property real to: wear.to || 1
                 z: -0.5
-                x: modelData * mascot.size
-                y: 0.8 * mascot.size
-                width: 0.09 * mascot.size; height: 0.17 * mascot.size
-                radius: width * 0.35
-                color: Qt.darker(mascot.bodyColor, 1.18)
-                antialiasing: true
+                x: modelData * u
+                Rectangle { y: 80 * leg.u; width: 9 * leg.u; height: 17 * leg.u; radius: 3.3 * leg.u; color: mascot.mixed(mascot.color, mascot.shade, 0.18); antialiasing: true }
+                Rectangle { visible: !!leg.wear.c; x: -0.8 * leg.u; y: 79 * leg.u; width: 10.6 * leg.u; height: (1 + 17 * leg.to) * leg.u; radius: 2.2 * leg.u; color: leg.wear.c || "transparent"; antialiasing: true }
+                Rectangle { visible: !!leg.wear.hem; x: -1.6 * leg.u; y: (79 + 16 * leg.to) * leg.u; width: 12.2 * leg.u; height: 3.4 * leg.u; radius: 1.6 * leg.u; color: leg.wear.hem || "transparent"; antialiasing: true }
+                Rectangle { visible: !!leg.wear.shoe; x: -1.2 * leg.u; y: (leg.wear.low ? 92.5 : 89.5) * leg.u; width: 11.4 * leg.u; height: (leg.wear.low ? 5 : 8) * leg.u; radius: 2.6 * leg.u; color: leg.wear.shoe || "transparent"; antialiasing: true }
+                Rectangle { visible: !!leg.wear.sole; x: -1.4 * leg.u; y: 95.4 * leg.u; width: 11.8 * leg.u; height: 2.2 * leg.u; radius: 1.1 * leg.u; color: leg.wear.sole || "transparent"; antialiasing: true }
             }
         }
 
         // the waving arm, pivoting at the body's right edge
-        Rectangle {
+        Nub {
             id: waveArm
             z: 1
             visible: mascot.waving || mascot.pumping
-            x: 0.9 * mascot.size
+            x: 0.88 * mascot.size
             y: 0.5 * mascot.size
-            width: 0.28 * mascot.size; height: 0.15 * mascot.size
-            radius: height * 0.42
+            reach: 26
             transformOrigin: Item.Left
-            rotation: 0
-            color: Qt.darker(mascot.bodyColor, 1.08)
-            border.width: Math.max(1, mascot.size * 0.015)
-            border.color: Qt.rgba(1, 1, 1, 0.18)
-            antialiasing: true
         }
         SequentialAnimation {
             id: waveAnim
@@ -293,56 +356,66 @@ Item {
 
         Rectangle {
             id: body
-            x: mascot.size * 0.06
-            y: mascot.size * 0.04
-            width: mascot.size * 0.88
-            height: mascot.size * 0.82
-            radius: width * 0.26
+            readonly property real u: mascot.size / 100
+            x: 5.5 * u; y: 3.5 * u
+            width: 89 * u; height: 82.5 * u
+            radius: 24 * u
             antialiasing: true
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.lighter(mascot.bodyColor, 1.14) }
-                GradientStop { position: 0.55; color: mascot.bodyColor }
-                GradientStop { position: 1; color: Qt.darker(mascot.bodyColor, 1.22) }
+                GradientStop { position: 0; color: mascot.mixed(mascot.color, "#FFFFFF", 0.17) }
+                GradientStop { position: 0.55; color: mascot.color }
+                GradientStop { position: 1; color: mascot.mixed(mascot.color, mascot.shade, 0.22) }
             }
-            border.width: Math.max(1, mascot.size * 0.022)
-            border.color: Qt.rgba(1, 1, 1, 0.22)
-
+            // the light of the screen on the body, and along its edge
+            Glow {
+                visible: mascot.size >= 30
+                anchors.centerIn: parent
+                width: parent.width; height: width
+                tint: mascot.glow; strength: 0.24
+                transform: Scale { origin.y: body.width / 2; yScale: 0.9 }
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.4 * body.u
+                radius: parent.radius - anchors.margins
+                color: "transparent"
+                antialiasing: true
+                border.width: Math.max(1, 1.5 * body.u)
+                border.color: mascot.faded(mascot.mixed(mascot.glow, "#FFFFFF", 0.3), 0.34)
+                Behavior on border.color { ColorAnimation { duration: 200 } }
+            }
             // gloss
             Rectangle {
-                x: mascot.size * 0.16; y: mascot.size * 0.05
-                width: mascot.size * 0.28; height: mascot.size * 0.085
+                x: 14 * body.u; y: 4.5 * body.u
+                width: 26 * body.u; height: 7 * body.u
                 radius: height / 2
-                rotation: -12
+                rotation: -9
                 color: "white"
-                opacity: 0.32
+                opacity: 0.33
                 antialiasing: true
             }
         }
 
+        // what is worn on the body, under the screen: a tunic, a belt
+        Outfit { s: mascot.size; name: mascot.outfit; depth: "body" }
+        Outfit { s: mascot.size; name: mascot.head; half: "head"; depth: "body" }
+
         // ------------------------------------------------------------ face screen
         Rectangle {
             id: visor
-            x: mascot.size * 0.15
-            y: mascot.size * 0.26
-            width: mascot.size * 0.70
-            height: mascot.size * 0.42
-            radius: height * 0.46
+            x: mascot.size * 0.13
+            y: mascot.size * 0.22
+            width: mascot.size * 0.74
+            height: mascot.size * 0.48
+            radius: mascot.size * 0.215
             antialiasing: true
             gradient: Gradient {
-                GradientStop { position: 0; color: mascot.face === "sad" ? "#1A1D2B" : "#1D1D27" }
-                GradientStop { position: 1; color: "#0B0B10" }
+                GradientStop { position: 0; color: "#1C1C26" }
+                GradientStop { position: 1; color: "#09090E" }
             }
-            border.width: Math.max(1, mascot.size * 0.02)
-            border.color: Qt.rgba(0, 0, 0, 0.35)
-
-            // glass reflection along the top
-            Rectangle {
-                x: parent.width * 0.16; y: parent.height * 0.1
-                width: parent.width * 0.5; height: Math.max(1, parent.height * 0.08)
-                radius: height / 2
-                color: "white"
-                opacity: 0.08
-            }
+            border.width: Math.max(1, mascot.size * 0.015)
+            border.color: mascot.faded(mascot.glow, 0.72)
+            Behavior on border.color { ColorAnimation { duration: 200 } }
 
             // blush, when happy
             Repeater {
@@ -351,10 +424,10 @@ Item {
                     required property int index
                     width: mascot.size * 0.085; height: mascot.size * 0.045
                     radius: height / 2
-                    x: index === 0 ? visor.width * 0.08 : visor.width * 0.92 - width
-                    y: visor.height * 0.66
+                    x: mascot.size * (index === 0 ? 0.05 : 0.605)
+                    y: mascot.size * 0.335
                     color: "#FF8FA3"
-                    opacity: mascot.face === "happy" ? 0.6 : 0
+                    opacity: mascot.face === "happy" || mascot.face === "love" ? 0.7 : 0
                     Behavior on opacity { OpacityAnimator { duration: 200 } }
                 }
             }
@@ -408,10 +481,10 @@ Item {
                 Item {
                     id: eye
                     required property int index
-                    readonly property real cx: mascot.size * (index === 0 ? 0.355 : 0.645)
-                    readonly property real cy: mascot.size * 0.455
-                    readonly property real w: mascot.size * 0.115
-                    readonly property real h: mascot.size * 0.19
+                    readonly property real cx: mascot.size * (index === 0 ? 0.343 : 0.657)
+                    readonly property real cy: mascot.size * 0.44
+                    readonly property real w: mascot.size * 0.14
+                    readonly property real h: mascot.size * 0.215
                     // What this eye is drawn as.
                     readonly property string kind: {
                         const f = mascot.face
@@ -420,6 +493,7 @@ Item {
                         if (f === "sleeping") return "closed"
                         if (f === "love") return "heart"
                         if (f === "dizzy") return "spiral"
+                        if (f === "sad") return "sad"
                         if (f === "annoyed") return index === 0 ? "chevronRight" : "chevronLeft"
                         return "open"
                     }
@@ -429,33 +503,70 @@ Item {
                     height: h
 
                     // the soft light around the eye
-                    Rectangle {
+                    Glow {
+                        visible: mascot.size >= 24 && eye.kind !== "spiral"
                         anchors.centerIn: parent
-                        width: eye.w * 2.1; height: eye.h * 1.5
-                        radius: width / 2
-                        color: mascot.light
-                        opacity: eye.kind === "open" ? 0.16 : eye.kind === "heart" ? 0.22 : 0
+                        width: eye.h * 1.7; height: width
+                        tint: mascot.glow; strength: 0.4
+                        transform: Scale { origin.x: eye.h * 0.85; xScale: 0.8 }
                     }
 
-                    // open eye: a capsule of light
+                    // open eye: a capsule of light, with a glint
                     Rectangle {
                         id: lens
                         anchors.centerIn: parent
                         visible: eye.kind === "open"
-                        width: mascot.face === "sad" ? eye.w * 1.3 : eye.w
+                        width: eye.w
                         height: mascot.face === "yawn" ? eye.h * 0.3
-                              : mascot.face === "sad" ? eye.h * 0.42
                               : mascot.face === "working" ? eye.h * 0.78
                               : eye.h
-                        radius: Math.min(width, height) * (mascot.face === "sad" || mascot.face === "yawn" ? 0.5 : 0.34)
-                        rotation: mascot.face === "sad" ? (eye.index === 0 ? -16 : 16) : 0
-                        scale: mascot.face === "alert" ? 1.18 : 1
-                        color: mascot.light
+                        radius: Math.min(width, height) * (mascot.face === "yawn" ? 0.5 : 0.43)
+                        scale: mascot.face === "alert" ? 1.17 : 1
+                        color: mascot.ink
                         antialiasing: true
                         Behavior on height { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                        Behavior on width { NumberAnimation { duration: 140 } }
                         Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
                         Behavior on color { ColorAnimation { duration: 200 } }
+                        Rectangle {
+                            visible: mascot.size >= 24 && lens.height > eye.h * 0.5
+                            x: lens.width * 0.66 - width / 2; y: lens.height * 0.28 - height / 2
+                            width: eye.w * 0.34; height: width; radius: width / 2
+                            color: "white"
+                            antialiasing: true
+                        }
+                    }
+
+                    // sad eye: its top slants down on the outside
+                    Shape {
+                        anchors.fill: parent
+                        visible: eye.kind === "sad"
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            id: tear
+                            readonly property real inner: eye.h * 0.24
+                            readonly property real outer: eye.h * 0.52
+                            fillColor: mascot.ink; strokeColor: mascot.ink
+                            strokeWidth: mascot.size * 0.02; joinStyle: ShapePath.RoundJoin
+                            startX: 0; startY: eye.index === 0 ? outer : inner
+                            PathLine { x: eye.w; y: eye.index === 0 ? tear.inner : tear.outer }
+                            PathLine { x: eye.w; y: eye.h * 0.68 }
+                            PathQuad { x: eye.w / 2; y: eye.h * 0.96; controlX: eye.w; controlY: eye.h * 0.96 }
+                            PathQuad { x: 0; y: eye.h * 0.68; controlX: 0; controlY: eye.h * 0.96 }
+                        }
+                    }
+
+                    // a brow, only when it says something
+                    Rectangle {
+                        readonly property int side: eye.index === 0 ? -1 : 1
+                        visible: mascot.face === "alert" || mascot.face === "sad"
+                        width: mascot.size * 0.11; height: Math.max(1.2, mascot.size * 0.026)
+                        radius: height / 2
+                        x: (eye.w - width) / 2
+                        y: -mascot.size * (mascot.face === "alert" ? 0.068 : 0.05) - height / 2
+                        rotation: side * (mascot.face === "alert" ? -8 : 18)
+                        color: mascot.ink
+                        opacity: 0.9
+                        antialiasing: true
                     }
 
                     // happy eye: ∩
@@ -466,8 +577,8 @@ Item {
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             fillColor: "transparent"
-                            strokeColor: mascot.light
-                            strokeWidth: Math.max(1.4, mascot.size * 0.045)
+                            strokeColor: mascot.ink
+                            strokeWidth: Math.max(1.4, mascot.size * 0.049)
                             capStyle: ShapePath.RoundCap
                             startX: 0; startY: eye.h * 0.62
                             PathQuad { x: eye.w * 1.5; y: eye.h * 0.62; controlX: eye.w * 0.75; controlY: -eye.h * 0.3 }
@@ -482,7 +593,7 @@ Item {
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             fillColor: "transparent"
-                            strokeColor: mascot.light
+                            strokeColor: mascot.ink
                             strokeWidth: Math.max(1.3, mascot.size * 0.04)
                             capStyle: ShapePath.RoundCap
                             startX: 0; startY: eye.h * 0.1
@@ -500,8 +611,8 @@ Item {
                         // path, "right" would be the item's anchor line.)
                         ShapePath {
                             fillColor: "transparent"
-                            strokeColor: mascot.light
-                            strokeWidth: Math.max(1.4, mascot.size * 0.045)
+                            strokeColor: mascot.ink
+                            strokeWidth: Math.max(1.4, mascot.size * 0.049)
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
                             startX: eye.w * 1.3 * (eye.kind === "chevronRight" ? 0.15 : 0.85); startY: eye.h * 0.9 * 0.15
@@ -520,7 +631,7 @@ Item {
                         scale: base
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            fillColor: mascot.light
+                            fillColor: mascot.ink
                             strokeColor: "transparent"
                             PathSvg { path: "M12 21l-1.5 -1.4c-5.2 -4.7 -8.5 -7.7 -8.5 -11.4c0 -3 2.4 -5.2 5.4 -5.2c1.7 0 3.4 0.8 4.6 2.1c1.2 -1.3 2.9 -2.1 4.6 -2.1c3 0 5.4 2.2 5.4 5.2c0 3.7 -3.3 6.7 -8.5 11.4z" }
                         }
@@ -542,7 +653,7 @@ Item {
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
                                 fillColor: "transparent"
-                                strokeColor: mascot.light
+                                strokeColor: mascot.ink
                                 strokeWidth: Math.max(1.2, mascot.size * 0.03)
                                 capStyle: ShapePath.RoundCap
                                 PathPolyline {
@@ -589,7 +700,7 @@ Item {
         Item {
             id: mouth
             readonly property real cx: mascot.size * 0.5
-            readonly property real cy: mascot.size * 0.585
+            readonly property real cy: mascot.size * 0.602
             x: cx - width / 2
             y: cy - height / 2
             width: mascot.size * 0.18
@@ -602,7 +713,7 @@ Item {
                 width: mascot.face === "working" || mascot.face === "sleeping" ? mascot.size * 0.06 : mascot.size * 0.09
                 height: Math.max(1.2, mascot.size * 0.028)
                 radius: height / 2
-                color: mascot.light
+                color: mascot.ink
                 opacity: 0.85
                 Behavior on width { NumberAnimation { duration: 160 } }
             }
@@ -614,7 +725,7 @@ Item {
                 radius: width / 2
                 color: "transparent"
                 border.width: Math.max(1.2, mascot.size * 0.024)
-                border.color: mascot.light
+                border.color: mascot.ink
             }
             // thinking: three dots, one after the other
             Row {
@@ -627,7 +738,7 @@ Item {
                         id: dot
                         required property int index
                         width: Math.max(1.6, mascot.size * 0.03); height: width; radius: width / 2
-                        color: mascot.light
+                        color: mascot.ink
                         opacity: 0.35
                         SequentialAnimation on opacity {
                             running: mascot.alive && mascot.face === "thinking"
@@ -647,7 +758,7 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     fillColor: "transparent"
-                    strokeColor: mascot.light
+                    strokeColor: mascot.ink
                     strokeWidth: Math.max(1.3, mascot.size * 0.032)
                     capStyle: ShapePath.RoundCap
                     readonly property bool smile: mascot.face !== "sad"
@@ -717,12 +828,8 @@ Item {
         }
 
         // what is worn on top
-        Outfit {
-            z: 5
-            s: mascot.size
-            name: mascot.outfit
-            visible: name.length > 0
-        }
+        Outfit { z: 5; s: mascot.size; name: mascot.outfit }
+        Outfit { z: 5; s: mascot.size; name: mascot.head; half: "head" }
 
         // ------------------------------------------------------------ motion
         // breathing

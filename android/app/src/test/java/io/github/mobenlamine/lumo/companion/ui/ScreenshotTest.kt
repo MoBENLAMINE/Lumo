@@ -15,6 +15,7 @@ import io.github.mobenlamine.lumo.companion.Question
 import io.github.mobenlamine.lumo.companion.Request
 import io.github.mobenlamine.lumo.companion.Session
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -78,6 +79,13 @@ class ScreenshotTest {
     fun light() {
         Prefs.setTheme(Prefs.Theme.Light)
         captureRoboImage("build/outputs/roborazzi/cards_light.png") { Gallery() }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w400dp-h1000dp-night-xhdpi")
+    fun systemFollowsThePhone() {
+        captureRoboImage("build/outputs/roborazzi/cards_system_night.png") { Gallery() }
+        assertTrue(Palette.dark)
     }
 
     @Test

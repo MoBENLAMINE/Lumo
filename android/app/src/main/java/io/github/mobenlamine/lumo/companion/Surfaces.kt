@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -87,14 +88,21 @@ class LumoWidget : AppWidgetProvider() {
                 setTextViewText(R.id.widget_title, now.computers)
                 setTextViewText(R.id.widget_text, now.text)
                 setTextViewText(R.id.widget_headline, now.headline)
-                setTextColor(
-                    R.id.widget_text,
-                    when {
-                        now.waiting > 0 -> 0xFFF5C451.toInt()
-                        !now.online -> 0xFFFF6B6B.toInt()
-                        else -> 0xFF9C9CAA.toInt()
+                setInt(
+                    R.id.widget_root, "setBackgroundResource",
+                    when (Prefs.theme.value) {
+                        Prefs.Theme.System -> R.drawable.widget_background
+                        Prefs.Theme.Light -> R.drawable.widget_background_light
+                        Prefs.Theme.Dark -> R.drawable.widget_background_dark
                     },
                 )
+                ink(context, R.id.widget_title, 0xFF1B1B22, 0xFFF3F3F7)
+                ink(context, R.id.widget_headline, 0xFF5F5F6E, 0xFF9C9CAA)
+                when {
+                    now.waiting > 0 -> ink(context, R.id.widget_text, 0xFFA66F00, 0xFFF5C451)
+                    !now.online -> ink(context, R.id.widget_text, 0xFFD03434, 0xFFFF6B6B)
+                    else -> ink(context, R.id.widget_text, 0xFF5F5F6E, 0xFF9C9CAA)
+                }
                 setOnClickPendingIntent(R.id.widget_root, Notifier.openApp(context))
                 val computer = now.computerId
                 val request = now.requestId
@@ -107,6 +115,17 @@ class LumoWidget : AppWidgetProvider() {
                 }
             }
             manager.updateAppWidget(ids, views)
+        }
+
+        /** A text's colour in the app's theme; with System, the home screen picks it (Android 12+). */
+        private fun RemoteViews.ink(context: Context, id: Int, light: Long, dark: Long) {
+            val theme = Prefs.theme.value
+            if (theme == Prefs.Theme.System && Build.VERSION.SDK_INT >= 31) {
+                setColorInt(id, "setTextColor", light.toInt(), dark.toInt())
+                return
+            }
+            val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+            setTextColor(id, (if (theme == Prefs.Theme.Dark || theme == Prefs.Theme.System && night) dark else light).toInt())
         }
     }
 }

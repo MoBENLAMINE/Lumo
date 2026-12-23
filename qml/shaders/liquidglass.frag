@@ -18,6 +18,7 @@ layout(std140, binding = 0) uniform buf {
     float frost;        // blur radius, in pixels
     float saturation;   // 1 = as is
     float shine;        // rim highlight strength
+    float hung;         // 1: it hangs from the screen's edge; 0: it floats, round on every side
     vec2 light;         // unit vector towards the light, in the item's space
 };
 layout(binding = 1) uniform sampler2D source;
@@ -28,11 +29,11 @@ float roundedBox(vec2 p, vec2 b, float r) {
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
 }
 
-// The island's top edge sits above the screen, like a notch: only the bottom
-// corners are round within the item.
+// Hung, the island's top edge sits above the screen, like a notch: only the
+// bottom corners are round within the item.
 float shape(vec2 px) {
-    vec2 center = vec2(size.x * 0.5, (size.y - radius) * 0.5);
-    vec2 half_ = vec2(size.x * 0.5, (size.y + radius) * 0.5);
+    vec2 center = vec2(size.x * 0.5, (size.y - radius * hung) * 0.5);
+    vec2 half_ = vec2(size.x * 0.5, (size.y + radius * hung) * 0.5);
     return roundedBox(px - center, half_, radius);
 }
 

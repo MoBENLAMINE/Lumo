@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Window
+import "Themes.js" as Themes
 
 // The island: a black notch-like shape at the top of the screen.
 //   rest    — nothing going on: the island at its usual size, Lumo dozing; always there
@@ -26,7 +27,7 @@ Window {
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         width: bubbleRow.implicitWidth + 14
         height: 22
-        radius: 11
+        radius: Ui.rc(22)
         color: timers.bubbleKind === "focus" && timers.onBreak ? Qt.rgba(Ui.good.r, Ui.good.g, Ui.good.b, 0.2)
                                                                 : Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.2)
         Row {
@@ -63,21 +64,29 @@ Window {
     // Listen to the music only while Lumo dances to it or the visualizer shows.
     readonly property bool visualizing: prefs.visualizer && music.playing && ((win.mode === "open" && win.tab === "media") || fullscreenPlayer.visible || (dashboard.visible && prefs.dashboardTiles.indexOf("media") >= 0))
     Binding { target: beat; property: "active"; value: (win.dancing || win.visualizing) && win.visible }
-    // Lumo's accent: Claude's, KDE's, the wallpaper's, yours, or the album's
-    // while music plays.
+    // The theme (Settings → Themes), in its dark or light version.
+    readonly property var wornLook: Themes.look(parsed(looks.current))
+    function parsed(json) { try { return JSON.parse(json || "{}") } catch (e) { return {} } }
+    Binding { target: Ui; property: "look"; value: Themes.resolve(win.wornLook, looks.dark) }
+    // Its accent: the theme's own, Claude's, Windows' or KDE's, the wallpaper's,
+    // yours, or the album's while music plays.
+    readonly property color steadyAccent: Ui.look.accentSource === "custom" ? Ui.look.customAccent
+                                        : Ui.look.accentSource === "claude" ? "#D97757"
+                                        : Ui.look.accentSource === "kde" ? prefs.desktopAccent
+                                        : Ui.look.accentSource === "wallpaper" ? prefs.wallpaperAccent : Ui.look.accent
     Binding {
         target: Ui; property: "accent"
-        value: prefs.accentSource === "album" && music.playing && music.hasColor ? music.color : prefs.accent
+        value: Ui.look.accentSource === "album" && music.playing && music.hasColor ? music.color : win.steadyAccent
     }
-    Binding { target: Ui; property: "reduceMotion"; value: prefs.reduceMotion }
-    // Lumo's icon takes the accent too (but not each album's: that would redraw it every song)
-    Binding { target: shell; property: "accent"; value: prefs.accent }
-    Binding { target: Ui; property: "theme"; value: prefs.theme }
-    Binding { target: Ui; property: "customBackground"; value: prefs.customBackground }
-    Binding { target: Ui; property: "surfaceOpacity"; value: prefs.opacity }
+    Binding { target: Ui; property: "reduceMotion"; value: prefs.reduceMotion || Ui.look.motion === "still" }
+    // Lumo's icon wears Lumo's color (but not each album's: that would redraw it every song)
+    Binding { target: shell; property: "accent"; value: Ui.look.lumoColor || win.steadyAccent }
+    // every text wears the theme's font
+    readonly property string wornFont: Ui.look.font
+    onWornFontChanged: looks.useFont(wornFont)
     // glass: the desktop shows through the island, blurred by KWin (or DWM);
     // on Windows the island draws liquid glass itself instead
-    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" && !liquidGlass.running }
+    Binding { target: shell; property: "blur"; value: Ui.seeThrough && !liquidGlass.running }
     Binding { target: Ui; property: "liquid"; value: liquidGlass.running }
 
     // ------------------------------------------------------------ notices
@@ -183,7 +192,7 @@ Window {
     Welcome { id: welcome; onConnectRequested: { settings.page = 3; shell.settingsRequested() } }
     Timer { interval: 4000; running: !options.welcomed; onTriggered: welcome.open() }
     ReviewWindow { id: reviewWindow }
-    Roamer { id: roamer; mood: win.mood; outfit: win.outfit; onOpened: win.openIsland(win.autoTab(), true) }
+    Roamer { id: roamer; mood: win.mood; head: win.head; outfit: win.outfit; onOpened: win.openIsland(win.autoTab(), true) }
     Connections {
         target: power
         function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good); sounds.play("plug") }
@@ -247,7 +256,8 @@ Window {
     // hide while a game or a video is fullscreen (requests still come through)
     readonly property bool fullscreenApp: prefs.hideOnFullscreen && activeWindow.fullscreen && !hasRequests && !dictating
     // What Lumo wears: your pick, or the season's (headphones while music plays).
-    readonly property string outfit: Ui.outfitFor(shell.outfit, music.playing && shell.showMusic)
+    readonly property string head: Ui.headFor(shell.head, music.playing && shell.showMusic)
+    readonly property string outfit: Ui.outfitChoice(shell.outfit)
     property bool showWardrobe: false
     function openWardrobe() { showWardrobe = true; openIsland("agents", true) }
     readonly property string mode: leaving ? "hidden"
@@ -515,6 +525,26 @@ Window {
         }
     }
 
+    // ------------------------------------------------------------ pages
+    readonly property var allPages: [
+        { id: "agents", icon: Ui.icons.agents, label: qsTr("Agents") },
+        { id: "chat", icon: Ui.icons.chat, label: qsTr("Chat") },
+        { id: "media", icon: Ui.icons.music, label: qsTr("Music") },
+        { id: "today", icon: Ui.icons.today, label: qsTr("Today") },
+        { id: "controls", icon: Ui.icons.sliders, label: qsTr("Controls") },
+        { id: "system", icon: Ui.icons.system, label: qsTr("System") },
+        { id: "tools", icon: Ui.icons.tools, label: qsTr("Tools") }
+    ]
+    // in your order, without those you hid
+    readonly property var shownPages: {
+        const known = options.pages.map(id => allPages.find(p => p.id === id)).filter(p => p)
+        return known.concat(allPages.filter(p => known.indexOf(p) < 0)).filter(p => p.id === "agents" || options.hiddenPages.indexOf(p.id) < 0)
+    }
+    function turnPage(step) {
+        const ids = shownPages.map(p => p.id)
+        tab = ids[(ids.indexOf(tab) + step + ids.length) % ids.length]
+    }
+
     // ------------------------------------------------------------ geometry
     readonly property real targetW: mode === "open" ? Ui.openWidth
                                    : mode === "greeting" ? 340
@@ -523,15 +553,17 @@ Window {
                                    : mode === "rest" ? Math.max(232, Math.min(prefs.longPill ? 660 : 470, restRow.implicitWidth + 30))
                                    : mode === "notice" ? Math.max(232, Math.min(520, noticeRow.implicitWidth + 30))
                                    : 160
-    readonly property real targetH: mode === "open" ? Math.min(win.maxOpenH, openCol.implicitHeight + 28)
+    readonly property real targetH: mode === "open" ? Math.min(win.maxOpenH, Math.max(openCol.implicitHeight + 28, sideNav.active ? sideNav.y - Ui.inset.top + sideNav.height + 10 : 0) + Ui.inset.top + Ui.inset.bottom)
                                    : mode === "greeting" ? 148
                                    : mode === "compact" || mode === "dictation" ? Ui.compactHeight
                                    : mode === "rest" || mode === "notice" ? Ui.compactHeight : 0
     property real bodyW: targetW
     property real bodyH: targetH
+    // what the open island keeps for its frame, its header and its pages' names
+    readonly property real chrome: 76 + Ui.inset.top + Ui.inset.bottom + (Ui.navPlace === "side" ? 0 : topNav.active ? topNav.implicitHeight : bottomNav.implicitHeight)
     // the island springs to its new size; with reduce motion it simply eases there
-    Behavior on bodyW { enabled: !Ui.reduceMotion; SpringAnimation { spring: 3.4; damping: 0.3; epsilon: 0.3 } }
-    Behavior on bodyH { enabled: !Ui.reduceMotion; SpringAnimation { spring: 3.0; damping: 0.32; epsilon: 0.3 } }
+    Behavior on bodyW { enabled: !Ui.reduceMotion; SpringAnimation { spring: Ui.spring + 0.2; damping: Ui.damping - 0.01; epsilon: 0.3 } }
+    Behavior on bodyH { enabled: !Ui.reduceMotion; SpringAnimation { spring: Ui.spring - 0.2; damping: Ui.damping + 0.01; epsilon: 0.3 } }
     onBodyWChanged: updateMask()
     onBodyHChanged: updateMask()
 
@@ -541,7 +573,7 @@ Window {
             return
         }
         const w = Math.max(bodyW, targetW) + 4, h = Math.max(bodyH, targetH) + 4
-        shell.setInputRect(Qt.rect((width - w) / 2, 0, w, h))
+        shell.setInputRect(Qt.rect((width - w) / 2, 0, w, h + Ui.lift))
     }
 
     // ------------------------------------------------------------ scene
@@ -576,12 +608,13 @@ Window {
         LiquidGlass {
             id: liquidGlass
             x: body.x
-            y: 0
+            y: body.y
             width: body.width
-            height: Math.max(0, win.bodyH)
-            radius: body.r
+            height: body.height
+            radius: body.radius
+            hung: !Ui.floating
             opacity: body.opacity
-            active: prefs.theme === "glass" && win.visible && win.mode !== "hidden" && win.bodyH > 2
+            active: Ui.seeThrough && ["notch", "panel"].indexOf(Ui.look.frame) >= 0 && win.visible && win.mode !== "hidden" && win.bodyH > 2
             interval: win.mode === "open" ? 33 : 50
             pointerIn: rootHover.hovered
             pointer: rootHover.hovered ? mapFromItem(root, rootHover.point.position.x, rootHover.point.position.y) : Qt.point(0, 0)
@@ -592,8 +625,9 @@ Window {
         Rectangle {
             id: ripple
             property color tint: Ui.good
-            x: body.x; y: body.y
-            width: body.width; height: body.height
+            readonly property real over: Ui.floating ? 0 : body.radius   // above the screen's edge
+            x: body.x; y: body.y - over
+            width: body.width; height: body.height + over
             radius: body.radius
             color: "transparent"
             border.width: 2.5
@@ -604,124 +638,34 @@ Window {
             transform: Translate { x: win.shakeX }
         }
 
-        // The black shape. Its top corners sit above the screen edge so only
-        // the bottom ones show, like a notch.
-        Rectangle {
+        // The shape, as the theme draws it.
+        IslandFrame {
             id: body
-            readonly property real r: win.mode === "open" || win.mode === "greeting" ? 28 : 19
             x: (win.width - win.bodyW) / 2
-            y: -r
+            y: Ui.lift
             width: win.bodyW
-            height: Math.max(0, win.bodyH) + r
-            radius: r
-            gradient: Gradient {
-                GradientStop { position: 0; color: Ui.island }
-                GradientStop { position: 1; color: Ui.islandLow }
-            }
+            height: Math.max(0, win.bodyH)
             opacity: win.bodyH > 1 ? 1 : 0
-            antialiasing: true
-            Behavior on radius { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-
-            border.width: 1
-            border.color: win.hasRequests || win.callingYou ? Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.45)
-                        : win.mood === "happy" ? Qt.rgba(Ui.good.r, Ui.good.g, Ui.good.b, 0.45)
-                        : Qt.rgba(hub.headlineColor.r, hub.headlineColor.g, hub.headlineColor.b, 0.22)
-            Behavior on border.color { ColorAnimation { duration: 300 } }
+            open: win.mode === "open" || win.mode === "greeting" && kind !== "console"
+            live: win.mode === "open"
+            shown: win.mode !== "hidden"
+            rimLit: win.hasRequests || win.callingYou || win.mood === "happy"
+            rim: win.hasRequests || win.callingYou ? Ui.soft(Ui.warn, 0.55)
+               : win.mood === "happy" ? Ui.soft(Ui.good, 0.55)
+               : Ui.soft(Ui.lumoColor(hub.headlineColor), 0.22)
+            lamp: win.mode === "open" ? Qt.point(openCol.x + 20, openCol.y + 20) : win.mode === "greeting" ? Qt.point(width / 2, height / 2) : Qt.point(28, height / 2)
+            head: topNav.active ? openCol.y + topNav.y + topNav.height + 6 : 60
             transform: Translate { x: win.shakeX }
-            clip: Ui.theme === "starfall"
 
-            // Glass: the look of liquid glass made from what Qt can draw on its
-            // own. The desktop behind is blurred by Windows (Shell::applyBlur);
-            // on top come a soft tint, a sheen that falls off down the shape, a
-            // bright lip along the top edge and a faint inner rim. Nothing here
-            // bends the desktop behind (that needs a screen capture).
-            Rectangle {
-                anchors.fill: parent
-                visible: Ui.theme === "glass"
-                radius: parent.radius
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.13) }
-                    GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.03) }
-                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
-                }
+            onTurned: (step) => win.turnPage(step)
+            onScrolled: (step) => {
+                const page = win.tab === "agents" ? agentsScroll : pageScroll
+                page.contentY = Math.max(0, Math.min(page.contentHeight - page.height, page.contentY + step * 90))
             }
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                visible: Ui.theme === "glass"
-                radius: Math.max(0, parent.radius - 1)
-                color: "transparent"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.16)
-            }
-            Rectangle {
-                visible: Ui.theme === "glass"
-                x: parent.radius; y: 1
-                width: parent.width - 2 * parent.radius; height: 1.5
-                radius: 1
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.0) }
-                    GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.55) }
-                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
-                }
-            }
-            Rectangle {
-                anchors.fill: parent
-                visible: Ui.theme === "glass"
-                radius: parent.radius
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.08) }
-                    GradientStop { position: 1; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.0) }
-                }
-            }
-
-            // Starfall: fine star dust and a violet glow drifting slowly
-            // around the open island (nothing moves while it is closed)
-            Item {
-                anchors.fill: parent
-                visible: Ui.theme === "starfall"
-                Rectangle {
-                    id: nebula
-                    width: parent.width * 0.9; height: width * 0.6
-                    radius: width / 2
-                    opacity: 0.22
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "transparent" }
-                        GradientStop { position: 0.5; color: "#7B5CFF" }
-                        GradientStop { position: 1; color: "transparent" }
-                    }
-                    y: parent.height * 0.3
-                    SequentialAnimation on x {
-                        running: Ui.theme === "starfall" && win.mode === "open" && !Ui.reduceMotion
-                        loops: Animation.Infinite
-                        NumberAnimation { from: -nebula.width * 0.4; to: body.width - nebula.width * 0.6; duration: 24000; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: -nebula.width * 0.4; duration: 24000; easing.type: Easing.InOutSine }
-                    }
-                }
-                Repeater {
-                    model: 46
-                    Rectangle {
-                        required property int index
-                        // scattered the same way every time: a fixed little sequence
-                        x: (index * 97 % 101) / 101 * body.width
-                        y: body.r + (index * 61 % 89) / 89 * Math.max(0, body.height - body.r)
-                        width: index % 7 === 0 ? 2 : 1.2
-                        height: width
-                        radius: width / 2
-                        color: index % 5 === 0 ? "#C9B8FF" : "white"
-                        opacity: 0.25 + (index % 4) * 0.15
-                        SequentialAnimation on opacity {
-                            running: Ui.theme === "starfall" && win.mode === "open" && !Ui.reduceMotion && index % 3 === 0
-                            loops: Animation.Infinite
-                            PauseAnimation { duration: (index * 137) % 2000 }
-                            NumberAnimation { to: 0.15; duration: 1400; easing.type: Easing.InOutSine }
-                            NumberAnimation { to: 0.8; duration: 1400; easing.type: Easing.InOutSine }
-                        }
-                    }
-                }
-            }
+            onPressedA: hub.allowTop()
+            onPressedB: hub.denyTop()
+            onSelectPressed: win.tab = "chat"
+            onStartPressed: shell.settingsRequested()
 
             TapHandler {
                 enabled: win.mode === "compact" || win.mode === "rest"
@@ -733,9 +677,9 @@ Window {
         Item {
             id: clipper
             x: body.x
-            y: 0
+            y: body.y
             width: body.width
-            height: Math.max(0, win.bodyH)
+            height: body.height
             clip: true
             transform: Translate { x: win.shakeX }
 
@@ -760,7 +704,7 @@ Window {
                         width: index % 5 === 0 ? 4 : 2.5
                         height: width
                         radius: width / 2
-                        color: index % 3 === 0 ? Ui.accent : index % 3 === 1 ? Ui.glow : "white"
+                        color: index % 3 === 0 ? Ui.accent : index % 3 === 1 ? (Ui.light ? Ui.info : Ui.glow) : Ui.text
                         x: cx; y: cy
                         opacity: 0
                         Connections { target: win; function onGreetBurstChanged() { if (!Ui.reduceMotion) starFly.restart() } }
@@ -800,7 +744,8 @@ Window {
                     size: 64
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 8
-                    color: Ui.accent
+                    color: Ui.lumo
+                    head: win.head
                     outfit: win.outfit
                     alive: win.mode === "greeting"
                     scale: 0
@@ -840,6 +785,7 @@ Window {
                         color: Ui.lumoColor(hub.headlineColor)
                         mood: win.mood === "idle" ? (win.callingYou ? "waiting" : "idle") : win.mood
                         badge: win.mood === "alert" || win.callingYou
+                        head: win.head
                         outfit: win.outfit
                         onWardrobeRequested: win.openWardrobe()
                         dancing: win.dancing && win.mode === "compact" && win.mood === "idle"
@@ -922,7 +868,7 @@ Window {
                     spacing: 9
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 24; height: 24; radius: 12
+                        width: 24; height: 24; radius: Ui.rc(24)
                         color: win.notice ? Qt.rgba(win.notice.tint.r, win.notice.tint.g, win.notice.tint.b, 0.22) : "transparent"
                         Icon { anchors.centerIn: parent; path: win.notice ? win.notice.icon : ""; size: 14; tint: win.notice ? win.notice.tint : Ui.text }
                     }
@@ -964,10 +910,11 @@ Window {
                         id: restMascot
                         size: 24
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Ui.accent
+                        color: Ui.lumo
                         mood: win.asleep ? "sleeping" : win.mood === "waiting" ? "waiting" : "idle"
                         alive: false
                         blinks: win.mode === "rest"
+                        head: win.head
                         outfit: win.outfit
                         onWardrobeRequested: win.openWardrobe()
                         dancing: win.dancing && win.mode === "rest"
@@ -977,7 +924,7 @@ Window {
                     Rectangle {
                         visible: win.musicShown && !prefs.longPill
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 20; height: 20; radius: 5
+                        width: 20; height: 20; radius: Ui.r(5)
                         color: Ui.line
                         clip: true
                         Image { anchors.fill: parent; source: win.musicShown ? music.artUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(40, 40) }
@@ -988,7 +935,7 @@ Window {
                         width: Math.min(implicitWidth, 260)
                         elide: Text.ElideRight
                         textFormat: Text.StyledText
-                        text: "<b>" + music.title.replace(/</g, "&lt;") + "</b>" + (music.artist ? "  <font color='#9A9AA5'>" + music.artist.replace(/</g, "&lt;") + "</font>" : "")
+                        text: "<b>" + music.title.replace(/</g, "&lt;") + "</b>" + (music.artist ? "  <font color='" + Ui.hex(Ui.dim) + "'>" + music.artist.replace(/</g, "&lt;") + "</font>" : "")
                         color: Ui.text
                         font.pixelSize: Ui.body
                     }
@@ -1066,11 +1013,28 @@ Window {
                 visible: opacity > 0
                 Behavior on opacity { OpacityAnimator { duration: win.mode === "open" ? 240 : 80 } }
 
+                Component {
+                    id: pageNav
+                    PageNav {
+                        pages: win.shownPages
+                        current: win.tab
+                        counts: ({ agents: hub.sessions.count })
+                        onPicked: (id) => win.tab = id
+                    }
+                }
+                Loader {
+                    id: sideNav
+                    active: Ui.navPlace === "side"
+                    x: 8; y: openCol.y + 50
+                    sourceComponent: pageNav
+                }
+
                 ColumnLayout {
                     id: openCol
-                    width: Ui.openWidth - 32
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 12
+                    readonly property real beside: sideNav.active ? 52 : 0
+                    width: Ui.openWidth - 32 - 2 * Ui.inset.side - beside
+                    x: (parent.width - width + beside) / 2
+                    y: 12 + Ui.inset.top
                     spacing: 12
 
                     // header (above what follows, so its tooltips aren't covered)
@@ -1085,8 +1049,8 @@ Window {
                             color: Ui.lumoColor(hub.headlineColor)
                             mood: win.mood === "idle" && win.tab === "chat" && chat.busy ? "thinking" : win.mood
                             badge: hub.requests.count > 0
-                            outfit: wardrobePanel.trying !== "" && win.showWardrobe
-                                    ? Ui.outfitFor(wardrobePanel.trying, true) : win.outfit
+                            head: wardrobePanel.tryingHead !== undefined ? Ui.headFor(wardrobePanel.tryingHead, true) : win.head
+                            outfit: wardrobePanel.tryingOutfit !== undefined ? wardrobePanel.tryingOutfit : win.outfit
                             onWardrobeRequested: win.showWardrobe = !win.showWardrobe
                             dancing: win.dancing && win.mode === "open"
                             alive: win.mode === "open"
@@ -1105,7 +1069,7 @@ Window {
                                     : hub.requests.count ? qsTr("Lumo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
                                 color: hub.requests.count ? Ui.warn : Ui.text
                                 Behavior on color { ColorAnimation { duration: 200 } }
-                                font.pixelSize: Ui.title
+                                font.pixelSize: Ui.title; font.family: Ui.headFont
                                 font.weight: Font.DemiBold
                                 // A long title (French, German…) shortens instead of
                                 // widening the header, which pushed the whole island
@@ -1158,89 +1122,13 @@ Window {
                         }
                     }
 
-                    // ---- the pages: icons, and the name of the one you're on
-                    Rectangle {
-                        id: rail
+                    Loader {
+                        id: topNav
                         z: 6   // its names show above it, over the header
+                        active: Ui.navPlace === "top"
+                        visible: active
                         Layout.fillWidth: true
-                        implicitHeight: 34
-                        radius: 17
-                        color: Ui.card
-                        // in your order, without those you hid
-                        readonly property var pages: {
-                            const known = options.pages.map(id => all.find(p => p.id === id)).filter(p => p)
-                            return known.concat(all.filter(p => known.indexOf(p) < 0)).filter(p => p.id === "agents" || options.hiddenPages.indexOf(p.id) < 0)
-                        }
-                        readonly property var all: [
-                            { id: "agents", icon: Ui.icons.agents, label: qsTr("Agents") },
-                            { id: "chat", icon: Ui.icons.chat, label: qsTr("Chat") },
-                            { id: "media", icon: Ui.icons.music, label: qsTr("Music") },
-                            { id: "today", icon: Ui.icons.today, label: qsTr("Today") },
-                            { id: "controls", icon: Ui.icons.sliders, label: qsTr("Controls") },
-                            { id: "system", icon: Ui.icons.system, label: qsTr("System") },
-                            { id: "tools", icon: Ui.icons.tools, label: qsTr("Tools") }
-                        ]
-                        // the one you're on is wide enough for its name; the others share the rest
-                        readonly property real slot: (width - 6 - currentWidth) / Math.max(1, pages.length - (pages.some(p => p.id === win.tab) ? 1 : 0))
-                        readonly property real currentWidth: Math.min(width * 0.36, currentLabel.implicitWidth + 58)
-                        Text { id: currentLabel; visible: false; font.pixelSize: Ui.body; font.weight: Font.DemiBold; text: (rail.pages.find(p => p.id === win.tab) || {}).label || "" }
-                        Row {
-                            x: 3; y: 3
-                            Repeater {
-                                model: rail.pages
-                                Rectangle {
-                                    id: railItem
-                                    required property var modelData
-                                    required property int index
-                                    readonly property bool current: win.tab === modelData.id
-                                    readonly property int count: modelData.id === "agents" ? hub.sessions.count : modelData.id === "tools" ? tools.shelf.length : 0
-                                    width: current ? rail.currentWidth : rail.slot
-                                    height: 28
-                                    radius: 14
-                                    color: current ? Ui.line : railHover.hovered ? Ui.cardHover : "transparent"
-                                    Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                                    Row {
-                                        anchors.centerIn: parent
-                                        spacing: 6
-                                        Icon { anchors.verticalCenter: parent.verticalCenter; path: railItem.modelData.icon; size: 16; tint: railItem.current || railHover.hovered ? Ui.text : Ui.dim }
-                                        Text {
-                                            visible: railItem.current
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: railItem.modelData.label
-                                            color: Ui.text
-                                            font.pixelSize: Ui.body
-                                            font.weight: Font.DemiBold
-                                        }
-                                        Rectangle {
-                                            visible: railItem.count > 0 && railItem.modelData.id === "agents"
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            width: Math.max(16, railCount.implicitWidth + 8); height: 15; radius: 7.5
-                                            color: railItem.current ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.25) : Ui.line
-                                            Text { id: railCount; anchors.centerIn: parent; text: railItem.count; color: railItem.current ? Ui.accent : Ui.dim; font.pixelSize: 10; font.weight: Font.DemiBold }
-                                        }
-                                    }
-                                    HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
-                                    TapHandler { onTapped: win.tab = railItem.modelData.id }
-                                    // the name, for the pages showing only an icon
-                                    Tip {
-                                        target: railItem
-                                        shown: railHover.hovered && !railItem.current
-                                        above: true
-                                        fill: "#1E1E26"
-                                        fontSize: 11
-                                        text: railItem.modelData.label
-                                    }
-                                }
-                            }
-                        }
-                        // the wheel moves a page at a time
-                        WheelHandler {
-                            onWheel: (e) => {
-                                const ids = rail.pages.map(p => p.id)
-                                const i = ids.indexOf(win.tab)
-                                win.tab = ids[Math.max(0, Math.min(ids.length - 1, i + (e.angleDelta.y < 0 || e.angleDelta.x < 0 ? 1 : -1)))]
-                            }
-                        }
+                        sourceComponent: pageNav
                     }
 
                     // ---- agents: everything scrolls together once it's taller than the screen allows
@@ -1248,7 +1136,7 @@ Window {
                         id: agentsScroll
                         visible: win.tab === "agents"
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.min(agentsCol.implicitHeight, win.maxOpenH - 110)
+                        Layout.preferredHeight: Math.min(agentsCol.implicitHeight, win.maxOpenH - win.chrome)
                         contentHeight: agentsCol.implicitHeight
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
@@ -1271,7 +1159,9 @@ Window {
                                 visible: win.showWardrobe
                                 Layout.fillWidth: true
                                 implicitHeight: wardCol.implicitHeight + 24
-                                radius: 14
+                                radius: Ui.r(14)
+                                border.width: Ui.edgeWidth
+                                border.color: Ui.edge
                                 color: Ui.card
                                 Column {
                                     id: wardCol
@@ -1280,7 +1170,7 @@ Window {
                                     spacing: 10
                                     Item {
                                         width: parent.width; height: 20
-                                        Text { text: qsTr("Wardrobe — rest on an outfit to try it on"); color: Ui.text; font.pixelSize: Ui.body; font.weight: Font.DemiBold }
+                                        Text { text: qsTr("Wardrobe: rest on a piece to try it on"); color: Ui.text; font.pixelSize: Ui.body; font.weight: Font.DemiBold }
                                         IconButton {
                                             anchors.right: parent.right
                                             anchors.verticalCenter: parent.verticalCenter
@@ -1292,8 +1182,11 @@ Window {
                                     Wardrobe {
                                         id: wardrobePanel
                                         width: parent.width
-                                        current: shell.outfit
-                                        onPicked: (outfit) => { shell.outfit = outfit; sounds.play("pop") }
+                                        tabs: true
+                                        head: shell.head
+                                        outfit: shell.outfit
+                                        onHeadPicked: (id) => { shell.head = id; sounds.play("pop") }
+                                        onOutfitPicked: (id) => { shell.outfit = id; sounds.play("pop") }
                                     }
                                 }
                             }
@@ -1325,7 +1218,7 @@ Window {
                                 visible: installer.needsUpdate || installer.outdated
                                 Layout.fillWidth: true
                                 implicitHeight: updRow.implicitHeight + 20
-                                radius: 12
+                                radius: Ui.r(12)
                                 color: Ui.card
                                 border.color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.5)
                                 RowLayout {
@@ -1450,7 +1343,7 @@ Window {
                         id: pageScroll
                         visible: ["media", "today", "controls", "system", "tools"].indexOf(win.tab) >= 0
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.min(pageLoader.item ? pageLoader.item.implicitHeight : 0, win.maxOpenH - 110)
+                        Layout.preferredHeight: Math.min(pageLoader.item ? pageLoader.item.implicitHeight : 0, win.maxOpenH - win.chrome)
                         contentHeight: pageLoader.item ? pageLoader.item.implicitHeight : 0
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
@@ -1469,6 +1362,15 @@ Window {
                         Component { id: controlsPage; ControlsPage { live: true; onOpenPage: (name) => win.openControl(name) } }
                         Component { id: systemPage; SystemPage { live: true } }
                         Component { id: toolsPage; ToolsPage { live: true; timers: win.timerObject } }
+                    }
+
+                    Loader {
+                        id: bottomNav
+                        z: 6
+                        active: Ui.navPlace === "bottom"
+                        visible: active
+                        Layout.fillWidth: true
+                        sourceComponent: pageNav
                     }
                 }
             }
@@ -1497,7 +1399,7 @@ Window {
                     width: index % 3 === 0 ? 6.5 : 4.5
                     height: width
                     radius: width / 2
-                    color: ["#3DD68C", "#FFD866", Ui.accent, "#8FE3FF"][index % 4]
+                    color: [Ui.good, Ui.warn, Ui.accent, Ui.glow][index % 4]
                     opacity: 0
                     Connections { target: win; function onBurstChanged() { if (!Ui.reduceMotion) fly.restart() } }
                     ParallelAnimation {

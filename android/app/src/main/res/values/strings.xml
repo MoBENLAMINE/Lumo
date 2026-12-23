@@ -109,7 +109,7 @@
     <string name="biometric_risky">Risky commands only (rm -rf, git push, sudo…)</string>
     <string name="biometric_always">Every permission and plan</string>
     <string name="appearance">Appearance</string>
-    <string name="theme_system">Like the phone</string>
+    <string name="theme_system">System</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="dynamic_color">Wallpaper colors</string>

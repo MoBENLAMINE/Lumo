@@ -893,8 +893,8 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
         Section(stringResource(R.string.appearance))
         SettingCard {
             Choice(stringResource(R.string.theme_system), theme == Prefs.Theme.System) { Prefs.setTheme(Prefs.Theme.System) }
-            Choice(stringResource(R.string.theme_dark), theme == Prefs.Theme.Dark) { Prefs.setTheme(Prefs.Theme.Dark) }
             Choice(stringResource(R.string.theme_light), theme == Prefs.Theme.Light) { Prefs.setTheme(Prefs.Theme.Light) }
+            Choice(stringResource(R.string.theme_dark), theme == Prefs.Theme.Dark) { Prefs.setTheme(Prefs.Theme.Dark) }
             if (Build.VERSION.SDK_INT >= 31) {
                 HorizontalDivider(color = Palette.line)
                 SwitchRow(stringResource(R.string.dynamic_color), stringResource(R.string.dynamic_color_about), dynamic, Prefs::setDynamicColor)

@@ -45,20 +45,20 @@ Window {
         RowLayout {
             Layout.fillWidth: true
             spacing: 18
-            Mascot { size: 64; alive: win.visible; mood: win.step === win.last ? "happy" : "idle"; outfit: Ui.outfitFor(shell.outfit, false) }
+            Mascot { size: 64; alive: win.visible; mood: win.step === win.last ? "happy" : "idle"; head: Ui.headFor(shell.head, false); outfit: Ui.outfitChoice(shell.outfit) }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4
                 Text {
                     Layout.fillWidth: true
                     text: [qsTr("Hello, I'm Lumo"), qsTr("Speak instead of typing"), qsTr("Even from the sofa"), qsTr("The keys worth knowing")][win.step]
-                    color: Ui.text; font.pixelSize: 24; font.weight: Font.Bold; wrapMode: Text.Wrap
+                    color: Ui.text; font.pixelSize: Ui.px(24); font.weight: Font.Bold; wrapMode: Text.Wrap
                 }
                 Text {
                     Layout.fillWidth: true
                     text: [qsTr("I live at the top of your screen and follow Claude Code for you."), qsTr("Your voice stays on this computer."),
                            qsTr("Your phone can answer Claude when you're away."), qsTr("They work from any app.")][win.step]
-                    color: Ui.dim; font.pixelSize: Ui.title; wrapMode: Text.Wrap
+                    color: Ui.dim; font.pixelSize: Ui.title; font.family: Ui.headFont; wrapMode: Text.Wrap
                 }
             }
         }

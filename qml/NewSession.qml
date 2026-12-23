@@ -15,7 +15,9 @@ Rectangle {
     onSideChanged: if (side === "old") agentSessions.search(words.text)
 
     implicitHeight: col.implicitHeight + 24
-    radius: 14
+    radius: Ui.r(14)
+    border.width: Ui.edgeWidth
+    border.color: Ui.edge
     color: Ui.card
 
     FolderDialog {
@@ -105,7 +107,7 @@ Rectangle {
                 required property var modelData
                 Layout.fillWidth: true
                 implicitHeight: 44
-                radius: 10
+                radius: Ui.r(10)
                 color: oldHover.hovered ? Ui.cardHover : "transparent"
                 HoverHandler { id: oldHover }
                 ColumnLayout {
@@ -117,7 +119,7 @@ Rectangle {
                     Text {
                         Layout.fillWidth: true
                         text: old.modelData.project + "  ·  " + new Date(old.modelData.at).toLocaleString(Qt.locale(), "d MMM HH:mm")
-                        color: Ui.faint; font.pixelSize: 10; elide: Text.ElideRight
+                        color: Ui.faint; font.pixelSize: Ui.px(10); elide: Text.ElideRight
                     }
                 }
                 Row {

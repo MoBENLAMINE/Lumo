@@ -30,11 +30,18 @@ src/
   Ocr, Clipboard    text in pictures (Windows' own, or tesseract); the clipboard history
   Presence          is somebody at the computer?
   Updates, Health   new versions from GitHub's releases (checked against their digest); the diagnostic
+  Looks             the theme in use, the saved ones and light/dark/system, kept as text; the fonts
+  LookPreview       the small island of Settings → Themes, in a QML engine of its own
   Options           the newer preferences, one property map QML reads and writes
 qml/
   Island.qml        the island: rest · compact · open · dictation, springs and reactions
   Mascot.qml        the character, drawn with scene-graph items and Animators
-  Outfit.qml        its clothes, drawn with Qt Quick Shapes (behind the body and in front of it)
+  Outfit.qml        its clothes, drawn with Qt Quick Shapes (behind the body, on it and in front of it)
+  Clothes.js        the costumes' shapes, each a head and an outfit
+  Themes.js         the themes: presets, changes, checks of what a file brings in, contrast (plain JavaScript)
+  Ui.qml            what the theme in use means for every other file: colors, sizes, fonts
+  ThemesPage.qml    Settings → Themes
+  fonts/            the themes' fonts (SIL Open Font License, OFL.txt)
   …                 cards, chat, settings
 hook/lumo-hook.c    the relay
 ```
@@ -76,6 +83,24 @@ morphs with spring animations between four modes:
 | `dictation` | while you dictate |
 
 Every looping animation is gated on visibility, so the hidden or resting island renders no frames.
+
+## Themes
+
+A theme is a flat list of choices. The presets in `qml/Themes.js` hold a shared part, and colors for dark and for
+light. What is saved is a *look*, `{ base, name, shared, dark, light }`: the preset it starts from and only what was
+changed. `resolve(look, dark)` gives every choice, and `Ui.qml` turns them into what the other files read.
+
+`Looks` keeps this as text in the settings: `theme/mode` (`system`, `light` or `dark`), `theme/current` and
+`theme/mine`. The first time, it makes a look from the older `look/theme`, `look/accent`, `look/customAccent`,
+`look/customBackground` and `look/opacity`. A `.lumotheme` file is the same JSON, read up to 64 KB; a code is the same
+again behind `LUMO-`, in base64. Both go through `Themes.look()`, which drops unknown names and bad colors and brings
+sizes back within bounds.
+
+Settings → Themes works on a draft, and `looks.current` changes only on *Apply*. `tests/test_looks.cpp` checks the
+older settings, and that every preset and colorway reads in both versions.
+
+The wardrobe is kept apart from the theme, in `island/head` and `island/outfit`. Until a head is picked,
+`island/outfit` stands for both, as it did before.
 
 ## Dictation
 

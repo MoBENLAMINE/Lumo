@@ -8,6 +8,7 @@ import QtQuick.Window
 Window {
     id: win
     property string mood: "idle"
+    property string head: ""
     property string outfit: ""
     transientParent: null
     signal opened()
@@ -44,8 +45,9 @@ Window {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 6
-        color: Ui.accent
+        color: Ui.lumo
         mood: win.mood
+        head: win.head
         outfit: win.outfit
         badge: win.mood === "alert" || win.mood === "waiting"
         // It moves only while something happens; at rest it just blinks.

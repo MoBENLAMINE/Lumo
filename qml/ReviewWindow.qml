@@ -74,7 +74,7 @@ Window {
                     required property int index
                     width: ListView.view.width
                     height: 44
-                    radius: 8
+                    radius: Ui.r(8)
                     color: win.current === index ? Ui.cardHover : rowHover.hovered ? Ui.card : "transparent"
                     HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { win.current = row.index; win.writingAt = -1 } }
@@ -86,7 +86,7 @@ Window {
                             width: parent.width; elide: Text.ElideMiddle
                             textFormat: Text.PlainText
                             text: "+" + row.modelData.added + " −" + row.modelData.removed + "   " + row.modelData.path.split("/").slice(0, -1).join("/")
-                            color: Ui.faint; font.pixelSize: 10
+                            color: Ui.faint; font.pixelSize: Ui.px(10)
                         }
                     }
                 }
@@ -101,7 +101,7 @@ Window {
             spacing: 10
             RowLayout {
                 Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: win.file ? win.file.path : ""; color: Ui.text; font.pixelSize: Ui.title; font.weight: Font.DemiBold; elide: Text.ElideMiddle }
+                Text { Layout.fillWidth: true; text: win.file ? win.file.path : ""; color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold; elide: Text.ElideMiddle }
                 PillButton { text: qsTr("Refresh"); onClicked: win.reload() }
             }
             Text {
@@ -132,13 +132,13 @@ Window {
                         color: line.modelData.t === " " || line.modelData.t === "…" ? (lineHover.hovered ? Ui.card : "transparent") : Qt.rgba(mark.r, mark.g, mark.b, lineHover.hovered ? 0.24 : 0.14)
                         HoverHandler { id: lineHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: if (line.modelData.t !== "…" && win.sessionId.length) win.writingAt = win.writingAt === line.index ? -1 : line.index }
-                        Text { width: 44; horizontalAlignment: Text.AlignRight; text: line.modelData.n > 0 ? line.modelData.n : ""; color: Ui.faint; font.pixelSize: 11; font.family: Ui.mono }
+                        Text { width: 44; horizontalAlignment: Text.AlignRight; text: line.modelData.n > 0 ? line.modelData.n : ""; color: Ui.faint; font.pixelSize: Ui.px(11); font.family: Ui.mono }
                         Text {
                             id: code
                             x: 54; width: parent.width - 60
                             text: line.modelData.t === "…" ? "⋯" : line.modelData.t + " " + line.modelData.s
                             color: line.modelData.t === "…" ? Ui.faint : Ui.text
-                            font.pixelSize: 12; font.family: Ui.mono
+                            font.pixelSize: Ui.px(12); font.family: Ui.mono
                             wrapMode: Text.WrapAnywhere
                             textFormat: Text.PlainText
                         }

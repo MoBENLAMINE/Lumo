@@ -66,7 +66,7 @@ Window {
                                     required property string modelData
                                     Layout.fillWidth: true
                                     implicitHeight: loader.item ? loader.item.implicitHeight + 32 : 0
-                                    radius: 22
+                                    radius: Ui.r(22)
                                     color: Ui.island
                                     border.color: Ui.line
                                     Loader {
@@ -104,19 +104,19 @@ Window {
             spacing: 4
             Text {
                 text: dash.now.toLocaleTimeString(Qt.locale(), Ui.timeFormat())
-                color: Ui.text; font.pixelSize: 96; font.weight: Font.Bold
+                color: Ui.text; font.pixelSize: Ui.px(96); font.weight: Font.Bold
             }
             Text {
                 text: dash.now.toLocaleDateString(Qt.locale(), "dddd d MMMM yyyy")
                 font.capitalization: Font.Capitalize
-                color: Ui.accent; font.pixelSize: 22; font.weight: Font.DemiBold
+                color: Ui.accent; font.pixelSize: Ui.px(22); font.weight: Font.DemiBold
             }
             Row {
                 visible: weather.ready
                 spacing: 10
                 topPadding: 12
                 Icon { path: Ui.icons[weather.icon(weather.code, weather.day)]; size: 28; tint: Ui.text; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: weather.temperature + "°  " + weather.summary; color: Ui.dim; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter }
+                Text { text: weather.temperature + "°  " + weather.summary; color: Ui.dim; font.pixelSize: Ui.px(18); anchors.verticalCenter: parent.verticalCenter }
             }
             Component.onCompleted: weather.want()
         }

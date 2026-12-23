@@ -17,16 +17,16 @@ Item {
     implicitHeight: 24
     Rectangle {
         anchors.fill: parent
-        radius: height / 2
+        radius: Ui.rc(height)
         border.width: t.activeFocus ? 2 : 0
         border.color: Ui.info
-        color: t.on ? Ui.accent : toggleHover.hovered ? "#3A3A44" : Ui.track
+        color: t.on ? Ui.accent : toggleHover.hovered ? Ui.mix(Ui.track, Ui.text, 0.15) : Ui.track
         Behavior on color { ColorAnimation { duration: 150 } }
     }
     Rectangle {
-        width: 18; height: 18; radius: 9; y: 3
+        width: 18; height: 18; radius: Ui.rc(18); y: 3
         x: t.on ? t.width - width - 3 : 3
-        color: "white"
+        color: t.on ? (Ui.accent.hslLightness > 0.65 ? Ui.accentInk : "white") : Ui.light ? "white" : Ui.text
         scale: toggleTap.pressed ? 0.9 : 1
         Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 90 } }

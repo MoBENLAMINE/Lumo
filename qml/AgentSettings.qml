@@ -43,9 +43,12 @@ ColumnLayout {
                 id: project
                 required property string modelData
                 readonly property var look: options.projectLooks[modelData] || ({})
-                function set(key, value) {
-                    const all = Object.assign({}, options.projectLooks), mine = Object.assign({}, look)
-                    if (value === "") delete mine[key]; else mine[key] = value
+                function set(key, value) { change({ [key]: value }) }
+                // both halves at once: `head` stays, even empty, next to an outfit
+                function wear(head, outfit) { change({ head: head || outfit ? head : undefined, outfit: outfit }) }
+                function change(what) {
+                    const all = Object.assign({}, options.projectLooks), mine = Object.assign({}, look, what)
+                    for (const key in mine) if (mine[key] === undefined || (mine[key] === "" && key !== "head")) delete mine[key]
                     if (Object.keys(mine).length) all[modelData] = mine; else delete all[modelData]
                     options.projectLooks = all
                 }
@@ -55,7 +58,7 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Mascot { size: 26; alive: false; color: project.look.color || Ui.accent; outfit: project.look.outfit || "" }
+                    Mascot { size: 26; alive: false; color: project.look.color || Ui.lumo; head: Ui.projectHead(project.look); outfit: Ui.outfitChoice(project.look.outfit || "") }
                     Repeater {
                         model: ["", "#D97757", "#7AA2F7", "#4FD1C5", "#B48CFF", "#FF8FB1", "#F5C451", "#3DD68C"]
                         Rectangle {
@@ -70,12 +73,15 @@ ColumnLayout {
                         }
                     }
                     Item { Layout.fillWidth: true }
-                    Pick { implicitWidth: 140; choices: [{ id: "", label: qsTr("No outfit") }].concat(Ui.outfits.filter(o => o.id && o.id !== "auto" && (o.needs || 0) <= stats.finished())); value: project.look.outfit || ""; onChosen: (v) => project.set("outfit", v) }
+                    Pick { implicitWidth: 130; choices: page.pieces(Ui.heads, qsTr("Bare head")); value: Ui.projectHead(project.look); onChosen: (v) => project.wear(v, Ui.outfitChoice(project.look.outfit || "")) }
+                    Pick { implicitWidth: 130; choices: page.pieces(Ui.outfits, qsTr("No outfit")); value: Ui.outfitChoice(project.look.outfit || ""); onChosen: (v) => project.wear(Ui.projectHead(project.look), v) }
                     Pick { implicitWidth: 130; choices: page.soundChoices; value: project.look.sound || ""; onChosen: (v) => { project.set("sound", v); sounds.play(v || "finish") } }
                 }
             }
         }
     }
+    // The pieces of the wardrobe you have, for a list.
+    function pieces(list, none) { return [{ id: "", label: none }].concat(list.filter(o => o.id && o.id !== "auto" && (o.needs || 0) <= stats.finished())) }
     readonly property var soundChoices: [{ id: "", label: qsTr("Usual sound") }, { id: "finish", label: qsTr("Finished") }, { id: "done", label: qsTr("Chime") }, { id: "pop", label: qsTr("Pop") },
                                          { id: "giggle", label: qsTr("Giggle") }, { id: "love", label: qsTr("Love") }, { id: "wink", label: qsTr("Wink") }]
 

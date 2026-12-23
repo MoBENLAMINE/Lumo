@@ -21,12 +21,12 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 24
     implicitHeight: 28
-    radius: height / 2
+    radius: Ui.rc(height)
     color: checked ? Qt.rgba(tint.r, tint.g, tint.b, 0.35)
                    : primary ? tint
-                   : mouse.containsMouse ? Ui.line : Ui.cardHover   // seen on a card too
-    border.width: activeFocus ? 2 : checked ? 1 : 0
-    border.color: activeFocus ? Ui.info : tint
+                   : mouse.containsMouse ? Ui.controlHover : Ui.control   // seen on a card too
+    border.width: activeFocus ? 2 : checked ? 1 : primary ? 0 : Ui.edgeWidth
+    border.color: activeFocus ? Ui.info : checked ? tint : Ui.edge
     opacity: enabledLook ? 1 : 0.45
     scale: mouse.pressed ? 0.94 : 1
     Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutQuad } }
@@ -36,7 +36,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: b.text
-        color: b.primary ? "#0A0A0C" : b.textColor
+        color: b.primary ? Ui.ink(b.tint) : b.textColor
         font.pixelSize: Ui.body
         font.weight: b.primary ? Font.DemiBold : Font.Medium
     }

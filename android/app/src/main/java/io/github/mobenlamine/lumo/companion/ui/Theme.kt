@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,8 +63,9 @@ object Palette {
         runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(fallback)
 }
 
+/** [onDark] hears whether the theme is dark, now and at each change. */
 @Composable
-fun LumoTheme(content: @Composable () -> Unit) {
+fun LumoTheme(onDark: (Boolean) -> Unit = {}, content: @Composable () -> Unit) {
     val theme by Prefs.theme.collectAsStateWithLifecycle()
     val dynamic by Prefs.dynamicColor.collectAsStateWithLifecycle()
     val dark = when (theme) {
@@ -71,6 +73,7 @@ fun LumoTheme(content: @Composable () -> Unit) {
         Prefs.Theme.Light -> false
         Prefs.Theme.System -> isSystemInDarkTheme()
     }
+    LaunchedEffect(dark) { onDark(dark) }
     val context = LocalContext.current
     val material = if (dynamic && Build.VERSION.SDK_INT >= 31) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
