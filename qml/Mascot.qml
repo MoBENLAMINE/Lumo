@@ -243,11 +243,11 @@ Item {
         property real reach: 14
         width: reach * u; height: 14 * u
         Rectangle {
-            readonly property real more: mascot.sleeve ? nub.u : 0
+            readonly property real more: mascot.sleeve && mascot.sleeve.c ? nub.u : 0
             x: -more; y: -more
             width: parent.width + more; height: parent.height + 2 * more
             radius: 5 * nub.u
-            color: mascot.sleeve ? mascot.sleeve.c : mascot.mixed(mascot.color, mascot.shade, 0.08)
+            color: mascot.sleeve && mascot.sleeve.c ? mascot.sleeve.c : mascot.mixed(mascot.color, mascot.shade, 0.08)
             antialiasing: true
         }
         Rectangle {
