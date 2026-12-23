@@ -170,8 +170,9 @@ object Lumo {
                 Surfaces.refresh(app)
                 delay(60_000)
             } catch (e: Exception) {
-                if (c._link.value != Link.Offline) Surfaces.refresh(app)
+                val before = c._link.value
                 c._link.value = Link.Offline
+                if (before != Link.Offline) Surfaces.refresh(app)
                 since = -1
                 delay(backoff)
                 backoff = (backoff * 2).coerceAtMost(30_000L)
@@ -268,13 +269,12 @@ object Lumo {
     /** Dresses the computer's Lumo, and so this one: shown at once, put back if the computer says no. */
     suspend fun dress(computerId: String, head: String? = null, outfit: String? = null): Boolean {
         val c = computer(computerId) ?: return false
-        val before = c.state.value?.wear ?: return false
-        c._state.value = c._state.value?.let { s ->
-            s.copy(wear = before.copy(
-                head = head ?: before.head, outfit = outfit ?: before.outfit,
-                worn = head?.let { if (it == "auto") "" else it } ?: before.worn,
-            ))
-        }
+        // Not known yet when the watch asks while the app sleeps: the computer still changes.
+        val before = c.state.value?.wear
+        if (before != null) c._state.value = c._state.value?.copy(wear = before.copy(
+            head = head ?: before.head, outfit = outfit ?: before.outfit,
+            worn = head?.let { if (it == "auto") "" else it } ?: before.worn,
+        ))
         val answer = ask(computerId, "wear", JSONObject().apply {
             if (head != null) put("head", head)
             if (outfit != null) put("outfit", outfit)
