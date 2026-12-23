@@ -85,7 +85,7 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
         const QColor body = color, shade = color.darker(122);
         // legs and arms, behind the body
         p.setBrush(shade);
-        for (qreal x : {0.22, 0.36, 0.55, 0.69}) p.drawRoundedRect(QRectF(s * x, s * 0.72, s * 0.09, s * 0.2), s * 0.03, s * 0.03);
+        for (qreal x : {0.21, 0.345, 0.565, 0.7}) p.drawRoundedRect(QRectF(s * x, s * 0.74, s * 0.09, s * 0.21), s * 0.03, s * 0.03);
         p.drawRoundedRect(QRectF(0, s * 0.45, s * 0.16, s * 0.15), s * 0.04, s * 0.04);
         p.drawRoundedRect(QRectF(s * 0.84, s * 0.45, s * 0.16, s * 0.15), s * 0.04, s * 0.04);
         // the body
@@ -93,15 +93,15 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
         g.setColorAt(0, color.lighter(112));
         g.setColorAt(1, body);
         p.setBrush(g);
-        p.drawRoundedRect(QRectF(s * 0.07, s * 0.04, s * 0.86, s * 0.76), s * 0.22, s * 0.22);
+        p.drawRoundedRect(QRectF(s * 0.07, s * 0.05, s * 0.86, s * 0.79), s * 0.25, s * 0.25);
         // the face screen
         p.setBrush(QColor(0x14, 0x14, 0x1C));
-        p.drawRoundedRect(QRectF(s * 0.16, s * 0.24, s * 0.68, s * 0.4), s * 0.17, s * 0.17);
+        p.drawRoundedRect(QRectF(s * 0.145, s * 0.23, s * 0.71, s * 0.47), s * 0.2, s * 0.2);
         // two eyes of light
         p.setBrush(QColor(0xEE, 0xF8, 0xFF));
-        const qreal ew = std::max(1.5, s * 0.12), eh = std::max(2.5, s * 0.2);
-        p.drawRoundedRect(QRectF(s * 0.35 - ew / 2, s * 0.44 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
-        p.drawRoundedRect(QRectF(s * 0.65 - ew / 2, s * 0.44 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
+        const qreal ew = std::max(1.5, s * 0.14), eh = std::max(2.5, s * 0.21);
+        p.drawRoundedRect(QRectF(s * 0.35 - ew / 2, s * 0.45 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
+        p.drawRoundedRect(QRectF(s * 0.65 - ew / 2, s * 0.45 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
         icon.addPixmap(pm);
     }
     return icon;
@@ -119,30 +119,30 @@ QByteArray lumoSvg(const QColor &c) {
       <stop offset="1" stop-color="SHADE"/>
     </linearGradient>
     <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1D1D27"/>
-      <stop offset="1" stop-color="#0B0B10"/>
+      <stop offset="0" stop-color="#1B1B26"/>
+      <stop offset="1" stop-color="#0A0A10"/>
     </linearGradient>
   </defs>
+  <!-- four stubby legs and two little arms -->
   <g fill="SHADE">
-    <rect x="27" y="96" width="11" height="22" rx="4"/>
-    <rect x="44" y="96" width="11" height="22" rx="4"/>
-    <rect x="73" y="96" width="11" height="22" rx="4"/>
-    <rect x="90" y="96" width="11" height="22" rx="4"/>
+    <rect x="26.5" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="44" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="73" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="90.5" y="98" width="11" height="24.5" rx="4"/>
   </g>
   <g fill="ARM">
-    <rect x="2" y="62" width="18" height="18" rx="5"/>
-    <rect x="108" y="62" width="18" height="18" rx="5"/>
+    <rect x="2" y="64" width="18" height="17.5" rx="6"/>
+    <rect x="108" y="64" width="18" height="17.5" rx="6"/>
   </g>
-  <rect x="9" y="7" width="110" height="98" rx="28" fill="url(#body)" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/>
-  <ellipse cx="37" cy="17" rx="17" ry="5" fill="#fff" opacity=".32" transform="rotate(-12 37 17)"/>
-  <rect x="20" y="33" width="88" height="52" rx="24" fill="url(#screen)"/>
-  <rect x="34" y="38" width="44" height="3.5" rx="1.75" fill="#fff" opacity=".08"/>
+  <!-- the body -->
+  <rect x="9.75" y="7.75" width="108.5" height="100.5" rx="31" fill="url(#body)" stroke="#fff" stroke-opacity=".22" stroke-width="1.8"/>
+  <rect x="26" y="12.5" width="32" height="8" rx="4" fill="#fff" opacity=".36" transform="rotate(-8 42 16.5)"/>
+  <!-- the face screen, its lit rim and the eyes -->
+  <rect x="18.5" y="30" width="91" height="60" rx="26" fill="url(#screen)" stroke="#fff" stroke-opacity=".42" stroke-width="1.6"/>
   <g fill="#EEF8FF">
-    <ellipse cx="45" cy="58" rx="15" ry="18" opacity=".16"/>
-    <ellipse cx="83" cy="58" rx="15" ry="18" opacity=".16"/>
-    <rect x="38" y="46" width="14" height="24" rx="5"/>
-    <rect x="76" y="46" width="14" height="24" rx="5"/>
-    <rect x="58" y="74" width="12" height="3.5" rx="1.75" opacity=".85"/>
+    <rect x="35.5" y="44" width="17.5" height="26.5" rx="6.5"/>
+    <rect x="75" y="44" width="17.5" height="26.5" rx="6.5"/>
+    <rect x="58.5" y="75.5" width="11" height="3.5" rx="1.75" opacity=".9"/>
   </g>
 </svg>
 )svg";
