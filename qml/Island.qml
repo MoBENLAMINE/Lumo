@@ -878,22 +878,25 @@ Window {
                     }
                     // working dots
                     Row {
+                        id: dots
+                        // Stepped, not animated: they run for hours, and an animation
+                        // redraws the island at the screen's full rate.
+                        property int lit: 0
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 3
                         visible: win.mood === "working"
+                        Timer {
+                            running: win.mode === "compact" && win.mood === "working" && !Ui.reduceMotion
+                            interval: 160
+                            repeat: true
+                            onTriggered: dots.lit = (dots.lit + 1) % 5
+                        }
                         Repeater {
                             model: 3
                             Rectangle {
                                 required property int index
                                 width: 4; height: 4; radius: 2; color: Ui.lumoColor(hub.headlineColor)
-                                SequentialAnimation on opacity {
-                                    running: win.mode === "compact" && win.mood === "working"
-                                    loops: Animation.Infinite
-                                    PauseAnimation { duration: index * 140 }
-                                    OpacityAnimator { from: 0.2; to: 1; duration: 280 }
-                                    OpacityAnimator { from: 1; to: 0.2; duration: 280 }
-                                    PauseAnimation { duration: (2 - index) * 140 }
-                                }
+                                opacity: Ui.reduceMotion ? 0.7 : [1, 0.55, 0.2][Math.min(2, (dots.lit - index + 5) % 5)]
                             }
                         }
                     }
