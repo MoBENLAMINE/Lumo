@@ -848,7 +848,7 @@ Window {
                         visible: win.mood === "working"
                         Timer {
                             running: win.mode === "compact" && win.mood === "working" && !Ui.reduceMotion
-                            interval: 160
+                            interval: 320
                             repeat: true
                             onTriggered: dots.lit = (dots.lit + 1) % 5
                         }

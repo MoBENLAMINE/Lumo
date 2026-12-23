@@ -168,7 +168,7 @@ if(Qt6LinguistTools_FOUND AND LUMO_TS)
 elseif(LUMO_TS)
     message(WARNING "Qt Linguist tools not found: Lumo is built in English only (install qt6-tools).")
 endif()
-set(LUMO_QML Island Mascot Ui SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
+set(LUMO_QML Island Mascot Ui Pulse SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
     Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard
     LiquidGlass Field Pick HoldButton NewSession ReviewWindow RecapCard CommandPalette Roamer Welcome
     SetGroup SetHeader SettingsNav SetTitle TitleBar SetRow AgentSettings IslandSettings HealthSettings

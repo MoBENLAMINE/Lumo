@@ -200,12 +200,8 @@ Rectangle {
                 Rectangle {
                     width: 7; height: 7; radius: 3.5
                     color: Ui.statusColor(card.status)
-                    SequentialAnimation on opacity {
-                        running: card.live && card.status === "working"
-                        loops: Animation.Infinite
-                        OpacityAnimator { from: 1; to: 0.25; duration: 700; easing.type: Easing.InOutSine }
-                        OpacityAnimator { from: 0.25; to: 1; duration: 700; easing.type: Easing.InOutSine }
-                    }
+                    opacity: 1 - 0.75 * beating.value
+                    Pulse { id: beating; running: card.live && card.status === "working"; period: 1400 }
                 }
                 Text {
                     Layout.fillWidth: true
