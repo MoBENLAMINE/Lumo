@@ -225,6 +225,10 @@ if(WIN32)
     # lumo-hook.exe, sherpa and the Qt libraries windeployqt picks.
     install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES ${SHERPA_RUNTIME} DESTINATION ${CMAKE_INSTALL_BINDIR})
+    # Microsoft's C++ runtime, for a PC that has never had it
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+    set(CMAKE_INSTALL_UCRT_LIBRARIES FALSE)
+    include(InstallRequiredSystemLibraries)
     qt_generate_deploy_qml_app_script(TARGET lumo OUTPUT_SCRIPT deploy_script NO_UNSUPPORTED_PLATFORM_ERROR)
     install(SCRIPT ${deploy_script})
 else()

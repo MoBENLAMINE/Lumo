@@ -103,6 +103,25 @@ jobs:
         with:
           name: Lumo-windows-x64
           path: Lumo
+      # The installer, and what it installs: silently, started, then removed.
+      - name: Installer
+        shell: pwsh
+        run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version 0.0.0
+      - name: Installer test
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Lumo"
+          $setup = (Get-Item packaging\windows\*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          if (-not (Test-Path "$dir\bin\lumo.exe")) { throw "Lumo wasn't installed" }
+          Start-Sleep -Seconds 5
+          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep -Seconds 5
+          if (Test-Path "$dir\bin\lumo.exe") { throw "Lumo wasn't removed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumo-windows-setup
+          path: packaging/windows/*-setup.exe
 
   # The phone companion (android/): unit tests, then an APK ready to install.
   android:
