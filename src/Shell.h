@@ -125,6 +125,12 @@ signals:
     // The global shortcuts for the request at the top of the island.
     void allowTopRequested();
     void denyTopRequested();
+    // Ask Claude about the selected text, change it by voice, keep a voice
+    // note, and the command palette.
+    void askRequested();
+    void editRequested();
+    void noteRequested();
+    void paletteRequested();
     void settingsRequested();
     void dashboardRequested();
     void resurfaced();

@@ -3,6 +3,9 @@
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -11,7 +14,9 @@
 #include <QNetworkInterface>
 #include <QNetworkProxy>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QSysInfo>
 #include <QTcpSocket>
 #include <QUrl>
@@ -28,6 +33,9 @@
 namespace {
 constexpr int kMaxHeader = 16 * 1024;
 constexpr int kMaxBody = 256 * 1024;
+constexpr int kMaxShared = 8 * 1024 * 1024;   // a photo, sealed and in base64
+constexpr int kMaxPhoneDiffs = 12;
+constexpr int kMaxPhones = 16;
 constexpr int kReadTimeoutMs = 15'000;
 constexpr int kLongPollMs = 25'000;
 constexpr int kMaxConnections = 32;
@@ -103,7 +111,15 @@ Companion::Companion(AgentHub *hub, bool persist, QObject *parent)
         QSettings s;
         m_secret = QByteArray::fromBase64(s.value(QStringLiteral("companion/secret")).toByteArray(),
                                           QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-        if (m_secret.size() < 32) resetPairing();
+        for (const auto &v : QJsonDocument::fromJson(s.value(QStringLiteral("companion/phones")).toByteArray()).array()) {
+            const QJsonObject o = v.toObject();
+            Phone p{o.value(QStringLiteral("name")).toString(), QByteArray::fromBase64(o.value(QStringLiteral("secret")).toString().toLatin1()), {},
+                    qint64(o.value(QStringLiteral("lastSeen")).toDouble())};
+            if (p.secret.size() < 32) continue;
+            p.key = encryptionKey(p.secret);
+            m_phones << p;
+        }
+        if (m_secret.size() < 32) newSecret();
         if (s.value(QStringLiteral("companion/enabled"), false).toBool()) setEnabled(true);
     }
 }
@@ -123,27 +139,76 @@ void Companion::setEnabled(bool on) {
 
 void Companion::setSecret(const QByteArray &secret) {
     m_secret = secret;
-    m_key = encryptionKey(secret);
     m_seenSigs.clear();
     rebuildQr();
     emit changed();
 }
 
-void Companion::resetPairing() {
+void Companion::newSecret() {
     QByteArray secret(32, Qt::Uninitialized);
     QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(secret.data()), secret.size() / 4);
     if (m_persist)
         QSettings().setValue(QStringLiteral("companion/secret"),
                              secret.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
-    // Phones paired with the old secret are cut off now.
+    m_secret = secret;
+    rebuildQr();
+    emit changed();
+}
+
+void Companion::resetPairing() {
+    m_phones.clear();
+    savePhones();
+    // Every phone is cut off now.
     for (QTcpSocket *s : m_conns.keys()) s->abort();
     m_lastSeen = 0;
-    setSecret(secret);
+    m_seenSigs.clear();
+    newSecret();
     emit phoneChanged();
 }
 
-QString Companion::pairingId() const {
-    return QString::fromLatin1(QCryptographicHash::hash("lumo-id:" + m_secret, QCryptographicHash::Sha256).toHex().left(16));
+QVariantList Companion::phones() const {
+    QVariantList out;
+    for (const Phone &p : m_phones)
+        out << QVariantMap{{QStringLiteral("id"), idOf(p.secret)}, {QStringLiteral("name"), p.name.isEmpty() ? tr("Phone") : p.name}, {QStringLiteral("lastSeen"), p.lastSeen}};
+    return out;
+}
+
+void Companion::forgetPhone(const QString &id) {
+    for (int i = 0; i < m_phones.size(); ++i) {
+        if (idOf(m_phones[i].secret) != id) continue;
+        const QByteArray key = m_phones[i].key;
+        m_phones.removeAt(i);
+        savePhones();
+        for (QTcpSocket *s : m_conns.keys())
+            if (m_conns.value(s).key == key) s->abort();
+        emit phoneChanged();
+        return;
+    }
+}
+
+void Companion::savePhones() const {
+    if (!m_persist) return;
+    QJsonArray out;
+    for (const Phone &p : m_phones)
+        out.append(QJsonObject{{QStringLiteral("name"), p.name}, {QStringLiteral("secret"), QString::fromLatin1(p.secret.toBase64())}, {QStringLiteral("lastSeen"), double(p.lastSeen)}});
+    QSettings().setValue(QStringLiteral("companion/phones"), QJsonDocument(out).toJson(QJsonDocument::Compact));
+}
+
+bool Companion::tailscale() const {
+    // Tailscale gives each machine an address in 100.64.0.0/10.
+    for (const QString &a : addresses())
+        if ((QHostAddress(a).toIPv4Address() >> 22) == (0x64400000u >> 22)) return true;
+    return false;
+}
+
+void Companion::setAway(bool away) {
+    if (away == m_away) return;
+    m_away = away;
+    m_coalesce.start();
+}
+
+QString Companion::idOf(const QByteArray &secret) {
+    return QString::fromLatin1(QCryptographicHash::hash("lumo-id:" + secret, QCryptographicHash::Sha256).toHex().left(16));
 }
 
 QStringList Companion::addresses() const {
@@ -189,9 +254,15 @@ void Companion::rebuildQr() {
 
 bool Companion::phoneConnected() const { return m_lastSeen > 0 && now() - m_lastSeen < kPhoneFreshMs; }
 
-void Companion::seen() {
+void Companion::seen(int phone) {
     const bool was = phoneConnected();
     m_lastSeen = now();
+    // Written down once an hour: enough to tell an old phone from one in use.
+    if (m_lastSeen - m_phones[phone].lastSeen > 3600'000) {
+        m_phones[phone].lastSeen = m_lastSeen;
+        savePhones();
+    }
+    m_phones[phone].lastSeen = m_lastSeen;
     if (!was) emit phoneChanged();
 }
 
@@ -231,8 +302,12 @@ void Companion::stop() {
 void Companion::discovery() {
     while (m_udp.hasPendingDatagrams()) {
         const QNetworkDatagram d = m_udp.receiveDatagram(512);
-        if (d.data().trimmed() != "lumo-discover " + pairingId().toLatin1()) continue;
-        const QJsonObject o{{QStringLiteral("lumo"), 1}, {QStringLiteral("id"), pairingId()},
+        const QByteArray asked = d.data().trimmed();
+        QString id = asked == "lumo-discover " + pairingId().toLatin1() ? pairingId() : QString();
+        for (const Phone &p : std::as_const(m_phones))
+            if (asked == "lumo-discover " + idOf(p.secret).toLatin1()) id = idOf(p.secret);
+        if (id.isEmpty()) continue;
+        const QJsonObject o{{QStringLiteral("lumo"), 1}, {QStringLiteral("id"), id},
                             {QStringLiteral("port"), port()}, {QStringLiteral("name"), QSysInfo::machineHostName()}};
         m_udp.writeDatagram(QJsonDocument(o).toJson(QJsonDocument::Compact), d.senderAddress(), d.senderPort());
     }
@@ -289,7 +364,7 @@ void Companion::read(QTcpSocket *socket) {
     }
     bool ok = true;
     const qint64 length = req.headers.value("content-length", "0").toLongLong(&ok);
-    if (!ok || length < 0 || length > kMaxBody) {
+    if (!ok || length < 0 || length > (req.target == "/v1/shelf" ? kMaxShared : kMaxBody)) {
         reply(socket, 413, errorJson("too large"));
         return;
     }
@@ -300,21 +375,34 @@ void Companion::read(QTcpSocket *socket) {
     handle(socket, req);
 }
 
-bool Companion::authorized(const Request &req) {
-    if (m_secret.isEmpty()) return false;
+int Companion::authorized(const Request &req) {
     const QByteArray time = req.headers.value("x-lumo-time");
     const QByteArray sig = req.headers.value("x-lumo-sig").toLower();
     bool ok = false;
     const qint64 t = time.toLongLong(&ok);
-    if (!ok || sig.isEmpty() || std::abs(now() - t) > kClockWindowMs) return false;
-    if (!sameBytes(sig, sign(m_secret, req.method, req.target, time, req.body))) return false;
+    if (!ok || sig.isEmpty() || std::abs(now() - t) > kClockWindowMs) return -1;
+    auto signedWith = [&](const QByteArray &secret) { return !secret.isEmpty() && sameBytes(sig, sign(secret, req.method, req.target, time, req.body)); };
+    int phone = -1;
+    for (int i = 0; i < m_phones.size() && phone < 0; ++i)
+        if (signedWith(m_phones[i].secret)) phone = i;
+    const bool first = phone < 0 && m_phones.size() < kMaxPhones && signedWith(m_secret);
+    if (phone < 0 && !first) return -1;
     // A signature works once: someone who saw it on the network can't send it again.
     const qint64 cutoff = now() - 2 * kClockWindowMs;
     for (auto it = m_seenSigs.begin(); it != m_seenSigs.end();)
         it = it.value() < cutoff ? m_seenSigs.erase(it) : std::next(it);
-    if (m_seenSigs.contains(sig)) return false;
+    if (m_seenSigs.contains(sig)) return -1;
     m_seenSigs.insert(sig, now());
-    return true;
+    if (first) {
+        // The code on screen was just scanned: it is this phone's now, and the
+        // next phone gets another.
+        phone = int(m_phones.size());
+        m_phones << Phone{{}, m_secret, encryptionKey(m_secret), 0};
+        savePhones();
+        newSecret();
+        emit phoneChanged();
+    }
+    return phone;
 }
 
 QByteArray Companion::sign(const QByteArray &secret, const QByteArray &method, const QByteArray &target,
@@ -358,13 +446,15 @@ std::optional<QByteArray> Companion::open(const QByteArray &key, const QByteArra
 }
 
 void Companion::handle(QTcpSocket *socket, const Request &req) {
-    if (!authorized(req)) {
+    const int phone = authorized(req);
+    if (phone < 0) {
         // The time lets a phone with a wrong clock correct itself; it says nothing else.
         reply(socket, 401, QJsonDocument(QJsonObject{{QStringLiteral("error"), QStringLiteral("unauthorized")},
                                                      {QStringLiteral("now"), now()}}).toJson(QJsonDocument::Compact));
         return;
     }
-    seen();
+    seen(phone);
+    const QByteArray key = m_phones[phone].key;
     // Everything past this point travels encrypted: an older app is told to update.
     if (req.headers.value("x-lumo-enc") != "1") {
         reply(socket, 426, errorJson("update the Lumo app"));
@@ -373,11 +463,12 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
     {
         Conn &c = m_conns[socket];
         c.sealed = true;
+        c.key = key;
         c.sealAad = req.headers.value("x-lumo-sig").toLower();
     }
     QByteArray body;
     if (!req.body.isEmpty()) {
-        const auto plain = open(m_key, req.body, req.method + '\n' + req.target + '\n' + req.headers.value("x-lumo-time"));
+        const auto plain = open(key, req.body, req.method + '\n' + req.target + '\n' + req.headers.value("x-lumo-time"));
         if (!plain) {
             reply(socket, 400, errorJson("bad box"));
             return;
@@ -391,10 +482,16 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
     }
     const QByteArray what = parts.value(2);
 
-    if (what == "hello" && req.method == "GET") {
+    if (what == "hello" && (req.method == "GET" || req.method == "POST")) {
+        const QString device = QJsonDocument::fromJson(body).object().value(QStringLiteral("device")).toString().simplified().left(60);
+        if (!device.isEmpty() && device != m_phones[phone].name) {
+            m_phones[phone].name = device;
+            savePhones();
+            emit phoneChanged();
+        }
         reply(socket, 200, QJsonDocument(QJsonObject{{QStringLiteral("name"), QSysInfo::machineHostName()},
                                                      {QStringLiteral("version"), QCoreApplication::applicationVersion()},
-                                                     {QStringLiteral("id"), pairingId()}}).toJson(QJsonDocument::Compact));
+                                                     {QStringLiteral("id"), idOf(m_phones[phone].secret)}}).toJson(QJsonDocument::Compact));
         return;
     }
 
@@ -443,7 +540,50 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
         return;
     }
 
+    if (what == "sessions" && req.method == "POST" && parts.size() == 5 && parts[4] == "prompt") {
+        const QString how = m_hub->tell(QString::fromLatin1(QByteArray::fromPercentEncoding(parts[3])),
+                                        QJsonDocument::fromJson(body).object().value(QStringLiteral("text")).toString());
+        if (how.isEmpty()) reply(socket, 404, errorJson("no such session"));
+        else reply(socket, 200, QJsonDocument(QJsonObject{{QStringLiteral("how"), how}}).toJson(QJsonDocument::Compact));
+        return;
+    }
+
+    if (what == "shelf" && req.method == "POST" && parts.size() == 3) {
+        const bool ok = takeShared(QJsonDocument::fromJson(body).object());
+        reply(socket, ok ? 200 : 400, ok ? QByteArray("{\"ok\":true}") : errorJson("nothing to keep"));
+        return;
+    }
+
     reply(socket, 404, errorJson("not found"));
+}
+
+bool Companion::takeShared(const QJsonObject &o) {
+    const QByteArray data = QByteArray::fromBase64(o.value(QStringLiteral("data")).toString().toLatin1());
+    if (data.isEmpty()) {
+        const QString text = o.value(QStringLiteral("text")).toString().trimmed();
+        if (text.isEmpty()) return false;
+        emit shared(text, {});
+        return true;
+    }
+    // The name comes from outside: only a plain file name, and never over a file you have.
+    QString name = QFileInfo(o.value(QStringLiteral("name")).toString().replace(u'\\', u'/')).fileName();
+    name.remove(QRegularExpression(QStringLiteral("[\\x00-\\x1f<>:\"|?*]")));
+    while (name.startsWith(u'.')) name.remove(0, 1);
+    name = name.right(120).trimmed();
+    if (name.isEmpty()) name = QStringLiteral("phone");
+    const QDir dir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
+    dir.mkpath(QStringLiteral("."));
+    const QFileInfo info(name);
+    for (int n = 1; n < 1000; ++n) {
+        const QString suffix = info.suffix().isEmpty() ? QString() : u'.' + info.suffix();
+        QFile f(dir.filePath(n == 1 ? name : QStringLiteral("%1 (%2)%3").arg(info.completeBaseName()).arg(n).arg(suffix)));
+        if (f.exists()) continue;
+        if (!f.open(QIODevice::WriteOnly | QIODevice::NewOnly) || f.write(data) != data.size()) return false;
+        f.close();
+        emit shared({}, f.fileName());
+        return true;
+    }
+    return false;
 }
 
 void Companion::reply(QTcpSocket *socket, int status, const QByteArray &json) {
@@ -451,7 +591,7 @@ void Companion::reply(QTcpSocket *socket, int status, const QByteArray &json) {
     Conn &c = m_conns[socket];
     c.parked = false;
     c.deadline->stop();
-    const QByteArray payload = c.sealed ? seal(m_key, json, c.sealAad) : json;
+    const QByteArray payload = c.sealed ? seal(c.key, json, c.sealAad) : json;
     QByteArray out = "HTTP/1.1 " + QByteArray::number(status) + ' ' + statusText(status) + "\r\n"
                      "Content-Type: " + QByteArray(c.sealed ? "application/octet-stream" : "application/json; charset=utf-8") + "\r\n"
                      "Cache-Control: no-store\r\n"
@@ -469,6 +609,7 @@ QByteArray Companion::stateJson() const {
         QVariantMap r = row;
         // Long diffs are cut: the phone shows the start, the computer has the rest.
         QVariantList diffs = r.value(QStringLiteral("diffs")).toList();
+        if (diffs.size() > kMaxPhoneDiffs) diffs = diffs.mid(0, kMaxPhoneDiffs);
         for (QVariant &d : diffs) {
             QVariantMap m = d.toMap();
             QVariantList lines = m.value(QStringLiteral("lines")).toList();
@@ -493,6 +634,7 @@ QByteArray Companion::stateJson() const {
     const QJsonObject o{{QStringLiteral("v"), m_version},
                         {QStringLiteral("now"), now()},
                         {QStringLiteral("name"), QSysInfo::machineHostName()},
+                        {QStringLiteral("away"), m_away},
                         {QStringLiteral("mood"), m_hub->mood()},
                         {QStringLiteral("headline"), m_hub->headline()},
                         {QStringLiteral("headlineProject"), m_hub->headlineAgent()},

@@ -189,6 +189,11 @@ QColor Prefs::vividColor(const QImage &source) { return Vivid::color(source); }
 
 // ------------------------------------------------------------ backup
 
+namespace {
+// Keys to this computer: never in a file you may give to someone.
+const QStringList kSecrets = {QStringLiteral("companion/secret"), QStringLiteral("companion/phones"), QStringLiteral("remote/token")};
+}
+
 bool Prefs::exportSettings(const QUrl &file) const {
     QSettings from;
     from.sync();
@@ -196,7 +201,7 @@ bool Prefs::exportSettings(const QUrl &file) const {
     QFile::remove(path);
     QSettings to(path, QSettings::IniFormat);
     for (const QString &key : from.allKeys())
-        if (!key.startsWith(QLatin1String("weather/la")) && !key.startsWith(QLatin1String("weather/lo"))) to.setValue(key, from.value(key));
+        if (!kSecrets.contains(key) && !key.startsWith(QLatin1String("weather/la")) && !key.startsWith(QLatin1String("weather/lo"))) to.setValue(key, from.value(key));
     to.sync();
     return to.status() == QSettings::NoError;
 }
@@ -207,7 +212,8 @@ bool Prefs::importSettings(const QUrl &file) {
     QSettings from(path, QSettings::IniFormat);
     if (from.status() != QSettings::NoError || from.allKeys().isEmpty()) return false;
     QSettings to;
-    for (const QString &key : from.allKeys()) to.setValue(key, from.value(key));
+    for (const QString &key : from.allKeys())
+        if (!kSecrets.contains(key)) to.setValue(key, from.value(key));
     to.sync();
     updateAccent();
     emit changed();
@@ -229,7 +235,8 @@ QString Prefs::problemReport() const {
     for (const QString &key : settings.allKeys()) {
         // plain choices only: nothing you typed (numbers, cities, words, snippets)
         if (key.contains(QLatin1String("instinct")) || key.startsWith(QLatin1String("weather/")) || key.startsWith(QLatin1String("dictation/"))
-            || key.startsWith(QLatin1String("shelf/")) || key.startsWith(QLatin1String("calendar/")) || key.contains(QLatin1String("history")))
+            || key.startsWith(QLatin1String("companion/")) || key.startsWith(QLatin1String("remote/")) || key == QLatin1String("options/folders")
+            || key == QLatin1String("options/projectLooks") || key == QLatin1String("options/rulesets") || key.startsWith(QLatin1String("shelf/")) || key.startsWith(QLatin1String("calendar/")) || key.contains(QLatin1String("history")))
             continue;
         const QVariant v = settings.value(key);
         if (v.typeId() == QMetaType::QString && v.toString().size() > 40) continue;

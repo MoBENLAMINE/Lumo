@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QJsonObject>
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
@@ -22,7 +23,9 @@ class QTcpSocket;
 // Off until you turn it on in Settings. Pairing is a QR code holding a random
 // secret; every request from the phone is signed with it (HMAC-SHA256 over the
 // method, path, time and body), is refused if its time is more than 5 minutes
-// off, and can't be replayed. The secret itself never crosses the network.
+// off, and can't be replayed. Each phone has a secret of its own: the code shown
+// is used up by the first phone that scans it, and a phone taken off the list is
+// cut off at once. The secret itself never crosses the network.
 // Bodies both ways are encrypted with a key derived from the same secret
 // (ChaCha20-Poly1305); an answer is bound to the request it answers.
 //
@@ -30,7 +33,10 @@ class QTcpSocket;
 //   GET  /v1/hello                       who this is: {name, version, id}
 //   GET  /v1/state?since=N               everything; waits up to 25 s while the state is still N
 //   POST /v1/requests/<id>               {action: allow|always|deny|terminal|keepPlanning|answer, feedback, answers}
+//   POST /v1/hello                       {device}: the phone's name, for the list in Settings
 //   POST /v1/sessions/<id>/dismiss
+//   POST /v1/sessions/<id>/prompt        {text}: your next message; answers {how: sent|queued|other}
+//   POST /v1/shelf                       {text} or {name, data (base64)}: something shared to the computer
 // The phone finds the computer again after an address change with a UDP
 // broadcast "lumo-discover <id>" on port 47801; only a Lumo with that id answers.
 class Companion : public QObject {
@@ -44,6 +50,10 @@ class Companion : public QObject {
     Q_PROPERTY(int qrSize READ qrSize NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY changed)
     Q_PROPERTY(bool phoneConnected READ phoneConnected NOTIFY phoneChanged)
+    // The paired phones: [{id, name, lastSeen}].
+    Q_PROPERTY(QVariantList phones READ phones NOTIFY phoneChanged)
+    // This computer is on a Tailscale network, so a phone on it reaches it from anywhere.
+    Q_PROPERTY(bool tailscale READ tailscale NOTIFY changed)
     Q_PROPERTY(qint64 lastSeen READ lastSeen NOTIFY phoneChanged)
 
 public:
@@ -68,6 +78,12 @@ public:
     bool phoneConnected() const;
     qint64 lastSeen() const { return m_lastSeen; }
 
+    QVariantList phones() const;
+    Q_INVOKABLE void forgetPhone(const QString &id);
+    bool tailscale() const;
+    // Nobody is at the computer: phones that only want alerts then may alert.
+    void setAway(bool away);
+
     // A new secret: every paired phone has to scan the code again.
     Q_INVOKABLE void resetPairing();
 
@@ -75,7 +91,7 @@ public:
     void setSecret(const QByteArray &secret);
     void setPreferredPort(quint16 port) { m_preferredPort = port; }
     QByteArray secret() const { return m_secret; }
-    QString pairingId() const;
+    QString pairingId() const { return idOf(m_secret); }
     int stateVersion() const { return m_version; }
 
     // Encryption, both ways: ChaCha20-Poly1305 (RFC 8439) with a key derived from the
@@ -91,13 +107,25 @@ public:
 signals:
     void changed();
     void phoneChanged();
+    // Something a phone shared: a text, or a file now in your downloads.
+    void shared(const QString &text, const QString &file);
 
 private:
+    struct Phone {
+        QString name;
+        QByteArray secret, key;
+        qint64 lastSeen = 0;
+    };
+    static QString idOf(const QByteArray &secret);
+    void savePhones() const;
+    void newSecret();
+    bool takeShared(const QJsonObject &o);
     struct Conn {
         QByteArray buffer;
         QTimer *deadline = nullptr;
         bool parked = false;     // a long poll waiting for news
         int since = -1;
+        QByteArray key;          // the phone's
         bool sealed = false;     // the answer goes back encrypted…
         QByteArray sealAad;      // …bound to the request's signature
     };
@@ -111,7 +139,8 @@ private:
     void accept();
     void read(QTcpSocket *socket);
     void handle(QTcpSocket *socket, const Request &req);
-    bool authorized(const Request &req);
+    // The phone that signed it, or -1. The first use of the shown secret makes it a phone's.
+    int authorized(const Request &req);
     void reply(QTcpSocket *socket, int status, const QByteArray &json);
     void replyState(QTcpSocket *socket);
     QByteArray stateJson() const;
@@ -119,13 +148,14 @@ private:
     void flushWaiters();
     void discovery();
     void rebuildQr();
-    void seen();
+    void seen(int phone);
 
     AgentHub *m_hub;
     bool m_persist;
     bool m_enabled = false;
     QByteArray m_secret;
-    QByteArray m_key; // encryption key, derived from m_secret
+    QList<Phone> m_phones;
+    bool m_away = true;
     quint16 m_preferredPort = kDefaultPort;
     QTcpServer m_server;
     QUdpSocket m_udp;

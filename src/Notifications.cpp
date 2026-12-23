@@ -1,5 +1,6 @@
 #include "Notifications.h"
 
+#include <QDateTime>
 #include <QProcess>
 #include <QSettings>
 
@@ -11,6 +12,10 @@
 #include <QTimer>
 #include <QXmlStreamReader>
 #endif
+
+namespace {
+constexpr int kMaxHistory = 100;
+}
 
 Notifications::Notifications(QObject *parent) : QObject(parent) {
     if (enabled()) start();
@@ -31,6 +36,25 @@ bool Notifications::doNotDisturb() const { return QSettings().value(QStringLiter
 void Notifications::setDoNotDisturb(bool on) {
     QSettings().setValue(QStringLiteral("notifications/dnd"), on);
     emit settingsChanged();
+}
+
+void Notifications::heard(const QString &app, const QString &summary, const QString &body) {
+    m_history.prepend(QVariantMap{{QStringLiteral("app"), app}, {QStringLiteral("summary"), summary}, {QStringLiteral("body"), body.left(1000)},
+                                  {QStringLiteral("at"), QDateTime::currentMSecsSinceEpoch()}});
+    while (m_history.size() > kMaxHistory) m_history.removeLast();
+    emit historyChanged();
+    if (!doNotDisturb()) emit notified(app, summary, body);
+}
+
+void Notifications::clearHistory() {
+    m_history.clear();
+    emit historyChanged();
+}
+
+void Notifications::forget(int index) {
+    if (index < 0 || index >= m_history.size()) return;
+    m_history.removeAt(index);
+    emit historyChanged();
 }
 
 #ifdef Q_OS_WIN
@@ -83,9 +107,9 @@ void Notifications::poll() {
         }
         if (lines.isEmpty()) continue;
         const QString app = appName(q.value(2).toString());
-        if (doNotDisturb() || app.compare(QLatin1String("Lumo"), Qt::CaseInsensitive) == 0) continue;
+        if (app.compare(QLatin1String("Lumo"), Qt::CaseInsensitive) == 0) continue;
         const QString summary = lines.takeFirst();
-        emit notified(app, summary, lines.join(QLatin1Char('\n')));
+        heard(app, summary, lines.join(QLatin1Char('\n')));
     }
 }
 
@@ -116,8 +140,7 @@ void Notifications::start() {
         m_buffer += m_monitor->readAllStandardOutput();
         if (m_buffer.size() > 1 << 20) m_buffer.clear();   // never grow without bound
         for (const Parsed &n : parse(m_buffer)) {
-            if (doNotDisturb() || n.app == QLatin1String("Lumo")) continue;
-            emit notified(n.app, n.summary, n.body);
+            if (n.app != QLatin1String("Lumo")) heard(n.app, n.summary, n.body);
         }
     });
     m_monitor->start(QStringLiteral("dbus-monitor"),

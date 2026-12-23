@@ -343,6 +343,10 @@ void Shell::setupShortcuts() {
     keys->add(MOD_WIN | MOD_ALT, 'I', [this] { emit toggleRequested(); });
     keys->add(MOD_WIN | MOD_ALT, 'Y', [this] { emit allowTopRequested(); });
     keys->add(MOD_WIN | MOD_ALT, 'X', [this] { emit denyTopRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'A', [this] { emit askRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'E', [this] { emit editRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'V', [this] { emit noteRequested(); });
+    keys->add(MOD_WIN | MOD_ALT, 'P', [this] { emit paletteRequested(); });
     qApp->installNativeEventFilter(keys);
     connect(this, &QObject::destroyed, [keys] {
         qApp->removeNativeEventFilter(keys);
@@ -378,6 +382,19 @@ void Shell::setupShortcuts() {
     deny->setProperty("componentDisplayName", QStringLiteral("Lumo"));
     KGlobalAccel::setGlobalShortcut(deny, QKeySequence(Qt::META | Qt::ALT | Qt::Key_D));
     connect(deny, &QAction::triggered, this, &Shell::denyTopRequested);
+
+    auto more = [this](const QString &text, const char *name, Qt::Key key, void (Shell::*signal)()) {
+        auto *action = new QAction(text, this);
+        action->setObjectName(QLatin1String(name));
+        action->setProperty("componentName", QStringLiteral("lumo"));
+        action->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+        KGlobalAccel::setGlobalShortcut(action, QKeySequence(Qt::META | Qt::ALT | key));
+        connect(action, &QAction::triggered, this, signal);
+    };
+    more(tr("Ask Claude about the selected text"), "ask-selection", Qt::Key_A, &Shell::askRequested);
+    more(tr("Change the selected text by voice"), "edit-selection", Qt::Key_E, &Shell::editRequested);
+    more(tr("Keep a voice note"), "voice-note", Qt::Key_V, &Shell::noteRequested);
+    more(tr("Open Lumo's command palette"), "command-palette", Qt::Key_P, &Shell::paletteRequested);
 #endif
 }
 

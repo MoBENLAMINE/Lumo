@@ -123,6 +123,22 @@ qt_add_executable(lumo
     src/qrcodegen/qrcodegen.cpp src/qrcodegen/qrcodegen.hpp
     src/Backdrop.cpp src/Backdrop.h
     src/monocypher/monocypher.c src/monocypher/monocypher.h
+    src/Risk.h
+    src/Options.cpp src/Options.h
+    src/Terminals.cpp src/Terminals.h
+    src/Sessions.cpp src/Sessions.h
+    src/Rules.cpp src/Rules.h
+    src/Git.cpp src/Git.h
+    src/Stats.cpp src/Stats.h
+    src/UsageWatch.cpp src/UsageWatch.h
+    src/RemoteAgents.cpp src/RemoteAgents.h
+    src/Presence.cpp src/Presence.h
+    src/Clipboard.cpp src/Clipboard.h
+    src/Ocr.cpp src/Ocr.h
+    src/Selection.cpp src/Selection.h
+    src/Automations.cpp src/Automations.h
+    src/Updates.cpp src/Updates.h
+    src/Health.cpp src/Health.h
 )
 # src: the QML type registration includes Backdrop.h by its bare name
 target_include_directories(lumo PRIVATE src hook)
@@ -172,6 +188,19 @@ qt_add_shaders(lumo "lumo_shaders"
     PREFIX "/lumo"
     BASE qml
     FILES qml/shaders/liquidglass.frag
+)
+
+# What it takes to build the hook on another machine (src/RemoteAgents.cpp).
+# Copies: a source file that is also a resource is no longer compiled.
+set(LUMO_REMOTE)
+foreach(file IN ITEMS scripts/setup-remote.sh hook/lumo-hook.c hook/protocol.h)
+    configure_file(${file} ${CMAKE_CURRENT_BINARY_DIR}/remote/${file} COPYONLY)
+    list(APPEND LUMO_REMOTE ${CMAKE_CURRENT_BINARY_DIR}/remote/${file})
+endforeach()
+qt_add_resources(lumo "lumo_remote"
+    PREFIX "/lumo"
+    BASE ${CMAKE_CURRENT_BINARY_DIR}
+    FILES ${LUMO_REMOTE}
 )
 
 target_link_libraries(lumo PRIVATE
@@ -271,6 +300,19 @@ if(LUMO_BUILD_TESTS)
     target_include_directories(test_companion PRIVATE src hook)
     target_link_libraries(test_companion PRIVATE Qt6::Core Qt6::Network Qt6::Test)
     add_test(NAME companion COMMAND test_companion)
+
+    # What Lumo does around the sessions: their files, git, limits, recap, rules, automations, other machines.
+    qt_add_executable(test_agents tests/test_agents.cpp src/Options.cpp src/Terminals.cpp src/Sessions.cpp src/Rules.cpp src/Git.cpp
+        src/Stats.cpp src/UsageWatch.cpp src/Automations.cpp src/RemoteAgents.cpp src/Updates.cpp src/ChatBackend.cpp src/ActiveWindow.cpp
+        src/Platform.cpp src/HookServer.cpp src/AgentHub.cpp src/MapListModel.cpp src/Diff.cpp)
+    target_include_directories(test_agents PRIVATE src hook)
+    target_compile_definitions(test_agents PRIVATE LUMO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
+    target_link_libraries(test_agents PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
+    if(WIN32)
+        target_link_libraries(test_agents PRIVATE user32 ole32 windowsapp psapi)
+    endif()
+    add_dependencies(test_agents lumo-hook)
+    add_test(NAME agents COMMAND test_agents)
 
     # Needs the Parakeet model (skipped otherwise).
     qt_add_executable(test_speech tests/test_speech.cpp src/Speech.cpp)

@@ -1,23 +1,57 @@
 #include "ChatBackend.h"
 #include "Platform.h"
 
+#include <QBuffer>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
+#include <QImageReader>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeDatabase>
 #include <QNetworkReply>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
+#include <QUuid>
 
 namespace {
 constexpr qint64 kMaxAttachment = 200 * 1024;
+constexpr qint64 kMaxPdf = 20 * 1024 * 1024;
+constexpr int kPictureSide = 1568;    // Claude sees no more than this
+constexpr int kMaxKept = 100;
+constexpr int kMaxTranscript = 60'000;
+
+// A picture as the models take it: small enough, PNG or JPEG.
+QByteArray pictureData(const QString &path, QString *type) {
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    QImage image = reader.read();
+    if (image.isNull()) return {};
+    if (image.width() > kPictureSide || image.height() > kPictureSide)
+        image = image.scaled(kPictureSide, kPictureSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    const bool png = image.hasAlphaChannel() || path.endsWith(QLatin1String(".png"), Qt::CaseInsensitive);
+    QByteArray data;
+    QBuffer buffer(&data);
+    buffer.open(QIODevice::WriteOnly);
+    image.save(&buffer, png ? "PNG" : "JPEG", png ? -1 : 90);
+    *type = png ? QStringLiteral("image/png") : QStringLiteral("image/jpeg");
+    return data;
+}
 
 const QString kSystemPrompt = QStringLiteral(
-    "You are Lumo, a small friendly assistant living at the top of the user's screen on Linux "
-    "(KDE Plasma, Wayland). Answer briefly and clearly. Use Markdown only when it helps.");
+    "You are Lumo, a small friendly assistant living at the top of the user's screen on "
+#ifdef Q_OS_WIN
+    "Windows. "
+#else
+    "Linux (KDE Plasma, Wayland). "
+#endif
+    "Answer briefly and clearly. Use Markdown only when it helps.");
 
 const QString kNotionPrompt = QStringLiteral(
     "You are Lumo, a small assistant at the top of the user's screen, with access to the user's Notion workspace "
@@ -72,6 +106,8 @@ ChatBackend::ChatBackend(QObject *parent)
     m_models = defaultModels(m_provider);
     m_model = s.value(QStringLiteral("chat/model/") + m_provider, m_models.value(0)).toString();
     if (m_provider == QLatin1String("ollama")) refreshModels();
+    m_keep = s.value(QStringLiteral("chat/keep"), true).toBool();
+    if (QFile f(file()); m_keep && f.open(QIODevice::ReadOnly)) m_kept = QJsonDocument::fromJson(f.readAll()).array();
 }
 
 ChatBackend::~ChatBackend() {
@@ -134,8 +170,28 @@ QString ChatBackend::withAttachments(const QString &text) {
     for (const auto &path : std::as_const(m_attachments)) {
         QFile f(path);
         const QString name = QFileInfo(path).fileName();
+        const QString type = mime.mimeTypeForFile(path).name();
+        if (type.startsWith(QLatin1String("image/")) && type != QLatin1String("image/svg+xml")) {
+            QString as;
+            if (const QByteArray data = pictureData(path, &as); !data.isEmpty()) {
+                m_media.append(QJsonObject{{QStringLiteral("type"), QStringLiteral("image")},
+                                           {QStringLiteral("source"), QJsonObject{{QStringLiteral("type"), QStringLiteral("base64")},
+                                                                                  {QStringLiteral("media_type"), as},
+                                                                                  {QStringLiteral("data"), QString::fromLatin1(data.toBase64())}}}});
+                continue;
+            }
+        }
+        // Only Claude reads a PDF itself.
+        if (type == QLatin1String("application/pdf") && m_provider != QLatin1String("ollama") && f.size() <= kMaxPdf && f.open(QIODevice::ReadOnly)) {
+            m_media.append(QJsonObject{{QStringLiteral("type"), QStringLiteral("document")},
+                                       {QStringLiteral("title"), name},
+                                       {QStringLiteral("source"), QJsonObject{{QStringLiteral("type"), QStringLiteral("base64")},
+                                                                              {QStringLiteral("media_type"), type},
+                                                                              {QStringLiteral("data"), QString::fromLatin1(f.readAll().toBase64())}}}});
+            continue;
+        }
         if (!mime.mimeTypeForFile(path).inherits(QStringLiteral("text/plain")) || !f.open(QIODevice::ReadOnly)) {
-            out += QStringLiteral("[Attached file: %1 (%2), not readable as text]\n\n").arg(path, mime.mimeTypeForFile(path).name());
+            out += QStringLiteral("[Attached file: %1 (%2), not readable as text]\n\n").arg(name, type);
             continue;
         }
         const QByteArray data = f.read(kMaxAttachment);
@@ -156,6 +212,7 @@ void ChatBackend::send(const QString &raw) {
                                     for (const auto &a : std::as_const(m_attachments)) n << QFileInfo(a).fileName();
                                     return n.join(QStringLiteral(", "));
                                 }();
+    m_media = {};
     const QString prompt = withAttachments(text);
     m_messages.upsert({{QStringLiteral("msgId"), QString::number(m_nextId++)},
                        {QStringLiteral("role"), QStringLiteral("user")},
@@ -175,7 +232,8 @@ void ChatBackend::send(const QString &raw) {
     if (m_provider == QLatin1String("ollama")) runOllama();
     else {
         m_notionTries = 0;
-        runClaude(prompt);
+        m_resumed = !m_claudeSession.isEmpty();
+        runClaude(m_resumed ? prompt : transcript() + prompt);
     }
 }
 
@@ -188,6 +246,127 @@ void ChatBackend::clear() {
     stop();
     for (int i = m_messages.count() - 1; i >= 0; --i) m_messages.remove(m_messages.row(i).value(QStringLiteral("msgId")).toString());
     m_claudeSession.clear();
+    m_id.clear();
+    emit conversationsChanged();
+}
+
+// ---------------------------------------------------------------- kept conversations
+
+QString ChatBackend::file() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/chats.json"); }
+
+QVariantList ChatBackend::conversations() const {
+    QVariantList out;
+    for (const auto &v : m_kept) {
+        const QJsonObject c = v.toObject();
+        out << QVariantMap{{QStringLiteral("id"), c.value(QStringLiteral("id")).toString()}, {QStringLiteral("title"), c.value(QStringLiteral("title")).toString()},
+                           {QStringLiteral("at"), c.value(QStringLiteral("at")).toDouble()}, {QStringLiteral("provider"), c.value(QStringLiteral("provider")).toString()}};
+    }
+    return out;
+}
+
+void ChatBackend::setKeep(bool on) {
+    if (on == m_keep) return;
+    m_keep = on;
+    QSettings().setValue(QStringLiteral("chat/keep"), on);
+    if (on) {
+        remember();
+    } else {
+        m_kept = {};
+        m_id.clear();
+        QFile::remove(file());
+    }
+    emit conversationsChanged();
+}
+
+void ChatBackend::remember() {
+    if (!m_keep) return;
+    QJsonArray messages;
+    QString title;
+    for (const auto &r : m_messages.rows()) {
+        if (r.value(QStringLiteral("role")).toString() == QLatin1String("tool") || r.value(QStringLiteral("error")).toBool()) continue;
+        if (title.isEmpty()) title = r.value(QStringLiteral("text")).toString().simplified().left(120);
+        messages.append(QJsonObject{{QStringLiteral("role"), r.value(QStringLiteral("role")).toString()}, {QStringLiteral("text"), r.value(QStringLiteral("text")).toString()},
+                                    {QStringLiteral("prompt"), r.value(QStringLiteral("prompt")).toString()}});
+    }
+    if (messages.size() < 2) return;   // no answer yet
+    if (m_id.isEmpty()) m_id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    for (qsizetype i = 0; i < m_kept.size(); ++i)
+        if (m_kept[i].toObject().value(QStringLiteral("id")).toString() == m_id) {
+            m_kept.removeAt(i);
+            break;
+        }
+    m_kept.prepend(QJsonObject{{QStringLiteral("id"), m_id}, {QStringLiteral("title"), title}, {QStringLiteral("at"), double(QDateTime::currentMSecsSinceEpoch())},
+                               {QStringLiteral("provider"), m_provider}, {QStringLiteral("model"), m_model}, {QStringLiteral("session"), m_claudeSession},
+                               {QStringLiteral("messages"), messages}});
+    while (m_kept.size() > kMaxKept) m_kept.removeLast();
+    save();
+    emit conversationsChanged();
+}
+
+void ChatBackend::save() const {
+    QDir().mkpath(QFileInfo(file()).absolutePath());
+    QSaveFile f(file());
+    if (!f.open(QIODevice::WriteOnly)) return;
+    f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    f.write(QJsonDocument(m_kept).toJson(QJsonDocument::Compact));
+    f.commit();
+}
+
+void ChatBackend::openConversation(const QString &id) {
+    if (m_busy || id == m_id) return;
+    for (const auto &v : std::as_const(m_kept)) {
+        const QJsonObject c = v.toObject();
+        if (c.value(QStringLiteral("id")).toString() != id) continue;
+        clear();
+        setProvider(c.value(QStringLiteral("provider")).toString());
+        if (const QString model = c.value(QStringLiteral("model")).toString(); m_models.contains(model)) setModel(model);
+        for (const auto &m : c.value(QStringLiteral("messages")).toArray())
+            m_messages.upsert({{QStringLiteral("msgId"), QString::number(m_nextId++)}, {QStringLiteral("role"), m.toObject().value(QStringLiteral("role")).toString()},
+                               {QStringLiteral("text"), m.toObject().value(QStringLiteral("text")).toString()},
+                               {QStringLiteral("prompt"), m.toObject().value(QStringLiteral("prompt")).toString()},
+                               {QStringLiteral("streaming"), false}, {QStringLiteral("error"), false}});
+        m_claudeSession = c.value(QStringLiteral("session")).toString();
+        m_id = id;
+        emit conversationsChanged();
+        return;
+    }
+}
+
+void ChatBackend::removeConversation(const QString &id) {
+    for (qsizetype i = 0; i < m_kept.size(); ++i)
+        if (m_kept[i].toObject().value(QStringLiteral("id")).toString() == id) {
+            m_kept.removeAt(i);
+            save();
+            break;
+        }
+    if (id == m_id) clear();
+    emit conversationsChanged();
+}
+
+QString ChatBackend::transcript() const {
+    QJsonArray before = history();
+    if (!before.isEmpty()) before.removeLast();   // the message being sent
+    QString out;
+    for (const auto &m : std::as_const(before))
+        out += (m.toObject().value(QStringLiteral("role")).toString() == QLatin1String("user") ? QStringLiteral("User: ") : QStringLiteral("You: "))
+               + m.toObject().value(QStringLiteral("content")).toString() + QStringLiteral("\n\n");
+    if (out.isEmpty()) return {};
+    return QStringLiteral("Our conversation so far:\n\n") + out.right(kMaxTranscript) + QStringLiteral("My next message:\n\n");
+}
+
+void ChatBackend::attachText(const QString &name, const QString &text) {
+    if (text.trimmed().isEmpty()) return;
+    if (!m_texts) m_texts = std::make_unique<QTemporaryDir>();
+    QString safe = name;
+    safe.replace(QRegularExpression(QStringLiteral("[^\\w \\-]")), QStringLiteral("_"));
+    QString path;
+    for (int n = 1; path.isEmpty() || QFile::exists(path); ++n)
+        path = m_texts->filePath(safe.left(60) + (n > 1 ? QStringLiteral(" %1").arg(n) : QString()) + QStringLiteral(".txt"));
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return;
+    f.write(text.toUtf8());
+    f.close();
+    attach(QUrl::fromLocalFile(path));
 }
 
 void ChatBackend::setBusy(bool b) {
@@ -233,6 +412,8 @@ void ChatBackend::finish(const QString &error) {
         m_messages.upsert(v);
     }
     setBusy(false);
+    m_media = {};
+    remember();
     emit replied();
 }
 
@@ -290,6 +471,8 @@ void ChatBackend::runClaude(const QString &prompt) {
         // A plain chat: no hooks (they'd show up as a session), no MCP.
         args << QStringLiteral("--setting-sources") << QString() << QStringLiteral("--strict-mcp-config");
     }
+    // Pictures and PDFs only go in as JSON.
+    if (!m_media.isEmpty()) args << QStringLiteral("--input-format") << QStringLiteral("stream-json");
     if (!m_claudeSession.isEmpty()) args << QStringLiteral("--resume") << m_claudeSession;
     connect(proc, &QProcess::readyReadStandardOutput, this, [this, proc] {
         m_buffer += proc->readAllStandardOutput();
@@ -307,6 +490,12 @@ void ChatBackend::runClaude(const QString &prompt) {
             runClaude(m_lastPrompt);
             return;
         }
+        // An old session Claude Code no longer has: tell it what was said instead.
+        if (code != 0 && std::exchange(m_resumed, false) && !m_streamed && m_busy && err.contains(QLatin1String("No conversation found"))) {
+            m_claudeSession.clear();
+            runClaude(transcript() + m_lastPrompt);
+            return;
+        }
         finish(code == 0 ? QString() : (err.isEmpty() ? tr("Claude Code stopped (exit %1).").arg(code) : err.left(400)));
     });
     connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError e) {
@@ -316,7 +505,15 @@ void ChatBackend::runClaude(const QString &prompt) {
         }
     });
     proc->start(Platform::claudeProgram(), args);
-    proc->write(prompt.toUtf8());
+    if (m_media.isEmpty()) {
+        proc->write(prompt.toUtf8());
+    } else {
+        QJsonArray content = m_media;
+        content.append(QJsonObject{{QStringLiteral("type"), QStringLiteral("text")}, {QStringLiteral("text"), prompt}});
+        const QJsonObject message{{QStringLiteral("type"), QStringLiteral("user")},
+                                  {QStringLiteral("message"), QJsonObject{{QStringLiteral("role"), QStringLiteral("user")}, {QStringLiteral("content"), content}}}};
+        proc->write(QJsonDocument(message).toJson(QJsonDocument::Compact) + '\n');
+    }
     proc->closeWriteChannel();
 }
 
@@ -384,6 +581,13 @@ void ChatBackend::runOllama() {
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     QJsonArray messages{QJsonObject{{QStringLiteral("role"), QStringLiteral("system")}, {QStringLiteral("content"), kSystemPrompt}}};
     for (const auto &m : history()) messages.append(m);
+    if (!m_media.isEmpty() && messages.size() > 1) {
+        QJsonArray pictures;
+        for (const auto &m : std::as_const(m_media)) pictures.append(m.toObject().value(QStringLiteral("source")).toObject().value(QStringLiteral("data")));
+        QJsonObject last = messages.last().toObject();
+        last.insert(QStringLiteral("images"), pictures);
+        messages.replace(messages.size() - 1, last);
+    }
     const QJsonObject body{{QStringLiteral("model"), m_model}, {QStringLiteral("stream"), true}, {QStringLiteral("messages"), messages}};
     m_buffer.clear();
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));

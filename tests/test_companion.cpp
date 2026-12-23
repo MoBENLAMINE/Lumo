@@ -1,12 +1,16 @@
 // The phone companion: the real server on a real socket, the way the Android app talks to it.
 // Every wait pumps events: the server lives on this same thread.
 #include <QDateTime>
+#include <QDir>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalSocket>
 #include <QNetworkProxy>
+#include <QStandardPaths>
 #include <QTcpSocket>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUrlQuery>
 
@@ -15,6 +19,7 @@
 
 namespace {
 const QByteArray kSecret = QByteArray(32, 'k');
+const QString kId = QStringLiteral("38f2b928ad62dc25");   // of the phone paired with it
 
 qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 
@@ -99,7 +104,7 @@ private slots:
     void signsLikeThePhone() {
         QCOMPARE(Companion::sign(kSecret, "POST", "/v1/requests/7", "1700000000000", R"({"action":"allow"})"),
                  QByteArray("53a2e0a22a1bcf206cd5643d6d4a7a46f72effe45399117eea4dfa93462a4b32"));
-        QCOMPARE(companion->pairingId(), QStringLiteral("38f2b928ad62dc25"));
+        QCOMPARE(companion->pairingId(), kId);
     }
 
     // The same vector as the Android app's CryptoTest (made with Python's cryptography).
@@ -121,8 +126,8 @@ private slots:
         Call sealed(*companion, "GET", "/v1/hello");
         QVERIFY(sealed.wait());
         QVERIFY(sealed.sealedAnswer());
-        QVERIFY(!sealed.rawBody().contains(companion->pairingId().toLatin1())); // nothing readable on the wire
-        QCOMPARE(sealed.json().value(QStringLiteral("id")).toString(), companion->pairingId());
+        QVERIFY(!sealed.rawBody().contains(kId.toLatin1())); // nothing readable on the wire
+        QCOMPARE(sealed.json().value(QStringLiteral("id")).toString(), kId);
 
         Call plain(*companion, "GET", "/v1/hello", {}, kSecret, 0, false);
         QVERIFY(plain.wait());
@@ -159,7 +164,7 @@ private slots:
         Call hello(*companion, "GET", "/v1/hello");
         QVERIFY(hello.wait());
         QCOMPARE(hello.status(), 200);
-        QCOMPARE(hello.json().value(QStringLiteral("id")).toString(), companion->pairingId());
+        QCOMPARE(hello.json().value(QStringLiteral("id")).toString(), kId);
         QVERIFY(companion->phoneConnected());
 
         hook(*hub, QString(), start(QStringLiteral("s1")));
@@ -241,6 +246,66 @@ private slots:
         Call fresh(*companion, "GET", "/v1/hello", {}, companion->secret());
         QVERIFY(fresh.wait());
         QCOMPARE(fresh.status(), 200);
+    }
+
+    void eachPhoneHasItsOwnSecret() {
+        Call one(*companion, "POST", "/v1/hello", R"({"device":"Pixel"})");
+        QVERIFY(one.wait());
+        QCOMPARE(one.status(), 200);
+        // The code on screen changed: it was the first phone's.
+        const QByteArray next = companion->secret();
+        QVERIFY(next != kSecret);
+        Call two(*companion, "POST", "/v1/hello", R"({"device":"Watch"})", next);
+        QVERIFY(two.wait());
+        QCOMPARE(two.status(), 200);
+        QCOMPARE(companion->phones().size(), 2);
+        QCOMPARE(companion->phones().first().toMap().value(QStringLiteral("name")).toString(), QStringLiteral("Pixel"));
+
+        companion->forgetPhone(kId);
+        Call lost(*companion, "GET", "/v1/hello");
+        QVERIFY(lost.wait());
+        QCOMPARE(lost.status(), 401);
+        Call still(*companion, "GET", "/v1/hello", {}, next);
+        QVERIFY(still.wait());
+        QCOMPARE(still.status(), 200);
+    }
+
+    void messageFromThePhone() {
+        hook(*hub, {}, start(QStringLiteral("s1")));
+        hook(*hub, {}, {{QStringLiteral("hook_event_name"), QStringLiteral("UserPromptSubmit")}, {QStringLiteral("session_id"), QStringLiteral("s1")},
+                        {QStringLiteral("prompt"), QStringLiteral("go")}});
+        Call c(*companion, "POST", "/v1/sessions/s1/prompt", R"({"text":"and the tests"})");
+        QVERIFY(c.wait());
+        QCOMPARE(c.json().value(QStringLiteral("how")).toString(), QStringLiteral("queued"));
+        QCOMPARE(hub->sessions()->row(0).value(QStringLiteral("queued")).toStringList(), QStringList{QStringLiteral("and the tests")});
+        Call none(*companion, "POST", "/v1/sessions/nobody/prompt", R"({"text":"hi"})");
+        QVERIFY(none.wait());
+        QCOMPARE(none.status(), 404);
+    }
+
+    void sharedFromThePhone() {
+        QStandardPaths::setTestModeEnabled(true);
+        QTemporaryDir home;
+        qputenv("HOME", home.path().toUtf8());
+        QString text, file;
+        connect(companion, &Companion::shared, companion, [&](const QString &t, const QString &f) { text = t, file = f; });
+        Call note(*companion, "POST", "/v1/shelf", R"({"text":"a link"})");
+        QVERIFY(note.wait());
+        QCOMPARE(note.status(), 200);
+        QCOMPARE(text, QStringLiteral("a link"));
+        // Whatever name it comes with, the file stays in the downloads folder.
+        Call photo(*companion, "POST", "/v1/shelf", R"({"name":"../../.evil/../p.png","data":"aGVsbG8="})");
+        QVERIFY(photo.wait());
+        QCOMPARE(photo.status(), 200);
+        QCOMPARE(QFileInfo(file).absolutePath(), QDir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)).absolutePath());
+        QVERIFY(QFileInfo(file).fileName().startsWith(QLatin1String("p")));
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), QByteArray("hello"));
+        f.remove();
+        Call empty(*companion, "POST", "/v1/shelf", R"({"text":"  "})");
+        QVERIFY(empty.wait());
+        QCOMPARE(empty.status(), 400);
     }
 
     void offMeansClosed() {

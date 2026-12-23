@@ -1,4 +1,7 @@
 #include <QApplication>
+#include <QDesktopServices>
+#include <QFileInfo>
+#include <QUrl>
 #include <QDir>
 #include <QFile>
 #include <QLocale>
@@ -12,6 +15,21 @@
 
 #include "ActiveWindow.h"
 #include "AgentHub.h"
+#include "Automations.h"
+#include "Clipboard.h"
+#include "Git.h"
+#include "Health.h"
+#include "Ocr.h"
+#include "Options.h"
+#include "Presence.h"
+#include "RemoteAgents.h"
+#include "Rules.h"
+#include "Selection.h"
+#include "Sessions.h"
+#include "Stats.h"
+#include "Updates.h"
+#include "UsageWatch.h"
+#include "protocol.h"
 #include "CloudSessions.h"
 #include "Companion.h"
 #include "ChatBackend.h"
@@ -24,7 +42,9 @@
 #include "Controls.h"
 #include "Lyrics.h"
 #include "Notifications.h"
+#include "Platform.h"
 #include "Power.h"
+#include "Speech.h"
 #include "Prefs.h"
 #include "SystemStats.h"
 #include "Tools.h"
@@ -56,6 +76,65 @@ void migrateFromNook() {
             f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Lumo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
                                    "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n").arg(QCoreApplication::applicationFilePath()).toUtf8());
     }
+}
+}
+
+namespace {
+// The diagnostic page (Settings → About): what Lumo needs, and what to do about it.
+void addChecks(Health &health, bool listening, HookInstaller &installer, Dictation &dictation, Ocr &ocr, Companion &companion) {
+    auto row = [](const QString &title, bool ok, const QString &detail, const QString &fix = {}) {
+        return QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("ok"), ok}, {QStringLiteral("detail"), detail}, {QStringLiteral("fix"), fix}};
+    };
+    auto tr = [](const char *text) { return QCoreApplication::translate("Health", text); };
+    health.add({QStringLiteral("claude"), [=] {
+        const bool ok = !QStandardPaths::findExecutable(Platform::claudeProgram()).isEmpty() || QFileInfo(Platform::claudeProgram()).isExecutable();
+        return row(tr("Claude Code"), ok, ok ? tr("Installed") : tr("Lumo can't find the claude command. Install Claude Code, then sign in."), ok ? QString() : tr("Open the guide"));
+    }, [] { QDesktopServices::openUrl(QUrl(QStringLiteral("https://code.claude.com/docs/en/setup"))); }});
+    health.add({QStringLiteral("socket"), [=] {
+        return row(tr("Link with the hooks"), listening, listening ? tr("Listening") : tr("Another program holds Lumo's socket. Restart Lumo."));
+    }, {}});
+    health.add({QStringLiteral("hooks"), [=, &installer] {
+        installer.refresh();
+        const QString hook = installer.hookPath();
+        if (!installer.installed()) return row(tr("Claude Code hooks"), false, tr("Not connected: Lumo can't see your sessions."), tr("Connect…"));
+        if (!QFileInfo(hook).isExecutable()) return row(tr("Claude Code hooks"), false, tr("The relay program is missing."), tr("Put it back"));
+        if (installer.needsUpdate() || installer.outdated()) return row(tr("Claude Code hooks"), false, tr("Installed by an older Lumo: some features need the new ones."), tr("Update…"));
+        return row(tr("Claude Code hooks"), true, tr("Connected"));
+    }, [&installer] {
+        // Settings change only after you have seen how: this shows the preview.
+        if (installer.installed() && !installer.needsUpdate() && !installer.outdated()) installer.deployHook();
+        else installer.prepare(true, installer.coucouHooks(), true);
+    }});
+    health.add({QStringLiteral("voice"), [=, &dictation] {
+        const bool ok = dictation.speech()->modelPresent();
+        return row(tr("Voice model"), ok, ok ? tr("Installed") : tr("Dictation needs the Parakeet model (about 640 MB)."), ok ? QString() : tr("Download"));
+    }, [&dictation] { dictation.speech()->download(); }});
+    health.add({QStringLiteral("microphone"), [=, &dictation] {
+        const bool ok = !dictation.microphones().isEmpty();
+        return row(tr("Microphone"), ok, ok ? tr("Found") : tr("No microphone found."));
+    }, {}});
+#ifndef Q_OS_WIN
+    health.add({QStringLiteral("clipboard"), [=] {
+        const bool ok = !QStandardPaths::findExecutable(QStringLiteral("wl-copy")).isEmpty();
+        return row(tr("Clipboard"), ok, ok ? tr("wl-clipboard is installed") : tr("Install wl-clipboard: dictation pastes with it."));
+    }, {}});
+    health.add({QStringLiteral("key"), [=, &dictation] {
+        const bool ok = dictation.keyMode() != QLatin1String("none");
+        return row(tr("Dictation key"), ok, ok ? dictation.keyLabel() : dictation.keyProblem());
+    }, {}});
+#endif
+    health.add({QStringLiteral("ocr"), [=, &ocr] {
+        return row(tr("Text in pictures"), ocr.available(), ocr.available() ? tr("Ready") : tr("Install tesseract and its language files."));
+    }, {}});
+    health.add({QStringLiteral("gh"), [=] {
+        const bool ok = !QStandardPaths::findExecutable(QStringLiteral("gh")).isEmpty();
+        return row(tr("Pull requests"), ok, ok ? tr("The gh command is installed") : tr("Optional: install GitHub's gh command and sign in to follow your pull requests."),
+                   ok ? QString() : tr("Open the guide"));
+    }, [] { QDesktopServices::openUrl(QUrl(QStringLiteral("https://cli.github.com"))); }});
+    health.add({QStringLiteral("phone"), [=, &companion] {
+        if (!companion.enabled()) return QVariantMap();
+        return row(tr("Phone"), companion.listening(), companion.listening() ? (companion.phoneConnected() ? tr("Connected") : tr("Waiting for the phone")) : companion.error());
+    }, {}});
 }
 }
 
@@ -112,20 +191,93 @@ int main(int argc, char *argv[]) {
     Lyrics lyrics;
     Calendar calendar;
     Companion companion(&hub);
+    Options options;
+    Sessions agentSessions(&hub, &activeWindow, &options);
+    Rules rules;
+    Git git(&hub, &options);
+    Stats stats(&hub);
+    UsageWatch usageWatch(&hub, &options);
+    RemoteAgents remoteAgents;
+    Presence presence;
+    Clipboard clipboard(&options);
+    Ocr ocr;
+    Selection selection;
+    Automations automations(&hub, &git, &options);
+    Updates updates(&options);
+    Health health;
     QDBusConnection::sessionBus().registerObject(QStringLiteral("/Dictation"), &dictation, QDBusConnection::ExportScriptableSlots);
 
     QObject::connect(&server, &HookServer::hookEvent, &hub, &AgentHub::onHookEvent);
     QObject::connect(&chat, &ChatBackend::usage, &hub, &AgentHub::setUsage);
     QObject::connect(&planUsage, &PlanUsage::usage, &hub, &AgentHub::setUsage);
     QObject::connect(&cloud, &CloudSessions::sessionsChanged, &hub, &AgentHub::setCloudSessions);
+    // While you focus, only what waits on you makes a sound.
+    auto playUnlessFocused = [&](const QString &name) {
+        if (!options.value(QStringLiteral("focusMode")).toBool()) sounds.play(name);
+    };
     QObject::connect(&hub, &AgentHub::attention, &sounds, [&] { sounds.play(QStringLiteral("needs")); });
-    QObject::connect(&hub, &AgentHub::waitingForYou, &sounds, [&] { sounds.play(QStringLiteral("needs")); });
-    QObject::connect(&hub, &AgentHub::sessionFinished, &sounds, [&] { sounds.play(QStringLiteral("finish")); });
-    QObject::connect(&hub, &AgentHub::sessionFailed, &sounds, [&] { sounds.play(QStringLiteral("error")); });
+    QObject::connect(&hub, &AgentHub::waitingForYou, &sounds, [&] { playUnlessFocused(QStringLiteral("needs")); });
+    // A cloud session; one of this computer may have a sound of its own project.
+    QObject::connect(&hub, &AgentHub::sessionFinished, &sounds, [&](const QString &agent) {
+        if (!agent.isEmpty()) playUnlessFocused(QStringLiteral("finish"));
+    });
+    QObject::connect(&hub, &AgentHub::settled, &sounds, [&](const QString &sessionId, const QString &how) {
+        const QVariantMap row = hub.sessions()->row(hub.sessions()->indexOf(sessionId));
+        if (how != QLatin1String("finished") || !row.value(QStringLiteral("agent")).toString().isEmpty()) return;
+        const QVariantMap look = options.value(QStringLiteral("projectLooks")).toMap().value(row.value(QStringLiteral("cwd")).toString()).toMap();
+        const QString own = look.value(QStringLiteral("sound")).toString();
+        playUnlessFocused(own.isEmpty() ? QStringLiteral("finish") : own);
+    });
+    QObject::connect(&hub, &AgentHub::sessionFailed, &sounds, [&] { playUnlessFocused(QStringLiteral("error")); });
+    QObject::connect(&automations, &Automations::sound, &sounds, &Sounds::play);
+
+    // What the settings change in the hub and in dictation.
+    auto apply = [&](const QString &key) {
+        const QVariant v = options.value(key);
+        if (key == QLatin1String("holdRisky")) hub.setHoldRisky(v.toBool());
+        else if (key == QLatin1String("listenMinutes")) hub.setListenMs(v.toInt() * 60'000);
+        else if (key == QLatin1String("translateTo")) dictation.setTranslateTo(v.toString());
+        else if (key == QLatin1String("livePreview")) dictation.setLivePreview(v.toBool());
+        else if (key == QLatin1String("answerSeconds")) {
+            // Never longer than Claude Code lets the hook wait: hooks installed by an
+            // older Lumo stop sooner, until you update them in Settings.
+            const int most = installer.permissionTimeout() > 0 ? installer.permissionTimeout() - 15 : v.toInt();
+            hub.setDecisionMs(qBound(15, qMin(v.toInt(), most), LUMO_APP_MAX_DECISION_MS / 1000) * 1000);
+        }
+    };
+    const QStringList applied = {QStringLiteral("holdRisky"), QStringLiteral("listenMinutes"), QStringLiteral("translateTo"), QStringLiteral("livePreview"), QStringLiteral("answerSeconds")};
+    for (const QString &key : applied) apply(key);
+    QObject::connect(&options, &Options::changed, &app, apply);
+    QObject::connect(&installer, &HookInstaller::changed, &app, [&] { apply(QStringLiteral("answerSeconds")); });
+    QObject::connect(&prefs, &Prefs::imported, &options, &Options::reload);
+
+    auto remind = [&] { calendar.setRemindMinutes(options.value(QStringLiteral("remindMinutes")).toInt()); };
+    remind();
+    QObject::connect(&options, &Options::changed, &calendar, [remind](const QString &key) { if (key == QLatin1String("remindMinutes")) remind(); });
+    QObject::connect(&calendar, &Calendar::settingsChanged, &calendar, remind);
+
+    // Whether you are here matters only to a phone that listens.
+    QObject::connect(&companion, &Companion::phoneChanged, &presence, [&] { presence.watch(companion.phoneConnected()); });
+    QObject::connect(&presence, &Presence::changed, &companion, [&] { companion.setAway(presence.away()); });
+    companion.setAway(presence.away());
+    QObject::connect(&companion, &Companion::shared, &tools, [&](const QString &text, const QString &file) {
+        tools.addToShelf(file.isEmpty() ? QVariantList() : QVariantList{QUrl::fromLocalFile(file)}, text);
+    });
+
+    // The selection is read before the island takes the keyboard.
+    QObject::connect(&shell, &Shell::askRequested, &selection, [&] { selection.grab([&](const QString &text) { emit selection.asked(text); }); });
+    QObject::connect(&shell, &Shell::editRequested, &dictation, [&] {
+        if (dictation.state() == QLatin1String("handsfree")) dictation.editSelection({});   // the second press ends it
+        else selection.grab([&](const QString &text) { dictation.editSelection(text); });
+    });
+    QObject::connect(&shell, &Shell::noteRequested, &dictation, &Dictation::note);
+    QObject::connect(&updates, &Updates::quitForUpdate, &shell, &Shell::quitNow);
     QObject::connect(&dictation, &Dictation::sound, &sounds, &Sounds::play);
     QObject::connect(&chat, &ChatBackend::replied, &sounds, [&] { sounds.play(QStringLiteral("reply")); });
 
-    if (!server.listen()) qWarning("Lumo couldn't listen on %s", qPrintable(HookServer::socketPath()));
+    const bool listening = server.listen();
+    if (!listening) qWarning("Lumo couldn't listen on %s", qPrintable(HookServer::socketPath()));
+    addChecks(health, listening, installer, dictation, ocr, companion);
 
     QQmlApplicationEngine engine;
     QObject::connect(&shell, &Shell::languageChanged, &engine, [&] {
@@ -153,6 +305,19 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("calendar"), &calendar);
     engine.rootContext()->setContextProperty(QStringLiteral("cloud"), &cloud);
     engine.rootContext()->setContextProperty(QStringLiteral("companion"), &companion);
+    engine.rootContext()->setContextProperty(QStringLiteral("options"), &options);
+    engine.rootContext()->setContextProperty(QStringLiteral("agentSessions"), &agentSessions);
+    engine.rootContext()->setContextProperty(QStringLiteral("rules"), &rules);
+    engine.rootContext()->setContextProperty(QStringLiteral("git"), &git);
+    engine.rootContext()->setContextProperty(QStringLiteral("stats"), &stats);
+    engine.rootContext()->setContextProperty(QStringLiteral("usageWatch"), &usageWatch);
+    engine.rootContext()->setContextProperty(QStringLiteral("remoteAgents"), &remoteAgents);
+    engine.rootContext()->setContextProperty(QStringLiteral("clipboard"), &clipboard);
+    engine.rootContext()->setContextProperty(QStringLiteral("ocr"), &ocr);
+    engine.rootContext()->setContextProperty(QStringLiteral("selection"), &selection);
+    engine.rootContext()->setContextProperty(QStringLiteral("automations"), &automations);
+    engine.rootContext()->setContextProperty(QStringLiteral("updates"), &updates);
+    engine.rootContext()->setContextProperty(QStringLiteral("health"), &health);
     engine.loadFromModule("Lumo", "Island");
     if (engine.rootObjects().isEmpty()) return 1;
 

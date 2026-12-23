@@ -21,6 +21,16 @@ private slots:
         const auto days = Calendar::occurrences(events[1], QDate(2026, 11, 1), QDate(2026, 11, 30));
         QCOMPARE(days, (QList<QDate>{QDate(2026, 11, 12), QDate(2026, 11, 16), QDate(2026, 11, 19), QDate(2026, 11, 23)}));
     }
+    void findsTheCall() {
+        const QString meet = QStringLiteral("https:/" "/meet.google.com/abc-defg-hij");
+        QCOMPARE(Calendar::callLink(QStringLiteral("Join: ") + meet + QStringLiteral(" (or call in)")), meet);
+        QCOMPARE(Calendar::callLink(QStringLiteral("https:/" "/meet.google.com.evil.example/abc")), QString());
+        QCOMPARE(Calendar::callLink(QStringLiteral("Room 12")), QString());
+        const auto events = Calendar::parseIcs(QStringLiteral("BEGIN:VEVENT\r\nDTSTART:20261112T090000\r\nSUMMARY:Call\r\nLOCATION:") + meet
+                                               + QStringLiteral("\r\nEND:VEVENT\r\n"));
+        QCOMPARE(events.size(), 1);
+        QCOMPARE(events[0].link, meet);
+    }
     void repeats() {
         Calendar::Event yearly;
         yearly.start = QDateTime(QDate(1990, 3, 4), QTime(0, 0));

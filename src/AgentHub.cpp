@@ -366,6 +366,7 @@ void AgentHub::onHookEvent(const QJsonObject &header, const QJsonObject &p, QLoc
         m_sessions.moveToTop(sid);
         m_turnAt.insert(sid, now());
         emit tally(QStringLiteral("prompt"), sessionValue(sid, "project").toString(), 0, 0, 0);
+        emit prompted(sid, p.value(QStringLiteral("prompt")).toString().trimmed());
         emit promptSubmitted();
     } else if (event == QLatin1String("PreToolUse")) {
         const int i = m_sessions.indexOf(sid);
@@ -402,6 +403,7 @@ void AgentHub::onHookEvent(const QJsonObject &header, const QJsonObject &p, QLoc
                 if (agent.isEmpty()) turnEnded(sid, socket);
                 emit tally(QStringLiteral("done"), sessionValue(sid, "project").toString(), 0, 0, 0);
                 emit sessionFinished(agent);
+                emit settled(sid, QStringLiteral("finished"));
                 QTimer::singleShot(kHappyMs + 50, this, &AgentHub::stateChanged);
             }
         } else {
@@ -411,6 +413,7 @@ void AgentHub::onHookEvent(const QJsonObject &header, const QJsonObject &p, QLoc
         touchSession(sid, agent, p, {{QStringLiteral("status"), QStringLiteral("error")},
                                      {QStringLiteral("activity"), tr("Stopped with an error")}});
         emit sessionFailed();
+        emit settled(sid, QStringLiteral("failed"));
         QTimer::singleShot(kHappyMs + 50, this, &AgentHub::stateChanged);
     } else if (event == QLatin1String("SessionEnd")) {
         forget(sid);
@@ -526,6 +529,7 @@ void AgentHub::addRequest(const QString &sid, const QString &agent, const QJsonO
     }
     QTimer::singleShot(stay, this, [this, id] { replyInTerminal(id); });
     emit attention();
+    emit settled(sid, QStringLiteral("needs"));
 }
 
 void AgentHub::release(const QString &requestId, const QByteArray &line) {
@@ -754,6 +758,7 @@ void AgentHub::hearMessage(const QString &id, const QStringList &messages, QLoca
                        {QStringLiteral("updatedAt"), now()}});
     addStep(id, QStringLiteral("prompt"), shorten(text, 160), QStringLiteral("prompt"));
     emit tally(QStringLiteral("prompt"), sessionValue(id, "project").toString(), 0, 0, 0);
+    emit prompted(id, text);
     emit promptSubmitted();
 }
 
