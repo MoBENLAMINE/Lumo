@@ -543,7 +543,7 @@ Window {
                             Rectangle { width: 8; height: 8; radius: 4; color: installer.installed ? Ui.good : Ui.warn }
                             Text {
                                 text: installer.installed ? qsTr("Claude Code connected") : qsTr("Claude Code not connected")
-                                Layout.fillWidth: true; elide: Text.ElideRight
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap
                                 color: Ui.text
                                 font.pixelSize: Ui.small + 1
                                 font.weight: Font.Medium
