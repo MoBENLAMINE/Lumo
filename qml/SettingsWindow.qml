@@ -796,7 +796,7 @@ Window {
                             description: qsTr("Approves a plan too.")
                             Keycap { text: shell.metaKey }
                             Keycap { text: "Alt" }
-                            Keycap { text: "Y" }
+                            Keycap { text: shell.allowKey }
                         }
                         SettingRow {
                             title: qsTr("Deny the top request")

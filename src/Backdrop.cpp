@@ -16,6 +16,8 @@
 #endif
 
 namespace {
+constexpr int kStillMs = 200; // between two looks while nothing moves behind the island
+
 // One copy of the screen, at half its size (the glass frosts it anyway). The
 // device contexts and the bitmap are kept from one copy to the next.
 class Grabber {
@@ -105,7 +107,10 @@ void Backdrop::setActive(bool on) {
 void Backdrop::setInterval(int ms) {
     ms = std::clamp(ms, 15, 1000);
     if (ms == m_interval) return;
-    m_interval = ms;
+    {
+        QMutexLocker lock(&m_lock);
+        m_interval = ms;
+    }
     if (m_timer) QMetaObject::invokeMethod(m_timer, "start", Qt::QueuedConnection, Q_ARG(int, m_interval));
     if (m_geometry->isActive()) m_geometry->start(m_interval);
     emit intervalChanged();
@@ -188,15 +193,26 @@ void Backdrop::restart() {
     m_timer->setTimerType(Qt::PreciseTimer);
     m_timer->moveToThread(m_thread);
     auto grabber = std::make_shared<Grabber>();
-    connect(m_timer, &QTimer::timeout, m_timer, [this, grabber] {
+    // Nothing moves behind the island most of the time: a copy like the last one
+    // isn't drawn again, and after a second of those Lumo only looks now and then.
+    connect(m_timer, &QTimer::timeout, m_timer, [this, grabber, timer = m_timer, last = QImage(), still = 0]() mutable {
         QRect r;
+        int interval;
         {
             QMutexLocker lock(&m_lock);
             r = m_rect;
+            interval = m_interval;
         }
         if (r.isEmpty()) return;
         const QImage image = grabber->grab(r);
-        if (!image.isNull()) deliver(image);
+        if (image.isNull()) return;
+        const bool same = image == last;
+        still = same ? still + interval : 0;
+        const int next = still >= 1000 ? std::max(interval, kStillMs) : interval;
+        if (timer->interval() != next) timer->setInterval(next);
+        if (same) return;
+        last = image;
+        deliver(image);
     });
     connect(m_thread, &QThread::finished, m_timer, &QObject::deleteLater);
     m_thread->start(QThread::LowPriority);

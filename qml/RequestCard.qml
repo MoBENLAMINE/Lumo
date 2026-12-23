@@ -366,7 +366,7 @@ Rectangle {
             opacity: 0.85
             Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
-            Keycap { small: true; text: "Y" }
+            Keycap { small: true; text: shell.allowKey }
             Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("approve") : qsTr("allow"); color: Ui.faint; font.pixelSize: 10; rightPadding: 8 }
             Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }

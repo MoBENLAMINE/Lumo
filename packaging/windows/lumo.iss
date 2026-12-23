@@ -53,6 +53,9 @@ Name: "{autodesktop}\Lumo"; Filename: "{app}\bin\lumo.exe"; Tasks: desktopicon
 Filename: "{app}\bin\lumo.exe"; Description: "{cm:LaunchProgram,Lumo}"; Flags: nowait postinstall
 
 [Code]
+const
+  RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
 // Lumo has no window to close: ask Windows to end it, and wait until its files are free.
 procedure StopLumo();
 var
@@ -69,6 +72,12 @@ begin
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
+var
+  Command: String;
 begin
-  if Step = usUninstall then StopLumo();
+  if Step <> usUninstall then Exit;
+  StopLumo();
+  // Launch at login goes too, when it starts this copy.
+  if RegQueryStringValue(HKCU, RunKey, 'Lumo', Command) and (Pos(Lowercase(ExpandConstant('{app}')), Lowercase(Command)) > 0) then
+    RegDeleteValue(HKCU, RunKey, 'Lumo');
 end;

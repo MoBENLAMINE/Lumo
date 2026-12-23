@@ -104,7 +104,7 @@ Window {
             columns: 2
             columnSpacing: 16; rowSpacing: 10
             Repeater {
-                model: [[shell.metaKey + " + Alt + Y", qsTr("Allow the request at the top")], [shell.metaKey + " + Alt + " + shell.denyKey, qsTr("Deny it")],
+                model: [[shell.metaKey + " + Alt + " + shell.allowKey, qsTr("Allow the request at the top")], [shell.metaKey + " + Alt + " + shell.denyKey, qsTr("Deny it")],
                         [shell.metaKey + " + Alt + P", qsTr("Do anything by name")], [shell.metaKey + " + Alt + A", qsTr("Ask Claude about the selected text")],
                         [shell.metaKey + " + Alt + E", qsTr("Rewrite the selected text by voice")], [shell.metaKey + " + Alt + V", qsTr("Voice note")]]
                 delegate: Text {

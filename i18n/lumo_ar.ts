@@ -1187,6 +1187,14 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>مفتاح الإملاء</translation>
     </message>
     <message>
+        <source>Shortcuts</source>
+        <translation>الاختصارات</translation>
+    </message>
+    <message>
+        <source>Another app already uses %1.</source>
+        <translation>تطبيق آخر يستخدم %1 بالفعل.</translation>
+    </message>
+    <message>
         <source>Add your language, with its text recognition, in Windows&apos; language settings.</source>
         <translation>أضف لغتك مع التعرف على نصها في إعدادات اللغة في Windows.</translation>
     </message>

@@ -23,6 +23,7 @@ class Shell : public QObject {
     // The keys of the global shortcuts, as the keyboard labels them.
     Q_PROPERTY(QString metaKey READ metaKey CONSTANT)
     Q_PROPERTY(QString denyKey READ denyKey CONSTANT)
+    Q_PROPERTY(QString allowKey READ allowKey NOTIFY allowKeyChanged)
     // Keep a small resting pill on screen when nothing is going on.
     Q_PROPERTY(bool alwaysShow READ alwaysShow WRITE setAlwaysShow NOTIFY alwaysShowChanged)
     // The 5-hour / weekly Claude usage rings in the island.
@@ -60,11 +61,16 @@ public:
     QString metaKey() const { return QStringLiteral("Win"); }
     // Win+Alt+D belongs to Windows (the date and time).
     QString denyKey() const { return QStringLiteral("X"); }
+    // Launch at login starts this Lumo, not an older copy in another folder.
+    void followAutostart();
 #else
     bool windows() const { return false; }
     QString metaKey() const { return QStringLiteral("Meta"); }
     QString denyKey() const { return QStringLiteral("D"); }
 #endif
+    QString allowKey() const { return m_allowKey; }
+    // The shortcuts another app holds, by their last key (Windows).
+    QStringList takenKeys() const { return m_takenKeys; }
     bool alwaysShow() const;
     bool showUsage() const;
     bool greeting() const;
@@ -110,6 +116,7 @@ signals:
     void blurChanged();
     void accentChanged();
     void autostartChanged();
+    void allowKeyChanged();
     void alwaysShowChanged();
     void showUsageChanged();
     void greetingChanged();
@@ -137,6 +144,8 @@ signals:
 
 private:
     bool m_leaving = false;
+    QString m_allowKey = QStringLiteral("Y");
+    QStringList m_takenKeys;
     bool m_blur = false;
     QColor m_accent = QColor(0xD9, 0x77, 0x57);
     QTimer m_iconSoon;
