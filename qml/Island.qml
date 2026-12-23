@@ -534,6 +534,52 @@ Window {
             transform: Translate { x: win.shakeX }
             clip: Ui.theme === "starfall"
 
+            // Glass: the look of liquid glass made from what Qt can draw on its
+            // own. The desktop behind is blurred by Windows (Shell::applyBlur);
+            // on top come a soft tint, a sheen that falls off down the shape, a
+            // bright lip along the top edge and a faint inner rim. Nothing here
+            // bends the desktop behind (that needs a screen capture).
+            Rectangle {
+                anchors.fill: parent
+                visible: Ui.theme === "glass"
+                radius: parent.radius
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.13) }
+                    GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.03) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                visible: Ui.theme === "glass"
+                radius: Math.max(0, parent.radius - 1)
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.16)
+            }
+            Rectangle {
+                visible: Ui.theme === "glass"
+                x: parent.radius; y: 1
+                width: parent.width - 2 * parent.radius; height: 1.5
+                radius: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.55) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                visible: Ui.theme === "glass"
+                radius: parent.radius
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.08) }
+                    GradientStop { position: 1; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.0) }
+                }
+            }
+
             // Starfall: fine star dust and a violet glow drifting slowly
             // around the open island (nothing moves while it is closed)
             Item {
