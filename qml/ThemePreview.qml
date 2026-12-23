@@ -24,6 +24,9 @@ Item {
 
     readonly property var worn: clothes.split(",")
     readonly property bool pill: scene === "pill"
+    // One animation anywhere redraws every window of Lumo, the island too: still
+    // when nobody works in the settings.
+    readonly property bool awake: visible && Window.active
 
     // ------------------------------------------------------------ the desktop behind
     Rectangle {
@@ -63,7 +66,7 @@ Item {
                 id: frame
                 visible: !root.pill
                 anchors.fill: parent
-                open: true; live: root.visible
+                open: true; live: root.awake
                 rim: root.scene === "request" ? Ui.soft(Ui.warn, 0.55) : Ui.soft(Ui.lumo, 0.22)
                 rimLit: root.scene === "request"
                 lamp: Qt.point(col.x + 20, col.y + 20)
@@ -101,7 +104,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 10
                     Mascot {
-                        size: 40; color: Ui.lumo; alive: root.visible
+                        size: 40; color: Ui.lumo; alive: root.awake
                         mood: root.scene === "request" ? "alert" : root.scene === "agents" ? "working" : root.scene === "music" ? "happy" : "idle"
                         head: root.worn[0] || ""; outfit: root.worn[1] || ""
                         badge: root.scene === "request"
@@ -145,7 +148,7 @@ Item {
                         x: (pills.width - width) / 2
                         IslandFrame {
                             anchors.fill: parent
-                            open: false; live: root.visible
+                            open: false; live: root.awake
                             rimLit: one.modelData.mood === "happy"
                             rim: one.modelData.mood === "happy" ? Ui.soft(Ui.good, 0.55) : Ui.soft(Ui.lumo, 0.22)
                             lamp: Qt.point(28, height / 2)

@@ -453,7 +453,7 @@ Window {
                     Layout.bottomMargin: 22
                     Mascot {
                         size: 40
-                        alive: settings.visible
+                        alive: settings.active   // one animation anywhere redraws the island too
                         mood: hub.mood
                         head: Ui.headFor(shell.head, music.playing && shell.showMusic)
                         outfit: Ui.outfitChoice(shell.outfit)
@@ -1769,7 +1769,7 @@ Window {
                                 Mascot {
                                     anchors.centerIn: parent
                                     size: 88
-                                    alive: settings.visible && settings.page === 5
+                                    alive: settings.active && settings.page === 5
                                     mood: hub.mood
                                     head: Ui.headFor(shell.head, music.playing && shell.showMusic)
                                     outfit: Ui.outfitChoice(shell.outfit)
