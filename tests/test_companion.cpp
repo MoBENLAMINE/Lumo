@@ -221,7 +221,7 @@ private slots:
         QCOMPARE(row.value(QStringLiteral("kind")).toString(), QStringLiteral("question"));
         const QByteArray id = row.value(QStringLiteral("requestId")).toString().toLatin1();
 
-        Call wrong(*companion, "POST", "/v1/requests/" + id, R"({"action":"answer","answers":{"Which?":"C"}})");
+        Call wrong(*companion, "POST", "/v1/requests/" + id, R"({"action":"answer","answers":{"Which?":" "}})");
         QVERIFY(wrong.wait());
         QCOMPARE(wrong.status(), 400);
         QCOMPARE(hub->requests()->count(), 1);

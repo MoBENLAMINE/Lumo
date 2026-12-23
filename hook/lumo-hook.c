@@ -6,10 +6,13 @@
  *
  * Wire format to the app ($XDG_RUNTIME_DIR/lumo.sock on Linux, the named pipe
  * \\.\pipe\lumo-<user> on Windows):
- *   line 1: {"agent":"…","event":"…","ppid":N,"pids":[…],"term":"…","len":N}
+ *   line 1: {"agent":"…","event":"…","ppid":N,"pids":[…],"term":"…","tab":{…},"host":"…","token":"…","len":N}
+ *           tab: what finds the session's own terminal tab again (tmux, Konsole, kitty, WezTerm)
+ *           host, token: only for a session on another machine (see src/RemoteAgents.h)
  *   then exactly `len` bytes of raw payload.
- * For a PermissionRequest the app may answer with the exact line to print on
- * stdout; anything else gets no answer.
+ * For a PermissionRequest or a Stop the app may answer with the exact line to
+ * print on stdout (after a newline that says "I'm here"); anything else gets no
+ * answer.
  *
  * Hard rule: never block the agent. No socket, a socket owned by someone
  * else, or no answer in time all mean "no opinion": print nothing, exit 0.
@@ -52,13 +55,6 @@ static char *grow(char *buf, size_t *cap, size_t limit) {
     char *grown = realloc(buf, *cap * 2);
     if (grown) *cap *= 2;
     return grown;
-}
-
-static const void *find(const char *hay, size_t len, const char *needle) {
-    size_t n = strlen(needle);
-    for (size_t i = 0; n && i + n <= len; i++)
-        if (!memcmp(hay + i, needle, n)) return hay + i;
-    return NULL;
 }
 
 #ifdef _WIN32
@@ -379,23 +375,80 @@ static void sanitize(char *dst, size_t cap, const char *src) {
     dst[n] = 0;
 }
 
+/* Like sanitize, with what paths, D-Bus names and pane ids need. No quote, no
+ * backslash, no control character: still nothing to escape. */
+static void sanitize_path(char *dst, size_t cap, const char *src) {
+    size_t n = 0;
+    for (; src && *src && n + 1 < cap; src++) {
+        unsigned char c = (unsigned char)*src;
+        if (c > ' ' && c < 127 && c != '"' && c != '\\') dst[n++] = (char)c;
+    }
+    dst[n] = 0;
+}
+
+/* {"tmux":"…",…}: the variables terminals give the programs in their tabs. */
+static void terminal_tab(char *out, size_t cap) {
+    static const char *const vars[][2] = {
+        {"tmux", "TMUX"},          {"tmuxPane", "TMUX_PANE"},       {"konsole", "KONSOLE_DBUS_SERVICE"},
+        {"konsoleSession", "KONSOLE_DBUS_SESSION"},                  {"konsoleWindow", "KONSOLE_DBUS_WINDOW"},
+        {"kitty", "KITTY_LISTEN_ON"}, {"kittyWindow", "KITTY_WINDOW_ID"}, {"wezterm", "WEZTERM_UNIX_SOCKET"},
+        {"weztermPane", "WEZTERM_PANE"},
+    };
+    size_t n = (size_t)snprintf(out, cap, "{");
+    for (size_t i = 0; i < sizeof vars / sizeof *vars; i++) {
+        char value[256];
+        sanitize_path(value, sizeof value, getenv(vars[i][1]));
+        if (!*value || n + strlen(value) + 32 >= cap) continue;
+        n += (size_t)snprintf(out + n, cap - n, "%s\"%s\":\"%s\"", n > 1 ? "," : "", vars[i][0], value);
+    }
+    snprintf(out + n, cap - n, "}");
+}
+
+/* The token of a session on another machine, whose events come through an SSH
+ * tunnel: ~/.config/lumo/remote-token, written by the setup script. */
+static void remote_token(char *out, size_t cap) {
+    out[0] = 0;
+    const char *home = home_dir();
+    char path[1024], raw[128];
+    if (!home) return;
+    snprintf(path, sizeof path, "%s/.config/lumo/remote-token", home);
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
+    size_t n = fread(raw, 1, sizeof raw - 1, f);
+    fclose(f);
+    raw[n] = 0;
+    sanitize(out, cap, raw);
+}
+
 /* Sends header + payload. With wait_ms > 0, returns the app's reply (malloc'd). */
 static char *talk(const char *agent, const char *event, const char *payload, size_t len, long wait_ms) {
     conn_t fd = connect_app();
     if (fd == NO_CONN) return NULL;
-    char a[64], e[64], term[64], pids[256], header[1024];
+    char a[64], e[64], term[64], pids[256], tab[2560], host[128] = "", token[128], header[LUMO_MAX_HEADER];
     sanitize(a, sizeof a, agent);
     sanitize(e, sizeof e, event);
     sanitize(term, sizeof term, getenv("TERM_PROGRAM") ? getenv("TERM_PROGRAM") : getenv("TERM"));
     ancestors(pids, sizeof pids);
+    terminal_tab(tab, sizeof tab);
+    remote_token(token, sizeof token);
+#ifndef _WIN32
+    char name[128];
+    if (*token && gethostname(name, sizeof name) == 0) {
+        name[sizeof name - 1] = 0;
+        sanitize(host, sizeof host, name);
+    }
+#endif
     int hn = snprintf(header, sizeof header,
-                      "{\"agent\":\"%s\",\"event\":\"%s\",\"ppid\":%d,\"pids\":%s,\"term\":\"%s\",\"len\":%lu}\n", a, e,
-                      parent_pid(), pids, term, (unsigned long)len);
+                      "{\"agent\":\"%s\",\"event\":\"%s\",\"ppid\":%d,\"pids\":%s,\"term\":\"%s\",\"tab\":%s,"
+                      "\"host\":\"%s\",\"token\":\"%s\",\"len\":%lu}\n",
+                      a, e, parent_pid(), pids, term, tab, host, token, (unsigned long)len);
     long deadline = now_ms() + SEND_MS;
     char *reply = NULL;
     if (send_all(fd, header, (size_t)hn, deadline) == 0 && send_all(fd, payload, len, deadline) == 0) {
         if (wait_ms > 0) {
-            long until = now_ms() + wait_ms;
+            /* Until the app shows a sign of life, only a short wait. */
+            long until = now_ms() + (wait_ms < LUMO_ACK_MS ? wait_ms : LUMO_ACK_MS);
+            const long last = now_ms() + wait_ms;
             size_t cap = 4096, n = 0;
             reply = malloc(cap);
             while (reply) {
@@ -407,6 +460,7 @@ static char *talk(const char *agent, const char *event, const char *payload, siz
                 long r = recv_some(fd, reply + n, cap - n - 1, until);
                 if (r <= 0) break;
                 n += (size_t)r;
+                until = last;
             }
             if (reply) {
                 reply[n] = 0;
@@ -473,19 +527,22 @@ int main(int argc, char **argv) {
     if (!raw) return 0;
 
     if (statusline) {
-        /* Plan limits for the usage gauge; only sent when present. */
-        if (find(raw, len, "\"rate_limits\"")) free(talk(agent, "StatusLine", raw, len, 0));
+        /* The plan's limits, the context gauge, the cost, the model. */
+        free(talk(agent, "StatusLine", raw, len, 0));
         previous_statusline(raw, len);
         free(raw);
         return 0;
     }
 
-    int waits = !strcmp(event, "PermissionRequest") && (!*agent || !strcmp(agent, "codex"));
+    /* A Stop may be answered with your next message for the session. */
+    int waits = (!strcmp(event, "PermissionRequest") && (!*agent || !strcmp(agent, "codex"))) || (!strcmp(event, "Stop") && !*agent);
     char *reply = talk(agent, event, raw, len, waits ? DECISION_MS : 0);
     free(raw);
-    if (reply && reply[0] == '{') {
-        fputs(reply, stdout);
-        if (reply[strlen(reply) - 1] != '\n') fputc('\n', stdout);
+    const char *line = reply;
+    while (line && *line == '\n') line++; /* the app's "I'm here" */
+    if (line && *line == '{') {
+        fputs(line, stdout);
+        if (line[strlen(line) - 1] != '\n') fputc('\n', stdout);
     }
     free(reply);
     /* The decision must reach the agent even if something goes wrong on the way out. */

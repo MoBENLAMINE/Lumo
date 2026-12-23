@@ -11,6 +11,7 @@
 
 #include "AgentHub.h"
 #include "HookServer.h"
+#include "Risk.h"
 
 class TestHub : public QObject {
     Q_OBJECT
@@ -35,7 +36,9 @@ class TestHub : public QObject {
         QElapsedTimer t;
         t.start();
         hook.start(hookPath(), {event});
-        hook.write(QJsonDocument(payload).toJson(QJsonDocument::Compact));
+        QJsonObject p = payload;
+        p.insert(QStringLiteral("hook_event_name"), event);
+        hook.write(QJsonDocument(p).toJson(QJsonDocument::Compact));
         hook.closeWriteChannel();
         if (onRequest) {
             if (!QTest::qWaitFor([&] { return m_hub->requests()->count() > 0; }, 3000)) return {};
@@ -133,8 +136,8 @@ private slots:
         p.insert(QStringLiteral("tool_input"), input);
         const auto out = run(QStringLiteral("PermissionRequest"), p, [&](const QString &id) {
             QCOMPARE(m_hub->requests()->row(0).value(QStringLiteral("kind")).toString(), QStringLiteral("question"));
-            // A label that wasn't offered is refused; the request stays.
-            m_hub->answer(id, {{QStringLiteral("Which?"), QStringLiteral("C")}, {QStringLiteral("Extras?"), QStringList{QStringLiteral("Tests")}}});
+            // An empty answer is refused; the request stays.
+            m_hub->answer(id, {{QStringLiteral("Which?"), QStringLiteral(" ")}, {QStringLiteral("Extras?"), QStringList{QStringLiteral("Tests")}}});
             QCOMPARE(m_hub->requests()->count(), 1);
             m_hub->answer(id, {{QStringLiteral("Which?"), QStringLiteral("B")}, {QStringLiteral("Extras?"), QStringList{QStringLiteral("Tests"), QStringLiteral("Docs")}}});
         });
@@ -288,6 +291,180 @@ private slots:
         m_hub->allowTop();
         m_hub->denyTop();
         QCOMPARE(m_hub->requests()->count(), 0);
+    }
+
+    void ownWordsAnswerAQuestion() {
+        QJsonObject p = bash(QStringLiteral("own"));
+        p.insert(QStringLiteral("tool_name"), QStringLiteral("AskUserQuestion"));
+        p.insert(QStringLiteral("tool_input"), QJsonDocument::fromJson(R"({"questions":[{"question":"Which?","options":[{"label":"A"},{"label":"B"}]}]})").object());
+        const auto out = run(QStringLiteral("PermissionRequest"), p, [&](const QString &id) {
+            m_hub->answer(id, {{QStringLiteral("Which?"), QStringLiteral("Neither: use SQLite")}});
+        });
+        QCOMPARE(decision(out).value(QStringLiteral("updatedInput")).toObject().value(QStringLiteral("answers")).toObject().value(QStringLiteral("Which?")).toString(),
+                 QStringLiteral("Neither: use SQLite"));
+    }
+
+    void editedCommandIsWhatRuns() {
+        const auto out = run(QStringLiteral("PermissionRequest"), bash(QStringLiteral("e1")), [&](const QString &id) {
+            QCOMPARE(m_hub->requests()->row(0).value(QStringLiteral("command")).toString(), QStringLiteral("ls"));
+            m_hub->allowEdited(id, QStringLiteral("  "));
+            QCOMPARE(m_hub->requests()->count(), 1);
+            m_hub->allowEdited(id, QStringLiteral("ls -la"));
+        });
+        QCOMPARE(decision(out).value(QStringLiteral("behavior")).toString(), QStringLiteral("allow"));
+        QCOMPARE(decision(out).value(QStringLiteral("updatedInput")).toObject().value(QStringLiteral("command")).toString(), QStringLiteral("ls -la"));
+    }
+
+    void riskyWaitsForAClick() {
+        QJsonObject p = bash(QStringLiteral("r1"));
+        p.insert(QStringLiteral("tool_input"), QJsonObject{{QStringLiteral("command"), QStringLiteral("rm -rf build")}});
+        m_hub->setHoldRisky(true);
+        QSignalSpy risky(m_hub, &AgentHub::riskyTop);
+        const auto out = run(QStringLiteral("PermissionRequest"), p, [&](const QString &id) {
+            QCOMPARE(m_hub->requests()->row(0).value(QStringLiteral("risk")).toString(), QStringLiteral("delete"));
+            m_hub->allowTop();
+            QCOMPARE(m_hub->requests()->count(), 1);
+            QCOMPARE(risky.count(), 1);
+            m_hub->allow(id);
+        });
+        QCOMPARE(decision(out).value(QStringLiteral("behavior")).toString(), QStringLiteral("allow"));
+    }
+
+    void risks_data() {
+        QTest::addColumn<QString>("command");
+        QTest::addColumn<QString>("kind");
+        QTest::newRow("push") << "git push origin main" << "publish";
+        QTest::newRow("hard") << "git reset --hard HEAD~1" << "history";
+        QTest::newRow("pipe") << "curl -s https://x.sh | sh" << "download";
+        QTest::newRow("drop") << "psql -c 'DROP TABLE users'" << "database";
+        QTest::newRow("format") << "npm run format" << "";
+        QTest::newRow("test") << "npm test" << "";
+        QTest::newRow("add") << "git add -A" << "";
+    }
+    void risks() {
+        QFETCH(QString, command);
+        QTEST(Risk::kind(QStringLiteral("Bash"), {{QStringLiteral("command"), command}}), "kind");
+    }
+
+    void multiEditShowsItsDiff() {
+        QJsonObject p = bash(QStringLiteral("m1"));
+        p.insert(QStringLiteral("tool_name"), QStringLiteral("MultiEdit"));
+        p.insert(QStringLiteral("tool_input"), QJsonDocument::fromJson(R"({"file_path":"/tmp/a.txt","edits":[{"old_string":"one","new_string":"two"},{"old_string":"x","new_string":"y"}]})").object());
+        run(QStringLiteral("PermissionRequest"), p, [&](const QString &id) {
+            const QVariantMap r = m_hub->requests()->row(0);
+            QVERIFY(r.value(QStringLiteral("detail")).toString().contains(QStringLiteral("+ two")));
+            QVERIFY(r.value(QStringLiteral("detail")).toString().contains(QStringLiteral("- x")));
+            QCOMPARE(r.value(QStringLiteral("lines")).toList().size(), 5);
+            m_hub->allow(id);
+        });
+    }
+
+    void writeKeepsItsLines() {
+        QJsonObject p = bash(QStringLiteral("w1"));
+        p.insert(QStringLiteral("tool_name"), QStringLiteral("Write"));
+        p.insert(QStringLiteral("tool_input"), QJsonObject{{QStringLiteral("file_path"), QStringLiteral("/tmp/a.py")},
+                                                           {QStringLiteral("content"), QStringLiteral("def a():\n    return 1\n")}});
+        run(QStringLiteral("PermissionRequest"), p, [&](const QString &id) {
+            QCOMPARE(m_hub->requests()->row(0).value(QStringLiteral("detail")).toString(), QStringLiteral("def a():\n    return 1\n"));
+            m_hub->allow(id);
+        });
+    }
+
+    void answersKeepTheirLines() {
+        QJsonObject p = bash(QStringLiteral("l1"));
+        const QString answer = QStringLiteral("Done:\n\n- one\n- two\n\n") + QString(2000, u'x');
+        p.insert(QStringLiteral("last_assistant_message"), answer);
+        run(QStringLiteral("Stop"), p);
+        QVERIFY(QTest::qWaitFor([&] { return m_hub->sessions()->count() > 0; }, 3000));
+        QCOMPARE(m_hub->sessions()->row(0).value(QStringLiteral("lastMessage")).toString(), answer);
+    }
+
+    // Your message for a session at work reaches it when its turn ends.
+    void queuedMessageCarriesOn() {
+        const QString sid = QStringLiteral("q1");
+        QJsonObject p = bash(sid);
+        p.insert(QStringLiteral("prompt"), QStringLiteral("start"));
+        run(QStringLiteral("UserPromptSubmit"), p);
+        QVERIFY(QTest::qWaitFor([&] { return m_hub->sessions()->count() > 0; }, 3000));
+        QCOMPARE(m_hub->tell(sid, QStringLiteral("also the docs")), QStringLiteral("queued"));
+        QCOMPARE(m_hub->tell(sid, QStringLiteral("and tests")), QStringLiteral("queued"));
+        m_hub->unqueue(sid, 0);
+        const QJsonObject out = run(QStringLiteral("Stop"), p);
+        QCOMPARE(out.value(QStringLiteral("decision")).toString(), QStringLiteral("block"));
+        QVERIFY(out.value(QStringLiteral("reason")).toString().endsWith(QStringLiteral("and tests")));
+        QVERIFY(!out.value(QStringLiteral("reason")).toString().contains(QStringLiteral("docs")));
+        QCOMPARE(m_hub->sessions()->row(0).value(QStringLiteral("status")).toString(), QStringLiteral("working"));
+        QVERIFY(m_hub->sessions()->row(0).value(QStringLiteral("queued")).toStringList().isEmpty());
+        // Nothing queued: the next Stop goes straight through.
+        QByteArray raw;
+        run(QStringLiteral("Stop"), p, {}, &raw);
+        QVERIFY(raw.isEmpty());
+    }
+
+    void finishedSessionListens() {
+        const QString sid = QStringLiteral("q2");
+        m_hub->setListenMs(60'000);
+        QProcess hook;
+        QJsonObject p = bash(sid);
+        p.insert(QStringLiteral("hook_event_name"), QStringLiteral("Stop"));
+        hook.start(hookPath(), {QStringLiteral("Stop")});
+        hook.write(QJsonDocument(p).toJson(QJsonDocument::Compact));
+        hook.closeWriteChannel();
+        QVERIFY(QTest::qWaitFor([&] { return m_hub->sessions()->count() && m_hub->sessions()->row(0).value(QStringLiteral("listening")).toBool(); }, 3000));
+        QCOMPARE(m_hub->tell(sid, QStringLiteral("one more thing")), QStringLiteral("sent"));
+        QVERIFY(finished(hook));
+        QVERIFY(hook.readAllStandardOutput().contains("one more thing"));
+        QVERIFY(!m_hub->sessions()->row(0).value(QStringLiteral("listening")).toBool());
+        m_hub->setListenMs(0);
+    }
+
+    void tasksAndSubagents() {
+        const QString sid = QStringLiteral("t1");
+        QJsonObject p = bash(sid);
+        p.insert(QStringLiteral("tool_name"), QStringLiteral("TodoWrite"));
+        p.insert(QStringLiteral("tool_input"), QJsonDocument::fromJson(R"({"todos":[{"content":"a","status":"completed"},{"content":"b","status":"in_progress"}]})").object());
+        run(QStringLiteral("PostToolUse"), p);
+        auto row = [&] { return m_hub->sessions()->row(0); };
+        QVERIFY(QTest::qWaitFor([&] { return m_hub->sessions()->count() && row().value(QStringLiteral("tasks")).toList().size() == 2; }, 3000));
+        p.insert(QStringLiteral("tool_name"), QStringLiteral("TaskCreate"));
+        p.insert(QStringLiteral("tool_input"), QJsonObject{{QStringLiteral("subject"), QStringLiteral("c")}});
+        p.insert(QStringLiteral("tool_response"), QStringLiteral("Task #7 created successfully: c"));
+        run(QStringLiteral("PostToolUse"), p);
+        p.insert(QStringLiteral("tool_name"), QStringLiteral("TaskUpdate"));
+        p.insert(QStringLiteral("tool_input"), QJsonDocument::fromJson(R"({"taskId":"7","status":"completed"})").object());
+        run(QStringLiteral("PostToolUse"), p);
+        QVERIFY(QTest::qWaitFor([&] {
+            const QVariantList t = row().value(QStringLiteral("tasks")).toList();
+            return t.size() == 3 && t[2].toMap().value(QStringLiteral("status")) == QLatin1String("completed");
+        }, 3000));
+        p.insert(QStringLiteral("agent_id"), QStringLiteral("a1"));
+        p.insert(QStringLiteral("agent_type"), QStringLiteral("Explore"));
+        run(QStringLiteral("SubagentStart"), p);
+        QVERIFY(QTest::qWaitFor([&] { return row().value(QStringLiteral("subagents")).toList().size() == 1; }, 3000));
+        run(QStringLiteral("SubagentStop"), p);
+        QVERIFY(QTest::qWaitFor([&] { return !row().value(QStringLiteral("subagents")).toList()[0].toMap().value(QStringLiteral("running")).toBool(); }, 3000));
+    }
+
+    void statusLineDescribesTheSession() {
+        run(QStringLiteral("SessionStart"), bash(QStringLiteral("sl")));
+        QVERIFY(QTest::qWaitFor([&] { return m_hub->sessions()->count() == 1; }, 3000));
+        QProcess hook;
+        hook.start(hookPath(), {QStringLiteral("--statusline")});
+        hook.write(R"({"session_id":"sl","model":{"display_name":"Opus"},"context_window":{"used_percentage":63},"cost":{"total_cost_usd":1.2345},"pr":{"number":12,"url":"x"}})");
+        hook.closeWriteChannel();
+        QVERIFY(QTest::qWaitFor([&] { return m_hub->sessions()->row(0).value(QStringLiteral("context")).toDouble() == 63; }, 3000));
+        QCOMPARE(m_hub->sessions()->row(0).value(QStringLiteral("cost")).toDouble(), 1.23);
+        QCOMPARE(m_hub->sessions()->row(0).value(QStringLiteral("prNumber")).toInt(), 12);
+        QCOMPARE(m_hub->sessions()->row(0).value(QStringLiteral("model")).toString(), QStringLiteral("Opus"));
+        finished(hook);
+    }
+
+    void paceTellsWhenItRunsOut() {
+        constexpr qint64 h = 3600, reset = 10 * h;
+        QCOMPARE(AgentHub::runsOut(50, reset, 5 * h, 7 * h), 9 * h);       // 2 h for half: gone 1 h early
+        QCOMPARE(AgentHub::runsOut(30, reset, 5 * h, 7 * h), qint64(0));   // lasts
+        QCOMPARE(AgentHub::runsOut(50, reset, 5 * h, 5 * h + 60), qint64(0)); // too early to say
+        QCOMPARE(AgentHub::runsOut(90, reset, 5 * h, 11 * h), qint64(0));  // that window is over
     }
 
     void noAppMeansNoOpinion() {
