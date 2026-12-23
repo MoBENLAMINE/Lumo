@@ -185,8 +185,8 @@
     <string name="surprise">Au hasard</string>
     <string name="undress">Tout enlever</string>
     <string name="dress_failed">Lumo ne s’est pas changé. L’ordinateur est-il toujours allumé ?</string>
-    <string name="sessions_left">Encore %1$d sessions à finir</string>
-    <string name="wear_auto">Auto (casque avec la musique)</string>
+    <string name="sessions_left">Dans %1$d sessions</string>
+    <string name="wear_auto">Auto (musique)</string>
     <string name="wear_none">Rien</string>
     <string name="wear_jellaba">Djellaba blanche</string>
     <string name="wear_tarbouche">Tarbouche</string>
@@ -202,7 +202,7 @@
     <string name="wear_astronaut">Astronaute</string>
     <string name="desk_failed">L’ordinateur n’a pas répondu.</string>
     <string name="desk_old">Mettez Lumo à jour sur l’ordinateur pour l’habiller, lancer des sessions et utiliser la télécommande d’ici.</string>
-    <string name="sessions_door">Nouvelle session, anciennes</string>
+    <string name="sessions_door">Sessions</string>
     <string name="sessions_door_about">Lancer Claude dans un projet ou retrouver une conversation</string>
     <string name="chat">Demander à Claude</string>
     <string name="chat_about">Le chat de l’île, depuis le téléphone</string>

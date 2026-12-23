@@ -16,12 +16,16 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.mobenlamine.lumo.companion.Desk
 import io.github.mobenlamine.lumo.companion.Looks
+import io.github.mobenlamine.lumo.companion.LumoState
 import io.github.mobenlamine.lumo.companion.Option
 import io.github.mobenlamine.lumo.companion.Prefs
 import io.github.mobenlamine.lumo.companion.Question
 import io.github.mobenlamine.lumo.companion.Request
+import io.github.mobenlamine.lumo.companion.Recap
 import io.github.mobenlamine.lumo.companion.Session
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -117,7 +121,7 @@ class ScreenshotTest {
                     Text(status, color = skin.text, fontFamily = skin.fonts.body, modifier = Modifier.padding(16.dp))
                 }
             }
-            LookNav(listOf("Agents", "History", "Settings"), 0, skin) {}
+            LookNav(listOf("Agents", "Computer", "History", "Settings"), 0, skin) {}
         }
     }
 
@@ -149,6 +153,33 @@ class ScreenshotTest {
                         "# Done\nI **encrypted** the link and added `Crypto.kt`.\n\n- 14 tests pass\n- CI is green\n> Next: the widget",
                         Modifier.padding(16.dp),
                     )
+                }
+            }
+        }
+    }
+
+    private val worn = """{"wear": {"head": "goku", "worn": "goku", "outfit": "goku", "finished": 14}}"""
+
+    @Test
+    fun wardrobe() {
+        val wear = LumoState.parse(JSONObject(worn)).wear!!
+        captureRoboImage("build/outputs/roborazzi/wardrobe.png") {
+            LumoTheme { WardrobePage("desk", "happy", wear, Rack.Costumes, {}, {}) { _, _ -> } }
+        }
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w400dp-h2200dp-xhdpi")
+    fun remote() {
+        val desk = Desk.parse(JSONObject(
+            """{"music": {"available": true, "playing": true, "title": "Ya Rayah", "artist": "Dahmane El Harrachi", "length": 240000, "position": 81000, "canSeek": true},
+                "sound": {"has": true, "volume": 64}, "screen": {"has": true, "brightness": 70}, "power": {"has": true, "percent": 81},
+                "system": {"cpu": 34, "memory": 61, "uptime": "3 h"}, "notes": [{"text": "Buy tea", "at": 1}]}""",
+        ))
+        captureRoboImage("build/outputs/roborazzi/remote.png") {
+            LumoTheme {
+                Surface(color = Palette.night) {
+                    DeskPage("desk", LumoState.parse(JSONObject(worn)), desk, null, { _, _ -> }, {}, {}, {}) { Recap(34, 12, 220, 81, 1200, 340, listOf("lumo" to 180), emptyList()) }
                 }
             }
         }

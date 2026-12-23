@@ -185,8 +185,8 @@
     <string name="surprise">فاجئني</string>
     <string name="undress">خلع الكل</string>
     <string name="dress_failed">لم يغيّر Lumo ملابسه. هل ما زال الحاسوب يعمل؟</string>
-    <string name="sessions_left">بقيت %1$d جلسات لإنهائها</string>
-    <string name="wear_auto">تلقائي (سماعات مع الموسيقى)</string>
+    <string name="sessions_left">بعد %1$d جلسات</string>
+    <string name="wear_auto">تلقائي (موسيقى)</string>
     <string name="wear_none">لا شيء</string>
     <string name="wear_jellaba">جلابة بيضاء</string>
     <string name="wear_tarbouche">طربوش</string>
@@ -202,7 +202,7 @@
     <string name="wear_astronaut">رائد فضاء</string>
     <string name="desk_failed">لم يستجب الحاسوب.</string>
     <string name="desk_old">حدّث Lumo على حاسوبك لتلبيسه وبدء الجلسات واستخدام جهاز التحكم من هنا.</string>
-    <string name="sessions_door">جلسة جديدة أو سابقة</string>
+    <string name="sessions_door">الجلسات</string>
     <string name="sessions_door_about">شغّل Claude في مشروع أو اعثر على محادثة</string>
     <string name="chat">اسأل Claude</string>
     <string name="chat_about">محادثة الجزيرة من هاتفك</string>

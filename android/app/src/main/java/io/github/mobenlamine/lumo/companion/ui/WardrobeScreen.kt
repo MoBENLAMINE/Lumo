@@ -41,7 +41,7 @@ import io.github.mobenlamine.lumo.companion.Worn
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-private enum class Rack(val label: Int) { Costumes(R.string.costumes), Heads(R.string.heads), Outfits(R.string.outfits) }
+internal enum class Rack(val label: Int) { Costumes(R.string.costumes), Heads(R.string.heads), Outfits(R.string.outfits) }
 
 /** Lumo's wardrobe. A tap dresses the computer's Lumo at once, and the one here, and the watch's. */
 @Composable
@@ -57,7 +57,7 @@ fun WardrobeScreen(computerId: String, computer: String, mood: String, worn: Wor
 }
 
 @Composable
-private fun WardrobePage(
+internal fun WardrobePage(
     computer: String, mood: String, worn: Worn, rack: Rack, onRack: (Rack) -> Unit, onBack: () -> Unit, dress: (String?, String?) -> Unit,
 ) {
     val choices = when (rack) {

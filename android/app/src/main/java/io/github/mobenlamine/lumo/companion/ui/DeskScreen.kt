@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -111,7 +113,7 @@ fun DeskScreen(computerId: String, name: String, state: LumoState?, onWardrobe: 
     var cover by remember(computerId) { mutableStateOf<Pair<String, ImageBitmap?>?>(null) }
     suspend fun look() {
         val d = Lumo.ask(computerId, "desk")?.let(Desk::parse)
-        desk = d
+        if (d != null) desk = d
         val key = d?.music?.cover.orEmpty()
         if (key.isNotEmpty() && cover?.first != key) cover = key to Lumo.ask(computerId, "cover")?.optString("data")?.let(::picture)
     }
@@ -162,9 +164,9 @@ internal fun DeskPage(
             }
         }
         item(key = "claude") {
-            Row(horizontalArrangement = Arrangement.spacedBy(Palette.skin.gap)) {
-                Door(stringResource(R.string.sessions_door), stringResource(R.string.sessions_door_about), Modifier.weight(1f), onSessions)
-                Door(stringResource(R.string.chat), stringResource(R.string.chat_about), Modifier.weight(1f), onChat)
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Palette.skin.gap)) {
+                Door(stringResource(R.string.sessions_door), stringResource(R.string.sessions_door_about), Modifier.weight(1f).fillMaxHeight(), onSessions)
+                Door(stringResource(R.string.chat), stringResource(R.string.chat_about), Modifier.weight(1f).fillMaxHeight(), onChat)
             }
         }
         if (desk != null) {

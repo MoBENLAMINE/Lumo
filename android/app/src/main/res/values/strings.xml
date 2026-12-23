@@ -186,8 +186,8 @@
     <string name="surprise">Surprise me</string>
     <string name="undress">Take it all off</string>
     <string name="dress_failed">Lumo didn’t change. Is the computer still on?</string>
-    <string name="sessions_left">%1$d more sessions to finish</string>
-    <string name="wear_auto">Auto (headphones with music)</string>
+    <string name="sessions_left">In %1$d sessions</string>
+    <string name="wear_auto">Auto (music)</string>
     <string name="wear_none">Nothing</string>
     <string name="wear_jellaba">White jellaba</string>
     <string name="wear_tarbouche">Tarbouche</string>
@@ -203,7 +203,7 @@
     <string name="wear_astronaut">Astronaut</string>
     <string name="desk_failed">The computer didn’t answer.</string>
     <string name="desk_old">Update Lumo on your computer to dress it, start sessions and use the remote from here.</string>
-    <string name="sessions_door">New session, old ones</string>
+    <string name="sessions_door">Sessions</string>
     <string name="sessions_door_about">Start Claude in a project, or find a conversation again</string>
     <string name="chat">Ask Claude</string>
     <string name="chat_about">The island’s chat, from your phone</string>
