@@ -18,6 +18,11 @@ bool speakersMuted(bool *ok = nullptr);
 void setSpeakersMuted(bool muted);
 // Presses the evdev key codes in order in the app in front, then releases them.
 void pressChord(const QList<int> &keycodes);
+// Lets go of the keys of a shortcut still held down, so what comes next isn't
+// typed on top of Win+Alt.
+void releaseModifiers();
+// Milliseconds since the last key or mouse move.
+qint64 idleMs();
 // The foreground window's program, "windowsterminal", "code"… (lowercase, no .exe).
 QString foregroundApp();
 // Brings forward the main window of the nearest process in `pids`.

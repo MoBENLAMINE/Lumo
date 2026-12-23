@@ -17,6 +17,9 @@ Item {
     // idle | working | alert | happy | sad | waiting | dizzy
     property string mood: "idle"
     property bool alive: true
+    // Small, Lumo breathes by less than a pixel: not worth redrawing the screen
+    // sixty times a second for as long as Claude works.
+    property bool tiny: size < 40
     // Blink now and then even when not alive: a few frames every few seconds.
     property bool blinks: false
     // Where to look, in Lumo's own coordinates; null lets the eyes wander.
@@ -215,7 +218,7 @@ Item {
                 }
             }
             SequentialAnimation on scale {
-                running: mascot.alive && aura.lively
+                running: mascot.alive && aura.lively && !(mascot.tiny && mascot.face === "working")
                 loops: Animation.Infinite
                 onRunningChanged: if (!running) aura.scale = 1
                 NumberAnimation { to: 1.08; duration: mascot.face === "alert" ? 420 : 900; easing.type: Easing.InOutSine }
@@ -368,8 +371,9 @@ Item {
             // Gaze offset in -1..1, from lookAt or the wander timer.
             property real gx: 0
             property real gy: 0
-            Behavior on gx { SmoothedAnimation { velocity: 6 } }
-            Behavior on gy { SmoothedAnimation { velocity: 6 } }
+            readonly property bool glide: !(mascot.tiny && mascot.face === "working")
+            Behavior on gx { enabled: eyes.glide; SmoothedAnimation { velocity: 6 } }
+            Behavior on gy { enabled: eyes.glide; SmoothedAnimation { velocity: 6 } }
 
             function aim() {
                 if (mascot.face === "working") return
@@ -727,7 +731,7 @@ Item {
         // ------------------------------------------------------------ motion
         // breathing
         SequentialAnimation on scale {
-            running: mascot.alive && mascot.face !== "dizzy" && !Ui.reduceMotion
+            running: mascot.alive && !mascot.tiny && mascot.face !== "dizzy" && !Ui.reduceMotion
             loops: Animation.Infinite
             NumberAnimation { to: 1.035; duration: 1400; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1.0; duration: 1400; easing.type: Easing.InOutSine }

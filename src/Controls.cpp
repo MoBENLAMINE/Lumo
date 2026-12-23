@@ -1,5 +1,8 @@
 #include "Controls.h"
 
+// Linux; the Windows side is in ControlsWin.cpp.
+#ifndef Q_OS_WIN
+
 #include <QCoreApplication>
 
 #include <QDBusArgument>
@@ -621,3 +624,5 @@ void Controls::forgetNetwork(const QString &ssid) {
              QTimer::singleShot(800, this, &Controls::readNetworks);
          });
 }
+
+#endif

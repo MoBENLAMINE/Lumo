@@ -1,6 +1,6 @@
 import QtQuick
 
-// Hands a text to Instinct through you (WhatsApp, or the clipboard).
+// Hands a text to Instinct through you (an email draft, or the clipboard).
 Text {
     id: b
     property string payload

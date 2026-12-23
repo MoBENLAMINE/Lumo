@@ -23,6 +23,7 @@ class Shell : public QObject {
     // The keys of the global shortcuts, as the keyboard labels them.
     Q_PROPERTY(QString metaKey READ metaKey CONSTANT)
     Q_PROPERTY(QString denyKey READ denyKey CONSTANT)
+    Q_PROPERTY(QString allowKey READ allowKey NOTIFY allowKeyChanged)
     // Keep a small resting pill on screen when nothing is going on.
     Q_PROPERTY(bool alwaysShow READ alwaysShow WRITE setAlwaysShow NOTIFY alwaysShowChanged)
     // The 5-hour / weekly Claude usage rings in the island.
@@ -39,8 +40,8 @@ class Shell : public QObject {
     Q_PROPERTY(bool dance READ dance WRITE setDance NOTIFY danceChanged)
     // Lumo's outfit: "auto" follows the seasons, "" is none.
     Q_PROPERTY(QString outfit READ outfit WRITE setOutfit NOTIFY outfitChanged)
-    // Instinct's WhatsApp number, for "Send to Instinct" (empty: copy only).
-    Q_PROPERTY(QString instinctNumber READ instinctNumber WRITE setInstinctNumber NOTIFY instinctNumberChanged)
+    // Where "Send to Instinct" writes: an email address for Instinct.
+    Q_PROPERTY(QString instinctEmail READ instinctEmail WRITE setInstinctEmail NOTIFY instinctEmailChanged)
     // KWin blurs what's behind the island (the glass theme), where it can.
     Q_PROPERTY(bool blur READ blur WRITE setBlur NOTIFY blurChanged)
     // Lumo's accent: its icon takes it, in the tray, the windows and the launcher.
@@ -60,11 +61,16 @@ public:
     QString metaKey() const { return QStringLiteral("Win"); }
     // Win+Alt+D belongs to Windows (the date and time).
     QString denyKey() const { return QStringLiteral("X"); }
+    // Launch at login starts this Lumo, not an older copy in another folder.
+    void followAutostart();
 #else
     bool windows() const { return false; }
     QString metaKey() const { return QStringLiteral("Meta"); }
     QString denyKey() const { return QStringLiteral("D"); }
 #endif
+    QString allowKey() const { return m_allowKey; }
+    // The shortcuts another app holds, by their last key (Windows).
+    QStringList takenKeys() const { return m_takenKeys; }
     bool alwaysShow() const;
     bool showUsage() const;
     bool greeting() const;
@@ -80,16 +86,16 @@ public:
     void setDance(bool on) { setFlag(QStringLiteral("island/dance"), on, &Shell::danceChanged); }
     QString outfit() const;
     void setOutfit(const QString &outfit);
-    QString instinctNumber() const;
     bool blur() const { return m_blur; }
     QColor accent() const { return m_accent; }
     void setAccent(const QColor &color);
     void setBlur(bool on);
-    void setInstinctNumber(const QString &number);
+    QString instinctEmail() const;
+    void setInstinctEmail(const QString &address);
 
     // The relay Instinct's own brief describes: there is no direct link between
     // Claude and Instinct, so the text goes through you. It is copied, and your
-    // WhatsApp chat with Instinct opens with it typed in; you review it and
+    // mail app opens an email to Instinct with it written in; you review it and
     // press Send. Returns a line for the UI.
     Q_INVOKABLE QString sendToInstinct(const QString &text);
     Q_INVOKABLE void copyText(const QString &text);
@@ -110,6 +116,7 @@ signals:
     void blurChanged();
     void accentChanged();
     void autostartChanged();
+    void allowKeyChanged();
     void alwaysShowChanged();
     void showUsageChanged();
     void greetingChanged();
@@ -119,18 +126,26 @@ signals:
     void showMusicChanged();
     void danceChanged();
     void outfitChanged();
-    void instinctNumberChanged();
+    void instinctEmailChanged();
     void toggleRequested();
     void chatRequested();
     // The global shortcuts for the request at the top of the island.
     void allowTopRequested();
     void denyTopRequested();
+    // Ask Claude about the selected text, change it by voice, keep a voice
+    // note, and the command palette.
+    void askRequested();
+    void editRequested();
+    void noteRequested();
+    void paletteRequested();
     void settingsRequested();
     void dashboardRequested();
     void resurfaced();
 
 private:
     bool m_leaving = false;
+    QString m_allowKey = QStringLiteral("Y");
+    QStringList m_takenKeys;
     bool m_blur = false;
     QColor m_accent = QColor(0xD9, 0x77, 0x57);
     QTimer m_iconSoon;

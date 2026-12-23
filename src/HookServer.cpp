@@ -75,7 +75,7 @@ void HookServer::accept() {
         connect(socket, &QLocalSocket::readyRead, this, [this, socket, timeout] {
             if (socket->property("done").toBool()) return;
             const qint64 avail = socket->bytesAvailable();
-            if (avail > kMaxPayload + 1024) {
+            if (avail > kMaxPayload + LUMO_MAX_HEADER) {
                 socket->abort();
                 return;
             }

@@ -13,6 +13,15 @@ Rectangle {
     property real iconSize: 16
     signal clicked()
 
+    // By keyboard and for screen readers.
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: tip
+    Accessible.onPressAction: clicked()
+    Keys.onPressed: (e) => { if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { e.accepted = true; clicked() } }
+    border.width: activeFocus ? 2 : 0
+    border.color: Ui.info
+
     implicitWidth: size
     implicitHeight: size
     radius: size / 2
@@ -30,23 +39,5 @@ Rectangle {
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; onTapped: b.clicked() }
 
-    Rectangle {
-        visible: hover.hovered && b.tip.length > 0
-        z: 10
-        anchors.top: parent.bottom
-        anchors.topMargin: 6
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: tipText.implicitWidth + 16
-        height: tipText.implicitHeight + 10
-        radius: 6
-        color: Ui.cardHover
-        border.color: Ui.line
-        Text {
-            id: tipText
-            anchors.centerIn: parent
-            text: b.tip
-            color: Ui.text
-            font.pixelSize: Ui.small
-        }
-    }
+    Tip { target: b; shown: hover.hovered && b.tip.length > 0; text: b.tip }
 }

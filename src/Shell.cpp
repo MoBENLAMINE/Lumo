@@ -26,6 +26,7 @@
 #include <functional>
 #include <QClipboard>
 #include <windows.h>
+#include <dwmapi.h>
 #else
 #include <KGlobalAccel>
 #include <LayerShellQt/Window>
@@ -45,10 +46,12 @@ public:
     ~HotKeys() override {
         for (int id = 1; id <= int(m_actions.size()); ++id) UnregisterHotKey(nullptr, id);
     }
-    void add(UINT modifiers, UINT key, std::function<void()> action) {
+    // False when another app already holds these keys.
+    bool add(UINT modifiers, UINT key, std::function<void()> action) {
         m_actions.push_back(std::move(action));
-        if (!RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key))
-            qWarning("Lumo: the shortcut %u+%c is taken by another app", modifiers, char(key));
+        if (RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key)) return true;
+        qWarning("Lumo: the shortcut Win+Alt+%c is taken by another app", char(key));
+        return false;
     }
     bool nativeEventFilter(const QByteArray &type, void *message, qintptr *) override {
         if (type != "windows_generic_MSG") return false;
@@ -264,6 +267,25 @@ void Shell::applyBlur() {
 #ifdef LUMO_HAVE_KWINDOWSYSTEM
     if (!m_island) return;
     KWindowEffects::enableBlurBehind(m_island, m_blur, QRegion(m_lastMask, QRegion::Rectangle));
+#elif defined(Q_OS_WIN)
+    if (!m_island) return;
+    // The island's window is as tall as the screen and translucent around the
+    // island. Without a region, DWM blurs that whole rectangle behind the
+    // glass theme, which shows as a blurred panel over the desktop and
+    // Settings. Give DWM the island's own rectangle only (in device pixels),
+    // and switch the blur off when the theme doesn't ask for it.
+    // An empty region would mean the whole window: no blur until the island has a shape.
+    const bool on = m_blur && !m_lastMask.isEmpty();
+    const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
+    const qreal dpr = m_island->devicePixelRatio();
+    const QRectF r(QPointF(m_lastMask.topLeft()) * dpr, QSizeF(m_lastMask.size()) * dpr);
+    HRGN region = CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()));
+    DWM_BLURBEHIND blur = {};
+    blur.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;
+    blur.fEnable = on;
+    blur.hRgnBlur = region;
+    DwmEnableBlurBehindWindow(hwnd, &blur);
+    DeleteObject(region);
 #endif
 }
 
@@ -319,10 +341,24 @@ void Shell::setupShortcuts() {
 #ifdef Q_OS_WIN
     // Win+Alt like Meta+Alt on KDE; Win+Alt+D is Windows' own, so Deny is Win+Alt+X.
     auto *keys = new HotKeys;
-    keys->add(MOD_WIN | MOD_ALT, 'N', [this] { emit chatRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'I', [this] { emit toggleRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'Y', [this] { emit allowTopRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'X', [this] { emit denyTopRequested(); });
+    auto add = [this, keys](char key, void (Shell::*signal)()) {
+        const bool ok = keys->add(MOD_WIN | MOD_ALT, UINT(key), [this, signal] { emit (this->*signal)(); });
+        if (!ok) m_takenKeys.append(QString(QLatin1Char(key)));
+        return ok;
+    };
+    add('N', &Shell::chatRequested);
+    add('I', &Shell::toggleRequested);
+    // Allow matters most: when another app has Y, it moves to O, and the cards say so.
+    if (!add('Y', &Shell::allowTopRequested) && add('O', &Shell::allowTopRequested)) {
+        m_takenKeys.removeOne(QStringLiteral("Y"));
+        m_allowKey = QStringLiteral("O");
+        emit allowKeyChanged();
+    }
+    add('X', &Shell::denyTopRequested);
+    add('A', &Shell::askRequested);
+    add('E', &Shell::editRequested);
+    add('V', &Shell::noteRequested);
+    add('P', &Shell::paletteRequested);
     qApp->installNativeEventFilter(keys);
     connect(this, &QObject::destroyed, [keys] {
         qApp->removeNativeEventFilter(keys);
@@ -358,6 +394,19 @@ void Shell::setupShortcuts() {
     deny->setProperty("componentDisplayName", QStringLiteral("Lumo"));
     KGlobalAccel::setGlobalShortcut(deny, QKeySequence(Qt::META | Qt::ALT | Qt::Key_D));
     connect(deny, &QAction::triggered, this, &Shell::denyTopRequested);
+
+    auto more = [this](const QString &text, const char *name, Qt::Key key, void (Shell::*signal)()) {
+        auto *action = new QAction(text, this);
+        action->setObjectName(QLatin1String(name));
+        action->setProperty("componentName", QStringLiteral("lumo"));
+        action->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+        KGlobalAccel::setGlobalShortcut(action, QKeySequence(Qt::META | Qt::ALT | key));
+        connect(action, &QAction::triggered, this, signal);
+    };
+    more(tr("Ask Claude about the selected text"), "ask-selection", Qt::Key_A, &Shell::askRequested);
+    more(tr("Change the selected text by voice"), "edit-selection", Qt::Key_E, &Shell::editRequested);
+    more(tr("Keep a voice note"), "voice-note", Qt::Key_V, &Shell::noteRequested);
+    more(tr("Open Lumo's command palette"), "command-palette", Qt::Key_P, &Shell::paletteRequested);
 #endif
 }
 
@@ -371,6 +420,21 @@ void Shell::setAutostart(bool on) {
     if (on) run.setValue(QStringLiteral("Lumo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
     else run.remove(QStringLiteral("Lumo"));
     emit autostartChanged();
+}
+
+// Launch at login follows Lumo to where it is installed: an entry left by a copy
+// in another folder would start that older one. A copy that wasn't installed (a
+// build being tried) takes over only an entry whose program is gone.
+void Shell::followAutostart() {
+    if (!autostart()) return;
+    QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Lumo")).toString().trimmed();
+    if (command.startsWith(QLatin1Char('"'))) command = command.section(QLatin1Char('"'), 1, 1);
+    const QString here = QCoreApplication::applicationFilePath();
+    if (QDir::fromNativeSeparators(command).compare(here, Qt::CaseInsensitive) == 0) return;
+    const bool installed = QFile::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/../unins000.exe"));
+    if (!installed && QFile::exists(command)) return;
+    setAutostart(false);
+    setAutostart(true);
 }
 #else
 bool Shell::autostart() const { return QFile::exists(autostartFile()); }
@@ -486,18 +550,6 @@ void Shell::setOutfit(const QString &outfit) {
     emit outfitChanged();
 }
 
-QString Shell::instinctNumber() const { return QSettings().value(QStringLiteral("instinct/whatsapp")).toString(); }
-
-void Shell::setInstinctNumber(const QString &number) {
-    // Digits only, as wa.me wants them (country code first, no + or spaces).
-    QString digits;
-    for (const QChar c : number)
-        if (c.isDigit()) digits += c;
-    if (digits == instinctNumber()) return;
-    QSettings().setValue(QStringLiteral("instinct/whatsapp"), digits);
-    emit instinctNumberChanged();
-}
-
 void Shell::copyText(const QString &text) {
 #ifdef Q_OS_WIN
     QGuiApplication::clipboard()->setText(text);
@@ -511,17 +563,28 @@ void Shell::copyText(const QString &text) {
     p.waitForFinished(800);
 }
 
+QString Shell::instinctEmail() const {
+    return QSettings().value(QStringLiteral("instinct/email"), QStringLiteral("5yac0a@mail.instinct.com")).toString();
+}
+
+void Shell::setInstinctEmail(const QString &address) {
+    const QString email = address.trimmed();
+    if (email == instinctEmail()) return;
+    QSettings().setValue(QStringLiteral("instinct/email"), email);
+    emit instinctEmailChanged();
+}
+
 QString Shell::sendToInstinct(const QString &text) {
     const QString message = tr("From Claude, via Lumo:") + QStringLiteral("\n\n") + text.trimmed();
-    copyText(message);
-    const QString number = instinctNumber();
-    if (number.isEmpty()) return tr("Copied — paste it to Instinct on WhatsApp.");
-    QUrl url(QStringLiteral("https://wa.me/") + number);
-    QUrlQuery query;
-    query.addQueryItem(QStringLiteral("text"), message);
-    url.setQuery(query);
-    QDesktopServices::openUrl(url);
-    return tr("WhatsApp is open with the text — review it and press Send.");
+    copyText(message);   // also on the clipboard, in case the mail app cuts a long body
+    const QString email = instinctEmail();
+    if (email.isEmpty()) return tr("Copied — paste it to Instinct.");
+    // mailto: with subject and body percent-encoded, so the mail app opens a draft.
+    const QByteArray link = "mailto:" + email.toUtf8()
+        + "?subject=" + QUrl::toPercentEncoding(tr("From Lumo"))
+        + "&body=" + QUrl::toPercentEncoding(message);
+    QDesktopServices::openUrl(QUrl::fromEncoded(link));
+    return tr("Your mail app is open with the text — review it and press Send.");
 }
 
 void Shell::quit() {

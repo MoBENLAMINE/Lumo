@@ -9,6 +9,7 @@
 #define KEY_LEFTCTRL 29
 #define KEY_A 30
 #define KEY_LEFTSHIFT 42
+#define KEY_C 46
 #define KEY_V 47
 #define KEY_RIGHTCTRL 97
 #endif
