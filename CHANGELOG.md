@@ -50,6 +50,11 @@
 - Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.
 
 ### Fixed
+- Windows: launch at login starts the installed Lumo, not an older copy in another folder; Allow moves to Win+Alt+O when
+  another app holds Win+Alt+Y (the diagnostic page lists every shortcut that is taken); lumo.exe carries its version; the
+  glass theme rests while nothing moves behind the island.
+- The diagnostic page's button for Claude Code's hooks opens the change to approve, instead of preparing it out of sight.
+- While Claude works, the small island draws about 9 images a second instead of the screen's full rate.
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.
 
 - Ideas from Astraeus, written anew for KDE: pages in the island (Music, Today, Controls, System, Tools), a

@@ -33,6 +33,13 @@ function Send-Event([hashtable]$fields, [switch]$NoWait) {
     Start-Process -FilePath "$Source\bin\lumo-hook.exe" -ArgumentList $fields.hook_event_name -RedirectStandardInput $file -NoNewWindow -Wait:(-not $NoWait)
 }
 
+if ($Pictures) {
+    # Lumo on the taskbar, in French.
+    New-Item -Path 'HKCU:\Software\lumo\lumo\options' -Force | Out-Null
+    Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\options' -Name roam -Value 'true'
+    New-Item -Path 'HKCU:\Software\lumo\lumo\general' -Force | Out-Null
+    Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\general' -Name language -Value 'fr'
+}
 $log = Join-Path $env:RUNNER_TEMP 'lumo.log'
 $env:QT_FORCE_STDERR_LOGGING = '1'
 $lumo = Start-Process -FilePath "$Source\bin\lumo.exe" -RedirectStandardError $log -PassThru
@@ -45,11 +52,11 @@ Send-Event ($common + @{ hook_event_name = 'PermissionRequest'; tool_name = 'Bas
 Start-Sleep -Seconds 5
 Show-Screen 'request'
 if ($Pictures) {
-    # The gear, at the right of the open island's header.
-    $w = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
-    Click ([int]($w / 2 + 260)) 33
-    Start-Sleep -Seconds 4
-    Show-Screen 'settings'
+    # Around the island and Settings, by their places on a 1024×768 screen.
+    Click 682 380; Start-Sleep -Seconds 2                 # Deny
+    Click 746 82; Start-Sleep -Seconds 2; Show-Screen 'tools'
+    Click 771 33; Start-Sleep -Seconds 3
+    Click 90 460; Start-Sleep -Seconds 6; Show-Screen 'updates'
 }
 $gone = $lumo.HasExited
 if (-not $gone) { Stop-Process -Id $lumo.Id }

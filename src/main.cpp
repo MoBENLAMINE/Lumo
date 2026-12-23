@@ -85,7 +85,7 @@ namespace {
 struct Checks {
     Q_DECLARE_TR_FUNCTIONS(Health)
 public:
-    static void add(Health &health, bool listening, HookInstaller &installer, Dictation &dictation, Ocr &ocr, Companion &companion) {
+    static void add(Health &health, bool listening, HookInstaller &installer, Dictation &dictation, Ocr &ocr, Companion &companion, Shell &shell) {
     auto row = [](const QString &title, bool ok, const QString &detail, const QString &fix = {}) {
         return QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("ok"), ok}, {QStringLiteral("detail"), detail}, {QStringLiteral("fix"), fix}};
     };
@@ -127,6 +127,11 @@ public:
     }, {}});
 #endif
 #ifdef Q_OS_WIN
+    health.add({QStringLiteral("shortcuts"), [=, &shell] {
+        QStringList keys;
+        for (const QString &key : shell.takenKeys()) keys.append(QStringLiteral("Win+Alt+") + key);
+        return row(tr("Shortcuts"), keys.isEmpty(), keys.isEmpty() ? tr("Ready") : tr("Another app already uses %1.").arg(keys.join(QStringLiteral(", "))));
+    }, {}});
     const QString how = tr("Add your language, with its text recognition, in Windows' language settings.");
 #else
     const QString how = tr("Install tesseract and its language files.");
@@ -288,7 +293,7 @@ int main(int argc, char *argv[]) {
 
     const bool listening = server.listen();
     if (!listening) qWarning("Lumo couldn't listen on %s", qPrintable(HookServer::socketPath()));
-    Checks::add(health, listening, installer, dictation, ocr, companion);
+    Checks::add(health, listening, installer, dictation, ocr, companion, shell);
 
     QQmlApplicationEngine engine;
     QObject::connect(&shell, &Shell::languageChanged, &engine, [&] {
@@ -337,6 +342,9 @@ int main(int argc, char *argv[]) {
     shell.attach(island);
     shell.setupTray();
     shell.setupShortcuts();
+#ifdef Q_OS_WIN
+    shell.followAutostart();
+#endif
     sounds.play(QStringLiteral("hello"));
 
     return app.exec();

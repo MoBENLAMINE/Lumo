@@ -1187,6 +1187,14 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Touche de dictée</translation>
     </message>
     <message>
+        <source>Shortcuts</source>
+        <translation>Raccourcis</translation>
+    </message>
+    <message>
+        <source>Another app already uses %1.</source>
+        <translation>Une autre application utilise déjà %1.</translation>
+    </message>
+    <message>
         <source>Add your language, with its text recognition, in Windows&apos; language settings.</source>
         <translation>Ajoutez votre langue, avec sa reconnaissance de texte, dans les paramètres de langue de Windows.</translation>
     </message>

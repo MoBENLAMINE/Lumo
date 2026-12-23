@@ -95,7 +95,7 @@ jobs:
       # Lumo starts, its interface loads without an error, and a request from Claude Code's hook reaches it.
       - name: Smoke test
         shell: pwsh
-        run: ./packaging/windows/smoke.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Pictures
+        run: ./packaging/windows/smoke.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo"
       - uses: actions/upload-artifact@v4
         with:
           name: Lumo-windows-x64
@@ -103,7 +103,7 @@ jobs:
       # The installer, and what it installs: silently, started, then removed.
       - name: Installer
         shell: pwsh
-        run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version 0.0.0
+        run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version ([regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(lumo VERSION ([\d.]+)').Groups[1].Value)
       - name: Installer test
         timeout-minutes: 5
         shell: pwsh

@@ -46,10 +46,12 @@ public:
     ~HotKeys() override {
         for (int id = 1; id <= int(m_actions.size()); ++id) UnregisterHotKey(nullptr, id);
     }
-    void add(UINT modifiers, UINT key, std::function<void()> action) {
+    // False when another app already holds these keys.
+    bool add(UINT modifiers, UINT key, std::function<void()> action) {
         m_actions.push_back(std::move(action));
-        if (!RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key))
-            qWarning("Lumo: the shortcut %u+%c is taken by another app", modifiers, char(key));
+        if (RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key)) return true;
+        qWarning("Lumo: the shortcut Win+Alt+%c is taken by another app", char(key));
+        return false;
     }
     bool nativeEventFilter(const QByteArray &type, void *message, qintptr *) override {
         if (type != "windows_generic_MSG") return false;
@@ -339,14 +341,24 @@ void Shell::setupShortcuts() {
 #ifdef Q_OS_WIN
     // Win+Alt like Meta+Alt on KDE; Win+Alt+D is Windows' own, so Deny is Win+Alt+X.
     auto *keys = new HotKeys;
-    keys->add(MOD_WIN | MOD_ALT, 'N', [this] { emit chatRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'I', [this] { emit toggleRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'Y', [this] { emit allowTopRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'X', [this] { emit denyTopRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'A', [this] { emit askRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'E', [this] { emit editRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'V', [this] { emit noteRequested(); });
-    keys->add(MOD_WIN | MOD_ALT, 'P', [this] { emit paletteRequested(); });
+    auto add = [this, keys](char key, void (Shell::*signal)()) {
+        const bool ok = keys->add(MOD_WIN | MOD_ALT, UINT(key), [this, signal] { emit (this->*signal)(); });
+        if (!ok) m_takenKeys.append(QString(QLatin1Char(key)));
+        return ok;
+    };
+    add('N', &Shell::chatRequested);
+    add('I', &Shell::toggleRequested);
+    // Allow matters most: when another app has Y, it moves to O, and the cards say so.
+    if (!add('Y', &Shell::allowTopRequested) && add('O', &Shell::allowTopRequested)) {
+        m_takenKeys.removeOne(QStringLiteral("Y"));
+        m_allowKey = QStringLiteral("O");
+        emit allowKeyChanged();
+    }
+    add('X', &Shell::denyTopRequested);
+    add('A', &Shell::askRequested);
+    add('E', &Shell::editRequested);
+    add('V', &Shell::noteRequested);
+    add('P', &Shell::paletteRequested);
     qApp->installNativeEventFilter(keys);
     connect(this, &QObject::destroyed, [keys] {
         qApp->removeNativeEventFilter(keys);
@@ -408,6 +420,21 @@ void Shell::setAutostart(bool on) {
     if (on) run.setValue(QStringLiteral("Lumo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
     else run.remove(QStringLiteral("Lumo"));
     emit autostartChanged();
+}
+
+// Launch at login follows Lumo to where it is installed: an entry left by a copy
+// in another folder would start that older one. A copy that wasn't installed (a
+// build being tried) takes over only an entry whose program is gone.
+void Shell::followAutostart() {
+    if (!autostart()) return;
+    QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Lumo")).toString().trimmed();
+    if (command.startsWith(QLatin1Char('"'))) command = command.section(QLatin1Char('"'), 1, 1);
+    const QString here = QCoreApplication::applicationFilePath();
+    if (QDir::fromNativeSeparators(command).compare(here, Qt::CaseInsensitive) == 0) return;
+    const bool installed = QFile::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/../unins000.exe"));
+    if (!installed && QFile::exists(command)) return;
+    setAutostart(false);
+    setAutostart(true);
 }
 #else
 bool Shell::autostart() const { return QFile::exists(autostartFile()); }

@@ -93,7 +93,8 @@ QtObject {
     // In capitals, which name the same font: Looks::useFont changes every text
     // that wears `font`, and must know those that ask for these.
     readonly property string headFont: (look.headFont || font).toUpperCase()
-    readonly property string mono: look.mono ? look.mono.toUpperCase() : "monospace"
+    // Windows has no "monospace" family: it would fall back to the interface font.
+    readonly property string mono: look.mono ? look.mono.toUpperCase() : Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
     readonly property real textScale: look.textScale * (typeof options !== "undefined" && options.textScale > 0 ? options.textScale : 1)
     function px(n) { return Math.max(8, Math.round(n * textScale)) }
     readonly property int small: px(11)
