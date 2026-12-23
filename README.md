@@ -158,7 +158,7 @@ It has a wardrobe, too, in two halves: what goes on its head and what goes on it
 Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba) or mix two. Right-click Lumo in the island, or open Settings →
 General. **Auto**, for the head, puts the headphones on by themselves while music plays.
 
-<p align="center"><img src="docs/media/outfits.png" width="720" alt="Lumo's outfits: crown, Moroccan tarbouche, lion, engineering student, engineer, military dress uniform, headphones and sunglasses"></p>
+<p align="center"><img src="docs/media/outfits.png" width="720" alt="Lumo dressed up: Goku, Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba, a crown and a Moroccan tarbouche"></p>
 
 ## Install
 
