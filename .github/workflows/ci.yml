@@ -105,14 +105,16 @@ jobs:
         shell: pwsh
         run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version 0.0.0
       - name: Installer test
+        timeout-minutes: 5
         shell: pwsh
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\Lumo"
           $setup = (Get-Item packaging\windows\*-setup.exe).FullName
-          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          # Not -Wait: it would also wait for the Lumo that the installer starts.
+          (Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru).WaitForExit(120000) | Out-Null
           if (-not (Test-Path "$dir\bin\lumo.exe")) { throw "Lumo wasn't installed" }
           Start-Sleep -Seconds 5
-          Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          (Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru).WaitForExit(120000) | Out-Null
           Start-Sleep -Seconds 5
           if (Test-Path "$dir\bin\lumo.exe") { throw "Lumo wasn't removed" }
       - uses: actions/upload-artifact@v4
