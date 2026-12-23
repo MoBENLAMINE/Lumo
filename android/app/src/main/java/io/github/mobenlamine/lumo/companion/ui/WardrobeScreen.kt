@@ -73,7 +73,7 @@ internal fun WardrobePage(
         item(span = { GridItemSpan(maxLineSpan) }) {
             LookCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LumoBot(mood, 168.dp, wear = Wear(worn.worn, worn.outfit))
+                    LumoBot(mood, 168.dp, Modifier.padding(top = 14.dp), wear = Wear(worn.worn, worn.outfit))
                     Text(stringResource(R.string.wardrobe_about, computer), color = Palette.dim, fontSize = 13.sp, textAlign = TextAlign.Center)
                     Pills(listOf(
                         stringResource(R.string.surprise) to {
