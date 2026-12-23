@@ -50,6 +50,7 @@ Column {
         property bool cap: true
         width: wardrobe.width
         spacing: 8
+        readonly property int columns: Math.max(1, Math.floor((width + spacing) / (84 + spacing)))
         visible: !wardrobe.tabs || wardrobe.half === (cap ? "head" : "outfit")
         Repeater {
             model: rail.visible ? (rail.cap ? Ui.heads : Ui.outfits) : []
@@ -58,7 +59,7 @@ Column {
                 required property var modelData
                 readonly property int missing: wardrobe.missing(modelData)
                 readonly property bool chosen: (rail.cap ? wardrobe.wornHead : wardrobe.wornOutfit) === modelData.id
-                width: 84; height: 96; radius: Ui.r(12)
+                width: Math.floor((rail.width - (rail.columns - 1) * rail.spacing) / rail.columns); height: 96; radius: Ui.r(12)
                 color: chosen ? Ui.soft(Ui.accent, 0.18) : tileHover.hovered ? Ui.cardHover : Ui.well
                 border.width: chosen ? 1.5 : 1
                 border.color: chosen ? Ui.accent : Ui.line
