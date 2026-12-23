@@ -15,8 +15,8 @@ Window {
     transientParent: null
     signal connectRequested()
 
-    function open() { step = 0; show(); raise(); requestActivate() }
-    onClosing: options.welcomed = true
+    // Shown once: left open behind other windows, it mustn't come back at each start.
+    function open() { options.welcomed = true; step = 0; show(); raise(); requestActivate() }
     Shortcut { sequences: ["Escape"]; onActivated: win.close() }
 
     component Line: RowLayout {
@@ -45,7 +45,7 @@ Window {
         RowLayout {
             Layout.fillWidth: true
             spacing: 18
-            Mascot { size: 64; alive: win.visible; mood: win.step === win.last ? "happy" : "idle"; outfit: Ui.outfitFor(shell.outfit, false) }
+            Mascot { size: 64; alive: win.active; mood: win.step === win.last ? "happy" : "idle"; outfit: Ui.outfitFor(shell.outfit, false) }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4

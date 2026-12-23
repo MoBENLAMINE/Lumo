@@ -41,6 +41,7 @@ Window {
     Mascot {
         id: lumo
         size: 56
+        tiny: true   // still while Claude works: it stands there for hours
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 6

@@ -40,14 +40,25 @@ if ($Pictures) {
     New-Item -Path 'HKCU:\Software\lumo\lumo\general' -Force | Out-Null
     Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\general' -Name language -Value 'fr'
 }
+# The tour stays closed: it would animate.
+if (-not (Test-Path 'HKCU:\Software\lumo\lumo\options')) { New-Item -Path 'HKCU:\Software\lumo\lumo\options' -Force | Out-Null }
+Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\options' -Name welcomed -Value 'true'
 $log = Join-Path $env:RUNNER_TEMP 'lumo.log'
 $env:QT_FORCE_STDERR_LOGGING = '1'
+$env:QT_LOGGING_RULES = 'qt.scenegraph.time.renderloop.debug=true'   # a line for each frame drawn
+function Get-Frames { @(Select-String -Path $log -Pattern 'syncAndRender: frame rendered').Count }
 $lumo = Start-Process -FilePath "$Source\bin\lumo.exe" -RedirectStandardError $log -PassThru
 Start-Sleep -Seconds 12
 Show-Screen 'start'
 $common = @{ session_id = 'smoke'; cwd = "$env:RUNNER_TEMP" }
 Send-Event ($common + @{ hook_event_name = 'SessionStart' })
 Send-Event ($common + @{ hook_event_name = 'UserPromptSubmit'; prompt = 'Fix the login page' })
+# While Claude works, for hours, the small island must not redraw at the screen's full rate.
+Start-Sleep -Seconds 4
+$before = Get-Frames
+Start-Sleep -Seconds 5
+$rate = ((Get-Frames) - $before) / 5
+Write-Host "Frames a second while a session works: $rate"
 Send-Event ($common + @{ hook_event_name = 'PermissionRequest'; tool_name = 'Bash'; tool_input = @{ command = 'git push origin main'; description = 'Publish the branch' } }) -NoWait
 Start-Sleep -Seconds 5
 Show-Screen 'request'
@@ -61,8 +72,9 @@ if ($Pictures) {
 $gone = $lumo.HasExited
 if (-not $gone) { Stop-Process -Id $lumo.Id }
 Start-Sleep -Seconds 1
-$lines = @(Get-Content $log -ErrorAction SilentlyContinue)
+$lines = @(Get-Content $log -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch 'qt.scenegraph' })
 $lines | Write-Host
 if ($gone) { throw "lumo.exe exited after start with code $($lumo.ExitCode)" }
 $bad = $lines | Where-Object { $_ -match 'ReferenceError|TypeError|is not a type|is not installed|Unable to assign|Binding loop' }
+if ($rate -gt 25) { throw "The island redraws $rate times a second while a session works" }
 if ($bad) { throw "The interface has errors:`n$($bad -join "`n")" }

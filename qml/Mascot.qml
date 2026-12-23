@@ -19,7 +19,7 @@ Item {
     property bool alive: true
     // Small, Lumo breathes by less than a pixel: not worth redrawing the screen
     // sixty times a second for as long as Claude works.
-    readonly property bool tiny: size < 40
+    property bool tiny: size < 40
     // Blink now and then even when not alive: a few frames every few seconds.
     property bool blinks: false
     // Where to look, in Lumo's own coordinates; null lets the eyes wander.

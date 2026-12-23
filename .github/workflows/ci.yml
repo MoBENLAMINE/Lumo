@@ -92,31 +92,6 @@ jobs:
       - name: Package
         run: cmake --install build --prefix "${{ github.workspace }}/Lumo"
       # The tests don't start the whole app: make sure lumo.exe itself stays up.
-      # Temporary: which item keeps the island redrawing on Windows?
-      - name: Probe
-        shell: pwsh
-        run: |
-          cmake -S packaging/windows/probe -B probe -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build probe
-          New-Item -ItemType Directory -Force probe-out/generic | Out-Null
-          Copy-Item probe/probe.dll probe-out/generic/
-          $k = 'HKCU:\Software\lumo\lumo'
-          New-Item "$k\options", "$k\island", "$k\look" -Force | Out-Null
-          Set-ItemProperty "$k\options" welcomed 'true'
-          Set-ItemProperty "$k\island" outfit 'tarbouche'; Set-ItemProperty "$k\island" alwaysShow 'true'
-          Set-ItemProperty "$k\look" theme 'dark'; Set-ItemProperty "$k\look" accent 'wallpaper'
-          $env:QT_PLUGIN_PATH = "$env:GITHUB_WORKSPACE\probe-out"
-          $env:QT_QPA_GENERIC_PLUGINS = 'probe'; $env:QT_FORCE_STDERR_LOGGING = '1'
-          $env:QT_LOGGING_RULES = 'qt.scenegraph.general.debug=true'
-          $p = Start-Process Lumo/bin/lumo.exe -RedirectStandardError probe.log -PassThru
-          foreach ($i in 1..60) { Start-Sleep 1; if (Select-String -Quiet 'PROBE (done|no window)' probe.log) { break } }
-          Stop-Process -Id $p.Id -ErrorAction SilentlyContinue; Start-Sleep 1
-          Get-Content probe.log
-          Remove-Item $k -Recurse
-      - uses: actions/upload-artifact@v4
-        with:
-          name: probe
-          path: probe-out
       # Lumo starts, its interface loads without an error, and a request from Claude Code's hook reaches it.
       - name: Smoke test
         shell: pwsh

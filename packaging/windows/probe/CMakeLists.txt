@@ -1,8 +1,0 @@
-cmake_minimum_required(VERSION 3.21)
-project(probe CXX)
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_AUTOMOC ON)
-find_package(Qt6 REQUIRED COMPONENTS Gui Quick)
-add_library(probe MODULE probe.cpp probe.json)
-target_link_libraries(probe PRIVATE Qt6::Gui Qt6::Quick)
-set_target_properties(probe PROPERTIES PREFIX "")
