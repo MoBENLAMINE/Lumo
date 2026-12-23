@@ -90,7 +90,7 @@ Rectangle {
     radius: Ui.r(14)
     color: Ui.tone("waiting")
     border.width: Math.max(1, Ui.edgeWidth)
-    border.color: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.5)
+    border.color: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.3 + 0.4 * waiting.value)
     clip: true
 
     // An accent strip down the left edge: a request, not a session.
@@ -103,12 +103,7 @@ Rectangle {
     }
 
     // gentle glow pulse while waiting
-    SequentialAnimation on border.color {
-        running: card.live
-        loops: Animation.Infinite
-        ColorAnimation { to: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.7); duration: 1100; easing.type: Easing.InOutSine }
-        ColorAnimation { to: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.3); duration: 1100; easing.type: Easing.InOutSine }
-    }
+    Pulse { id: waiting; running: card.live; period: 2200 }
 
     ColumnLayout {
         id: col

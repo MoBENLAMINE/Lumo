@@ -84,15 +84,43 @@ Item {
         pumping = move === "arms"
         beatMs = Math.max(250, Math.min(900, period))
         danceAngle = angle; danceX = x; danceY = y; danceSquash = squashBy; danceArm = arm
-        danceAnim.restart()
+        if (tiny) danceSteps.begin(); else danceAnim.restart()
     }
     function settle() {
         pumping = false
         danceAngle = 0; danceX = 0; danceY = 0; danceSquash = 0; danceArm = 0
         beatMs = 500
-        danceAnim.restart()
+        if (tiny) danceSteps.begin(); else danceAnim.restart()
     }
 
+    // In the small island Lumo dances as long as the music plays: a few poses
+    // for each beat, where the animation below would redraw at the full rate.
+    Timer {
+        id: danceSteps
+        property int at: 0
+        property var from: [0, 0, 0]
+        readonly property var turn: [0.6, 1.1, 1, 1]
+        readonly property var bounce: [0.7, 1, 0.4, 0]
+        interval: Math.max(60, mascot.beatMs * 0.16)
+        repeat: true
+        function begin() {
+            danceAnim.stop()
+            from = [swayTurn.angle, groove.x, waveArm.rotation]
+            at = 0
+            pose()
+            restart()
+        }
+        function pose() {
+            const t = turn[at], b = bounce[at], mid = (a, z) => a + (z - a) * t
+            swayTurn.angle = mid(from[0], mascot.danceAngle)
+            groove.x = mid(from[1], mascot.danceX)
+            waveArm.rotation = mid(from[2], mascot.danceArm)
+            groove.y = mascot.danceY * b
+            beatScale.yScale = 1 - mascot.danceSquash * b
+            beatScale.xScale = 1 + mascot.danceSquash * 0.6 * b
+        }
+        onTriggered: { ++at; pose(); if (at === 3) stop() }
+    }
     ParallelAnimation {
         id: danceAnim
         NumberAnimation { target: swayTurn; property: "angle"; to: mascot.danceAngle; duration: mascot.beatMs * 0.45; easing.type: Easing.OutBack }
@@ -284,12 +312,11 @@ Item {
                 width: mascot.size * 1.48; height: width
                 tint: mascot.auraColor; strength: 0.34
             }
-            SequentialAnimation on scale {
+            scale: 1 + 0.08 * swell.value
+            Pulse {
+                id: swell
                 running: mascot.alive && aura.lively && !(mascot.tiny && mascot.face === "working")
-                loops: Animation.Infinite
-                onRunningChanged: if (!running) aura.scale = 1
-                NumberAnimation { to: 1.08; duration: mascot.face === "alert" ? 420 : 900; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1.0; duration: mascot.face === "alert" ? 420 : 900; easing.type: Easing.InOutSine }
+                period: mascot.face === "alert" ? 840 : 1800
             }
         }
 
@@ -464,7 +491,7 @@ Item {
                 // Wander, or read left-to-right while working.
                 running: mascot.alive && (!mascot.lookAt || mascot.face === "working" || mascot.face === "thinking")
                 repeat: true
-                interval: mascot.face === "working" ? 650 : 1800 + Math.random() * 1800
+                interval: mascot.face === "working" ? (mascot.tiny ? 650 : 1300) : 1800 + Math.random() * 1800
                 onTriggered: {
                     if (mascot.face === "thinking") {
                         eyes.gx = 0.6; eyes.gy = -0.7
@@ -837,11 +864,10 @@ Item {
 
         // ------------------------------------------------------------ motion
         // breathing
-        SequentialAnimation on scale {
+        scale: 1 + 0.035 * breath.value
+        Pulse {
+            id: breath
             running: mascot.alive && !mascot.tiny && mascot.face !== "dizzy" && !Ui.reduceMotion
-            loops: Animation.Infinite
-            NumberAnimation { to: 1.035; duration: 1400; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1.0; duration: 1400; easing.type: Easing.InOutSine }
         }
         // dizzy wobble
         SequentialAnimation on rotation {
@@ -862,12 +888,22 @@ Item {
         Rotation { id: swayTurn; origin.x: mascot.width / 2; origin.y: mascot.height; angle: 0 },
         Scale { id: beatScale; origin.x: mascot.width / 2; origin.y: mascot.height; xScale: 1; yScale: 1 }
     ]
+    readonly property bool hopping: alive && (face === "happy" || face === "alert")
+    onHoppingChanged: if (hopping) hops.restart(); else { hops.stop(); hop.y = 0 }
+    // A request may wait for hours: two hops now and then, not hopping all along.
+    Timer {
+        running: mascot.hopping && mascot.face === "alert"
+        triggeredOnStart: true
+        interval: 4000
+        repeat: true
+        onTriggered: hops.restart()
+    }
     SequentialAnimation {
-        running: mascot.alive && (mascot.face === "happy" || mascot.face === "alert")
-        loops: mascot.face === "alert" ? Animation.Infinite : 2
+        id: hops
+        loops: 2
         NumberAnimation { target: hop; property: "y"; to: -mascot.size * (mascot.face === "alert" ? 0.12 : 0.25); duration: 170; easing.type: Easing.OutQuad }
         NumberAnimation { target: hop; property: "y"; to: 0; duration: 220; easing.type: Easing.OutBounce }
-        PauseAnimation { duration: mascot.face === "alert" ? 500 : 120 }
+        PauseAnimation { duration: 120 }
     }
     SequentialAnimation {
         id: squash

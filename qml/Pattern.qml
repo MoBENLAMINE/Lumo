@@ -60,12 +60,8 @@ Item {
                 PathArc { x: 520; y: 260; radiusX: 260; radiusY: 260 }
                 PathArc { x: 0; y: 260; radiusX: 260; radiusY: 260 }
             }
-            SequentialAnimation on x {
-                running: pattern.live && pattern.kind === "stars" && !Ui.reduceMotion
-                loops: Animation.Infinite
-                NumberAnimation { from: -nebula.width * 0.4; to: pattern.width - nebula.width * 0.6; duration: 24000; easing.type: Easing.InOutSine }
-                NumberAnimation { to: -nebula.width * 0.4; duration: 24000; easing.type: Easing.InOutSine }
-            }
+            x: -width * 0.4 + (pattern.width - width * 0.2) * drift.value
+            Pulse { id: drift; running: pattern.live && pattern.kind === "stars" && !Ui.reduceMotion; period: 48000 }
         }
         Repeater {
             model: pattern.kind === "stars" ? 46 : 0
@@ -78,13 +74,11 @@ Item {
                 height: width
                 radius: width / 2
                 color: Ui.light ? "#6B55B8" : index % 5 === 0 ? "#C9B8FF" : "white"
-                opacity: 0.25 + (index % 4) * 0.15
-                SequentialAnimation on opacity {
+                opacity: 0.25 + (index % 4) * 0.15 + (twinkle.running ? (index % 2 ? 0.5 : -0.2) * twinkle.value : 0)
+                Pulse {
+                    id: twinkle
                     running: pattern.live && !Ui.reduceMotion && index % 3 === 0
-                    loops: Animation.Infinite
-                    PauseAnimation { duration: (index * 137) % 2000 }
-                    NumberAnimation { to: 0.15; duration: 1400; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 0.8; duration: 1400; easing.type: Easing.InOutSine }
+                    period: 2800 + (index * 137) % 2000
                 }
             }
         }
