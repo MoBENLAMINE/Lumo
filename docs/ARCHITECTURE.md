@@ -21,6 +21,16 @@ src/
   ActiveWindow      a KWin script reporting the focused app; brings session windows forward
   Music             MPRIS players
   Sounds            synthesized sound effects
+  Sessions          past sessions from Claude Code's own files; starts, resumes and writes to them
+  Rules, Git, Stats permission rules, a session's changes and pull request, the recap
+  UsageWatch        warns when a plan limit gets close, and when it is back
+  Automations       "when this happens, do that": a notice, a sound or a message, never an answer to a request
+  RemoteAgents      takes the hook's bytes from other machines, on a loopback port reached through SSH
+  Selection         the selected text of the app in front: ask about it, or replace it
+  Ocr, Clipboard    text in pictures (Windows' own, or tesseract); the clipboard history
+  Presence          is somebody at the computer?
+  Updates, Health   new versions from GitHub's releases (checked against their digest); the diagnostic
+  Options           the newer preferences, one property map QML reads and writes
 qml/
   Island.qml        the island: rest · compact · open · dictation, springs and reactions
   Mascot.qml        the character, drawn with scene-graph items and Animators
@@ -41,14 +51,15 @@ Claude Code runs `lumo-hook <Event>` with the event's JSON on stdin. The relay c
 
 `pids` is the chain of parent processes, used to find the session's terminal or editor window.
 
-Only `PermissionRequest` waits for an answer (110 s at most). The app writes back the exact line Claude Code expects —
+`PermissionRequest` waits for an answer (110 s at most; Settings can shorten it), and `Stop` waits only when you asked
+Lumo to listen after a session finishes, so that a message from the island goes straight in. The app writes back the exact line Claude Code expects —
 `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{…}}}` — and only after a click. No app, no
 answer, or a timeout all mean silence, and Claude Code asks in its terminal as usual. Fire-and-forget events never hold
 the agent more than a few milliseconds.
 
 The timeouts on both sides live in `hook/protocol.h`, which the relay and the app both include. The app gives up 5 s
 before the hook does, and the hook timeout written into `settings.json` is 10 s longer than the hook's wait. Agents
-whose `PermissionRequest` Lumo can't answer (anything but Claude Code and Codex) get a *notice*: their hook leaves at
+whose `PermissionRequest` Lumo can't answer (anything but Claude Code) get a *notice*: their hook leaves at
 once, and the card stays up for 8 s or until it is dismissed.
 
 ## The island
@@ -98,7 +109,9 @@ waits for the Notion one, and allows only its read tools unless you switch edits
 ## The phone companion
 
 `src/Companion` serves the Android app (`android/`) when you turn it on. Pairing is a QR code holding
-`lumo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Every request carries
+`lumo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Each phone gets a secret of its own: the
+code on screen becomes that phone's the first time it is used, and a new code is made for the next one. Forgetting a
+phone drops only its secret. Exported settings never carry them. Every request carries
 `X-Lumo-Time` (ms) and `X-Lumo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Lumo refuses a time more
 than 5 minutes off (and answers its own time, so a phone with a wrong clock can correct itself) and a signature it
 has seen before. The secret never crosses the network.
@@ -123,5 +136,12 @@ mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv
 - `POST /v1/requests/<id>` with `{"action": "allow" | "always" | "deny" | "terminal" | "keepPlanning" | "answer"}`
   calls the same `AgentHub` methods as the island's buttons, so the same checks apply (answers must be the
   question's own labels).
+- `POST /v1/hello` with `{"device": "<name>"}` names the phone in the computer's list.
+- `POST /v1/sessions/<id>/prompt` with `{"text": …}` writes to a session (`AgentHub::tell`) and answers how it went:
+  `{"how": "sent" | "queued" | "other"}`; `/v1/sessions/<id>/dismiss` takes its card away.
+- `POST /v1/shelf` with `{"text": …}` or `{"name": …, "data": <base64>}` (8 MB at most, about 6 of file) adds to the
+  shelf; a file goes to Downloads, under a plain name that never replaces one of yours.
+- The state's `away` says nobody is at the computer (locked, or idle for a while).
+- Risky requests carry `risk`. The patterns are in `src/Risk.h` and, for an older computer, in the app's `Prefs.kt`.
 - If its address changed, the phone broadcasts `lumo-discover <id>` on UDP 47801, where `<id>` is a hash of the
   secret; only the Lumo with that secret answers, with its port.

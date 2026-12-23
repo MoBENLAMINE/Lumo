@@ -1,0 +1,61 @@
+# Starts the packaged Lumo the way a person would, sends it a session and a
+# request through lumo-hook, and fails if it exits or its interface has errors.
+param([Parameter(Mandatory)][string]$Source, [switch]$Pictures)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+Add-Type -Namespace Win -Name Mouse -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, System.UIntPtr extra);
+'@
+
+function Show-Screen([string]$name) {
+    if (-not $Pictures) { return }
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bmp = [System.Drawing.Bitmap]::new($b.Width, $b.Height)
+    [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $m = [System.IO.MemoryStream]::new()
+    $bmp.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+    $text = [Convert]::ToBase64String($m.ToArray())
+    Write-Host "PICTURE $name $($b.Width)x$($b.Height)"
+    for ($i = 0; $i -lt $text.Length; $i += 2000) { Write-Host "P:$($text.Substring($i, [Math]::Min(2000, $text.Length - $i)))" }
+}
+
+function Click([int]$x, [int]$y) {
+    [Win.Mouse]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 400
+    [Win.Mouse]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+    [Win.Mouse]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+}
+
+function Send-Event([hashtable]$fields, [switch]$NoWait) {
+    $file = New-TemporaryFile
+    [System.IO.File]::WriteAllText($file, ($fields | ConvertTo-Json -Depth 8 -Compress))
+    Start-Process -FilePath "$Source\bin\lumo-hook.exe" -ArgumentList $fields.hook_event_name -RedirectStandardInput $file -NoNewWindow -Wait:(-not $NoWait)
+}
+
+$log = Join-Path $env:RUNNER_TEMP 'lumo.log'
+$env:QT_FORCE_STDERR_LOGGING = '1'
+$lumo = Start-Process -FilePath "$Source\bin\lumo.exe" -RedirectStandardError $log -PassThru
+Start-Sleep -Seconds 12
+Show-Screen 'start'
+$common = @{ session_id = 'smoke'; cwd = "$env:RUNNER_TEMP" }
+Send-Event ($common + @{ hook_event_name = 'SessionStart' })
+Send-Event ($common + @{ hook_event_name = 'UserPromptSubmit'; prompt = 'Fix the login page' })
+Send-Event ($common + @{ hook_event_name = 'PermissionRequest'; tool_name = 'Bash'; tool_input = @{ command = 'git push origin main'; description = 'Publish the branch' } }) -NoWait
+Start-Sleep -Seconds 5
+Show-Screen 'request'
+if ($Pictures) {
+    # The gear, at the right of the open island's header.
+    $w = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
+    Click ([int]($w / 2 + 260)) 33
+    Start-Sleep -Seconds 4
+    Show-Screen 'settings'
+}
+$gone = $lumo.HasExited
+if (-not $gone) { Stop-Process -Id $lumo.Id }
+Start-Sleep -Seconds 1
+$lines = @(Get-Content $log -ErrorAction SilentlyContinue)
+$lines | Write-Host
+if ($gone) { throw "lumo.exe exited after start with code $($lumo.ExitCode)" }
+$bad = $lines | Where-Object { $_ -match 'ReferenceError|TypeError|is not a type|is not installed|Unable to assign|Binding loop' }
+if ($bad) { throw "The interface has errors:`n$($bad -join "`n")" }

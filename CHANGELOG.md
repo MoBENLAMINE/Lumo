@@ -3,6 +3,21 @@
 ## Unreleased
 
 ### Added
+- Sessions: write to one from its card (queued until it finishes), start a new one, search and resume the past ones,
+  see its tasks, sub-agents, model, context, cost, pull request and checks, and review its changes line by line.
+- Requests: what a risky command could do, a button to hold for it, the command to edit, a note with a refusal, what
+  "Always" adds, and an answer in your own words to Claude's questions.
+- Plan limits announced at 80 and 95 %, a recap of the day or week, permission rules, a look for each project,
+  automations, and sessions from other machines over SSH.
+- Ask Claude about the selected text, or change it by voice; voice notes; words shown while you speak; a style that
+  translates; the text in a picture; kept chat conversations.
+- A command palette, several named timers, notes, a clipboard history (off at first), reminders with a button to join
+  the call, a notification history, focus sessions that hold the rest back, Lumo on the taskbar (Windows), three outfits
+  to earn, pages in your order, larger text, high contrast and the keyboard everywhere.
+- Windows installer, updates from inside Lumo, a first-start tour and a diagnostic page.
+- Phone and watch: write to a session, reply from a notification or by voice, share to the shelf, notifications only
+  while you are away, quiet hours, muted projects, Live Updates (Android 16), answers on the widget, a secret for each
+  phone, and quick reconnection when the network changes. Update the phone app and Lumo together.
 - Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
   on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
   from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer
@@ -22,6 +37,8 @@
   Claude's questions, and a watch-face complication with the count. It talks to the computer through the
   phone, over the Wear OS Data Layer: nothing to pair on the watch.
 ### Changed
+- Settings → Claude Code no longer mentions other companies' agents: the Codex, Gemini and Cursor code is gone.
+- Exported settings no longer carry the phone's pairing.
 - Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.
 
 ### Fixed

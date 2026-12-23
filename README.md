@@ -40,14 +40,24 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 ### Your agents, live
 
 - **Every Claude Code session**: what it's doing now, what you asked, its answer, the files it changed (click for the
-  diff) and a timeline of its steps. ↗ brings its terminal or editor forward. Codex, Gemini CLI and others can report
-  too.
+  diff), its tasks and sub-agents, its model, context and cost, and a timeline of its steps. ↗ brings its terminal or
+  editor forward.
+- **Write back**: answer a session from its card. A working one keeps your message for the end of its turn.
+- **Start, find, resume**: a new session in any of your projects, and every past one, searched by what was said.
+- **Review the changes** of a session in a window of its own: click a line, leave a note, send them all to Claude.
 - **Approvals and questions**: Allow, Deny or Always (Claude Code's own "don't ask again"), or answer in the terminal.
-  `AskUserQuestion` prompts, single or multiple choice, several at once.
+  `AskUserQuestion` prompts, single or multiple choice, several at once, or in your own words. Lumo says what a risky
+  command could do, and its button must be held; you can edit the command, or deny with a note.
 - **Plans**: read Claude's plan in the island, then Approve, Approve + auto-accept edits, or Keep planning with your
   feedback.
 - **Cloud sessions**: your sessions on claude.ai/code, working, needing you, done or failed. ↗ opens one in Claude
   Desktop. A switch in Settings turns the list off.
+
+- **Pull requests**: the branch's PR and its checks on the card (through GitHub's `gh`).
+- **Rules, projects, automations**: see and remove Claude Code's permission rules, give each project a color, an outfit
+  and a sound, and let Lumo tell you, or write to the session, when something happens. None can allow a request.
+- **Recap**: your day or week with Claude, and when your limits run out at this pace.
+- **Other machines**: sessions on a server or a virtual machine, through your own SSH connection.
 
 ### On your phone
 
@@ -56,6 +66,12 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 - **Pairing by QR code**: Settings → Claude Code → *Answer from your phone*, then scan. Same Wi-Fi, no account, no
   cloud. Each request is signed with the secret in the code; the phone finds the computer again if its address
   changes.
+
+- **Write to a session**, or reply from the notification of a finished one, or by voice from a watch.
+- **Share to Lumo**: a text, a link, a photo or a file (6 MB) lands on the computer's shelf.
+- **Only when it matters**: notifications only while you are away from the computer, quiet hours, muted projects, the
+  work in progress as a Live Update on Android 16, and Allow or Deny on the widget for requests with nothing risky.
+- **Away from home**: install Tailscale on both and pair again; each phone has a secret of its own.
 
 ### Your voice, anywhere
 
@@ -67,12 +83,14 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
   spoken shortcuts.
 - **Your words, your way**: a dictionary, snippets (say a short phrase, paste a whole text), an optional clean-up by
   Claude on your plan (as said, natural or polished, per app), and statistics: words, time saved, days in a row,
-  words a day and where you dictate.
+  words a day and where you dictate. Your words show while you speak, voice notes are kept, and a style can translate.
 
 ### Claude, one hover away
 
 - **Chat** with Claude on **your Pro or Max plan**, through the Claude Code CLI you're signed in to: no API key. Or
   a local Ollama model. Drop a file on the island to ask about it.
+- **Conversations** are kept on your computer if you want, and searchable from the command palette.
+- **Any selected text**: ask Claude about it, or say how to change it.
 - **Notion**: chat about your Notion through your claude.ai connector, read-only unless you allow edits.
 - **Plan usage**: your 5-hour and weekly Claude limits, as two rings in the island.
 
@@ -97,12 +115,18 @@ Each page works only while it shows, so Lumo stays light.
 - **Controls**: Wi-Fi and Bluetooth (with their networks and devices), microphone, keep awake, Do Not Disturb,
   power mode; volume, microphone and brightness; the sound output; a per-app **mixer**; the battery and its health.
 - **System**: CPU, GPU, memory and network with sparklines, the busiest programs, your IPs.
-- **Tools**: timer, stopwatch and focus sessions (counted down in the pill), a color picker, a screenshot, the
+- **Tools**: several named timers, stopwatch and focus sessions (counted down in the pill) that hold the rest back, a
+  color picker, a screenshot, the text in a picture, notes, a clipboard history (off at first), the
   **shelf** (drop files or text on the island), and lock, sleep, log out, restart and shut down.
 - **Pills** for the battery and, if you want, your desktop's notifications; a **resting pill** with a clock and
   the items you pick, or a **long pill**; a **dashboard** that gives a whole screen to these pages.
 - **Looks**: dark, light, glass (blurred), your own colors or Starfall; the accent from KDE, your wallpaper or the
   album art; reduce motion; hidden while a game or video is fullscreen.
+- **Command palette**: everything by name. **Pages** in the order you like, larger text, high contrast, the keyboard
+  everywhere, and Lumo standing on the taskbar (Windows).
+- **Reminders** before your calendar's events, with a button to join the call.
+- **Updates**: Lumo tells you when a version is out, checks the download, and installs it on your click (Windows). A
+  diagnostic page says what is missing.
 - **Languages**: English, French and Arabic.
 
 <br clear="right">
@@ -133,6 +157,13 @@ by themselves while music plays.
 <p align="center"><img src="docs/media/outfits.png" width="720" alt="Lumo's outfits: crown, Moroccan tarbouche, lion, engineering student, engineer, military dress uniform, headphones and sunglasses"></p>
 
 ## Install
+
+### Windows 11
+
+Download `Lumo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Lumo/releases) and run it: it
+installs for you alone, without administrator rights. Until the installer is signed, Windows may warn about an unknown
+publisher (*More info → Run anyway*); `SHA256SUMS` in the release lets you check the file. Every CI run also has the
+installer (`Lumo-windows-setup`) and a folder that runs as it is (`Lumo-windows-x64`).
 
 ### Arch Linux / CachyOS
 
@@ -177,14 +208,20 @@ Then start **Lumo** from your app menu.
 | <kbd>Meta+Alt+N</kbd> | Open the chat |
 | <kbd>Meta+Alt+I</kbd> | Show or hide the island |
 | <kbd>Meta+Alt+Y</kbd> | Allow the top request (approves a plan) |
-| <kbd>Meta+Alt+D</kbd> | Deny the top request (sends a plan back) |
+| <kbd>Meta+Alt+D</kbd> (Windows: <kbd>Win+Alt+X</kbd>) | Deny the top request (sends a plan back) |
+| <kbd>Meta+Alt+P</kbd> | The command palette |
+| <kbd>Meta+Alt+A</kbd> | Ask Claude about the selected text |
+| <kbd>Meta+Alt+E</kbd> | Change the selected text by voice |
+| <kbd>Meta+Alt+V</kbd> | Keep a voice note |
+
+On Windows, <kbd>Meta</kbd> is the <kbd>Win</kbd> key.
 
 ## Privacy
 
 No telemetry, no account. Lumo talks only to what you use: Anthropic (through the Claude Code CLI, its usage
 endpoint, and the list of your cloud sessions, all with your Claude login; the cloud list can be switched off in
-Settings → Claude Code), your local Ollama, the Notion connector of your Claude account, and GitHub once to
-download the speech engine. Speech is recognized on your computer. The phone companion is off until you turn it on; it then speaks
+Settings → Claude Code), your local Ollama, the Notion connector of your Claude account, and GitHub, once to
+download the speech engine and once a day to look for a new version (a switch in Settings → Updates). Speech is recognized on your computer. The phone companion is off until you turn it on; it then speaks
 only to phones holding the pairing secret, on your local network, and everything it sends is encrypted
 (ChaCha20-Poly1305). Nothing is sent, published or approved without your
 click.

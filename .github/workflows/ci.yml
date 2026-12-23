@@ -92,13 +92,10 @@ jobs:
       - name: Package
         run: cmake --install build --prefix "${{ github.workspace }}/Lumo"
       # The tests don't start the whole app: make sure lumo.exe itself stays up.
+      # Lumo starts, its interface loads without an error, and a request from Claude Code's hook reaches it.
       - name: Smoke test
         shell: pwsh
-        run: |
-          $p = Start-Process -FilePath "$env:GITHUB_WORKSPACE/Lumo/bin/lumo.exe" -PassThru
-          Start-Sleep -Seconds 15
-          if ($p.HasExited) { throw "lumo.exe exited after start with code $($p.ExitCode)" }
-          Stop-Process -Id $p.Id
+        run: ./packaging/windows/smoke.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Pictures
       - uses: actions/upload-artifact@v4
         with:
           name: Lumo-windows-x64
