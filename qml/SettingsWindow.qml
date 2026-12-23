@@ -107,6 +107,12 @@ Window {
         revealTimer.target = r.item
         revealTimer.restart()
     }
+    // The change to ~/.claude/settings.json that waits for your Apply.
+    function showReview() {
+        settings.page = 3
+        revealTimer.target = reviewGroup
+        revealTimer.restart()
+    }
     Timer {
         id: revealTimer
         property var target: null
@@ -115,7 +121,7 @@ Window {
             if (!target) return
             const y = target.mapToItem(pagesBox, 0, 0).y + pagesBox.y
             scroller.contentY = Math.max(0, Math.min(y - 80, scroller.contentHeight - scroller.height))
-            target.flash()
+            if (target.flash) target.flash()
         }
     }
     Shortcut { sequence: StandardKey.Find; onActivated: { searchField.forceActiveFocus(); searchField.selectAll() } }
@@ -1602,9 +1608,30 @@ Window {
                                 ActionButton {
                                     text: installer.installed ? qsTr("Update connection…") : qsTr("Connect…")
                                     primary: true; tint: Ui.accent
-                                    onClicked: installer.prepare(true, replaceCoucou.visible && replaceCoucou.on, statusLine.on)
+                                    onClicked: { installer.prepare(true, replaceCoucou.visible && replaceCoucou.on, statusLine.on); settings.showReview() }
                                 }
-                                ActionButton { visible: installer.installed; text: qsTr("Disconnect…"); onClicked: installer.prepare(false, false, false) }
+                                ActionButton { visible: installer.installed; text: qsTr("Disconnect…"); onClicked: { installer.prepare(false, false, false); settings.showReview() } }
+                            }
+                        }
+                    }
+
+                    Group {
+                        id: reviewGroup
+                        visible: installer.message.length > 0 || installer.preview.length > 0
+                        title: qsTr("Review the change")
+                        Pane {
+                            Note { visible: installer.message.length > 0; color: Ui.text; text: installer.message }
+                            DiffView {
+                                visible: installer.preview.length > 0
+                                Layout.fillWidth: true
+                                maxHeight: 280
+                                lines: installer.preview
+                            }
+                            RowLayout {
+                                visible: installer.preview.length > 0
+                                spacing: 8
+                                ActionButton { text: qsTr("Cancel"); onClicked: installer.cancel() }
+                                ActionButton { text: qsTr("Apply"); primary: true; tint: Ui.good; onClicked: installer.apply() }
                             }
                         }
                     }
@@ -1692,26 +1719,6 @@ Window {
                             }
                         }
                     }
-
-                    Group {
-                        visible: installer.message.length > 0 || installer.preview.length > 0
-                        title: qsTr("Review the change")
-                        Pane {
-                            Note { visible: installer.message.length > 0; color: Ui.text; text: installer.message }
-                            DiffView {
-                                visible: installer.preview.length > 0
-                                Layout.fillWidth: true
-                                maxHeight: 280
-                                lines: installer.preview
-                            }
-                            RowLayout {
-                                visible: installer.preview.length > 0
-                                spacing: 8
-                                ActionButton { text: qsTr("Cancel"); onClicked: installer.cancel() }
-                                ActionButton { text: qsTr("Apply"); primary: true; tint: Ui.good; onClicked: installer.apply() }
-                            }
-                        }
-                    }
                 }
 
                 // ------------------------------------------------ Chat
@@ -1776,7 +1783,7 @@ Window {
 
                 Page { index: 6; AgentSettings { Layout.fillWidth: true } }
                 Page { index: 7; IslandSettings { Layout.fillWidth: true } }
-                Page { index: 8; HealthSettings { Layout.fillWidth: true; onWelcomeRequested: settings.welcomeRequested() } }
+                Page { index: 8; HealthSettings { Layout.fillWidth: true; onWelcomeRequested: settings.welcomeRequested(); onReviewRequested: settings.showReview() } }
 
                 // ------------------------------------------------ About
                 Page {

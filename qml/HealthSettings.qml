@@ -5,6 +5,8 @@ import QtQuick.Layouts
 ColumnLayout {
     id: page
     signal welcomeRequested()
+    // Lumo has prepared a change to Claude Code's settings: show it.
+    signal reviewRequested()
     spacing: 26
 
     SetGroup {
@@ -24,13 +26,18 @@ ColumnLayout {
         title: qsTr("Diagnostic")
         footer: qsTr("The report has versions and what is on or off. No text of yours, no keys.")
         Component.onCompleted: health.run()
+        onVisibleChanged: if (visible) health.run()
         Repeater {
             model: health.checks
             SetRow {
                 required property var modelData
                 title: modelData.title
                 description: modelData.detail
-                PillButton { visible: !!modelData.fix; text: modelData.fix; onClicked: health.fix(modelData.id) }
+                PillButton { visible: !!modelData.fix; text: modelData.fix; onClicked: {
+                    const review = modelData.id === "hooks"
+                    health.fix(modelData.id)
+                    if (review && installer.preview.length > 0) page.reviewRequested()
+                } }
                 Icon { path: modelData.ok ? Ui.icons.check : Ui.icons.warning; tint: modelData.ok ? Ui.good : Ui.warn; size: 18 }
             }
         }

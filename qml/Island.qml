@@ -180,7 +180,7 @@ Window {
         askAbout(s.project || qsTr("Session"), (file ? agentSessions.conversation(file) : "") || s.lastMessage || "", "")
     }
     // The first thing a new Lumo shows (Settings opens it again).
-    Welcome { id: welcome; onConnectRequested: { settings.page = 3; shell.settingsRequested() } }
+    Welcome { id: welcome; onConnectRequested: { settings.showReview(); shell.settingsRequested() } }
     Timer { interval: 4000; running: !options.welcomed; onTriggered: welcome.open() }
     ReviewWindow { id: reviewWindow }
     Roamer { id: roamer; mood: win.mood; outfit: win.outfit; onOpened: win.openIsland(win.autoTab(), true) }
@@ -1346,7 +1346,7 @@ Window {
                                         text: qsTr("Review…")
                                         primary: true
                                         tint: Ui.accent
-                                        onClicked: { installer.prepare(true, true, true); settings.page = 3; shell.settingsRequested() }
+                                        onClicked: { installer.prepare(true, true, true); settings.showReview(); shell.settingsRequested() }
                                     }
                                 }
                             }
