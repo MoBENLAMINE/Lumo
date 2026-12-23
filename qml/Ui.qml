@@ -52,7 +52,8 @@ QtObject {
     readonly property color warn: "#F5C451"
     readonly property color info: "#7DD3FC"
 
-    readonly property string mono: "monospace"
+    // Windows has no "monospace" family: it would fall back to the interface font.
+    readonly property string mono: Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
     readonly property int small: 11
     readonly property int body: 13
     readonly property int title: 15
