@@ -147,7 +147,6 @@ Rectangle {
                 function read() { share = Math.max(0, Math.min(1, (card.expiresAt - Date.now()) / Math.max(1, hub.decisionMs))) }
                 Component.onCompleted: read()
                 Timer { running: card.live && card.expiresAt > 0; interval: 1000; repeat: true; triggeredOnStart: true; onTriggered: left.read() }
-                Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 300 } }
             }
         }
 

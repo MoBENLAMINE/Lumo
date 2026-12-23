@@ -894,7 +894,7 @@ Item {
     Timer {
         running: mascot.hopping && mascot.face === "alert"
         triggeredOnStart: true
-        interval: 4000
+        interval: 8000
         repeat: true
         onTriggered: hops.restart()
     }
