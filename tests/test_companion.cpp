@@ -324,6 +324,54 @@ private slots:
         QCOMPARE(empty.status(), 400);
     }
 
+    // What PhoneDesk adds: something in the state, and commands answered now or later.
+    void doesMoreThanTheAgents() {
+        Call nobody(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        QVERIFY(nobody.wait());
+        QCOMPARE(nobody.status(), 404);
+
+        QString head;
+        Companion::Reply later;
+        companion->setExtra([&] { return QJsonObject{{QStringLiteral("wear"), QJsonObject{{QStringLiteral("head"), head}}}}; });
+        companion->setDoer([&](const QString &what, const QJsonObject &in, const Companion::Reply &reply) {
+            if (what == QLatin1String("find")) { later = reply; return; }
+            head = in.value(QStringLiteral("head")).toString();
+            companion->refresh();
+            reply(200, {{QStringLiteral("ok"), true}});
+        });
+        Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
+        QTest::qWait(100);
+        Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        QVERIFY(wear.wait());
+        QCOMPARE(wear.status(), 200);
+        QVERIFY(poll.wait(3000));   // every phone sees Lumo dressed at once
+        QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("luffy"));
+
+        Call find(*companion, "POST", "/v1/do/find", R"({"words":"tests"})");
+        QTest::qWait(200);
+        QVERIFY(!find.done());
+        later(200, {{QStringLiteral("found"), QJsonArray{1}}});
+        QVERIFY(find.wait());
+        QCOMPARE(find.json().value(QStringLiteral("found")).toArray().size(), 1);
+        later(200, {});   // the phone is gone: nothing happens
+    }
+
+    void allowsAnEditedCommand() {
+        hook(*hub, QString(), {{QStringLiteral("hook_event_name"), QStringLiteral("PermissionRequest")},
+                               {QStringLiteral("session_id"), QStringLiteral("e1")},
+                               {QStringLiteral("tool_name"), QStringLiteral("Bash")},
+                               {QStringLiteral("tool_input"), QJsonObject{{QStringLiteral("command"), QStringLiteral("rm -rf build")}}}});
+        QCOMPARE(hub->requests()->count(), 1);
+        const QByteArray id = hub->requests()->row(0).value(QStringLiteral("requestId")).toString().toLatin1();
+        Call empty(*companion, "POST", "/v1/requests/" + id, R"({"action":"allowEdited","command":" "})");
+        QVERIFY(empty.wait());
+        QCOMPARE(empty.status(), 400);
+        Call edited(*companion, "POST", "/v1/requests/" + id, R"({"action":"allowEdited","command":"ls build"})");
+        QVERIFY(edited.wait());
+        QCOMPARE(edited.status(), 200);
+        QCOMPARE(hub->requests()->count(), 0);
+    }
+
     void offMeansClosed() {
         companion->setEnabled(false);
         QVERIFY(!companion->listening());

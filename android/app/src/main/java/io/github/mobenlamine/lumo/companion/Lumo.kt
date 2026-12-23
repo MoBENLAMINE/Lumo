@@ -170,8 +170,9 @@ object Lumo {
                 Surfaces.refresh(app)
                 delay(60_000)
             } catch (e: Exception) {
-                if (c._link.value != Link.Offline) Surfaces.refresh(app)
+                val before = c._link.value
                 c._link.value = Link.Offline
+                if (before != Link.Offline) Surfaces.refresh(app)
                 since = -1
                 delay(backoff)
                 backoff = (backoff * 2).coerceAtMost(30_000L)
@@ -211,7 +212,7 @@ object Lumo {
                 if (request != null) History.add(
                     History.Entry(
                         "answer", System.currentTimeMillis(), c.name, request.project, request.title,
-                        body.optString("feedback").ifEmpty { body.optString("reason") }.ifEmpty { body.optJSONObject("answers")?.toString().orEmpty() }, action,
+                        body.optString("feedback").ifEmpty { body.optString("reason") }.ifEmpty { body.optString("command") }.ifEmpty { body.optJSONObject("answers")?.toString().orEmpty() }, action,
                     )
                 )
                 Surfaces.refresh(app)
@@ -247,6 +248,40 @@ object Lumo {
         } catch (e: Exception) {
             null
         }
+    }
+
+    /**
+     * Anything else the computer can do for the phone (its PhoneDesk): wear, desk, music,
+     * launch, find… Null when it didn't: too far, too old, or it said no.
+     */
+    suspend fun ask(computerId: String, what: String, body: JSONObject = JSONObject(), timeoutMs: Int = 10_000): JSONObject? {
+        val c = computer(computerId) ?: return null
+        return try {
+            c.client.request(c.pairing.value, "POST", "/v1/do/$what", body.toString(), readTimeoutMs = timeoutMs)
+                .takeIf { it.code == 200 }?.json
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Dresses the computer's Lumo, and so this one: shown at once, put back if the computer says no. */
+    suspend fun dress(computerId: String, head: String? = null, outfit: String? = null): Boolean {
+        val c = computer(computerId) ?: return false
+        // Not known yet when the watch asks while the app sleeps: the computer still changes.
+        val before = c.state.value?.wear
+        if (before != null) c._state.value = c._state.value?.copy(wear = before.copy(
+            head = head ?: before.head, outfit = outfit ?: before.outfit,
+            worn = head?.let { if (it == "auto") "" else it } ?: before.worn,
+        ))
+        val answer = ask(computerId, "wear", JSONObject().apply {
+            if (head != null) put("head", head)
+            if (outfit != null) put("outfit", outfit)
+        })
+        c._state.value = c._state.value?.copy(wear = answer?.let(Worn::parse) ?: before)
+        Surfaces.refresh(app)
+        return answer != null
     }
 
     /** Puts a text or a file on the computer's shelf. */

@@ -15,6 +15,12 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Dictation, and reading answers aloud: the phone's own engines. -->
+    <queries>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
     <!-- Lumo on your computer speaks plain HTTP on your own network (each request is signed and encrypted). -->
     <application
         android:name=".LumoApp"

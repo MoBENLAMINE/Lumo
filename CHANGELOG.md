@@ -24,6 +24,12 @@
 - Phone and watch: write to a session, reply from a notification or by voice, share to the shelf, notifications only
   while you are away, quiet hours, muted projects, Live Updates (Android 16), answers on the widget, a secret for each
   phone, and quick reconnection when the network changes. Update the phone app and Lumo together.
+- Phone: a page for the computer. Choose Lumo's clothes and it changes on the computer at once, start a session, find,
+  read and take up old ones, ask Claude, drive the music, the sound and the screen, timers, notes, shelf, recap, lock
+  and sleep. Each session shows its tasks, sub-agents, context, cost and pull request; edit a command before you allow
+  it, dictate, hear an answer read aloud, keep quick replies, search the history.
+- Watch: every session with its tasks and whole last answer, the wardrobe, a remote, timers, notes and new sessions by
+  voice, Claude's chat, a tile, and Claude's plan on the watch face.
 - Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
   on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
   from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer

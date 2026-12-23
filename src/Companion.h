@@ -12,6 +12,7 @@
 #include <QUdpSocket>
 #include <QVariantList>
 
+#include <functional>
 #include <optional>
 
 class AgentHub;
@@ -33,11 +34,12 @@ class QTcpSocket;
 // Endpoints (all signed):
 //   GET  /v1/hello                       who this is: {name, version, id}
 //   GET  /v1/state?since=N               everything; waits up to 25 s while the state is still N
-//   POST /v1/requests/<id>               {action: allow|always|deny|terminal|keepPlanning|answer, feedback, answers}
+//   POST /v1/requests/<id>               {action: allow|always|deny|terminal|keepPlanning|answer|allowEdited, feedback, answers, command}
 //   POST /v1/hello                       {device}: the phone's name, for the list in Settings
 //   POST /v1/sessions/<id>/dismiss
 //   POST /v1/sessions/<id>/prompt        {text}: your next message; answers {how: sent|queued|other}
 //   POST /v1/shelf                       {text} or {name, data (base64)}: something shared to the computer
+//   POST /v1/do/<what>                   what else a phone can do here: see PhoneDesk
 // The phone finds the computer again after an address change with a UDP
 // broadcast "lumo-discover <id>" on port 47801; only a Lumo with that id answers.
 class Companion : public QObject {
@@ -88,6 +90,14 @@ public:
     /// Lumo's theme as {"id", "dark": {...}, "light": {...}}, for the phones that follow the computer's.
     QString look() const { return QString::fromUtf8(QJsonDocument(m_look).toJson(QJsonDocument::Compact)); }
     void setLook(const QString &json);
+
+    // More for the phones than the agents (PhoneDesk): what is added to every state…
+    void setExtra(std::function<QJsonObject()> extra) { m_extra = std::move(extra); }
+    // …said again when it changed, and who answers /v1/do/<what>, now or later.
+    void refresh() { m_coalesce.start(); }
+    using Reply = std::function<void(int status, const QJsonObject &answer)>;
+    using Doer = std::function<void(const QString &what, const QJsonObject &in, const Reply &reply)>;
+    void setDoer(Doer doer) { m_doer = std::move(doer); }
 
     // A new secret: every paired phone has to scan the code again.
     Q_INVOKABLE void resetPairing();
@@ -163,6 +173,8 @@ private:
     QList<Phone> m_phones;
     bool m_away = true;
     QJsonObject m_look;
+    std::function<QJsonObject()> m_extra;
+    Doer m_doer;
     quint16 m_preferredPort = kDefaultPort;
     QTcpServer m_server;
     QUdpSocket m_udp;

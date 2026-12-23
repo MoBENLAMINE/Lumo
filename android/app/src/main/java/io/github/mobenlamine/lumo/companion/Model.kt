@@ -19,6 +19,16 @@ data class LumoState(
     val away: Boolean = false,
     /** The theme it wears; Classic from a Lumo that doesn't say. */
     val look: Look = Looks.classic,
+    /** What Lumo wears there; null from a Lumo that can't be dressed, nor driven, from here. */
+    val wear: Worn? = null,
+    val timers: Timers = Timers(),
+    /** The pull request of each folder a session works in. */
+    val pullRequests: Map<String, PullRequest> = emptyMap(),
+    /** When the plan runs out at this pace, in seconds since the epoch; 0 when it lasts. */
+    val fiveHourRunsOut: Long = 0,
+    val sevenDayRunsOut: Long = 0,
+    /** The computer's clock minus this phone's, in ms. */
+    val skew: Long = 0,
 ) {
     companion object {
         fun parse(o: JSONObject) = LumoState(
@@ -34,6 +44,14 @@ data class LumoState(
             requests = o.optJSONArray("requests").objects().map(Request::parse),
             away = o.optBoolean("away"),
             look = Look.parse(o.optJSONObject("look")),
+            wear = o.optJSONObject("wear")?.let(Worn::parse),
+            timers = Timers.parse(o.optJSONObject("timers") ?: JSONObject()),
+            pullRequests = o.optJSONObject("pullRequests").let { all ->
+                all?.keys()?.asSequence().orEmpty().mapNotNull { k -> all?.optJSONObject(k)?.let { k to PullRequest.parse(it) } }.toMap()
+            },
+            fiveHourRunsOut = o.optJSONObject("runsOut")?.optLong("fiveHour") ?: 0,
+            sevenDayRunsOut = o.optJSONObject("runsOut")?.optLong("sevenDay") ?: 0,
+            skew = o.optLong("now").let { if (it > 0) it - System.currentTimeMillis() else 0 },
         )
     }
 }
@@ -53,6 +71,12 @@ data class Step(val icon: String, val text: String, val kind: String, val at: Lo
 data class DiffLine(val type: String, val text: String)
 
 data class FileDiff(val file: String, val path: String, val added: Int, val removed: Int, val lines: List<DiffLine>, val cut: Int, val at: Long)
+
+/** Something Claude planned to do in a session: pending, in_progress or completed. */
+data class Task(val text: String, val status: String)
+
+/** An agent the session sent to work beside it. */
+data class Subagent(val type: String, val running: Boolean, val text: String, val startedAt: Long, val endedAt: Long)
 
 data class Session(
     val id: String,
@@ -76,6 +100,15 @@ data class Session(
     val diffs: List<FileDiff>,
     /** Messages Claude reads when it finishes what it is doing. */
     val queued: List<String> = emptyList(),
+    /** The name you gave it, or "". */
+    val name: String = "",
+    val tasks: List<Task> = emptyList(),
+    val subagents: List<Subagent> = emptyList(),
+    /** How full Claude's memory of it is, in percent; -1 when unknown. */
+    val context: Int = -1,
+    /** In dollars, at the API's prices; 0 when unknown. */
+    val cost: Double = 0.0,
+    val worktree: String = "",
 ) {
     /** A session in the cloud has its own page to write in. */
     val canTell: Boolean get() = !id.startsWith("cloud:")
@@ -110,6 +143,14 @@ data class Session(
                 )
             },
             queued = o.optJSONArray("queued").let { a -> if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) } },
+            name = o.optString("name"),
+            tasks = o.optJSONArray("tasks").objects().map { Task(it.optString("text"), it.optString("status")) },
+            subagents = o.optJSONArray("subagents").objects().map {
+                Subagent(it.optString("type"), it.optBoolean("running"), it.optString("text"), it.optLong("startedAt"), it.optLong("endedAt"))
+            },
+            context = o.optDouble("context", -1.0).let { if (it.isNaN()) -1 else it.toInt() },
+            cost = o.optDouble("cost", 0.0).let { if (it.isNaN()) 0.0 else it },
+            worktree = o.optString("worktree"),
         )
     }
 }
@@ -134,7 +175,12 @@ data class Request(
     val createdAt: Long,
     /** What it could do ("delete", "publish"…), "" when nothing special, null from a Lumo that doesn't say. */
     val risk: String? = null,
+    /** The command it wants to run, when you may change it before you allow it. */
+    val command: String = "",
 ) {
+    /** The same request with another command, to see again how risky it is. */
+    fun edited(command: String) = copy(command = command, detail = "$ $command", risk = null)
+
     companion object {
         fun parse(o: JSONObject) = Request(
             id = o.optString("requestId"),
@@ -155,6 +201,7 @@ data class Request(
             canAlways = o.optBoolean("canAlways"),
             createdAt = o.optLong("createdAt"),
             risk = if (o.has("risk")) o.optString("risk") else null,
+            command = o.optString("command"),
         )
     }
 }

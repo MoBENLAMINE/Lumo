@@ -122,6 +122,7 @@ qt_add_executable(lumo
     src/Lyrics.cpp src/Lyrics.h
     src/Calendar.cpp src/Calendar.h
     src/Companion.cpp src/Companion.h
+    src/PhoneDesk.cpp src/PhoneDesk.h
     src/qrcodegen/qrcodegen.cpp src/qrcodegen/qrcodegen.hpp
     src/Backdrop.cpp src/Backdrop.h
     src/monocypher/monocypher.c src/monocypher/monocypher.h

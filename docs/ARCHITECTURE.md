@@ -13,6 +13,7 @@ src/
   PlanUsage         5-hour / weekly usage from Anthropic with the Claude Code login
   CloudSessions     your claude.ai/code sessions, listed every minute with the same login
   Companion         the phone companion's server: signed HTTP + long polls on the LAN, QR pairing, UDP discovery
+  PhoneDesk         what a phone may do beyond the agents: clothes, music, sound, timers, notes, sessions, chat
   Dictation         push-to-talk: key → microphone → Parakeet → paste
   Speech            sherpa-onnx offline recognizer (Parakeet TDT 0.6B v3, int8)
   Vocabulary        your words and spoken replacements, applied to transcripts
@@ -150,7 +151,9 @@ without it gets `426` (an app from before encryption), and only the `401` that c
 The watch app (`android/wear`, same application id and key as the phone app) never talks to Lumo itself:
 the phone publishes a small summary as the Data Layer item `/lumo/state` (JSON: mood, headline, waiting
 requests with a `guarded` flag) and takes answers as `/lumo/act` messages, which go through the same
-`Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. `android/common` holds the
+`Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. For the rest it sends `/lumo/ask`
+`{n, computer, what, body}`, the phone asks `/v1/do/<what>` when `askFor` lets it, and sends back `/lumo/answer`
+`{n, answer}`. Lumo's clothes in Kotlin (`Clothes.kt`) come from `qml/Clothes.js`: `node android/tools/clothes.mjs`. `android/common` holds the
 Compose-drawn Lumo both apps use.
 
 The app pairs with several computers at once, one long poll each. Away from the local network, run both on a
@@ -161,6 +164,12 @@ mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv
 - `POST /v1/requests/<id>` with `{"action": "allow" | "always" | "deny" | "terminal" | "keepPlanning" | "answer"}`
   calls the same `AgentHub` methods as the island's buttons, so the same checks apply (answers must be the
   question's own labels).
+- `POST /v1/do/<what>` is the rest of the computer (`PhoneDesk`): `wear` (Lumo's clothes), `desk` (what the remote
+  shows), `music`, `sound`, `screen`, `power`, `timer`, `note`, `shelf`, `recap`, `folders` and `launch` (only a folder
+  where a session already ran), `find`, `read` and `resume` (only a session just found), `unqueue`, `chat`. The machine
+  is measured only while a phone has asked for `desk` in the last ten seconds. The state also carries `wear`, `timers`,
+  `pullRequests` and `runsOut`; a phone that sees no `wear` knows this Lumo is too old for all this.
+- `POST /v1/requests/<id>` also takes `{"action": "allowEdited", "command": …}`, for a request that has a `command`.
 - `POST /v1/hello` with `{"device": "<name>"}` names the phone in the computer's list.
 - `POST /v1/sessions/<id>/prompt` with `{"text": …}` writes to a session (`AgentHub::tell`) and answers how it went:
   `{"how": "sent" | "queued" | "other"}`; `/v1/sessions/<id>/dismiss` takes its card away.

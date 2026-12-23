@@ -68,6 +68,10 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
   changes.
 
 - **Write to a session**, or reply from the notification of a finished one, or by voice from a watch.
+- **The computer in your hand**: choose Lumo's clothes and it changes on the computer at once; start a session or take
+  up an old one; music, sound, brightness, timers, notes, recap, lock and sleep.
+- **On a watch** (Wear OS): your sessions and requests, the wardrobe, a remote, timers, notes and new sessions by voice,
+  a tile, and Claude's plan on the watch face.
 - **Share to Lumo**: a text, a link, a photo or a file (6 MB) lands on the computer's shelf.
 - **Only when it matters**: notifications only while you are away from the computer, quiet hours, muted projects, the
   work in progress as a Live Update on Android 16, and Allow or Deny on the widget for requests with nothing risky.

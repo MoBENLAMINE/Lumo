@@ -36,6 +36,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.delay
@@ -47,10 +51,14 @@ import kotlin.random.Random
  * blocky terracotta body with little nubs and four stubby legs, a soft aura, and a
  * wide dark screen for a face where the eyes and mouth are drawn in light. The mood changes that light: cyan while working,
  * amber when he needs you, arcs when happy, low slits when sad. He breathes,
- * blinks, looks around, and a tap makes him squash and wink.
+ * blinks, looks around, and a tap makes him squash and wink. He wears what the
+ * computer's Lumo wears ([LocalWear]); a tall hat makes him a little smaller, to fit.
  */
 @Composable
-fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color = Color(0xFFD97757)) {
+fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color = Color(0xFFD97757), wear: Wear = LocalWear.current) {
+    val head = remember(wear.head) { headPiece(wear.head) }
+    val outfit = remember(wear.outfit) { outfitPiece(wear.outfit) }
+    val fit = remember(head, outfit) { fit(head, outfit, 0.76f) }
     var expression by remember { mutableStateOf<String?>(null) }
     val face = expression ?: when (mood) {
         "waiting" -> "alert"
@@ -133,26 +141,52 @@ fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color 
 
         val sq = squash.value + breath * (if (lively) 0.035f else 0.02f)
         // squash and stretch from the feet
-        scale(1f + sq * 0.6f, 1f - sq, pivot = Offset(s / 2, s * 0.98f)) {
+        scale(fit * (1f + sq * 0.6f), fit * (1f - sq), pivot = Offset(s / 2, s * 0.98f)) {
             translate(top = -breath * s * (if (lively) 0.02f else 0.008f)) {
-                bot(s, body, light, glow, face, blink.value, gazeX.value, gazeY.value)
+                bot(s, body, light, glow, face, blink.value, gazeX.value, gazeY.value, head, outfit)
             }
         }
     }
 }
 
+/** How much smaller Lumo gets for his clothes to fit his place, down to [least]. */
+private fun fit(head: Piece?, outfit: Piece?, least: Float): Float {
+    val above = maxOf(head?.above ?: 0f, outfit?.above ?: 0f)
+    val beside = maxOf(head?.beside ?: 0f, outfit?.beside ?: 0f)
+    return minOf(100 / (100 + above), 100 / (100 + 2 * beside)).coerceAtLeast(least)
+}
+
+/** Lumo standing still, dressed: for a wardrobe full of him. */
+@Composable
+fun LumoStill(size: Dp, wear: Wear, modifier: Modifier = Modifier, color: Color = Color(0xFFD97757)) {
+    val head = remember(wear.head) { headPiece(wear.head) }
+    val outfit = remember(wear.outfit) { outfitPiece(wear.outfit) }
+    val fit = remember(head, outfit) { fit(head, outfit, 0f) }
+    Canvas(modifier.size(size)) {
+        val s = this.size.minDimension
+        scale(fit, fit, pivot = Offset(s / 2, s * 0.98f)) {
+            bot(s, color, Color(0xFFEEF8FF), lerp(color, Color.White, 0.42f), "idle", 1f, 0f, 0f, head, outfit)
+        }
+    }
+}
+
 // Drawn on a 100 x 100 square, like the computer's; u is one unit.
-private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face: String, blink: Float, gx: Float, gy: Float) {
+private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face: String, blink: Float, gx: Float, gy: Float, head: Piece?, outfit: Piece?) {
     val u = s / 100f
     val shade = Color(0xFF2A0D06)
     val ink = lerp(light, Color.White, 0.12f)
+    // behind him: a pack, swords, hair
+    outfit?.let { clothes(it.back, u) }
+    head?.let { clothes(it.back, u) }
     // four stubby legs
     for (x in listOf(20f, 34f, 57f, 71f)) {
         drawRoundRect(lerp(body, shade, 0.18f), Offset(x * u, 80f * u), Size(9f * u, 17f * u), CornerRadius(3.3f * u))
+        outfit?.leg?.let { trousers(it, x, u) }
     }
     // little nubs on each side
     for (x in listOf(0f, 86f)) {
         drawRoundRect(lerp(body, shade, 0.08f), Offset(x * u, 50f * u), Size(14f * u, 14f * u), CornerRadius(5f * u))
+        outfit?.arm?.let { sleeve(it, x, x > 50f, u) }
     }
     // the body, lit from above
     drawRoundRect(
@@ -173,6 +207,9 @@ private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face
     rotate(-9f, Offset(32.5f * u, 11.5f * u)) {
         drawRoundRect(Color.White.copy(alpha = 0.33f), Offset(19.5f * u, 8f * u), Size(26f * u, 7f * u), CornerRadius(3.5f * u))
     }
+    // on him, under the screen: a tunic, a belt
+    outfit?.let { clothes(it.body, u) }
+    head?.let { clothes(it.body, u) }
     // the screen and its rim of light
     drawRoundRect(
         Brush.verticalGradient(listOf(Color(0xFF1C1C26), Color(0xFF09090E)), startY = 22f * u, endY = 70f * u),
@@ -271,4 +308,27 @@ private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face
             drawRoundRect(ink.copy(alpha = 0.85f), Offset(50f * u - w / 2, 60.2f * u - h / 2), Size(w, h), CornerRadius(h / 2))
         }
     }
+    // over everything: a hat, a fringe
+    outfit?.let { clothes(it.front, u) }
+    head?.let { clothes(it.front, u) }
+}
+
+/** Lumo as a picture, for what can't draw it: a tile, a widget. */
+fun lumoPicture(px: Int, mood: String, wear: Wear, color: Color = Color(0xFFD97757)): ImageBitmap {
+    val picture = ImageBitmap(px, px)
+    val head = headPiece(wear.head)
+    val outfit = outfitPiece(wear.outfit)
+    val light = when (mood) {
+        "working" -> Color(0xFF8FE3FF)
+        "alert", "waiting" -> Color(0xFFFFC85C)
+        else -> Color(0xFFEEF8FF)
+    }
+    val s = px.toFloat()
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(picture), Size(s, s)) {
+        val fit = fit(head, outfit, 0f)
+        scale(fit, fit, pivot = Offset(s / 2, s * 0.98f)) {
+            bot(s, color, light, lerp(color, Color.White, 0.42f), if (mood == "waiting") "alert" else mood, 1f, 0f, 0f, head, outfit)
+        }
+    }
+    return picture
 }

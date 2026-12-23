@@ -325,8 +325,8 @@ private fun DrawScope.dunes(skin: Skin) {
 
 // ---------------------------------------------------------------- the bar at the bottom
 
-/** The three pages. */
-enum class NavIcon { Agents, History, Settings }
+/** The pages, in the order of the bar. */
+enum class NavIcon { Agents, Computer, History, Settings }
 
 /** The bar at the bottom, in the theme's own way. Without [onSelect] it is only a picture. */
 @Composable
@@ -361,7 +361,7 @@ fun LookNav(labels: List<String>, selected: Int, skin: Skin = Palette.skin, onSe
                 if (i == selected) drawCircle(Brush.radialGradient(listOf(skin.accent.copy(alpha = 0.2f), Color.Transparent), center, size.height), size.height)
             }) {
                 Text(
-                    labels[i], fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = skin.fonts.head,
+                    labels[i], fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = skin.fonts.head,
                     color = if (i != selected) skin.dim else if (skin.dark) skin.text else skin.accent,
                     fontWeight = if (i == selected) FontWeight.Bold else FontWeight.Normal,
                 )
@@ -383,7 +383,7 @@ fun LookNav(labels: List<String>, selected: Int, skin: Skin = Palette.skin, onSe
         "tabs" -> Row(group.background(skin.text)) {
             for (i in labels.indices) Tap(i, if (i == selected) Modifier.background(skin.fill) else Modifier) {
                 Text(
-                    labels[i], color = if (i == selected) skin.onFill else skin.bg, fontSize = 18.sp, maxLines = 1,
+                    labels[i], color = if (i == selected) skin.onFill else skin.bg, fontSize = 15.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, fontFamily = skin.fonts.head, fontWeight = FontWeight.Bold,
                 )
             }
@@ -411,7 +411,7 @@ fun LookNav(labels: List<String>, selected: Int, skin: Skin = Palette.skin, onSe
         "line" -> Row(
             group.background(skin.shell).drawBehind {
                 val y = 26.dp.toPx()
-                drawLine(skin.fill, Offset(size.width / 6, y), Offset(size.width * 5 / 6, y), 6.dp.toPx())
+                drawLine(skin.fill, Offset(size.width / (2 * labels.size), y), Offset(size.width * (1 - 0.5f / labels.size), y), 6.dp.toPx())
             },
         ) {
             for (i in labels.indices) Tap(i, Modifier.heightIn(min = 72.dp)) {
@@ -449,7 +449,7 @@ fun LookNav(labels: List<String>, selected: Int, skin: Skin = Palette.skin, onSe
         ) {
             for (i in labels.indices) Tap(i, Modifier.heightIn(min = 84.dp)) {
                 val on = i == selected
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = if (i == 1) 4.dp else (-4).dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.offset(y = if (i in 1 until labels.lastIndex) 4.dp else (-4).dp)) {
                     Box(
                         Modifier.size(44.dp).then(
                             if (on) Modifier.clip(CircleShape).background(Brush.radialGradient(listOf(lerp(skin.fill, Color.White, 0.3f), skin.fill)))
@@ -511,6 +511,10 @@ private fun NavGlyph(icon: NavIcon, color: Color, size: Int = 22) = Canvas(Modif
             line(12f, 8f, 12f, 4.5f); line(9.2f, 12.8f, 9.2f, 15f); line(14.8f, 12.8f, 14.8f, 15f)
             line(1.8f, 13f, 1.8f, 15f); line(22.2f, 13f, 22.2f, 15f)
         }
+        NavIcon.Computer -> {
+            drawRoundRect(color, Offset(3 * u, 4.5f * u), Size(18 * u, 12 * u), CornerRadius(2.5f * u), style = s)
+            line(12f, 16.5f, 12f, 20f); line(8f, 20f, 16f, 20f)
+        }
         NavIcon.History -> {
             drawRoundRect(color, Offset(4 * u, 5 * u), Size(16 * u, 15.5f * u), CornerRadius(2.5f * u), style = s)
             line(4.5f, 10f, 19.5f, 10f); line(8.5f, 3f, 8.5f, 6.5f); line(15.5f, 3f, 15.5f, 6.5f); line(8f, 15f, 12f, 15f)
@@ -561,7 +565,7 @@ fun LookMini(skin: Skin, modifier: Modifier = Modifier) {
                             }
                         }
                     }
-                    LookNav(listOf("———", "———", "———"), 0, skin)
+                    LookNav(listOf("———", "———", "———", "———"), 0, skin)
                 }
             }
         }

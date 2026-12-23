@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,8 +91,10 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
         busy = true
         if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         scope.launch {
-            val allowing = action == "allow" || action == "always"
-            if (allowing && Prefs.needsBiometric(request) && !guard(request.title)) {
+            val allowing = action == "allow" || action == "always" || action == "allowEdited"
+            // A command you changed is judged as you wrote it.
+            val asked = if (action == "allowEdited") request.edited(JSONObject().apply(extra).optString("command")) else request
+            if (allowing && Prefs.needsBiometric(asked) && !guard(request.title)) {
                 busy = false
                 return@launch
             }
@@ -145,7 +148,23 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                     Detail(request.detail, mono = true)
                     var noting by remember(request.id) { mutableStateOf(false) }
                     var note by remember(request.id) { mutableStateOf("") }
-                    if (noting) {
+                    var command by remember(request.id) { mutableStateOf(request.command) }
+                    var editing by remember(request.id) { mutableStateOf(false) }
+                    if (editing) {
+                        OutlinedTextField(
+                            value = command, onValueChange = { command = it }, modifier = Modifier.fillMaxWidth(), minLines = 1, maxLines = 8,
+                            textStyle = TextStyle(fontFamily = Palette.mono, fontSize = 13.sp, color = Palette.text),
+                        )
+                        if (Risk.isRisky(request.edited(command))) Text(stringResource(R.string.edited_risky), color = Palette.bad.on(ground), fontSize = 13.sp)
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                            TextButton(onClick = { editing = false; command = request.command }, enabled = !busy) { Text(stringResource(R.string.cancel), color = Palette.dim) }
+                            Button(
+                                shape = Palette.button,
+                                onClick = { send("allowEdited") { put("command", command) } }, enabled = !busy && command.isNotBlank(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Palette.allow, contentColor = Palette.onAllow),
+                            ) { Text(stringResource(R.string.allow_edited), fontWeight = FontWeight.Bold) }
+                        }
+                    } else if (noting) {
                         // Claude reads the note: "use the staging database instead".
                         OutlinedTextField(
                             value = note, onValueChange = { note = it },
@@ -163,6 +182,9 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                     } else FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         TextButton(onClick = { send("terminal") }, enabled = !busy) {
                             Text(stringResource(R.string.in_terminal), color = Palette.dim)
+                        }
+                        if (request.command.isNotEmpty()) TextButton(onClick = { editing = true }, enabled = !busy) {
+                            Text(stringResource(R.string.edit_command), color = Palette.dim)
                         }
                         TextButton(onClick = { noting = true }, enabled = !busy) {
                             Text(stringResource(R.string.deny_note), color = Palette.bad.on(ground))
@@ -372,6 +394,14 @@ fun SessionRow(session: Session, now: Long, onClick: () -> Unit) {
                 Text(
                     session.activity, color = Palette.dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
+                // How far along its own list of tasks it is.
+                if (session.tasks.isNotEmpty()) {
+                    val done = session.tasks.count { it.status == "completed" }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        Gauge(done.toFloat() / session.tasks.size, Palette.status(session.status), Modifier.weight(1f))
+                        Text("$done/${session.tasks.size}", color = Palette.dim, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
