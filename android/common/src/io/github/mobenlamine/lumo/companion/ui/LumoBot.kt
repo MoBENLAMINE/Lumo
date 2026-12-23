@@ -36,6 +36,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.size
 import kotlinx.coroutines.delay
@@ -307,4 +311,24 @@ private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face
     // over everything: a hat, a fringe
     outfit?.let { clothes(it.front, u) }
     head?.let { clothes(it.front, u) }
+}
+
+/** Lumo as a picture, for what can't draw it: a tile, a widget. */
+fun lumoPicture(px: Int, mood: String, wear: Wear, color: Color = Color(0xFFD97757)): ImageBitmap {
+    val picture = ImageBitmap(px, px)
+    val head = headPiece(wear.head)
+    val outfit = outfitPiece(wear.outfit)
+    val light = when (mood) {
+        "working" -> Color(0xFF8FE3FF)
+        "alert", "waiting" -> Color(0xFFFFC85C)
+        else -> Color(0xFFEEF8FF)
+    }
+    val s = px.toFloat()
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(picture), Size(s, s)) {
+        val fit = fit(head, outfit, 0f)
+        scale(fit, fit, pivot = Offset(s / 2, s * 0.98f)) {
+            bot(s, color, light, lerp(color, Color.White, 0.42f), if (mood == "waiting") "alert" else mood, 1f, 0f, 0f, head, outfit)
+        }
+    }
+    return picture
 }
