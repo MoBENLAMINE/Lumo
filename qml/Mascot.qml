@@ -254,7 +254,7 @@ Item {
             visible: !!mascot.sleeve && !!mascot.sleeve.cuff
             x: nub.out < 0 ? -1.2 * nub.u : nub.width - 4.2 * nub.u
             y: -1.2 * nub.u; width: 5.4 * nub.u; height: 16.4 * nub.u; radius: 2.2 * nub.u
-            color: visible ? mascot.sleeve.cuff : "transparent"
+            color: mascot.sleeve && mascot.sleeve.cuff ? mascot.sleeve.cuff : "transparent"
             antialiasing: true
         }
         // a cloth tied around the right one
