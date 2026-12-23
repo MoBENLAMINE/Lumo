@@ -149,15 +149,15 @@ ColumnLayout {
                 RowLayout {
                     id: named
                     required property var modelData
-                    readonly property int left: Math.max(0, Math.ceil((modelData.end - page.timers.now) / 1000))
+                    readonly property int remains: Math.max(0, Math.ceil((modelData.end - page.timers.now) / 1000))
                     Layout.fillWidth: true
                     spacing: 10
                     Text { text: named.modelData.name; color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; Layout.preferredWidth: 150; textFormat: Text.PlainText }
                     Rectangle {
                         Layout.fillWidth: true; implicitHeight: 4; radius: 2; color: Ui.line
-                        Rectangle { width: parent.width * (1 - named.left / Math.max(1, named.modelData.total)); height: 4; radius: 2; color: Ui.accent }
+                        Rectangle { width: parent.width * (1 - named.remains / Math.max(1, named.modelData.total)); height: 4; radius: 2; color: Ui.accent }
                     }
-                    Text { text: page.timers.clock(named.left); color: Ui.dim; font.pixelSize: Ui.body }
+                    Text { text: page.timers.clock(named.remains); color: Ui.dim; font.pixelSize: Ui.body }
                     IconButton { size: 22; iconSize: 10; filled: false; icon: Ui.icons.close; tip: qsTr("Stop"); onClicked: page.timers.removeNamed(named.modelData.id) }
                 }
             }

@@ -1432,7 +1432,7 @@ Window {
                     }
 
                     // ---- do anything by name (Win+Alt+P)
-                    Palette {
+                    CommandPalette {
                         id: palette
                         visible: win.tab === "palette"
                         live: visible && win.mode === "open"
