@@ -527,6 +527,7 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
         const QJsonObject o = QJsonDocument::fromJson(body).object();
         const QString action = o.value(QStringLiteral("action")).toString();
         if (action == QLatin1String("allow")) m_hub->allow(id);
+        else if (action == QLatin1String("allowEdited")) m_hub->allowEdited(id, o.value(QStringLiteral("command")).toString());
         else if (action == QLatin1String("always")) m_hub->always(id);
         else if (action == QLatin1String("deny")) m_hub->deny(id, o.value(QStringLiteral("reason")).toString());
         else if (action == QLatin1String("terminal")) m_hub->replyInTerminal(id);
@@ -553,6 +554,16 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
                                         QJsonDocument::fromJson(body).object().value(QStringLiteral("text")).toString());
         if (how.isEmpty()) reply(socket, 404, errorJson("no such session"));
         else reply(socket, 200, QJsonDocument(QJsonObject{{QStringLiteral("how"), how}}).toJson(QJsonDocument::Compact));
+        return;
+    }
+
+    if (what == "do" && req.method == "POST" && parts.size() == 4 && m_doer) {
+        // Some answers take a while; the phone may be gone by then.
+        m_conns[socket].deadline->start(kLongPollMs);
+        m_doer(QString::fromLatin1(parts[3]), QJsonDocument::fromJson(body).object(),
+               [this, to = QPointer<QTcpSocket>(socket)](int status, const QJsonObject &answer) {
+            if (to) reply(to, status, QJsonDocument(answer).toJson(QJsonDocument::Compact));
+        });
         return;
     }
 
@@ -639,18 +650,22 @@ QByteArray Companion::stateJson() const {
                             {QStringLiteral("sevenDay"), m_hub->sevenDay()},
                             {QStringLiteral("fiveHourReset"), m_hub->fiveHourReset()},
                             {QStringLiteral("sevenDayReset"), m_hub->sevenDayReset()}};
-    const QJsonObject o{{QStringLiteral("v"), m_version},
-                        {QStringLiteral("now"), now()},
-                        {QStringLiteral("name"), QSysInfo::machineHostName()},
-                        {QStringLiteral("away"), m_away},
-                        {QStringLiteral("look"), m_look},
-                        {QStringLiteral("mood"), m_hub->mood()},
-                        {QStringLiteral("headline"), m_hub->headline()},
-                        {QStringLiteral("headlineProject"), m_hub->headlineAgent()},
-                        {QStringLiteral("headlineColor"), m_hub->headlineColor()},
-                        {QStringLiteral("usage"), usage},
-                        {QStringLiteral("sessions"), sessions},
-                        {QStringLiteral("requests"), requests}};
+    QJsonObject o{{QStringLiteral("v"), m_version},
+                  {QStringLiteral("now"), now()},
+                  {QStringLiteral("name"), QSysInfo::machineHostName()},
+                  {QStringLiteral("away"), m_away},
+                  {QStringLiteral("look"), m_look},
+                  {QStringLiteral("mood"), m_hub->mood()},
+                  {QStringLiteral("headline"), m_hub->headline()},
+                  {QStringLiteral("headlineProject"), m_hub->headlineAgent()},
+                  {QStringLiteral("headlineColor"), m_hub->headlineColor()},
+                  {QStringLiteral("usage"), usage},
+                  {QStringLiteral("sessions"), sessions},
+                  {QStringLiteral("requests"), requests}};
+    if (m_extra) {
+        const QJsonObject extra = m_extra();
+        for (auto it = extra.begin(); it != extra.end(); ++it) o.insert(it.key(), it.value());
+    }
     return QJsonDocument(o).toJson(QJsonDocument::Compact);
 }
 

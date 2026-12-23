@@ -46,6 +46,10 @@ object Prefs {
     private val _live = MutableStateFlow(true)
     val live: StateFlow<Boolean> = _live.asStateFlow()
 
+    /** Your own quick replies to a session, after the app's. */
+    private val _replies = MutableStateFlow<List<String>>(emptyList())
+    val replies: StateFlow<List<String>> = _replies.asStateFlow()
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         _biometric.value = runCatching { Biometric.valueOf(prefs.getString("biometric", null)!!) }.getOrDefault(Biometric.Risky)
@@ -60,6 +64,7 @@ object Prefs {
         _quiet.value = Quiet(prefs.getBoolean("quiet", false), prefs.getInt("quietFrom", 22 * 60), prefs.getInt("quietTo", 7 * 60))
         _muted.value = prefs.getStringSet("muted", null)?.toSet().orEmpty()
         _live.value = prefs.getBoolean("live", true)
+        _replies.value = prefs.getString("replies", null)?.lines()?.filter { it.isNotBlank() }.orEmpty()
     }
 
     fun setBiometric(v: Biometric) { _biometric.value = v; prefs.edit().putString("biometric", v.name).apply() }
@@ -86,6 +91,7 @@ object Prefs {
         _muted.value = if (on) _muted.value + project else _muted.value - project
         prefs.edit().putStringSet("muted", _muted.value).apply()
     }
+    fun setReplies(v: List<String>) { _replies.value = v; prefs.edit().putString("replies", v.joinToString("\n") { it.replace("\n", " ") }).apply() }
     fun setLive(v: Boolean) { _live.value = v; prefs.edit().putBoolean("live", v).apply() }
 
     /** Right now, by the phone's clock. */

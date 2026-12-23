@@ -236,6 +236,32 @@ Window {
             win.showNotice(kind === "focus" ? Ui.icons.focus : Ui.icons.timer, message, "", Ui.accent, 7000, null, true)
         }
     }
+    // The phone sees the timers, starts them, and dresses Lumo from the same wardrobe.
+    Binding {
+        target: phoneDesk
+        property: "timers"
+        value: ({ timerEnd: timers.timerEnd, timerLeft: timers.timerLeft, timerSet: timers.timerSet,
+                  focusEnd: timers.focusEnd, focusLeft: timers.focusLeft, round: timers.round, rounds: timers.rounds,
+                  onBreak: timers.onBreak, named: timers.named })
+    }
+    Binding { target: phoneDesk; property: "heads"; value: Ui.heads }
+    Binding { target: phoneDesk; property: "outfits"; value: Ui.outfits }
+    Connections {
+        target: phoneDesk
+        function onTimerAsked(action, asked) {
+            switch (action) {
+            case "start": timers.startTimer(); break
+            case "pause": if (timers.timerRunning) timers.pauseTimer(); break
+            case "reset": timers.resetTimer(); break
+            case "set": timers.resetTimer(); timers.setTimer(asked.seconds || 300); timers.startTimer(); break
+            case "focus": if (!timers.focusRunning) timers.startFocus(); break
+            case "focusPause": if (timers.focusRunning) timers.pauseFocus(); break
+            case "focusStop": timers.stopFocus(); break
+            case "add": timers.addNamed(asked.name || "", Math.max(1, asked.minutes || 5)); break
+            case "remove": timers.removeNamed(asked.id); break
+            }
+        }
+    }
     // what the resting pill shows besides Lumo
     readonly property var restItems: prefs.longPill ? prefs.longPillItems
                                    : (prefs.pillClock ? ["clock"] : []).concat(prefs.pillItems)

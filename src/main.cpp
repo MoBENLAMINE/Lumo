@@ -50,6 +50,7 @@
 #include "SystemStats.h"
 #include "Tools.h"
 #include "Weather.h"
+#include "PhoneDesk.h"
 #include "PlanUsage.h"
 #include "Shell.h"
 #include "Sounds.h"
@@ -280,6 +281,11 @@ int main(int argc, char *argv[]) {
         tools.addToShelf(file.isEmpty() ? QVariantList() : QVariantList{QUrl::fromLocalFile(file)}, text);
     });
 
+    PhoneDesk phoneDesk({&hub, &chat, &controls, &dictation, &git, &music, &options, &power, &agentSessions, &shell, &stats, &systemStats, &tools});
+    companion.setExtra([&] { return phoneDesk.extra(); });
+    companion.setDoer([&](const QString &what, const QJsonObject &in, const Companion::Reply &reply) { phoneDesk.run(what, in, reply); });
+    QObject::connect(&phoneDesk, &PhoneDesk::changed, &companion, &Companion::refresh);
+
     // The selection is read before the island takes the keyboard.
     QObject::connect(&shell, &Shell::askRequested, &selection, [&] { selection.grab([&](const QString &text) { emit selection.asked(text); }); });
     QObject::connect(&shell, &Shell::editRequested, &dictation, [&] {
@@ -322,6 +328,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("calendar"), &calendar);
     engine.rootContext()->setContextProperty(QStringLiteral("cloud"), &cloud);
     engine.rootContext()->setContextProperty(QStringLiteral("companion"), &companion);
+    engine.rootContext()->setContextProperty(QStringLiteral("phoneDesk"), &phoneDesk);
     engine.rootContext()->setContextProperty(QStringLiteral("options"), &options);
     engine.rootContext()->setContextProperty(QStringLiteral("agentSessions"), &agentSessions);
     engine.rootContext()->setContextProperty(QStringLiteral("rules"), &rules);
