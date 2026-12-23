@@ -17,6 +17,8 @@ data class LumoState(
     val requests: List<Request>,
     /** Nobody is at the computer: its screen is locked, or untouched for a while. */
     val away: Boolean = false,
+    /** The theme it wears; Classic from a Lumo that doesn't say. */
+    val look: Look = Looks.classic,
 ) {
     companion object {
         fun parse(o: JSONObject) = LumoState(
@@ -31,6 +33,7 @@ data class LumoState(
             sessions = o.optJSONArray("sessions").objects().map(Session::parse),
             requests = o.optJSONArray("requests").objects().map(Request::parse),
             away = o.optBoolean("away"),
+            look = Look.parse(o.optJSONObject("look")),
         )
     }
 }

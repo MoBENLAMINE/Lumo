@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
 #include <QPointer>
@@ -54,6 +55,7 @@ class Companion : public QObject {
     Q_PROPERTY(QVariantList phones READ phones NOTIFY phoneChanged)
     // This computer is on a Tailscale network, so a phone on it reaches it from anywhere.
     Q_PROPERTY(bool tailscale READ tailscale NOTIFY changed)
+    Q_PROPERTY(QString look READ look WRITE setLook NOTIFY lookChanged)
     Q_PROPERTY(qint64 lastSeen READ lastSeen NOTIFY phoneChanged)
 
 public:
@@ -83,6 +85,9 @@ public:
     bool tailscale() const;
     // Nobody is at the computer: phones that only want alerts then may alert.
     void setAway(bool away);
+    /// Lumo's theme as {"id", "dark": {...}, "light": {...}}, for the phones that follow the computer's.
+    QString look() const { return QString::fromUtf8(QJsonDocument(m_look).toJson(QJsonDocument::Compact)); }
+    void setLook(const QString &json);
 
     // A new secret: every paired phone has to scan the code again.
     Q_INVOKABLE void resetPairing();
@@ -105,6 +110,7 @@ public:
                            const QByteArray &time, const QByteArray &body);
 
 signals:
+    void lookChanged();
     void changed();
     void phoneChanged();
     // Something a phone shared: a text, or a file now in your downloads.
@@ -156,6 +162,7 @@ private:
     QByteArray m_secret;
     QList<Phone> m_phones;
     bool m_away = true;
+    QJsonObject m_look;
     quint16 m_preferredPort = kDefaultPort;
     QTcpServer m_server;
     QUdpSocket m_udp;

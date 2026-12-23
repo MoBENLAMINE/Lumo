@@ -3,6 +3,9 @@ package io.github.mobenlamine.lumo.wear
 import android.content.Context
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.Wearable
+import io.github.mobenlamine.lumo.companion.Look
+import io.github.mobenlamine.lumo.companion.LookSide
+import io.github.mobenlamine.lumo.companion.Looks
 import kotlinx.coroutines.tasks.await
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,6 +20,8 @@ data class WatchState(
     val fiveHour: Double,
     val requests: List<WatchRequest>,
     val sessions: List<WatchSession> = emptyList(),
+    /** The phone's theme, its dark version, ready to draw. */
+    val look: LookSide = Looks.classic.dark.onScreen(),
 ) {
     companion object {
         const val STATE_PATH = "/lumo/state"
@@ -31,6 +36,7 @@ data class WatchState(
                 o.optInt("working"), o.optDouble("fiveHour", -1.0),
                 (0 until a.length()).map { WatchRequest.parse(a.getJSONObject(it)) },
                 (o.optJSONArray("sessions") ?: JSONArray()).let { s -> (0 until s.length()).map { WatchSession.parse(s.getJSONObject(it)) } },
+                Look.parse(o.optJSONObject("look")).dark.onScreen(),
             )
         }.getOrNull()
 

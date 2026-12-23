@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,42 +50,40 @@ fun Dot(color: Color, size: Dp = 8.dp) {
 
 /** A soft pill with a word in it. */
 @Composable
-fun Tag(text: String, color: Color) {
+fun Tag(text: String, color: Color, ground: Color = Palette.card) {
+    val tint = color.copy(alpha = 0.15f)
     Text(
-        text, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.15f)).padding(horizontal = 8.dp, vertical = 2.dp),
+        text, color = color.on(tint.compositeOver(ground)), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.clip(Palette.skin.chipShape).background(tint).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
 /** One plan-usage window as a ring: how much is used, and its name under it. */
 @Composable
-fun UsageRing(label: String, percent: Double, resetsAt: Long, now: Long, onDark: Boolean = false) {
-    val textColor = if (onDark) Color(0xFFF3F3F7) else Palette.text
-    val dimColor = if (onDark) Color(0xFF9C9CAA) else Palette.dim
-    val track = if (onDark) Color(0xFF2C2C36) else Palette.line
+fun UsageRing(label: String, percent: Double, resetsAt: Long, now: Long, ink: HeroInk) {
     val tone = when {
         percent >= 90 -> Palette.bad
         percent >= 70 -> Palette.warn
         else -> Palette.good
-    }
+    }.on(ink.ground)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(40.dp)) {
                 val stroke = 4.dp.toPx()
                 val inset = stroke / 2
                 val arcSize = Size(size.width - stroke, size.height - stroke)
-                drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+                drawArc(ink.line, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
                 drawArc(
                     tone, -90f, (360 * percent.coerceIn(0.0, 100.0) / 100).toFloat(), false,
                     Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round),
                 )
             }
-            Text("${percent.toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = textColor)
+            Text("${percent.toInt()}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink.text)
         }
         Spacer(Modifier.width(8.dp))
         Column {
-            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = textColor)
-            if (resetsAt > 0) Text(ago(resetsAt * 1000, now), fontSize = 11.sp, color = dimColor)
+            Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ink.text)
+            if (resetsAt > 0) Text(ago(resetsAt * 1000, now), fontSize = 11.sp, color = ink.dim)
         }
     }
 }

@@ -78,6 +78,21 @@ Window {
         target: Ui; property: "accent"
         value: Ui.look.accentSource === "album" && music.playing && music.hasColor ? music.color : win.steadyAccent
     }
+    // The phone can wear the same theme.
+    Binding {
+        target: companion; property: "look"
+        value: {
+            const accent = Ui.hex(win.steadyAccent)
+            const side = dark => {
+                const s = Themes.resolve(win.wornLook, dark), o = {}
+                for (const k of ["bg", "bg2", "card", "control", "line", "text", "dim", "faint", "accent", "good", "warn", "bad", "info", "shell", "tones",
+                                 "radius", "buttons", "outline", "frame", "nav", "toned", "pattern", "font", "headFont", "mono"]) o[k] = s[k]
+                if (s.accentSource !== "theme" && s.accentSource !== "album") o.accent = accent
+                return o
+            }
+            return JSON.stringify({ id: win.wornLook.base, dark: side(true), light: side(false) })
+        }
+    }
     Binding { target: Ui; property: "reduceMotion"; value: prefs.reduceMotion || Ui.look.motion === "still" }
     // Lumo's icon wears Lumo's color (but not each album's: that would redraw it every song)
     Binding { target: shell; property: "accent"; value: Ui.look.lumoColor || win.steadyAccent }

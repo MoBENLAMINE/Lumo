@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -43,9 +49,11 @@ import androidx.wear.compose.material.Button
 import androidx.wear.compose.material.ButtonDefaults
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
+import androidx.wear.compose.material.Colors
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.PositionIndicator
 import androidx.wear.compose.material.Scaffold
+import androidx.wear.compose.material.Shapes
 import androidx.wear.compose.material.Text
 import androidx.wear.compose.material.TimeText
 import androidx.wear.compose.material.TitleCard
@@ -55,16 +63,50 @@ import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.Wearable
+import io.github.mobenlamine.lumo.companion.LookSide
+import io.github.mobenlamine.lumo.companion.Looks
+import io.github.mobenlamine.lumo.companion.Tint
 import io.github.mobenlamine.lumo.companion.ui.LumoBot
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 
-private val Good = Color(0xFF3DD68C)
-private val Bad = Color(0xFFFF6B6B)
-private val Warn = Color(0xFFF5C451)
-private val Dim = Color(0xFF9C9CAA)
+/** The phone's theme, always in its dark version. */
+private val LocalLook = staticCompositionLocalOf { Looks.classic.dark.onScreen() }
+private val Good @Composable get() = Color(LocalLook.current.good)
+private val Bad @Composable get() = Color(LocalLook.current.bad)
+private val Warn @Composable get() = Color(LocalLook.current.warn)
+private val Dim @Composable get() = Color(LocalLook.current.dim)
+private val Ink @Composable get() = Color(LocalLook.current.text)
+
+/** This colour, made to read on a card of that status. */
+@Composable
+private fun Color.on(status: String): Color {
+    val look = LocalLook.current
+    return Color(Tint.readable(toArgb().toLong() and 0xFFFFFFFF, listOf(look.tone(status))))
+}
+
+/** What sits on a coloured button. */
+@Composable
+private fun over(color: Color) = Color(Tint.on(color.toArgb().toLong() and 0xFFFFFFFF))
+
+@Composable
+private fun WatchTheme(look: LookSide, content: @Composable () -> Unit) = CompositionLocalProvider(LocalLook provides look) {
+    MaterialTheme(
+        colors = Colors(
+            primary = Color(look.accent), onPrimary = Color(Tint.on(look.accent)), background = Color(look.bg), onBackground = Color(look.text),
+            surface = Color(look.control), onSurface = Color(Tint.readable(look.text, listOf(look.control))),
+            onSurfaceVariant = Color(look.dim), error = Color(look.bad),
+        ),
+        shapes = Shapes(large = RoundedCornerShape(look.radius.dp)),
+        content = content,
+    )
+}
+
+/** A card in the theme's colour for this status, when it tints its cards. */
+@Composable
+private fun cardPaint(status: String) = ColorPainter(Color(LocalLook.current.tone(status)))
 
 class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     private var state by mutableStateOf<WatchState?>(null)
@@ -72,7 +114,7 @@ class WatchActivity : ComponentActivity(), DataClient.OnDataChangedListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         state = WatchState.cached(this)
-        setContent { MaterialTheme { WatchScreen(state) } }
+        setContent { WatchTheme(state?.look ?: Looks.classic.dark.onScreen()) { WatchScreen(state) } }
     }
 
     override fun onResume() {
@@ -106,7 +148,7 @@ private fun WatchScreen(state: WatchState?) {
     val list = rememberScalingLazyListState()
     val answered = remember { mutableStateListOf<String>() }
     val requests = state?.requests.orEmpty().filter { it.computer + it.id !in answered }
-    Scaffold(timeText = { TimeText() }, positionIndicator = { PositionIndicator(list) }) {
+    Scaffold(modifier = Modifier.background(MaterialTheme.colors.background), timeText = { TimeText() }, positionIndicator = { PositionIndicator(list) }) {
         ScalingLazyColumn(Modifier.fillMaxWidth(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 LumoBot(if (requests.isNotEmpty()) "alert" else state?.mood ?: "sleeping", 64.dp)
@@ -123,7 +165,7 @@ private fun WatchScreen(state: WatchState?) {
                 }
                 Text(
                     text, textAlign = TextAlign.Center, fontSize = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                    color = if (requests.isNotEmpty()) Warn else Color.White, modifier = Modifier.padding(horizontal = 12.dp),
+                    color = if (requests.isNotEmpty()) Warn else Ink, modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
             items(requests, key = { it.computer + it.id }) { r -> RequestCard(r) { answered += r.computer + r.id } }
@@ -172,10 +214,14 @@ private fun SessionCard(s: WatchSession) {
             note = if (toPhone(context, body)) R.string.reply_sent else R.string.offline
         }
     }
-    TitleCard(onClick = { ask(label) }, title = { Text(s.project, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp) }) {
+    val status = if (s.failed) "error" else "done"
+    TitleCard(
+        onClick = { ask(label) }, backgroundPainter = cardPaint(status),
+        title = { Text(s.project, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = Ink) },
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(s.text, fontSize = 12.sp, color = if (s.failed) Bad else Dim, maxLines = 4, overflow = TextOverflow.Ellipsis)
-            Text(note?.let { stringResource(it) } ?: label, fontSize = 13.sp, color = if (note == null) Good else Dim, fontWeight = FontWeight.Bold)
+            Text(s.text, fontSize = 12.sp, color = if (s.failed) Bad.on(status) else Dim, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(note?.let { stringResource(it) } ?: label, fontSize = 13.sp, color = if (note == null) Good.on(status) else Dim, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -203,17 +249,17 @@ private fun RequestCard(r: WatchRequest, onAnswered: () -> Unit) {
     val ask = rememberVoice { text -> send(if (r.kind == "plan") "keepPlanning" else "deny") { put("text", text) } }
 
     TitleCard(
-        onClick = {},
+        onClick = {}, backgroundPainter = cardPaint("waiting"),
         title = {
             Text(
                 listOf(r.project, r.computerName).filter { it.isNotBlank() }.joinToString(" · "),
-                maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = Ink,
             )
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(r.title, fontWeight = FontWeight.Bold, color = if (r.risky) Bad else Color.White, fontSize = 14.sp)
-            if (r.question != null) Text(r.question.text, fontSize = 13.sp)
+            Text(r.title, fontWeight = FontWeight.Bold, color = if (r.risky) Bad.on("waiting") else Ink, fontSize = 14.sp)
+            if (r.question != null) Text(r.question.text, fontSize = 13.sp, color = Ink)
             else if (r.detail.isNotBlank()) Text(r.detail, fontSize = 12.sp, color = Dim, maxLines = 4, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(4.dp))
             when {
@@ -228,12 +274,12 @@ private fun RequestCard(r: WatchRequest, onAnswered: () -> Unit) {
                     Button(
                         onClick = { send(if (r.kind == "plan") "keepPlanning" else "deny") }, enabled = !busy,
                         colors = ButtonDefaults.buttonColors(backgroundColor = Bad), modifier = Modifier.size(ButtonDefaults.SmallButtonSize),
-                    ) { Text("✕", fontSize = 18.sp, color = Color.Black) }
+                    ) { Text("✕", fontSize = 18.sp, color = over(Bad)) }
                     if (r.guarded) Text(stringResource(R.string.allow_on_phone), fontSize = 11.sp, color = Dim, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 4.dp))
                     else Button(
                         onClick = { send("allow") }, enabled = !busy,
                         colors = ButtonDefaults.buttonColors(backgroundColor = Good), modifier = Modifier.size(ButtonDefaults.SmallButtonSize),
-                    ) { Text("✓", fontSize = 18.sp, color = Color.Black) }
+                    ) { Text("✓", fontSize = 18.sp, color = over(Good)) }
                 }
                 else -> Text(stringResource(R.string.answer_on_phone), fontSize = 11.sp, color = Dim)
             }

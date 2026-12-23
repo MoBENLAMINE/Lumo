@@ -148,6 +148,7 @@ object Lumo {
                     val previous = c._state.value
                     since = s.version
                     c._state.value = s
+                    if (c.id == selected.value) Prefs.setComputerLook(s.look)
                     c._link.value = Link.Online
                     backoff = 1_000L
                     Notifier.update(app, c, previous, s, inFront)

@@ -166,6 +166,8 @@ mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv
   `{"how": "sent" | "queued" | "other"}`; `/v1/sessions/<id>/dismiss` takes its card away.
 - `POST /v1/shelf` with `{"text": …}` or `{"name": …, "data": <base64>}` (8 MB at most, about 6 of file) adds to the
   shelf; a file goes to Downloads, under a plain name that never replaces one of yours.
+- The state's `look` is Lumo's theme, `{id, dark: {...}, light: {...}}` with its colors, shapes and fonts (from `Themes.js`),
+  for the phones and watches that follow the computer's.
 - The state's `away` says nobody is at the computer (locked, or idle for a while).
 - Risky requests carry `risk`. The patterns are in `src/Risk.h` and, for an older computer, in the app's `Prefs.kt`.
 - If its address changed, the phone broadcasts `lumo-discover <id>` on UDP 47801, where `<id>` is a hash of the

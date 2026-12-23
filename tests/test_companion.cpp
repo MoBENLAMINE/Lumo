@@ -189,6 +189,22 @@ private slots:
         QVERIFY(poll.json().value(QStringLiteral("v")).toInt() > v);
     }
 
+    // A phone that follows the computer's theme hears of the new one.
+    void sendsTheLook() {
+        Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
+        QTest::qWait(100);
+        companion->setLook(QStringLiteral("{\"id\": \"zellige\", \"dark\": {\"bg\": \"#0B1222\"}, \"light\": {}}"));
+        QVERIFY(poll.wait(3000));
+        const QJsonObject look = poll.json().value(QStringLiteral("look")).toObject();
+        QCOMPARE(look.value(QStringLiteral("id")).toString(), QStringLiteral("zellige"));
+        QCOMPARE(look.value(QStringLiteral("dark")).toObject().value(QStringLiteral("bg")).toString(), QStringLiteral("#0B1222"));
+        const int v = companion->stateVersion();
+        companion->setLook(QStringLiteral("not json"));
+        companion->setLook(companion->look());
+        QTest::qWait(150);
+        QCOMPARE(companion->stateVersion(), v + 1); // cleared once, not twice
+    }
+
     void answersARequest() {
         hook(*hub, QStringLiteral("gemini"), {{QStringLiteral("hook_event_name"), QStringLiteral("PermissionRequest")},
                                               {QStringLiteral("session_id"), QStringLiteral("g1")},

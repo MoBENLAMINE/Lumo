@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -84,6 +85,9 @@ class LumoWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, LumoWidget::class.java))
             if (ids.isEmpty()) return
+            val look = Prefs.wornLook()
+            val light = look.light.onScreen()
+            val dark = look.dark.onScreen()
             val views = RemoteViews(context.packageName, R.layout.widget).apply {
                 setTextViewText(R.id.widget_title, now.computers)
                 setTextViewText(R.id.widget_text, now.text)
@@ -96,12 +100,21 @@ class LumoWidget : AppWidgetProvider() {
                         Prefs.Theme.Dark -> R.drawable.widget_background_dark
                     },
                 )
-                ink(context, R.id.widget_title, 0xFF1B1B22, 0xFFF3F3F7)
-                ink(context, R.id.widget_headline, 0xFF5F5F6E, 0xFF9C9CAA)
+                // The theme's card colour over the rounded one; before Android 12 the card stays plain, white or night.
+                if (Build.VERSION.SDK_INT >= 31) {
+                    val (day, night) = when (Prefs.theme.value) {
+                        Prefs.Theme.System -> light.card to dark.card
+                        Prefs.Theme.Light -> light.card to light.card
+                        Prefs.Theme.Dark -> dark.card to dark.card
+                    }
+                    setColorStateList(R.id.widget_root, "setBackgroundTintList", ColorStateList.valueOf(day.toInt()), ColorStateList.valueOf(night.toInt()))
+                }
+                ink(context, R.id.widget_title, light.text, dark.text)
+                ink(context, R.id.widget_headline, light.dim, dark.dim)
                 when {
-                    now.waiting > 0 -> ink(context, R.id.widget_text, 0xFFA66F00, 0xFFF5C451)
-                    !now.online -> ink(context, R.id.widget_text, 0xFFD03434, 0xFFFF6B6B)
-                    else -> ink(context, R.id.widget_text, 0xFF5F5F6E, 0xFF9C9CAA)
+                    now.waiting > 0 -> ink(context, R.id.widget_text, light.warn, dark.warn)
+                    !now.online -> ink(context, R.id.widget_text, light.bad, dark.bad)
+                    else -> ink(context, R.id.widget_text, light.dim, dark.dim)
                 }
                 setOnClickPendingIntent(R.id.widget_root, Notifier.openApp(context))
                 val computer = now.computerId

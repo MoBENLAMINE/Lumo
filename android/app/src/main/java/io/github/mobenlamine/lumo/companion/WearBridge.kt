@@ -59,6 +59,8 @@ object WearBridge {
             .put("requests", requests)
             .put("sessions", sessions)
             .put("fiveHour", first?.usage?.takeIf { it.has }?.fiveHour ?: -1.0)
+            // The watch is always dark.
+            .put("look", Prefs.wornLook().let { JSONObject().put("id", it.id).put("dark", it.dark.toJson()) })
             .toString()
         synchronized(this) {
             if (json == last) return

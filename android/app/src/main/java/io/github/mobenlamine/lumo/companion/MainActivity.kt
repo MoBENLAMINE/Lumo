@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -28,6 +29,7 @@ import io.github.mobenlamine.lumo.companion.ui.LocalGuard
 import io.github.mobenlamine.lumo.companion.ui.LumoScreen
 import io.github.mobenlamine.lumo.companion.ui.LumoTheme
 import io.github.mobenlamine.lumo.companion.ui.PairActions
+import io.github.mobenlamine.lumo.companion.ui.Palette
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 
@@ -66,7 +68,7 @@ class MainActivity : FragmentActivity() {
             SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
             SystemBarStyle.auto(Color.argb(0xE6, 0xFF, 0xFF, 0xFF), Color.argb(0x80, 0x1B, 0x1B, 0x1B)) { dark },
         )
-        window.setBackgroundDrawable(ColorDrawable(if (dark) 0xFF0E0E13.toInt() else 0xFFF6F4F1.toInt()))
+        window.setBackgroundDrawable(ColorDrawable(Palette.night.toArgb()))
     }
 
     override fun onNewIntent(intent: Intent) {

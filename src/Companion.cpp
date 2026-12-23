@@ -207,6 +207,14 @@ void Companion::setAway(bool away) {
     m_coalesce.start();
 }
 
+void Companion::setLook(const QString &json) {
+    const QJsonObject look = QJsonDocument::fromJson(json.toUtf8()).object();
+    if (look == m_look) return;
+    m_look = look;
+    emit lookChanged();
+    m_coalesce.start();
+}
+
 QString Companion::idOf(const QByteArray &secret) {
     return QString::fromLatin1(QCryptographicHash::hash("lumo-id:" + secret, QCryptographicHash::Sha256).toHex().left(16));
 }
@@ -635,6 +643,7 @@ QByteArray Companion::stateJson() const {
                         {QStringLiteral("now"), now()},
                         {QStringLiteral("name"), QSysInfo::machineHostName()},
                         {QStringLiteral("away"), m_away},
+                        {QStringLiteral("look"), m_look},
                         {QStringLiteral("mood"), m_hub->mood()},
                         {QStringLiteral("headline"), m_hub->headline()},
                         {QStringLiteral("headlineProject"), m_hub->headlineAgent()},

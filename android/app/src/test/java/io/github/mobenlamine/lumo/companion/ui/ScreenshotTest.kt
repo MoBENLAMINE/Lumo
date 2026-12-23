@@ -1,14 +1,19 @@
 package io.github.mobenlamine.lumo.companion.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.mobenlamine.lumo.companion.Looks
 import io.github.mobenlamine.lumo.companion.Option
 import io.github.mobenlamine.lumo.companion.Prefs
 import io.github.mobenlamine.lumo.companion.Question
@@ -67,7 +72,43 @@ class ScreenshotTest {
     }
 
     @After
-    fun reset() = Prefs.setTheme(Prefs.Theme.System)
+    fun reset() {
+        Prefs.setTheme(Prefs.Theme.System)
+        Prefs.setLook(Prefs.LIKE_COMPUTER)
+    }
+
+    /** One picture per theme: its page, its cards and its bar, dark then light. */
+    @Test
+    @Config(sdk = [34], qualifiers = "w840dp-h1000dp-xhdpi")
+    fun themes() {
+        for (look in Looks.all) {
+            Prefs.setLook(look.id)
+            Prefs.setTheme(Prefs.Theme.Dark)
+            captureRoboImage("build/outputs/roborazzi/cards_${look.id}.png") { Gallery() }
+            captureRoboImage("build/outputs/roborazzi/theme_${look.id}.png") {
+                Row {
+                    for (dark in listOf(true, false)) Box(Modifier.weight(1f)) {
+                        val side = look.side(dark)
+                        Page(Skin(side, fonts = fontsOf(side, "en")))
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Page(skin: Skin) = LookFrame(skin, Modifier) {
+        Column {
+            Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(skin.gap)) {
+                LookHeader(skin = skin) { text, _ -> Text("desk", color = text, fontFamily = skin.fonts.head) }
+                LookHero("working", false, skin.info, listOf(skin.info, skin.good), skin) { ink -> Text("Running the tests", color = ink.text) }
+                for (status in listOf("waiting", "working", "done")) LookCard(Modifier.fillMaxWidth(), status, skin = skin) {
+                    Text(status, color = skin.text, fontFamily = skin.fonts.body, modifier = Modifier.padding(16.dp))
+                }
+            }
+            LookNav(listOf("Agents", "History", "Settings"), 0, skin) {}
+        }
+    }
 
     @Test
     fun dark() {
