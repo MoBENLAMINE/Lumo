@@ -1,17 +1,15 @@
 package io.github.mobenlamine.lumo.companion
 
 import io.github.mobenlamine.lumo.companion.ui.Wardrobe
+import io.github.mobenlamine.lumo.companion.ui.turns
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /** What the computer's PhoneDesk says, as the phone reads it. */
-@RunWith(RobolectricTestRunner::class)
 class DeskTest {
     @Test
     fun anOlderLumoCannotBeDressed() {
@@ -70,5 +68,11 @@ class DeskTest {
             assertTrue(c.id, Wardrobe.heads.any { it.id == c.id })
             assertTrue(c.id, Wardrobe.outfits.any { it.id == c.id })
         }
+    }
+
+    @Test
+    fun cutsAConversationIntoTurns() {
+        val t = turns("the end of an answer\n\n## User\n\nHi\n\n## Claude\n\nHello\n\n## not a turn\n")
+        assertEquals(listOf(false to "the end of an answer", true to "Hi", false to "Hello\n\n## not a turn"), t)
     }
 }
