@@ -2,6 +2,7 @@ package io.github.mobenlamine.lumo.wear
 
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -73,12 +74,13 @@ internal const val CHAT = "chat"
 
 internal fun sessionPage(s: WatchSession) = "session:" + s.computer + "/" + s.id
 
-/** The pages, one over the other: a swipe to the right goes back, and from the first one, leaves. */
+/** The pages, one over the other: a swipe to the right or the watch's Back button goes back, and from the first one, leaves. */
 @Composable
 internal fun WatchPages(state: WatchState?, onLeave: () -> Unit) {
     var page by rememberSaveable { mutableStateOf(HOME) }
     val list = rememberScalingLazyListState()
     val answered = remember { mutableStateListOf<String>() }
+    BackHandler(enabled = page != HOME) { page = HOME }
     key(page) {
         SwipeToDismissBox(onDismissed = { if (page == HOME) onLeave() else page = HOME }) { behind ->
             if (behind) Box(Modifier.fillMaxSize().background(Color(LocalLook.current.bg)))
