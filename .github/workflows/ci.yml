@@ -95,7 +95,7 @@ jobs:
       # Lumo starts, its interface loads without an error, and a request from Claude Code's hook reaches it.
       - name: Smoke test
         shell: pwsh
-        run: ./packaging/windows/smoke.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Pictures
+        run: ./packaging/windows/smoke.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo"
       - uses: actions/upload-artifact@v4
         with:
           name: Lumo-windows-x64
