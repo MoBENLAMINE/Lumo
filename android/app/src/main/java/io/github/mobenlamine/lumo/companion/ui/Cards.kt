@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -42,7 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,8 +91,10 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
         busy = true
         if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         scope.launch {
-            val allowing = action == "allow" || action == "always"
-            if (allowing && Prefs.needsBiometric(request) && !guard(request.title)) {
+            val allowing = action == "allow" || action == "always" || action == "allowEdited"
+            // A command you changed is judged as you wrote it.
+            val asked = if (action == "allowEdited") request.edited(JSONObject().apply(extra).optString("command")) else request
+            if (allowing && Prefs.needsBiometric(asked) && !guard(request.title)) {
                 busy = false
                 return@launch
             }
@@ -105,15 +104,11 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
     }
     val risky = request.kind == "permission" && Risk.isRisky(request)
 
-    val agentColor = Palette.parse(request.agentColor)
+    val ground = Palette.tone("waiting")
+    val agentColor = Palette.parse(request.agentColor, ground = ground)
     // A permission can be answered with a swipe: right to allow, left to deny.
     Swipeable(request.kind == "permission", onAllow = { send("allow") }, onDeny = { send("deny") }) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Palette.card),
-        border = BorderStroke(1.dp, Palette.warn.copy(alpha = 0.45f)),
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    LookCard(Modifier.fillMaxWidth(), status = "waiting", border = if (Palette.skin.console) Palette.text else Palette.warn.copy(alpha = 0.45f)) {
         Column(Modifier.padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(agentColor)
@@ -124,7 +119,7 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                     modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 if (risky) {
-                    Tag(stringResource(R.string.risky), Palette.bad)
+                    Tag(stringResource(R.string.risky), Palette.bad, ground)
                     Spacer(Modifier.width(6.dp))
                 }
                 Tag(
@@ -134,10 +129,10 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                         "notice" -> stringResource(R.string.kind_notice)
                         else -> stringResource(R.string.kind_permission)
                     },
-                    Palette.warn,
+                    Palette.warn, ground,
                 )
             }
-            Text(request.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Palette.text)
+            Text(request.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = Palette.head, color = Palette.text)
 
             when (request.kind) {
                 "question" -> Questions(request, busy) { answers -> send("answer") { put("answers", answers) } }
@@ -153,7 +148,23 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                     Detail(request.detail, mono = true)
                     var noting by remember(request.id) { mutableStateOf(false) }
                     var note by remember(request.id) { mutableStateOf("") }
-                    if (noting) {
+                    var command by remember(request.id) { mutableStateOf(request.command) }
+                    var editing by remember(request.id) { mutableStateOf(false) }
+                    if (editing) {
+                        OutlinedTextField(
+                            value = command, onValueChange = { command = it }, modifier = Modifier.fillMaxWidth(), minLines = 1, maxLines = 8,
+                            textStyle = TextStyle(fontFamily = Palette.mono, fontSize = 13.sp, color = Palette.text),
+                        )
+                        if (Risk.isRisky(request.edited(command))) Text(stringResource(R.string.edited_risky), color = Palette.bad.on(ground), fontSize = 13.sp)
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                            TextButton(onClick = { editing = false; command = request.command }, enabled = !busy) { Text(stringResource(R.string.cancel), color = Palette.dim) }
+                            Button(
+                                shape = Palette.button,
+                                onClick = { send("allowEdited") { put("command", command) } }, enabled = !busy && command.isNotBlank(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Palette.allow, contentColor = Palette.onAllow),
+                            ) { Text(stringResource(R.string.allow_edited), fontWeight = FontWeight.Bold) }
+                        }
+                    } else if (noting) {
                         // Claude reads the note: "use the staging database instead".
                         OutlinedTextField(
                             value = note, onValueChange = { note = it },
@@ -163,30 +174,37 @@ fun RequestCard(computerId: String, request: Request, computer: String? = null) 
                         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                             TextButton(onClick = { noting = false }, enabled = !busy) { Text(stringResource(R.string.cancel), color = Palette.dim) }
                             Button(
+                                shape = Palette.button,
                                 onClick = { send("deny") { put("reason", note) } }, enabled = !busy && note.isNotBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Palette.bad, contentColor = Color.White),
+                                colors = ButtonDefaults.buttonColors(containerColor = Palette.bad, contentColor = Color.White.on(Palette.bad)),
                             ) { Text(stringResource(R.string.deny_send), fontWeight = FontWeight.Bold) }
                         }
                     } else FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         TextButton(onClick = { send("terminal") }, enabled = !busy) {
                             Text(stringResource(R.string.in_terminal), color = Palette.dim)
                         }
+                        if (request.command.isNotEmpty()) TextButton(onClick = { editing = true }, enabled = !busy) {
+                            Text(stringResource(R.string.edit_command), color = Palette.dim)
+                        }
                         TextButton(onClick = { noting = true }, enabled = !busy) {
-                            Text(stringResource(R.string.deny_note), color = Palette.bad)
+                            Text(stringResource(R.string.deny_note), color = Palette.bad.on(ground))
                         }
                         OutlinedButton(
+                            shape = Palette.button,
                             onClick = { send("deny") }, enabled = !busy,
                             border = BorderStroke(1.dp, Palette.bad.copy(alpha = 0.6f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.bad),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.bad.on(ground)),
                         ) { Text(stringResource(R.string.deny)) }
                         if (request.canAlways) OutlinedButton(
+                            shape = Palette.button,
                             onClick = { send("always") }, enabled = !busy,
                             border = BorderStroke(1.dp, Palette.good.copy(alpha = 0.6f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.good),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.good.on(ground)),
                         ) { Text(stringResource(R.string.always)) }
                         Button(
+                            shape = Palette.button,
                             onClick = { send("allow") }, enabled = !busy,
-                            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Palette.onGood),
+                            colors = ButtonDefaults.buttonColors(containerColor = Palette.allow, contentColor = Palette.onAllow),
                         ) { Text(stringResource(R.string.allow), fontWeight = FontWeight.Bold) }
                     }
                 }
@@ -219,7 +237,7 @@ private fun Swipeable(enabled: Boolean, onAllow: () -> Unit, onDeny: () -> Unit,
             val toDeny = state.dismissDirection == SwipeToDismissBoxValue.EndToStart
             val tint = if (toAllow) Palette.good else if (toDeny) Palette.bad else Color.Transparent
             Row(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(tint.copy(alpha = 0.22f)).padding(horizontal = 24.dp),
+                Modifier.fillMaxSize().clip(Palette.skin.cardShape).background(tint.copy(alpha = 0.22f)).padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (toDeny) Arrangement.End else Arrangement.Start,
             ) {
@@ -239,7 +257,7 @@ private fun Detail(text: String, mono: Boolean) {
     var open by remember { mutableStateOf(false) }
     val long = text.lines().size > 10 || text.length > 600
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.night)
+        Modifier.fillMaxWidth().clip(Palette.skin.inner(12)).background(Palette.night)
             .clickable(enabled = long) { open = !open }.padding(12.dp)
     ) {
         if (mono) {
@@ -252,7 +270,7 @@ private fun Detail(text: String, mono: Boolean) {
                             line.startsWith("$ ") -> Palette.info
                             else -> Palette.text
                         }
-                        Text(line, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = color, softWrap = false)
+                        Text(line, fontFamily = Palette.mono, fontSize = 12.sp, color = color, softWrap = false)
                     }
                 }
             }
@@ -272,9 +290,10 @@ private fun Detail(text: String, mono: Boolean) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Plan(request: Request, busy: Boolean, send: (String, JSONObject.() -> Unit) -> Unit) {
+    val ground = Palette.tone("waiting")
     var feedback by remember(request.id) { mutableStateOf("") }
     Column(
-        Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(12.dp)).background(Palette.night)
+        Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(Palette.skin.inner(12)).background(Palette.night)
             .verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
         MarkdownText(request.detail)
@@ -286,18 +305,21 @@ private fun Plan(request: Request, busy: Boolean, send: (String, JSONObject.() -
     )
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
         OutlinedButton(
+            shape = Palette.button,
             onClick = { send("keepPlanning") { put("feedback", feedback) } }, enabled = !busy,
             border = BorderStroke(1.dp, Palette.warn.copy(alpha = 0.6f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.warn),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.warn.on(ground)),
         ) { Text(stringResource(R.string.keep_planning)) }
         if (request.canAlways) OutlinedButton(
+            shape = Palette.button,
             onClick = { send("always") {} }, enabled = !busy,
             border = BorderStroke(1.dp, Palette.good.copy(alpha = 0.6f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.good),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.good.on(ground)),
         ) { Text(stringResource(R.string.approve_auto)) }
         Button(
+            shape = Palette.button,
             onClick = { send("allow") {} }, enabled = !busy,
-            colors = ButtonDefaults.buttonColors(containerColor = Palette.good, contentColor = Palette.onGood),
+            colors = ButtonDefaults.buttonColors(containerColor = Palette.allow, contentColor = Palette.onAllow),
         ) { Text(stringResource(R.string.approve), fontWeight = FontWeight.Bold) }
     }
 }
@@ -309,12 +331,12 @@ private fun Questions(request: Request, busy: Boolean, submit: (JSONObject) -> U
     val picks = remember(request.id) { mutableStateMapOf<String, List<String>>() }
     for (q in request.questions) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (q.header.isNotBlank()) Tag(q.header, Palette.info)
+            if (q.header.isNotBlank()) Tag(q.header, Palette.info, Palette.tone("waiting"))
             Text(q.question, color = Palette.text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             for (o in q.options) {
                 val chosen = picks[q.question].orEmpty().contains(o.label)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    Modifier.fillMaxWidth().clip(Palette.skin.inner(10))
                         .background(if (chosen) Palette.accent.copy(alpha = 0.14f) else Color.Transparent)
                         .clickable {
                             val now = picks[q.question].orEmpty()
@@ -337,6 +359,7 @@ private fun Questions(request: Request, busy: Boolean, submit: (JSONObject) -> U
     val complete = request.questions.isNotEmpty() && request.questions.all { picks[it.question].orEmpty().isNotEmpty() }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
         Button(
+            shape = Palette.button,
             onClick = {
                 val answers = JSONObject()
                 for (q in request.questions) {
@@ -353,11 +376,8 @@ private fun Questions(request: Request, busy: Boolean, submit: (JSONObject) -> U
 /** A session in the list: its light, its project, what it does now. */
 @Composable
 fun SessionRow(session: Session, now: Long, onClick: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Palette.card),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-    ) {
+    val ground = Palette.tone(session.status)
+    LookCard(Modifier.fillMaxWidth().clickable(onClick = onClick), status = session.status) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             StatusLight(session.status)
             Spacer(Modifier.width(12.dp))
@@ -365,23 +385,31 @@ fun SessionRow(session: Session, now: Long, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         session.project.ifEmpty { session.agentName }, color = Palette.text, fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.SemiBold, fontFamily = Palette.head, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(session.agentName, color = Palette.parse(session.agentColor), fontSize = 12.sp, maxLines = 1)
+                    Text(session.agentName, color = Palette.parse(session.agentColor, ground = ground), fontSize = 12.sp, maxLines = 1)
                 }
                 Text(
                     session.activity, color = Palette.dim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
+                // How far along its own list of tasks it is.
+                if (session.tasks.isNotEmpty()) {
+                    val done = session.tasks.count { it.status == "completed" }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        Gauge(done.toFloat() / session.tasks.size, Palette.status(session.status), Modifier.weight(1f))
+                        Text("$done/${session.tasks.size}", color = Palette.dim, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text(ago(session.updatedAt, now), color = Palette.faint, fontSize = 11.sp)
+                Text(ago(session.updatedAt, now), color = Palette.faint.on(ground), fontSize = 11.sp)
                 if (session.added + session.removed > 0) Row {
-                    Text("+${session.added}", color = Palette.good, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                    Text("+${session.added}", color = Palette.good.on(ground), fontSize = 12.sp, fontFamily = Palette.mono)
                     Spacer(Modifier.width(4.dp))
-                    Text("−${session.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                    Text("−${session.removed}", color = Palette.bad.on(ground), fontSize = 12.sp, fontFamily = Palette.mono)
                 }
             }
         }

@@ -87,10 +87,10 @@ Rectangle {
 
     width: ListView.view ? ListView.view.width : 400
     implicitHeight: col.implicitHeight + 24
-    radius: 14
-    color: Ui.card
-    border.width: 1
-    border.color: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.5)
+    radius: Ui.r(14)
+    color: Ui.tone("waiting")
+    border.width: Math.max(1, Ui.edgeWidth)
+    border.color: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.3 + 0.4 * waiting.value)
     clip: true
 
     // An accent strip down the left edge: a request, not a session.
@@ -103,12 +103,7 @@ Rectangle {
     }
 
     // gentle glow pulse while waiting
-    SequentialAnimation on border.color {
-        running: card.live
-        loops: Animation.Infinite
-        ColorAnimation { to: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.7); duration: 1100; easing.type: Easing.InOutSine }
-        ColorAnimation { to: Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.3); duration: 1100; easing.type: Easing.InOutSine }
-    }
+    Pulse { id: waiting; running: card.live; period: 2200 }
 
     ColumnLayout {
         id: col
@@ -119,7 +114,7 @@ Rectangle {
         RowLayout {
             spacing: 8
             Rectangle {
-                implicitWidth: 26; implicitHeight: 26; radius: 13
+                implicitWidth: 26; implicitHeight: 26; radius: Ui.rc(26)
                 color: Qt.rgba(card.kindColor.r, card.kindColor.g, card.kindColor.b, 0.16)
                 Icon { anchors.centerIn: parent; size: 15; path: card.kindIcon; tint: card.kindColor }
             }
@@ -130,10 +125,10 @@ Rectangle {
                 visible: card.tool.length > 0
                 implicitWidth: toolText.implicitWidth + 12
                 implicitHeight: 20
-                radius: 5
-                color: "#121216"
+                radius: Ui.r(5)
+                color: Ui.well
                 border.color: Ui.line
-                Text { id: toolText; anchors.centerIn: parent; text: card.tool; color: Ui.dim; font.pixelSize: 10; font.family: Ui.mono }
+                Text { id: toolText; anchors.centerIn: parent; text: card.tool; color: Ui.dim; font.pixelSize: Ui.px(10); font.family: Ui.mono }
             }
         }
 
@@ -152,7 +147,6 @@ Rectangle {
                 function read() { share = Math.max(0, Math.min(1, (card.expiresAt - Date.now()) / Math.max(1, hub.decisionMs))) }
                 Component.onCompleted: read()
                 Timer { running: card.live && card.expiresAt > 0; interval: 1000; repeat: true; triggeredOnStart: true; onTriggered: left.read() }
-                Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 300 } }
             }
         }
 
@@ -161,7 +155,7 @@ Rectangle {
             visible: card.risk.length > 0
             Layout.fillWidth: true
             implicitHeight: riskRow.implicitHeight + 14
-            radius: 8
+            radius: Ui.r(8)
             color: Qt.rgba(Ui.bad.r, Ui.bad.g, Ui.bad.b, 0.14)
             RowLayout {
                 id: riskRow
@@ -176,7 +170,7 @@ Rectangle {
         Text {
             text: card.title
             color: Ui.text
-            font.pixelSize: Ui.title
+            font.pixelSize: Ui.title; font.family: Ui.headFont
             font.weight: Font.DemiBold
             Layout.fillWidth: true
             wrapMode: Text.Wrap
@@ -189,8 +183,8 @@ Rectangle {
                      && card.lines.length === 0
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(150, detailText.implicitHeight + 16)
-            radius: 8
-            color: "#0F0F12"
+            radius: Ui.r(8)
+            color: Ui.well
             border.color: Ui.line
             clip: true
             Flickable {
@@ -205,7 +199,7 @@ Rectangle {
                     text: card.detail
                     color: Ui.text
                     font.family: Ui.mono
-                    font.pixelSize: 12
+                    font.pixelSize: Ui.px(12)
                     wrapMode: Text.WrapAnywhere
                     textFormat: Text.PlainText
                 }
@@ -242,7 +236,7 @@ Rectangle {
             Layout.fillWidth: true
             text: qsTr("“Always” adds: %1").arg(card.rules.join(", "))
             color: Ui.faint
-            font.pixelSize: 10
+            font.pixelSize: Ui.px(10)
             wrapMode: Text.WrapAnywhere
             maximumLineCount: 3
             elide: Text.ElideRight
@@ -302,8 +296,8 @@ Rectangle {
             visible: card.kind === "plan"
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(300, planText.implicitHeight + 20)
-            radius: 10
-            color: "#101014"
+            radius: Ui.r(10)
+            color: Ui.well
             border.color: Ui.line
             clip: true
             Flickable {
@@ -329,8 +323,8 @@ Rectangle {
             visible: card.kind === "plan"
             Layout.fillWidth: true
             implicitHeight: 34
-            radius: 17
-            color: "#121216"
+            radius: Ui.rc(34)
+            color: Ui.well
             border.color: feedback.activeFocus ? Ui.accent : Ui.line
             TextField {
                 id: feedback
@@ -367,11 +361,11 @@ Rectangle {
             Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
             Keycap { small: true; text: shell.allowKey }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("approve") : qsTr("allow"); color: Ui.faint; font.pixelSize: 10; rightPadding: 8 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("approve") : qsTr("allow"); color: Ui.faint; font.pixelSize: Ui.px(10); rightPadding: 8 }
             Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
             Keycap { small: true; text: shell.denyKey }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("keep planning") : qsTr("deny"); color: Ui.faint; font.pixelSize: 10 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("keep planning") : qsTr("deny"); color: Ui.faint; font.pixelSize: Ui.px(10) }
         }
 
         RowLayout {
@@ -401,7 +395,7 @@ Rectangle {
                     visible: qcol.modelData.multiSelect
                     text: qsTr("Pick one or more")
                     color: Ui.faint
-                    font.pixelSize: 10
+                    font.pixelSize: Ui.px(10)
                 }
                 Repeater {
                     model: qcol.modelData.options
@@ -411,8 +405,8 @@ Rectangle {
                         readonly property bool on: { card.picks; return card.picked(qcol.modelData, opt.modelData.label) }
                         Layout.fillWidth: true
                         implicitHeight: optCol.implicitHeight + 14
-                        radius: 9
-                        color: on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.22) : optHover.hovered ? Ui.cardHover : "#121216"
+                        radius: Ui.r(9)
+                        color: on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.22) : optHover.hovered ? Ui.cardHover : Ui.well
                         border.width: 1
                         border.color: on ? Ui.accent : Ui.line
                         scale: optTap.pressed ? 0.98 : 1
@@ -430,7 +424,7 @@ Rectangle {
                             color: opt.on ? Ui.accent : "transparent"
                             border.width: opt.on ? 0 : 1.5
                             border.color: Ui.faint
-                            Icon { anchors.centerIn: parent; visible: opt.on; size: 12; stroke: 2.4; path: Ui.icons.check; tint: "#0A0A0C" }
+                            Icon { anchors.centerIn: parent; visible: opt.on; size: 12; stroke: 2.4; path: Ui.icons.check; tint: Ui.accentInk }
                         }
                         Column {
                             id: optCol

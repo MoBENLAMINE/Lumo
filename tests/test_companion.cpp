@@ -189,6 +189,22 @@ private slots:
         QVERIFY(poll.json().value(QStringLiteral("v")).toInt() > v);
     }
 
+    // A phone that follows the computer's theme hears of the new one.
+    void sendsTheLook() {
+        Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
+        QTest::qWait(100);
+        companion->setLook(QStringLiteral("{\"id\": \"zellige\", \"dark\": {\"bg\": \"#0B1222\"}, \"light\": {}}"));
+        QVERIFY(poll.wait(3000));
+        const QJsonObject look = poll.json().value(QStringLiteral("look")).toObject();
+        QCOMPARE(look.value(QStringLiteral("id")).toString(), QStringLiteral("zellige"));
+        QCOMPARE(look.value(QStringLiteral("dark")).toObject().value(QStringLiteral("bg")).toString(), QStringLiteral("#0B1222"));
+        const int v = companion->stateVersion();
+        companion->setLook(QStringLiteral("not json"));
+        companion->setLook(companion->look());
+        QTest::qWait(150);
+        QCOMPARE(companion->stateVersion(), v + 1); // cleared once, not twice
+    }
+
     void answersARequest() {
         hook(*hub, QStringLiteral("gemini"), {{QStringLiteral("hook_event_name"), QStringLiteral("PermissionRequest")},
                                               {QStringLiteral("session_id"), QStringLiteral("g1")},
@@ -306,6 +322,54 @@ private slots:
         Call empty(*companion, "POST", "/v1/shelf", R"({"text":"  "})");
         QVERIFY(empty.wait());
         QCOMPARE(empty.status(), 400);
+    }
+
+    // What PhoneDesk adds: something in the state, and commands answered now or later.
+    void doesMoreThanTheAgents() {
+        Call nobody(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        QVERIFY(nobody.wait());
+        QCOMPARE(nobody.status(), 404);
+
+        QString head;
+        Companion::Reply later;
+        companion->setExtra([&] { return QJsonObject{{QStringLiteral("wear"), QJsonObject{{QStringLiteral("head"), head}}}}; });
+        companion->setDoer([&](const QString &what, const QJsonObject &in, const Companion::Reply &reply) {
+            if (what == QLatin1String("find")) { later = reply; return; }
+            head = in.value(QStringLiteral("head")).toString();
+            companion->refresh();
+            reply(200, {{QStringLiteral("ok"), true}});
+        });
+        Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
+        QTest::qWait(100);
+        Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        QVERIFY(wear.wait());
+        QCOMPARE(wear.status(), 200);
+        QVERIFY(poll.wait(3000));   // every phone sees Lumo dressed at once
+        QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("luffy"));
+
+        Call find(*companion, "POST", "/v1/do/find", R"({"words":"tests"})");
+        QTest::qWait(200);
+        QVERIFY(!find.done());
+        later(200, {{QStringLiteral("found"), QJsonArray{1}}});
+        QVERIFY(find.wait());
+        QCOMPARE(find.json().value(QStringLiteral("found")).toArray().size(), 1);
+        later(200, {});   // the phone is gone: nothing happens
+    }
+
+    void allowsAnEditedCommand() {
+        hook(*hub, QString(), {{QStringLiteral("hook_event_name"), QStringLiteral("PermissionRequest")},
+                               {QStringLiteral("session_id"), QStringLiteral("e1")},
+                               {QStringLiteral("tool_name"), QStringLiteral("Bash")},
+                               {QStringLiteral("tool_input"), QJsonObject{{QStringLiteral("command"), QStringLiteral("rm -rf build")}}}});
+        QCOMPARE(hub->requests()->count(), 1);
+        const QByteArray id = hub->requests()->row(0).value(QStringLiteral("requestId")).toString().toLatin1();
+        Call empty(*companion, "POST", "/v1/requests/" + id, R"({"action":"allowEdited","command":" "})");
+        QVERIFY(empty.wait());
+        QCOMPARE(empty.status(), 400);
+        Call edited(*companion, "POST", "/v1/requests/" + id, R"({"action":"allowEdited","command":"ls build"})");
+        QVERIFY(edited.wait());
+        QCOMPARE(edited.status(), 200);
+        QCOMPARE(hub->requests()->count(), 0);
     }
 
     void offMeansClosed() {

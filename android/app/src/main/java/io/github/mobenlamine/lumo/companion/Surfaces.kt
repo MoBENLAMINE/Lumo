@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -83,18 +85,37 @@ class LumoWidget : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, LumoWidget::class.java))
             if (ids.isEmpty()) return
+            val look = Prefs.wornLook()
+            val light = look.light.onScreen()
+            val dark = look.dark.onScreen()
             val views = RemoteViews(context.packageName, R.layout.widget).apply {
                 setTextViewText(R.id.widget_title, now.computers)
                 setTextViewText(R.id.widget_text, now.text)
                 setTextViewText(R.id.widget_headline, now.headline)
-                setTextColor(
-                    R.id.widget_text,
-                    when {
-                        now.waiting > 0 -> 0xFFF5C451.toInt()
-                        !now.online -> 0xFFFF6B6B.toInt()
-                        else -> 0xFF9C9CAA.toInt()
+                setInt(
+                    R.id.widget_root, "setBackgroundResource",
+                    when (Prefs.theme.value) {
+                        Prefs.Theme.System -> R.drawable.widget_background
+                        Prefs.Theme.Light -> R.drawable.widget_background_light
+                        Prefs.Theme.Dark -> R.drawable.widget_background_dark
                     },
                 )
+                // The theme's card colour over the rounded one; before Android 12 the card stays plain, white or night.
+                if (Build.VERSION.SDK_INT >= 31) {
+                    val (day, night) = when (Prefs.theme.value) {
+                        Prefs.Theme.System -> light.card to dark.card
+                        Prefs.Theme.Light -> light.card to light.card
+                        Prefs.Theme.Dark -> dark.card to dark.card
+                    }
+                    setColorStateList(R.id.widget_root, "setBackgroundTintList", ColorStateList.valueOf(day.toInt()), ColorStateList.valueOf(night.toInt()))
+                }
+                ink(context, R.id.widget_title, light.text, dark.text)
+                ink(context, R.id.widget_headline, light.dim, dark.dim)
+                when {
+                    now.waiting > 0 -> ink(context, R.id.widget_text, light.warn, dark.warn)
+                    !now.online -> ink(context, R.id.widget_text, light.bad, dark.bad)
+                    else -> ink(context, R.id.widget_text, light.dim, dark.dim)
+                }
                 setOnClickPendingIntent(R.id.widget_root, Notifier.openApp(context))
                 val computer = now.computerId
                 val request = now.requestId
@@ -107,6 +128,17 @@ class LumoWidget : AppWidgetProvider() {
                 }
             }
             manager.updateAppWidget(ids, views)
+        }
+
+        /** A text's colour in the app's theme; with System, the home screen picks it (Android 12+). */
+        private fun RemoteViews.ink(context: Context, id: Int, light: Long, dark: Long) {
+            val theme = Prefs.theme.value
+            if (theme == Prefs.Theme.System && Build.VERSION.SDK_INT >= 31) {
+                setColorInt(id, "setTextColor", light.toInt(), dark.toInt())
+                return
+            }
+            val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+            setTextColor(id, (if (theme == Prefs.Theme.Dark || theme == Prefs.Theme.System && night) dark else light).toInt())
         }
     }
 }

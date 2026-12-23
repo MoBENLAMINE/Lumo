@@ -247,6 +247,10 @@
         <translation>تظهر هنا بعد أول جلسة لها.</translation>
     </message>
     <message>
+        <source>Bare head</source>
+        <translation>رأس مكشوف</translation>
+    </message>
+    <message>
         <source>No outfit</source>
         <translation>بلا زي</translation>
     </message>
@@ -1514,8 +1518,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الإعدادات</translation>
     </message>
     <message>
-        <source>Wardrobe — rest on an outfit to try it on</source>
-        <translation>خزانة الملابس — مرّر المؤشر على زيّ لتجربته</translation>
+        <source>Wardrobe: rest on a piece to try it on</source>
+        <translation>خزانة الملابس: توقّف بالمؤشر على قطعة لتجربتها</translation>
     </message>
     <message>
         <source>New session</source>
@@ -1592,6 +1596,41 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>Tools</source>
         <translation>الأدوات</translation>
+    </message>
+</context>
+<context>
+    <name>IslandFrame</name>
+    <message>
+        <source>Previous page</source>
+        <translation>الصفحة السابقة</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>الصفحة التالية</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>أعلى</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>أسفل</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>الدردشة</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <source>Deny the top request</source>
+        <translation>رفض الطلب العلوي</translation>
+    </message>
+    <message>
+        <source>Allow the top request</source>
+        <translation>السماح بالطلب العلوي</translation>
     </message>
 </context>
 <context>
@@ -2675,6 +2714,10 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الموسيقى</translation>
     </message>
     <message>
+        <source>The resting pill, the weather, notifications and the battery.</source>
+        <translation>حبة الراحة والطقس والإشعارات والبطارية.</translation>
+    </message>
+    <message>
         <source>Agents</source>
         <translation>الوكلاء</translation>
     </message>
@@ -2693,6 +2736,14 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>New versions, and what to do when something doesn&apos;t work.</source>
         <translation>الإصدارات الجديدة، وما العمل عندما لا يعمل شيء ما.</translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation>السمات</translation>
+    </message>
+    <message>
+        <source>Colors, shapes, fonts and motion, with a preview.</source>
+        <translation>الألوان والأشكال والخطوط والحركة، مع معاينة.</translation>
     </message>
     <message>
         <source>Show what&apos;s playing</source>
@@ -2785,14 +2836,6 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>Not running on Wayland: the island uses a plain always-on-top window.</source>
         <translation>لا يعمل على Wayland: الجزيرة نافذة عادية فوق كل شيء.</translation>
-    </message>
-    <message>
-        <source>Lumo&apos;s color: Claude&apos;s terracotta, Windows&apos; accent, your wallpaper&apos;s, the album art&apos;s while music plays, or your own.</source>
-        <translation>لون Lumo: طين Claude المحروق، أو لون Windows المميز، أو لون خلفيتك، أو لون غلاف الألبوم أثناء الموسيقى، أو لونك.</translation>
-    </message>
-    <message>
-        <source>Windows accent</source>
-        <translation>لون Windows المميز</translation>
     </message>
     <message>
         <source>Your apps&apos; notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.</source>
@@ -3343,10 +3386,6 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الأدوات المصغّرة</translation>
     </message>
     <message>
-        <source>Lumo&apos;s look, the resting pill, the weather, notifications and the battery.</source>
-        <translation>مظهر Lumo، والحبة في وضع الراحة، والطقس، والإشعارات، والبطارية.</translation>
-    </message>
-    <message>
         <source>Hide during fullscreen apps</source>
         <translation>الإخفاء أثناء التطبيقات بملء الشاشة</translation>
     </message>
@@ -3369,50 +3408,6 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>The player takes the colors of the album art.</source>
         <translation>يأخذ المشغل ألوان الغلاف.</translation>
-    </message>
-    <message>
-        <source>Look</source>
-        <translation>المظهر</translation>
-    </message>
-    <message>
-        <source>Accent color</source>
-        <translation>لون التمييز</translation>
-    </message>
-    <message>
-        <source>Lumo&apos;s color: Claude&apos;s terracotta, KDE&apos;s accent, your wallpaper&apos;s, the album art&apos;s while music plays, or your own.</source>
-        <translation>لون Lumo: الطين المحروق لـ Claude، أو لون تمييز KDE، أو لون خلفيتك، أو لون الغلاف أثناء الموسيقى، أو لونك الخاص.</translation>
-    </message>
-    <message>
-        <source>KDE accent</source>
-        <translation>لون تمييز KDE</translation>
-    </message>
-    <message>
-        <source>Wallpaper</source>
-        <translation>الخلفية</translation>
-    </message>
-    <message>
-        <source>Album art</source>
-        <translation>غلاف الألبوم</translation>
-    </message>
-    <message>
-        <source>Custom</source>
-        <translation>مخصص</translation>
-    </message>
-    <message>
-        <source>Your color</source>
-        <translation>لونك</translation>
-    </message>
-    <message>
-        <source>Any color, as #RRGGBB.</source>
-        <translation>أي لون، بصيغة #RRGGBB.</translation>
-    </message>
-    <message>
-        <source>Reduce motion</source>
-        <translation>تقليل الحركة</translation>
-    </message>
-    <message>
-        <source>Calms every animation: no dancing, no bursts of light, no flips.</source>
-        <translation>يهدّئ كل الرسوم المتحركة: لا رقص، ولا ومضات ضوء، ولا انقلاب.</translation>
     </message>
     <message>
         <source>Resting pill</source>
@@ -3569,46 +3564,6 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>In the fullscreen player (click the cover on the Music page). Looked up once per song on LRCLIB, and kept on this computer for the last 300 songs.</source>
         <translation>في المشغل بملء الشاشة (انقر الغلاف في صفحة الموسيقى). يُبحث عنها مرة لكل أغنية على LRCLIB، وتُحفظ على هذا الحاسوب لآخر 300 أغنية.</translation>
-    </message>
-    <message>
-        <source>Theme</source>
-        <translation>السمة</translation>
-    </message>
-    <message>
-        <source>The island and Settings: dark, light, glass (the desktop shows through, blurred), your own background, or Starfall, a night sky.</source>
-        <translation>الجزيرة والإعدادات: داكنة، فاتحة، زجاج (يظهر سطح المكتب من خلفها مموّهًا)، خلفيتك الخاصة، أو Starfall، سماء ليلية.</translation>
-    </message>
-    <message>
-        <source>Dark</source>
-        <translation>داكنة</translation>
-    </message>
-    <message>
-        <source>Light</source>
-        <translation>فاتحة</translation>
-    </message>
-    <message>
-        <source>Glass</source>
-        <translation>زجاج</translation>
-    </message>
-    <message>
-        <source>Starfall</source>
-        <translation>Starfall</translation>
-    </message>
-    <message>
-        <source>Background</source>
-        <translation>الخلفية</translation>
-    </message>
-    <message>
-        <source>Any color, as #RRGGBB. Text turns dark on a light one.</source>
-        <translation>أي لون، بصيغة #RRGGBB. يصبح النص داكنًا على خلفية فاتحة.</translation>
-    </message>
-    <message>
-        <source>Opacity</source>
-        <translation>العتامة</translation>
-    </message>
-    <message>
-        <source>How much of the desktop shows through.</source>
-        <translation>مقدار ما يظهر من سطح المكتب.</translation>
     </message>
     <message>
         <source>Long pill</source>
@@ -3873,6 +3828,1012 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>/s</source>
         <translation>/ث</translation>
+    </message>
+</context>
+<context>
+    <name>ThemePreview</name>
+    <message>
+        <source>Lumo needs you</source>
+        <translation>Lumo يحتاجك</translation>
+    </message>
+    <message>
+        <source>2 agents working</source>
+        <translation>وكيلان يعملان</translation>
+    </message>
+    <message>
+        <source>All quiet</source>
+        <translation>كل شيء هادئ</translation>
+    </message>
+    <message>
+        <source>Rewriting the login page</source>
+        <translation>يعيد كتابة صفحة الدخول</translation>
+    </message>
+    <message>
+        <source>Checks passed</source>
+        <translation>نجحت الفحوص</translation>
+    </message>
+    <message>
+        <source>Agents</source>
+        <translation>الوكلاء</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>الدردشة</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>الوسائط</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>التحكم</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>الأدوات</translation>
+    </message>
+    <message>
+        <source>Online shop</source>
+        <translation>متجر إلكتروني</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>يعمل</translation>
+    </message>
+    <message>
+        <source>Mobile app</source>
+        <translation>تطبيق هاتف</translation>
+    </message>
+    <message>
+        <source>Wants to run the tests</source>
+        <translation>يريد تشغيل الاختبارات</translation>
+    </message>
+    <message>
+        <source>Needs you</source>
+        <translation>يحتاجك</translation>
+    </message>
+    <message>
+        <source>Portfolio</source>
+        <translation>معرض أعمال</translation>
+    </message>
+    <message>
+        <source>Finished</source>
+        <translation>انتهى</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+    <message>
+        <source>Run a command?</source>
+        <translation>تشغيل أمر؟</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>سماح</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>دائمًا</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>رفض</translation>
+    </message>
+    <message>
+        <source>Night drive</source>
+        <translation>قيادة ليلية</translation>
+    </message>
+    <message>
+        <source>The Lanterns</source>
+        <translation>الفوانيس</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>المنزل</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>بلوتوث</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>التركيز</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>مفعّل</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>الأصوات</translation>
+    </message>
+    <message>
+        <source>A chime when Claude finishes.</source>
+        <translation>رنين عندما ينتهي Claude.</translation>
+    </message>
+    <message>
+        <source>Always show</source>
+        <translation>إظهار دائمًا</translation>
+    </message>
+    <message>
+        <source>The pill stays when nothing happens.</source>
+        <translation>تبقى الحبة عندما لا يحدث شيء.</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>الرقص</translation>
+    </message>
+    <message>
+        <source>Lumo moves to the music.</source>
+        <translation>يتحرك Lumo مع الموسيقى.</translation>
+    </message>
+</context>
+<context>
+    <name>ThemesPage</name>
+    <message>
+        <source>“%1” is in your themes.</source>
+        <translation>«%1» الآن ضمن سماتك.</translation>
+    </message>
+    <message>
+        <source>“%1” is up to date.</source>
+        <translation>حُدّثت «%1».</translation>
+    </message>
+    <message>
+        <source>My %1</source>
+        <translation>سمتي: %1</translation>
+    </message>
+    <message>
+        <source>That isn&apos;t a Lumo theme.</source>
+        <translation>هذه ليست سمة Lumo.</translation>
+    </message>
+    <message>
+        <source>Here it is, in the preview. Apply it or save it to keep it.</source>
+        <translation>ها هي في المعاينة. طبّقها أو احفظها للاحتفاظ بها.</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>كلاسيكي</translation>
+    </message>
+    <message>
+        <source>Night light</source>
+        <translation>ضوء الليل</translation>
+    </message>
+    <message>
+        <source>Zellige</source>
+        <translation>زليج</translation>
+    </message>
+    <message>
+        <source>Cartridge</source>
+        <translation>خرطوشة</translation>
+    </message>
+    <message>
+        <source>Metro line</source>
+        <translation>خطّ المترو</translation>
+    </message>
+    <message>
+        <source>Synth</source>
+        <translation>سنث</translation>
+    </message>
+    <message>
+        <source>Orbit</source>
+        <translation>مدار</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>شفاف</translation>
+    </message>
+    <message>
+        <source>Starfall</source>
+        <translation>شهب</translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation>قمر</translation>
+    </message>
+    <message>
+        <source>Forest</source>
+        <translation>غابة</translation>
+    </message>
+    <message>
+        <source>Rose</source>
+        <translation>وردي</translation>
+    </message>
+    <message>
+        <source>Mint tea</source>
+        <translation>شاي بالنعناع</translation>
+    </message>
+    <message>
+        <source>Mint</source>
+        <translation>نعناع</translation>
+    </message>
+    <message>
+        <source>Arcade</source>
+        <translation>أركيد</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>بنفسجي</translation>
+    </message>
+    <message>
+        <source>Sage</source>
+        <translation>مريمية</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>غرافيت</translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation>غروب</translation>
+    </message>
+    <message>
+        <source>Lumo as you know it</source>
+        <translation>Lumo كما تعرفه</translation>
+    </message>
+    <message>
+        <source>Lumo is the lamp</source>
+        <translation>Lumo هو المصباح</translation>
+    </message>
+    <message>
+        <source>Tiles from Fez</source>
+        <translation>بلاط من فاس</translation>
+    </message>
+    <message>
+        <source>A handheld console</source>
+        <translation>جهاز ألعاب محمول</translation>
+    </message>
+    <message>
+        <source>Fluent, with a side column</source>
+        <translation>Fluent، مع عمود جانبي</translation>
+    </message>
+    <message>
+        <source>Floating glass</source>
+        <translation>زجاج عائم</translation>
+    </message>
+    <message>
+        <source>Its design system, to the letter</source>
+        <translation>نظام تصميمه بحذافيره</translation>
+    </message>
+    <message>
+        <source>Every page is a station</source>
+        <translation>كل صفحة محطة</translation>
+    </message>
+    <message>
+        <source>Keys and faders</source>
+        <translation>مفاتيح ومنزلقات</translation>
+    </message>
+    <message>
+        <source>Every page is a planet</source>
+        <translation>كل صفحة كوكب</translation>
+    </message>
+    <message>
+        <source>The desktop shows through</source>
+        <translation>يظهر سطح المكتب من خلاله</translation>
+    </message>
+    <message>
+        <source>A night sky</source>
+        <translation>سماء ليلية</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>الألوان</translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation>الإطار</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>التنقل</translation>
+    </message>
+    <message>
+        <source>Cards and buttons</source>
+        <translation>البطاقات والأزرار</translation>
+    </message>
+    <message>
+        <source>Backdrop</source>
+        <translation>الزخرفة الخلفية</translation>
+    </message>
+    <message>
+        <source>Fonts</source>
+        <translation>الخطوط</translation>
+    </message>
+    <message>
+        <source>Lumo</source>
+        <translation>Lumo</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>الحركة</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>الخلفية</translation>
+    </message>
+    <message>
+        <source>Background, lower down</source>
+        <translation>الخلفية، في الأسفل</translation>
+    </message>
+    <message>
+        <source>Cards</source>
+        <translation>البطاقات</translation>
+    </message>
+    <message>
+        <source>Buttons</source>
+        <translation>الأزرار</translation>
+    </message>
+    <message>
+        <source>Lines</source>
+        <translation>الخطوط الفاصلة</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>النص</translation>
+    </message>
+    <message>
+        <source>Quiet text</source>
+        <translation>النص الخافت</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>اللون المميز</translation>
+    </message>
+    <message>
+        <source>Success</source>
+        <translation>نجاح</translation>
+    </message>
+    <message>
+        <source>Needs you</source>
+        <translation>يحتاجك</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>خطأ</translation>
+    </message>
+    <message>
+        <source>At work</source>
+        <translation>يعمل</translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation>الهيكل</translation>
+    </message>
+    <message>
+        <source>Card: at work</source>
+        <translation>بطاقة: يعمل</translation>
+    </message>
+    <message>
+        <source>Card: done</source>
+        <translation>بطاقة: تم</translation>
+    </message>
+    <message>
+        <source>Card: needs you</source>
+        <translation>بطاقة: يحتاجك</translation>
+    </message>
+    <message>
+        <source>Card: error</source>
+        <translation>بطاقة: خطأ</translation>
+    </message>
+    <message>
+        <source>Card: resting</source>
+        <translation>بطاقة: في راحة</translation>
+    </message>
+    <message>
+        <source>Notch</source>
+        <translation>نتوء</translation>
+    </message>
+    <message>
+        <source>Floating panel</source>
+        <translation>لوحة عائمة</translation>
+    </message>
+    <message>
+        <source>Mosaic</source>
+        <translation>فسيفساء</translation>
+    </message>
+    <message>
+        <source>Console</source>
+        <translation>جهاز ألعاب</translation>
+    </message>
+    <message>
+        <source>Rail</source>
+        <translation>شريط</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>كلمات</translation>
+    </message>
+    <message>
+        <source>Stars</source>
+        <translation>نجوم</translation>
+    </message>
+    <message>
+        <source>Tabs</source>
+        <translation>ألسنة</translation>
+    </message>
+    <message>
+        <source>Side column</source>
+        <translation>عمود جانبي</translation>
+    </message>
+    <message>
+        <source>Dock</source>
+        <translation>شريط سفلي</translation>
+    </message>
+    <message>
+        <source>Metro</source>
+        <translation>مترو</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>مفاتيح</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>مستديرة</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>ناعمة</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>مربعة</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <translation>شريط</translation>
+    </message>
+    <message>
+        <source>Knob</source>
+        <translation>مقبض</translation>
+    </message>
+    <message>
+        <source>Diamonds</source>
+        <translation>معيّنات</translation>
+    </message>
+    <message>
+        <source>Blocks</source>
+        <translation>كتل</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>محطات</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>منزلق</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>لا شيء</translation>
+    </message>
+    <message>
+        <source>Lamp</source>
+        <translation>مصباح</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>شاشة</translation>
+    </message>
+    <message>
+        <source>Dots</source>
+        <translation>نقاط</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>شبكة</translation>
+    </message>
+    <message>
+        <source>Metro map</source>
+        <translation>خريطة مترو</translation>
+    </message>
+    <message>
+        <source>Orbits</source>
+        <translation>مدارات</translation>
+    </message>
+    <message>
+        <source>Waves</source>
+        <translation>أمواج</translation>
+    </message>
+    <message>
+        <source>Still</source>
+        <translation>ساكنة</translation>
+    </message>
+    <message>
+        <source>Calm</source>
+        <translation>هادئة</translation>
+    </message>
+    <message>
+        <source>Springy</source>
+        <translation>مرنة</translation>
+    </message>
+    <message>
+        <source>Bouncy</source>
+        <translation>نطّاطة</translation>
+    </message>
+    <message>
+        <source>The theme&apos;s</source>
+        <translation>لون السمة</translation>
+    </message>
+    <message>
+        <source>Windows accent</source>
+        <translation>لون Windows المميز</translation>
+    </message>
+    <message>
+        <source>KDE accent</source>
+        <translation>لون KDE المميز</translation>
+    </message>
+    <message>
+        <source>Wallpaper</source>
+        <translation>خلفية سطح المكتب</translation>
+    </message>
+    <message>
+        <source>Album art</source>
+        <translation>غلاف الألبوم</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>لوني</translation>
+    </message>
+    <message>
+        <source>As the theme had it</source>
+        <translation>كما كان في السمة</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s own</source>
+        <translation>خط الحاسوب</translation>
+    </message>
+    <message>
+        <source>The usual one</source>
+        <translation>الخط المعتاد</translation>
+    </message>
+    <message>
+        <source>Like the text</source>
+        <translation>مثل النص</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Sessions</source>
+        <translation>الجلسات</translation>
+    </message>
+    <message>
+        <source>Request</source>
+        <translation>طلب</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>الموسيقى</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>التحكم</translation>
+    </message>
+    <message>
+        <source>Pill</source>
+        <translation>الحبة</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
+    </message>
+    <message>
+        <source>See its light version</source>
+        <translation>عرض النسخة الفاتحة</translation>
+    </message>
+    <message>
+        <source>See its dark version</source>
+        <translation>عرض النسخة الداكنة</translation>
+    </message>
+    <message>
+        <source>On my wallpaper</source>
+        <translation>على خلفية سطح مكتبي</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>تراجع</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>إعادة</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>قبل</translation>
+    </message>
+    <message>
+        <source>Hold to see the theme Lumo wears now</source>
+        <translation>اضغط مطوّلًا لرؤية سمة Lumo الحالية</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>تطبيق</translation>
+    </message>
+    <message>
+        <source>Applied</source>
+        <translation>مطبّقة</translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation>السمات</translation>
+    </message>
+    <message>
+        <source>Try anything: the preview follows every choice. Lumo changes when you apply it.</source>
+        <translation>جرّب ما تشاء: المعاينة تتبع كل اختيار. ولا يتغير Lumo إلا عند التطبيق.</translation>
+    </message>
+    <message>
+        <source>Light or dark</source>
+        <translation>فاتح أو داكن</translation>
+    </message>
+    <message>
+        <source>When Windows changes, Lumo changes with it, by itself.</source>
+        <translation>عندما يتغير Windows، يتغير Lumo معه تلقائيًا.</translation>
+    </message>
+    <message>
+        <source>When your desktop changes, Lumo changes with it, by itself.</source>
+        <translation>عندما يتغير سطح مكتبك، يتغير Lumo معه تلقائيًا.</translation>
+    </message>
+    <message>
+        <source>Every theme has both versions; this is the one they all show.</source>
+        <translation>لكل سمة نسختان؛ وهذه هي التي تظهر بها كلها.</translation>
+    </message>
+    <message>
+        <source>Version of every theme</source>
+        <translation>نسخة كل السمات</translation>
+    </message>
+    <message>
+        <source>Applied right away.</source>
+        <translation>تُطبَّق فورًا.</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>النظام</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>فاتح</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>داكن</translation>
+    </message>
+    <message>
+        <source>Pick a theme</source>
+        <translation>اختر سمة</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>فاجئني</translation>
+    </message>
+    <message>
+        <source>Yours</source>
+        <translation>سماتك</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>من %1</translation>
+    </message>
+    <message>
+        <source>Your theme</source>
+        <translation>سمتك</translation>
+    </message>
+    <message>
+        <source>A code is a line of text: send it to anyone who has Lumo, they paste it here.</source>
+        <translation>الرمز سطر من النص: أرسله إلى أي شخص لديه Lumo، فيلصقه هنا.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>الاسم</translation>
+    </message>
+    <message>
+        <source>Save as a theme of mine</source>
+        <translation>حفظ ضمن سماتي</translation>
+    </message>
+    <message>
+        <source>Your changes stay in the preview until you update it.</source>
+        <translation>تبقى تغييراتك في المعاينة حتى تحدّث السمة.</translation>
+    </message>
+    <message>
+        <source>%1 choices changed from %2.</source>
+        <translation>الاختيارات المغيَّرة عن %2: %1.</translation>
+    </message>
+    <message>
+        <source>Change anything below, then keep your mix under its own name.</source>
+        <translation>غيّر ما تشاء أدناه، ثم احفظ مزيجك باسم خاص به.</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>إعادة تسمية</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>تكرار</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>حفظ</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>مشاركة</translation>
+    </message>
+    <message>
+        <source>Copy its code</source>
+        <translation>نسخ رمزها</translation>
+    </message>
+    <message>
+        <source>Its code is copied.</source>
+        <translation>نُسخ رمزها.</translation>
+    </message>
+    <message>
+        <source>Paste a code</source>
+        <translation>لصق رمز</translation>
+    </message>
+    <message>
+        <source>Save to a file</source>
+        <translation>حفظ في ملف</translation>
+    </message>
+    <message>
+        <source>Open a file</source>
+        <translation>فتح ملف</translation>
+    </message>
+    <message>
+        <source>Undo every change</source>
+        <translation>التراجع عن كل التغييرات</translation>
+    </message>
+    <message>
+        <source>Mix the themes</source>
+        <translation>امزج السمات</translation>
+    </message>
+    <message>
+        <source>Each part from the theme you like. A locked part doesn&apos;t move when you ask for a surprise.</source>
+        <translation>كل جزء من السمة التي تعجبك. الجزء المقفل لا يتغير عندما تطلب مفاجأة.</translation>
+    </message>
+    <message>
+        <source>My choices</source>
+        <translation>اختياراتي</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>مقفل</translation>
+    </message>
+    <message>
+        <source>Lock it</source>
+        <translation>قفل</translation>
+    </message>
+    <message>
+        <source>Colors, dark version</source>
+        <translation>الألوان، النسخة الداكنة</translation>
+    </message>
+    <message>
+        <source>Colors, light version</source>
+        <translation>الألوان، النسخة الفاتحة</translation>
+    </message>
+    <message>
+        <source>The dark and the light versions each keep their own colors.</source>
+        <translation>تحتفظ كل من النسختين الداكنة والفاتحة بألوانها.</translation>
+    </message>
+    <message>
+        <source>Other colors for this theme</source>
+        <translation>ألوان أخرى لهذه السمة</translation>
+    </message>
+    <message>
+        <source>Its own</source>
+        <translation>ألوانها</translation>
+    </message>
+    <message>
+        <source>A whole palette from one color</source>
+        <translation>لوحة ألوان كاملة من لون واحد</translation>
+    </message>
+    <message>
+        <source>Dark and light, made to be read.</source>
+        <translation>داكنة وفاتحة، سهلة القراءة.</translation>
+    </message>
+    <message>
+        <source>From my wallpaper</source>
+        <translation>من خلفية سطح مكتبي</translation>
+    </message>
+    <message>
+        <source>From a picture</source>
+        <translation>من صورة</translation>
+    </message>
+    <message>
+        <source>From the accent</source>
+        <translation>من اللون المميز</translation>
+    </message>
+    <message>
+        <source>From the screen</source>
+        <translation>من الشاشة</translation>
+    </message>
+    <message>
+        <source>Where the color of buttons and sliders comes from. The album&apos;s follows the music.</source>
+        <translation>مصدر لون الأزرار والمنزلقات. لون الألبوم يتبع الموسيقى.</translation>
+    </message>
+    <message>
+        <source>Every color</source>
+        <translation>كل الألوان</translation>
+    </message>
+    <message>
+        <source>Pick one to change it.</source>
+        <translation>اختر لونًا لتغييره.</translation>
+    </message>
+    <message>
+        <source>Take it from the screen</source>
+        <translation>أخذه من الشاشة</translation>
+    </message>
+    <message>
+        <source>Some of it is hard to read</source>
+        <translation>بعض النصوص صعبة القراءة</translation>
+    </message>
+    <message>
+        <source>Everything reads well</source>
+        <translation>كل شيء سهل القراءة</translation>
+    </message>
+    <message>
+        <source>Every text stands out enough from what is behind it.</source>
+        <translation>كل نص بارز بما يكفي عمّا خلفه.</translation>
+    </message>
+    <message>
+        <source>Fix it</source>
+        <translation>إصلاح</translation>
+    </message>
+    <message>
+        <source>Cards take the color of their state</source>
+        <translation>تأخذ البطاقات لون حالتها</translation>
+    </message>
+    <message>
+        <source>At work, done, needs you…</source>
+        <translation>يعمل، تم، يحتاجك…</translation>
+    </message>
+    <message>
+        <source>Shapes</source>
+        <translation>الأشكال</translation>
+    </message>
+    <message>
+        <source>How the island shows its pages.</source>
+        <translation>كيف تعرض الجزيرة صفحاتها.</translation>
+    </message>
+    <message>
+        <source>Sliders</source>
+        <translation>المنزلقات</translation>
+    </message>
+    <message>
+        <source>Corners of the island</source>
+        <translation>زوايا الجزيرة</translation>
+    </message>
+    <message>
+        <source>Corners of the cards</source>
+        <translation>زوايا البطاقات</translation>
+    </message>
+    <message>
+        <source>Room between cards</source>
+        <translation>المسافة بين البطاقات</translation>
+    </message>
+    <message>
+        <source>Edge of the island</source>
+        <translation>حافة الجزيرة</translation>
+    </message>
+    <message>
+        <source>Edge of the cards</source>
+        <translation>حافة البطاقات</translation>
+    </message>
+    <message>
+        <source>Width of the island</source>
+        <translation>عرض الجزيرة</translation>
+    </message>
+    <message>
+        <source>Height of the pill</source>
+        <translation>ارتفاع الحبة</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>النقش</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>الشدة</translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation>زجاج</translation>
+    </message>
+    <message>
+        <source>The desktop shows through the island, blurred.</source>
+        <translation>يظهر سطح المكتب مموّهًا من خلال الجزيرة.</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>العتامة</translation>
+    </message>
+    <message>
+        <source>Text font</source>
+        <translation>خط النص</translation>
+    </message>
+    <message>
+        <source>Title font</source>
+        <translation>خط العناوين</translation>
+    </message>
+    <message>
+        <source>Code font</source>
+        <translation>خط الشيفرة</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>الحجم</translation>
+    </message>
+    <message>
+        <source>Lumo and motion</source>
+        <translation>Lumo والحركة</translation>
+    </message>
+    <message>
+        <source>Lumo&apos;s color</source>
+        <translation>لون Lumo</translation>
+    </message>
+    <message>
+        <source>Its own.</source>
+        <translation>لونه الخاص.</translation>
+    </message>
+    <message>
+        <source>Follows the accent.</source>
+        <translation>يتبع اللون المميز.</translation>
+    </message>
+    <message>
+        <source>How the island moves</source>
+        <translation>كيف تتحرك الجزيرة</translation>
+    </message>
+    <message>
+        <source>Reduce motion</source>
+        <translation>تقليل الحركة</translation>
+    </message>
+    <message>
+        <source>Calms every animation: no dancing, no bursts of light, no flips.</source>
+        <translation>يهدّئ كل الرسوم المتحركة: لا رقص، ولا ومضات ضوء، ولا انقلاب.</translation>
+    </message>
+    <message>
+        <source>Too close to what is behind: %1.</source>
+        <translation>قريب جدًا من لون ما خلفه: %1.</translation>
+    </message>
+    <message>
+        <source>Lumo theme (*.lumotheme)</source>
+        <translation>سمة Lumo (*.lumotheme)</translation>
+    </message>
+    <message>
+        <source>Saved.</source>
+        <translation>حُفظت.</translation>
+    </message>
+    <message>
+        <source>It couldn&apos;t be saved there.</source>
+        <translation>تعذّر الحفظ هناك.</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation>صور (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
     </message>
 </context>
 <context>
@@ -4190,6 +5151,10 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>لا شيء</translation>
     </message>
     <message>
+        <source>Jellaba hood</source>
+        <translation>قبّ الجلابة</translation>
+    </message>
+    <message>
         <source>Crown</source>
         <translation>تاج</translation>
     </message>
@@ -4210,10 +5175,6 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>مهندس</translation>
     </message>
     <message>
-        <source>Military</source>
-        <translation>عسكري</translation>
-    </message>
-    <message>
         <source>Headphones</source>
         <translation>سماعات</translation>
     </message>
@@ -4230,8 +5191,24 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>ساحر</translation>
     </message>
     <message>
+        <source>Officer&apos;s cap</source>
+        <translation>قبعة ضابط</translation>
+    </message>
+    <message>
         <source>Astronaut</source>
         <translation>رائد فضاء</translation>
+    </message>
+    <message>
+        <source>White jellaba</source>
+        <translation>جلابة بيضاء</translation>
+    </message>
+    <message>
+        <source>Dress uniform</source>
+        <translation>زي رسمي</translation>
+    </message>
+    <message>
+        <source>Space pack</source>
+        <translation>حقيبة فضاء</translation>
     </message>
     <message>
         <source>now</source>
@@ -4294,6 +5271,18 @@ Drop a file, a picture or a PDF here to ask about it.</source>
 </context>
 <context>
     <name>Wardrobe</name>
+    <message>
+        <source>Head</source>
+        <translation>الرأس</translation>
+    </message>
+    <message>
+        <source>Outfit</source>
+        <translation>الزي</translation>
+    </message>
+    <message>
+        <source>Wear the whole costume</source>
+        <translation>ارتداء الزي كاملًا</translation>
+    </message>
     <message>
         <source>in %1 sessions</source>
         <translation>بعد %1 جلسات</translation>

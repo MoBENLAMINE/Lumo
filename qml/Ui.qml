@@ -1,62 +1,105 @@
 pragma Singleton
 import QtQuick
+import "Themes.js" as Themes
 
 QtObject {
-    // The theme (Prefs): dark, light, glass (the desktop shows through,
-    // blurred), custom (your background) or starfall (a night sky).
-    property string theme: "dark"
-    property color customBackground: "#101820"
-    property real surfaceOpacity: 1.0
-    readonly property bool light: theme === "light" || (theme === "custom" && customBackground.hslLightness > 0.6)
-    function alpha(c, a) { const k = Qt.lighter(c, 1.0); return Qt.rgba(k.r, k.g, k.b, a) }
-    // The island shows liquid glass (Windows): its own tint stays light, from
-    // clear (the Glass slider at its lowest) to a smoky 35 %.
-    property bool liquid: false
-    readonly property real _a: theme === "glass" ? (liquid ? (surfaceOpacity - 0.5) * 0.7 : Math.min(surfaceOpacity, 0.6))
-                                                 : surfaceOpacity
+    id: ui
 
-    readonly property color island: theme === "light" ? alpha("#F3F3F6", _a)
-                                  : theme === "custom" ? alpha(customBackground, _a)
-                                  : theme === "starfall" ? alpha("#0B0A1E", _a)
-                                  : theme === "glass" ? alpha("#0A0A10", _a)
-                                  : alpha("#09090D", _a)
+    // The theme, resolved (Themes.js): the island sets it from Looks; the
+    // preview in Settings → Themes has a Ui of its own.
+    property var look: Themes.resolve({ base: "classic" }, true)
+    readonly property bool light: !look.dark
+    readonly property bool contrast: typeof options !== "undefined" && options.highContrast === true
+    function alpha(c, a) { const k = Qt.lighter(c, 1.0); return Qt.rgba(k.r, k.g, k.b, a) }
+    function mix(a, b, k) { const x = Qt.lighter(a, 1.0), y = Qt.lighter(b, 1.0); return Qt.rgba(x.r + (y.r - x.r) * k, x.g + (y.g - x.g) * k, x.b + (y.b - x.b) * k, x.a + (y.a - x.a) * k) }
+    // The island shows liquid glass (Windows): its own tint stays light.
+    property bool liquid: false
+    readonly property bool seeThrough: look.seeThrough
+    readonly property real _a: seeThrough && liquid ? look.opacity * (light ? 0.75 : 0.6) : look.opacity
+
+    readonly property color ground: look.bg             // the island's color, never see-through
+    readonly property color island: alpha(look.bg, _a)
     // the island and Settings get a little depth toward the bottom
-    readonly property color islandLow: theme === "light" ? alpha("#E9E9EF", _a)
-                                     : theme === "custom" ? alpha(Qt.darker(customBackground, 1.15), _a)
-                                     : theme === "starfall" ? alpha("#16112E", _a)
-                                     : theme === "glass" ? alpha("#12121A", _a)
-                                     : alpha("#111118", _a)
-    readonly property color card: light ? "#FFFFFF"
-                                : theme === "glass" ? Qt.rgba(1, 1, 1, 0.07)
-                                : theme === "custom" ? Qt.lighter(customBackground, 1.35)
-                                : theme === "starfall" ? "#17142F" : "#15151C"
-    readonly property color cardHover: light ? "#F0F0F5"
-                                     : theme === "glass" ? Qt.rgba(1, 1, 1, 0.12)
-                                     : theme === "custom" ? Qt.lighter(customBackground, 1.6)
-                                     : theme === "starfall" ? "#211C40" : "#1C1C25"
-    readonly property color line: light ? "#E0E0E7" : theme === "glass" ? Qt.rgba(1, 1, 1, 0.12)
-                                 : theme === "starfall" ? "#2A2550" : "#262630"
-    readonly property color text: light ? "#15151B" : "#F3F3F7"
-    readonly property color dim: light ? "#5C5C6A" : "#9C9CAA"
-    readonly property color faint: light ? "#9494A2" : "#5E5E6C"
-    readonly property color track: light ? "#D6D6DE" : "#2E2E36"
-    // Claude's terracotta by default: Lumo's body, and every accent. The island
-    // sets it from Prefs (KDE's accent, the wallpaper's, the album's, your own).
-    property color accent: "#D97757"
-    // Reduce motion: loops calm down, flourishes are skipped (Prefs).
+    readonly property color islandLow: alpha(look.bg2, _a)
+    readonly property color card: look.card
+    readonly property color control: look.control       // buttons, fields, a card under the pointer
+    readonly property color cardHover: control
+    readonly property color controlHover: mix(control, text, 0.1)
+    readonly property color line: contrast ? mix(look.line, look.text, 0.4) : look.line
+    readonly property color text: contrast ? (light ? "#000000" : "#FFFFFF") : look.text
+    readonly property color dim: contrast ? mix(look.dim, look.text, 0.55) : look.dim
+    readonly property color faint: mix(dim, look.bg, contrast ? 0.1 : 0.3)
+    // menus and tips: over everything, never see-through
+    readonly property color panel: Themes.over(String(look.control), String(look.bg))
+    readonly property color track: mix(look.line, look.text, 0.12)
+    // code and fields: a step into the card
+    readonly property color well: mix(Themes.over(String(look.card), String(look.bg)), light ? "#FFFFFF" : "#000000", 0.3)
+    // The theme's accent, or the one you chose (KDE's or Windows', the
+    // wallpaper's, the album's, your own): the island sets it.
+    property color accent: look.accent
+    readonly property color accentInk: Themes.onColor(hex(accent))
+    // Reduce motion: loops calm down, flourishes are skipped (Prefs, or a still theme).
     property bool reduceMotion: false
     // the light Lumo's face is drawn with
     readonly property color glow: "#8FE3FF"
-    readonly property color good: "#3DD68C"
-    readonly property color bad: "#FF6B6B"
-    readonly property color warn: "#F5C451"
-    readonly property color info: "#7DD3FC"
+    readonly property color good: look.good
+    readonly property color bad: look.bad
+    readonly property color warn: look.warn
+    readonly property color info: look.info
+    readonly property color shell: look.shell
+    readonly property color shellInk: Themes.onColor(String(look.shell))
+    // added and removed lines
+    readonly property color added: alpha(good, light ? 0.14 : 0.18)
+    readonly property color removed: alpha(bad, light ? 0.13 : 0.18)
+    function soft(c, a) { return alpha(c, a === undefined ? 0.16 : a) }
+    function ink(c) { return Themes.onColor(hex(c)) }   // text on this color
+    function hex(c) { const k = Qt.lighter(c, 1.0); return Themes.hex(k.r * 255, k.g * 255, k.b * 255) }
+    // A color as text or an icon on a card: darker or lighter until it reads.
+    function readable(c) { return Themes.readable(hex(c), Themes.over(String(look.card), String(look.bg)), 3) }
 
+    function readableOn(c, on) { return Themes.readable(hex(c), hex(on), 3) }
+
+    // ---- shapes
+    // A card's corner, from what it is in the plain theme (14 for a big card).
+    function r(n) { return Math.round(n * look.radius / 14) }
+    // A button's corner, for its height.
+    function rc(h) { return look.buttons === "round" ? h / 2 : look.buttons === "soft" ? Math.min(h / 2, Math.max(4, Math.min(10, look.radius * 0.8))) : Math.min(3, look.radius) }
+    readonly property int edgeWidth: look.outline
+    readonly property color edge: look.outline > 0 ? line : "transparent"
+    readonly property int gap: look.gap
+    // ---- the island's frame. A panel floats under the screen's edge; the others hang from it.
+    readonly property bool floating: look.frame === "panel"
+    readonly property int lift: floating ? 8 : 0
+    readonly property real openRadius: look.frame === "mosaic" ? 0 : look.frameRadius
+    readonly property real pillRadius: look.frame === "notch" ? compactHeight / 2 : look.frame === "panel" ? Math.min(compactHeight / 2, look.frameRadius) : 4
+    // what the open frame keeps around its content: the console's plastic and buttons
+    readonly property var inset: look.frame === "console" ? { side: 26, top: 20, bottom: 88 } : look.frame === "mosaic" ? { side: 0, top: 0, bottom: 6 } : { side: 0, top: 0, bottom: 0 }
+    // where the pages' names go: above the page, below it or along its left side
+    readonly property string navPlace: look.nav === "words" || look.nav === "dock" ? "bottom" : look.nav === "side" ? "side" : "top"
+
+    // The card of a session in this state, for the themes that color it.
+    function tone(status) {
+        if (!look.toned) return card
+        return look.tones[status === "working" ? 0 : status === "done" ? 1 : status === "waiting" ? 2 : status === "error" ? 3 : 4]
+    }
+
+    // ---- motion: how the island springs to its size
+    readonly property real spring: look.motion === "calm" ? 2.2 : look.motion === "bouncy" ? 4.2 : 3.2
+    readonly property real damping: look.motion === "calm" ? 0.46 : look.motion === "bouncy" ? 0.22 : 0.31
+
+    // ---- text
+    readonly property string systemFont: typeof looks !== "undefined" ? looks.systemFont : Qt.application.font.family
+    readonly property string font: look.font || systemFont
+    // In capitals, which name the same font: Looks::useFont changes every text
+    // that wears `font`, and must know those that ask for these.
+    readonly property string headFont: (look.headFont || font).toUpperCase()
     // Windows has no "monospace" family: it would fall back to the interface font.
-    readonly property string mono: Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
-    readonly property int small: 11
-    readonly property int body: 13
-    readonly property int title: 15
+    readonly property string mono: look.mono ? look.mono.toUpperCase() : Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
+    readonly property real textScale: look.textScale * (typeof options !== "undefined" && options.textScale > 0 ? options.textScale : 1)
+    function px(n) { return Math.max(8, Math.round(n * textScale)) }
+    readonly property int small: px(11)
+    readonly property int body: px(13)
+    readonly property int title: px(15)
 
     // Lumo's icons: 24×24 stroke paths for Icon.qml, so every button speaks the
     // same visual language whatever emoji font the desktop has.
@@ -160,35 +203,47 @@ QtObject {
     })
 
     // Island geometry.
-    readonly property int compactHeight: 38
-    readonly property int openWidth: 580
+    readonly property int compactHeight: look.pillHeight
+    readonly property int openWidth: look.islandWidth
     readonly property int maxOpenHeight: 560
 
-    // Lumo's wardrobe. "auto" puts the headphones on while music plays.
-    readonly property var outfits: [
+    // Lumo's wardrobe, in two halves. "auto" puts the headphones on while music
+    // plays. The same id in both lists makes a whole costume. `needs`: earned,
+    // after that many finished sessions.
+    readonly property var heads: [
         { id: "auto", label: qsTr("Auto") }, { id: "", label: qsTr("None") },
-        { id: "crown", label: qsTr("Crown") }, { id: "tarbouche", label: qsTr("Tarbouche") },
+        { id: "goku", label: "Goku" }, { id: "naruto", label: "Naruto" }, { id: "luffy", label: "Luffy" },
+        { id: "zoro", label: "Zoro" }, { id: "zorowano", label: "Zoro (Wano)" }, { id: "jellaba", label: qsTr("Jellaba hood") },
+        { id: "tarbouche", label: qsTr("Tarbouche") }, { id: "crown", label: qsTr("Crown") },
         { id: "lion", label: qsTr("Lion") }, { id: "student", label: qsTr("Eng. student") },
-        { id: "engineer", label: qsTr("Engineer") }, { id: "military", label: qsTr("Military") },
+        { id: "engineer", label: qsTr("Engineer") }, { id: "military", label: qsTr("Officer's cap") },
         { id: "headphones", label: qsTr("Headphones") }, { id: "sunglasses", label: qsTr("Sunglasses") },
-        // earned: `needs` finished sessions
-        { id: "medal", label: qsTr("Medal"), needs: 10 }, { id: "wizard", label: qsTr("Wizard"), needs: 50 },
-        { id: "astronaut", label: qsTr("Astronaut"), needs: 150 }
+        { id: "wizard", label: qsTr("Wizard"), needs: 50 }, { id: "astronaut", label: qsTr("Astronaut"), needs: 150 }
+    ]
+    readonly property var outfits: [
+        { id: "", label: qsTr("None") },
+        { id: "goku", label: "Goku" }, { id: "naruto", label: "Naruto" }, { id: "luffy", label: "Luffy" },
+        { id: "zoro", label: "Zoro" }, { id: "zorowano", label: "Zoro (Wano)" }, { id: "jellaba", label: qsTr("White jellaba") },
+        { id: "military", label: qsTr("Dress uniform") },
+        { id: "medal", label: qsTr("Medal"), needs: 10 }, { id: "astronaut", label: qsTr("Space pack"), needs: 150 }
     ]
 
-    // The wardrobe choice as it stands today: a choice from an older Lumo (a
-    // witch hat, a beanie…) is no longer in the wardrobe and acts as "auto".
-    function outfitChoice(choice) {
-        if (choice === "" || choice === "auto") return choice
-        for (const o of outfits) if (o.id === choice) return choice
-        return "auto"
+    // A choice as it stands today: one from an older Lumo (a witch hat, a
+    // beanie…) is no longer in the wardrobe and acts as "auto", or as nothing.
+    function headChoice(choice) { return heads.some(o => o.id === choice) ? choice : "auto" }
+    function outfitChoice(choice) { return outfits.some(o => o.id === choice) ? choice : "" }
+
+    // What Lumo actually wears for a choice ("" for nothing).
+    function headFor(choice, musicPlaying) {
+        const c = headChoice(choice)
+        return c === "auto" ? (musicPlaying ? "headphones" : "") : c
     }
 
-    // What Lumo actually wears for a wardrobe choice ("" for nothing).
-    function outfitFor(choice, musicPlaying) {
-        const c = outfitChoice(choice)
-        if (c === "auto") return musicPlaying ? "headphones" : ""
-        return c
+    // The head of a project's own look; one from before the wardrobe had two
+    // halves only says `outfit`.
+    function projectHead(look) {
+        const c = look.head !== undefined ? look.head : look.outfit || ""
+        return heads.some(o => o.id === c) && c !== "auto" ? c : ""
     }
 
     function statusColor(status) {
@@ -201,13 +256,14 @@ QtObject {
         }
     }
 
-    // The locale's short time, never with seconds ("14:05", "2:05 PM").
-    // Lumo's color for an agent's: Claude's own terracotta becomes your accent,
-    // the other agents keep theirs.
+    // Lumo's color for an agent's: Claude's own terracotta becomes the theme's
+    // Lumo color, or your accent; the other agents keep theirs.
+    readonly property color lumo: look.lumoColor || accent
     function lumoColor(agentColor) {
-        return Qt.colorEqual(agentColor, "#D97757") ? accent : agentColor
+        return Qt.colorEqual(agentColor, "#D97757") ? lumo : agentColor
     }
 
+    // The locale's short time, never with seconds ("14:05", "2:05 PM").
     function timeFormat() {
         return Qt.locale().timeFormat(Locale.ShortFormat).replace(/[:.]ss/, "").replace(/ t$/, "").trim()
     }
@@ -218,5 +274,12 @@ QtObject {
         if (s < 60) return qsTr("%1 s").arg(s)
         if (s < 3600) return qsTr("%1 min").arg(Math.round(s / 60))
         return qsTr("%1 h").arg(Math.round(s / 3600))
+    }
+
+    // Milliseconds until the clock's next multiple of `step`: what ticks on the
+    // same marks is drawn in one frame.
+    function untilMark(step) {
+        const left = step - Date.now() % step
+        return left < step / 4 ? left + step : left
     }
 }

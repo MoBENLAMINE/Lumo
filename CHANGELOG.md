@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added
+- Settings → Themes: twelve themes, each in a dark and a light version, following the system or fixed on one. Change
+  their colors, frame, navigation, cards, backdrop, fonts and motion, or take a part from another theme, on a small
+  island that shows the result; Lumo changes when you apply. Undo and redo, a warning when a text is hard to read,
+  a palette from one color or a picture, "Surprise me", themes of your own, and sharing by file or code.
+- Thirteen font families for the themes, under the SIL Open Font License (`qml/fonts/OFL.txt`).
+- Six costumes: Goku, Naruto, Luffy, Zoro, Zoro in Wano and a white jellaba.
 - Sessions: write to one from its card (queued until it finishes), start a new one, search and resume the past ones,
   see its tasks, sub-agents, model, context, cost, pull request and checks, and review its changes line by line.
 - Requests: what a risky command could do, a button to hold for it, the command to edit, a note with a refusal, what
@@ -18,6 +24,12 @@
 - Phone and watch: write to a session, reply from a notification or by voice, share to the shelf, notifications only
   while you are away, quiet hours, muted projects, Live Updates (Android 16), answers on the widget, a secret for each
   phone, and quick reconnection when the network changes. Update the phone app and Lumo together.
+- Phone: a page for the computer. Choose Lumo's clothes and it changes on the computer at once, start a session, find,
+  read and take up old ones, ask Claude, drive the music, the sound and the screen, timers, notes, shelf, recap, lock
+  and sleep. Each session shows its tasks, sub-agents, context, cost and pull request; edit a command before you allow
+  it, dictate, hear an answer read aloud, keep quick replies, search the history.
+- Watch: every session with its tasks and whole last answer, the wardrobe, a remote, timers, notes and new sessions by
+  voice, Claude's chat, a tile, and Claude's plan on the watch face.
 - Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
   on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
   from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer
@@ -37,6 +49,10 @@
   Claude's questions, and a watch-face complication with the count. It talks to the computer through the
   phone, over the Wear OS Data Layer: nothing to pair on the watch.
 ### Changed
+- Settings wears the whole theme, not only its colours: its sidebar, its titles, its background and, on Windows 11, its title
+  bar (the tour, the dashboard and the review window too).
+- The theme, accent and opacity settings moved to Settings → Themes. What you had chosen is kept as a theme.
+- The wardrobe has two halves, head and body, that you can mix.
 - Settings → Claude Code no longer mentions other companies' agents: the Codex, Gemini and Cursor code is gone.
 - Exported settings no longer carry the phone's pairing.
 - Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.
@@ -46,7 +62,10 @@
   another app holds Win+Alt+Y (the diagnostic page lists every shortcut that is taken); lumo.exe carries its version; the
   glass theme rests while nothing moves behind the island.
 - The diagnostic page's button for Claude Code's hooks opens the change to approve, instead of preparing it out of sight.
-- While Claude works, the small island draws about 9 images a second instead of the screen's full rate, and the first-start
+- The lamp's light follows the island's round corners, in the pill too, instead of showing a square one behind them.
+- The island no longer redraws at the screen's full rate while it is open, while a request waits, or while Lumo dances in
+  the small island.
+- While Claude works, the small island draws about 4 images a second instead of the screen's full rate, and the first-start
   tour no longer comes back, or keeps Lumo busy, when it is left open behind other windows.
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.
 

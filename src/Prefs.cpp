@@ -55,13 +55,7 @@ Prefs::Prefs(QObject *parent) : QObject(parent) {
         if (!m_watcher.files().contains(path) && QFile::exists(path)) m_watcher.addPath(path);
         updateAccent();
     });
-    updateAccent();
 }
-
-QString Prefs::accentSource() const { return QSettings().value(QStringLiteral("look/accent"), QStringLiteral("claude")).toString(); }
-void Prefs::setAccentSource(const QString &source) { QSettings().setValue(QStringLiteral("look/accent"), source); updateAccent(); }
-QColor Prefs::customAccent() const { return QColor(QSettings().value(QStringLiteral("look/customAccent"), kClaude.name()).toString()); }
-void Prefs::setCustomAccent(const QColor &color) { QSettings().setValue(QStringLiteral("look/customAccent"), color.name()); updateAccent(); }
 
 bool Prefs::visualizer() const { return QSettings().value(QStringLiteral("music/visualizer"), true).toBool(); }
 void Prefs::setVisualizer(bool on) { QSettings().setValue(QStringLiteral("music/visualizer"), on); emit changed(); }
@@ -82,12 +76,6 @@ QStringList Prefs::longPillItems() const {
                                                                          QStringLiteral("music"), QStringLiteral("weather")}).toStringList();
 }
 void Prefs::setLongPillItems(const QStringList &items) { QSettings().setValue(QStringLiteral("pill/longItems"), items); emit changed(); }
-QString Prefs::theme() const { return QSettings().value(QStringLiteral("look/theme"), QStringLiteral("dark")).toString(); }
-void Prefs::setTheme(const QString &theme) { QSettings().setValue(QStringLiteral("look/theme"), theme); emit changed(); }
-QColor Prefs::customBackground() const { return QColor(QSettings().value(QStringLiteral("look/customBackground"), QStringLiteral("#101820")).toString()); }
-void Prefs::setCustomBackground(const QColor &color) { QSettings().setValue(QStringLiteral("look/customBackground"), color.name()); emit changed(); }
-double Prefs::opacity() const { return std::clamp(QSettings().value(QStringLiteral("look/opacity"), 1.0).toDouble(), 0.5, 1.0); }
-void Prefs::setOpacity(double value) { QSettings().setValue(QStringLiteral("look/opacity"), std::clamp(value, 0.5, 1.0)); emit changed(); }
 
 QStringList Prefs::dashboardTiles() const {
     return QSettings().value(QStringLiteral("dashboard/tiles"), QStringList{QStringLiteral("clock"), QStringLiteral("today"),
@@ -100,19 +88,28 @@ void Prefs::setDashboardScreen(const QString &name) { QSettings().setValue(QStri
 // ------------------------------------------------------------ accent
 
 void Prefs::updateAccent() {
-    const QString source = accentSource();
-    QColor c = kClaude;
-    if (source == QLatin1String("kde")) c = kdeAccent();
-    else if (source == QLatin1String("wallpaper")) c = wallpaperAccent();
-    else if (source == QLatin1String("custom")) c = customAccent();
-    if (!c.isValid()) c = kClaude;
-    m_accent = c;
+    m_desktop = m_wallpaper = QColor();
     emit accentChanged();
 }
 
-QColor Prefs::kdeAccent() const {
+QColor Prefs::desktopAccent() const {
+    if (!m_desktop.isValid()) m_desktop = readDesktopAccent();
+    return m_desktop.isValid() ? m_desktop : kClaude;
+}
+
+QColor Prefs::wallpaperAccent() const {
+    if (m_wallpaper.isValid()) return m_wallpaper;
+    QImageReader reader(wallpaperPath());
+    reader.setDecideFormatFromContent(true);   // Windows' wallpaper copy has no extension
+    reader.setScaledSize(QSize(48, 48));   // the colors, not the pixels: cheap
+    m_wallpaper = vividColor(reader.read());
+    if (!m_wallpaper.isValid()) m_wallpaper = kClaude;
+    return m_wallpaper;
+}
+
+QColor Prefs::readDesktopAccent() {
 #ifdef Q_OS_WIN
-    // "kde" stands for the desktop's own accent: on Windows, the one in Settings → Personalization → Colors.
+    // The one in Settings → Personalization → Colors.
     DWORD abgr = 0, size = sizeof abgr;
     if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\DWM", L"AccentColor", RRF_RT_REG_DWORD, nullptr, &abgr, &size)
         == ERROR_SUCCESS)
@@ -174,15 +171,6 @@ QString Prefs::wallpaperPath() const {
         image = best;
     }
     return image;
-}
-
-QColor Prefs::wallpaperAccent() const {
-    const QString path = wallpaperPath();
-    if (path.isEmpty()) return {};
-    QImageReader reader(path);
-    reader.setDecideFormatFromContent(true);   // Windows' wallpaper copy has no extension
-    reader.setScaledSize(QSize(48, 48));   // the colors, not the pixels: cheap
-    return vividColor(reader.read());
 }
 
 QColor Prefs::vividColor(const QImage &source) { return Vivid::color(source); }

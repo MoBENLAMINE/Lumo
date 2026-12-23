@@ -44,7 +44,9 @@ ColumnLayout {
         id: card
         Layout.fillWidth: true
         implicitHeight: 196
-        radius: 16
+        radius: Ui.r(16)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         clip: true
         gradient: Gradient {
             GradientStop { position: 0; color: Qt.rgba(page.tint.r * 0.35, page.tint.g * 0.35, page.tint.b * 0.35, 1) }
@@ -84,7 +86,7 @@ ColumnLayout {
             Rectangle {
                 id: cover
                 implicitWidth: 104; implicitHeight: 104
-                radius: 12
+                radius: Ui.r(12)
                 color: Ui.line
                 clip: true
                 transform: Rotation { id: coverTurn; origin.x: 52; origin.y: 52; axis { x: 0; y: 1; z: 0 } angle: 0 }
@@ -105,7 +107,7 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true
                     text: page.shownTitle || qsTr("Nothing playing")
-                    color: Ui.text; font.pixelSize: 17; font.weight: Font.DemiBold
+                    color: Ui.text; font.pixelSize: Ui.px(17); font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
                 Text {
@@ -136,18 +138,18 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     visible: music.length > 0
-                    Text { text: page.fmt(page.pos); color: Ui.faint; font.pixelSize: 10; Layout.fillWidth: true }
-                    Text { text: page.fmt(music.length); color: Ui.faint; font.pixelSize: 10 }
+                    Text { text: page.fmt(page.pos); color: Ui.faint; font.pixelSize: Ui.px(10); Layout.fillWidth: true }
+                    Text { text: page.fmt(music.length); color: Ui.faint; font.pixelSize: Ui.px(10) }
                 }
                 RowLayout {
                     spacing: 6
                     IconButton { filled: false; icon: Ui.icons.shuffle; visible: music.hasShuffle; active: music.shuffle; activeTint: page.tint; onClicked: music.toggleShuffle(); tip: qsTr("Shuffle") }
                     IconButton { filled: false; icon: Ui.icons.skipBack; onClicked: music.previous(); tip: qsTr("Previous") }
                     Rectangle {
-                        implicitWidth: 40; implicitHeight: 40; radius: 20
+                        implicitWidth: 40; implicitHeight: 40; radius: Ui.rc(40)
                         color: Ui.text
                         scale: playTap.pressed ? 0.92 : 1
-                        Icon { anchors.centerIn: parent; path: music.playing ? Ui.icons.pause : Ui.icons.play; tint: "#0A0A0C"; size: 18; stroke: 2.2 }
+                        Icon { anchors.centerIn: parent; path: music.playing ? Ui.icons.pause : Ui.icons.play; tint: Ui.ink(page.tint); size: 18; stroke: 2.2 }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { id: playTap; onTapped: music.playPause() }
                     }

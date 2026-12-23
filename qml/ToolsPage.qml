@@ -19,7 +19,7 @@ ColumnLayout {
         signal clicked()
         implicitHeight: 30
         implicitWidth: chipRow.implicitWidth + 22
-        radius: 15
+        radius: Ui.rc(30)
         color: on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.22) : chipHover.hovered ? Ui.cardHover : Ui.line
         Row {
             id: chipRow
@@ -51,11 +51,11 @@ ColumnLayout {
         Rectangle {
             id: disc
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 42; height: 42; radius: 21
+            width: 42; height: 42; radius: Ui.rc(42)
             color: holdHover.hovered ? Ui.cardHover : Ui.line
             Rectangle {
                 anchors.fill: parent
-                radius: 21
+                radius: Ui.rc(42)
                 color: "transparent"
                 border.width: 2
                 border.color: Ui.bad
@@ -71,7 +71,7 @@ ColumnLayout {
             text: hold.label
             elide: Text.ElideRight
             color: Ui.dim
-            font.pixelSize: 10
+            font.pixelSize: Ui.px(10)
         }
         HoverHandler { id: holdHover; cursorShape: Qt.PointingHandCursor }
         TapHandler {
@@ -81,7 +81,7 @@ ColumnLayout {
                 else if (hold.progress < 1) { holdAnim.stop(); hold.progress = 0 }
             }
         }
-        Tip { target: hold; shown: holdHover.hovered && hold.needsHold; above: true; fill: "#1E1E26"; fontSize: 11; text: qsTr("Hold to confirm") }
+        Tip { target: hold; shown: holdHover.hovered && hold.needsHold; above: true; fill: Ui.panel; fontSize: 11; text: qsTr("Hold to confirm") }
     }
 
 
@@ -89,7 +89,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: clockCol.implicitHeight + 24
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: clockCol
@@ -111,7 +113,7 @@ ColumnLayout {
                 IconButton { icon: Ui.icons.minus; enabled: !page.timers.timerRunning; onClicked: page.timers.setTimer(page.timers.timerSet - 60) }
                 Text {
                     text: page.timers.clock(page.timers.timerRemaining)
-                    color: Ui.text; font.pixelSize: 30; font.weight: Font.DemiBold
+                    color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.DemiBold
                     Layout.preferredWidth: 110; horizontalAlignment: Text.AlignHCenter
                 }
                 IconButton { icon: Ui.icons.plus; enabled: !page.timers.timerRunning; onClicked: page.timers.setTimer(page.timers.timerSet + 60) }
@@ -166,7 +168,7 @@ ColumnLayout {
             Text {
                 visible: page.clockTab === "stopwatch"
                 text: page.timers.watchText(page.timers.watchRunning ? page.timers.now - page.timers.watchStart + page.timers.watchKept : page.timers.watchKept)
-                color: Ui.text; font.pixelSize: 30; font.weight: Font.DemiBold
+                color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.DemiBold
             }
             RowLayout {
                 visible: page.clockTab === "stopwatch"
@@ -203,7 +205,7 @@ ColumnLayout {
                 Column {
                     Text {
                         text: page.timers.clock(page.timers.focusRemaining)
-                        color: page.timers.onBreak ? Ui.good : Ui.text; font.pixelSize: 30; font.weight: Font.DemiBold
+                        color: page.timers.onBreak ? Ui.good : Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.DemiBold
                     }
                     Text {
                         text: !page.timers.focusActive ? qsTr("%1 min focus, %2 min break, %3 rounds").arg(page.timers.focusMinutes).arg(page.timers.breakMinutes).arg(page.timers.rounds)
@@ -263,7 +265,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: notesCol.implicitHeight + 20
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: notesCol
@@ -287,7 +291,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 6
                     Text { Layout.fillWidth: true; text: note.modelData.text; color: Ui.text; font.pixelSize: Ui.body; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText }
-                    Text { text: Ui.ago(note.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                    Text { text: Ui.ago(note.modelData.at); color: Ui.faint; font.pixelSize: Ui.px(10) }
                     IconButton { size: 24; iconSize: 13; filled: false; icon: Ui.icons.copy; tip: qsTr("Copy"); onClicked: shell.copyText(note.modelData.text) }
                     IconButton { size: 24; iconSize: 12; filled: false; icon: Ui.icons.trash; tint: Ui.faint; tip: qsTr("Delete"); onClicked: dictation.removeNote(note.index) }
                 }
@@ -299,7 +303,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: copiedCol.implicitHeight + 20
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: copiedCol
@@ -328,7 +334,7 @@ ColumnLayout {
                     required property int index
                     Layout.fillWidth: true
                     implicitHeight: 28
-                    radius: 8
+                    radius: Ui.r(8)
                     color: copiedHover.hovered ? Ui.cardHover : "transparent"
                     HoverHandler { id: copiedHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: clipboard.copy(copied.index) }
@@ -348,7 +354,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: shelfCol.implicitHeight + 20
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: shelfCol
@@ -385,7 +393,7 @@ ColumnLayout {
                         id: item
                         required property int index
                         required property var modelData
-                        width: 100; height: 76; radius: 10
+                        width: 100; height: 76; radius: Ui.r(10)
                         color: itemHover.hovered ? Ui.cardHover : Ui.line
                         clip: true
                         Image {
@@ -413,7 +421,7 @@ ColumnLayout {
                                 text: item.modelData.name
                                 elide: item.modelData.kind === "text" ? Text.ElideRight : Text.ElideMiddle
                                 color: Ui.text
-                                font.pixelSize: 10
+                                font.pixelSize: Ui.px(10)
                             }
                         }
                         IconButton {
@@ -456,7 +464,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 84
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         RowLayout {
             anchors.fill: parent

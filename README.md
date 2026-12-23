@@ -68,6 +68,10 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
   changes.
 
 - **Write to a session**, or reply from the notification of a finished one, or by voice from a watch.
+- **The computer in your hand**: choose Lumo's clothes and it changes on the computer at once; start a session or take
+  up an old one; music, sound, brightness, timers, notes, recap, lock and sleep.
+- **On a watch** (Wear OS): your sessions and requests, the wardrobe, a remote, timers, notes and new sessions by voice,
+  a tile, and Claude's plan on the watch face.
 - **Share to Lumo**: a text, a link, a photo or a file (6 MB) lands on the computer's shelf.
 - **Only when it matters**: notifications only while you are away from the computer, quiet hours, muted projects, the
   work in progress as a Live Update on Android 16, and Allow or Deny on the widget for requests with nothing risky.
@@ -120,8 +124,11 @@ Each page works only while it shows, so Lumo stays light.
   **shelf** (drop files or text on the island), and lock, sleep, log out, restart and shut down.
 - **Pills** for the battery and, if you want, your desktop's notifications; a **resting pill** with a clock and
   the items you pick, or a **long pill**; a **dashboard** that gives a whole screen to these pages.
-- **Looks**: dark, light, glass (blurred), your own colors or Starfall; the accent from KDE, your wallpaper or the
-  album art; reduce motion; hidden while a game or video is fullscreen.
+- **Themes**: twelve to start from, each in a dark and a light version that can follow the system. Colors, shapes,
+  navigation, fonts, backdrop and motion can all be changed, or taken from another theme, with a preview before you
+  apply. The accent can come from the theme, the desktop, your wallpaper or the album art. Save your own, and share
+  one as a file or a code (Settings → Themes).
+- **Reduce motion**, and an island hidden while a game or video is fullscreen.
 - **Command palette**: everything by name. **Pages** in the order you like, larger text, high contrast, the keyboard
   everywhere, and Lumo standing on the taskbar (Windows).
 - **Reminders** before your calendar's events, with a button to join the call.
@@ -151,10 +158,11 @@ glowing screen for a face. The light on that screen tells you how your agents ar
 
 <p align="center"><img src="docs/media/moods.png" width="720" alt="Lumo's moods: idle, working, needs you, done, waiting, sad, dizzy and annoyed"></p>
 
-It has a wardrobe, too. Right-click Lumo in the island, or open Settings → General. **Auto** puts the headphones on
-by themselves while music plays.
+It has a wardrobe, too, in two halves: what goes on its head and what goes on its body. Wear a whole costume (Goku,
+Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba) or mix two. Right-click Lumo in the island, or open Settings →
+General. **Auto**, for the head, puts the headphones on by themselves while music plays.
 
-<p align="center"><img src="docs/media/outfits.png" width="720" alt="Lumo's outfits: crown, Moroccan tarbouche, lion, engineering student, engineer, military dress uniform, headphones and sunglasses"></p>
+<p align="center"><img src="docs/media/outfits.png" width="720" alt="Lumo dressed up: Goku, Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba, a crown and a Moroccan tarbouche"></p>
 
 ## Install
 
@@ -250,6 +258,10 @@ Inspired by [Coucou](https://github.com/Louis-CFM/coucou) by Louis Raillé. Lumo
 character, sounds or icons come from Coucou. Lumo is a cousin of Claude's Clawd in spirit, drawn from scratch. Speech
 recognition: NVIDIA Parakeet through k2-fsa's sherpa-onnx. QR codes: Project Nayuki's QR Code generator (MIT). Phone
 scanner: ZXing Android Embedded (Apache 2.0).
+
+The themes' fonts come with Lumo, under the SIL Open Font License 1.1: Archivo, Bricolage Grotesque, Doto, Figtree,
+Hanken Grotesk, Instrument Sans, Inter, Jersey 15, JetBrains Mono, Overpass, Readex Pro, Reem Kufi and Sometype Mono.
+Their authors and the license are in [qml/fonts/OFL.txt](qml/fonts/OFL.txt).
 
 ## License
 

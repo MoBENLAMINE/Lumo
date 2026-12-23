@@ -85,7 +85,7 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
         const QColor body = color, shade = color.darker(122);
         // legs and arms, behind the body
         p.setBrush(shade);
-        for (qreal x : {0.22, 0.36, 0.55, 0.69}) p.drawRoundedRect(QRectF(s * x, s * 0.72, s * 0.09, s * 0.2), s * 0.03, s * 0.03);
+        for (qreal x : {0.21, 0.345, 0.565, 0.7}) p.drawRoundedRect(QRectF(s * x, s * 0.74, s * 0.09, s * 0.21), s * 0.03, s * 0.03);
         p.drawRoundedRect(QRectF(0, s * 0.45, s * 0.16, s * 0.15), s * 0.04, s * 0.04);
         p.drawRoundedRect(QRectF(s * 0.84, s * 0.45, s * 0.16, s * 0.15), s * 0.04, s * 0.04);
         // the body
@@ -93,15 +93,15 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
         g.setColorAt(0, color.lighter(112));
         g.setColorAt(1, body);
         p.setBrush(g);
-        p.drawRoundedRect(QRectF(s * 0.07, s * 0.04, s * 0.86, s * 0.76), s * 0.22, s * 0.22);
+        p.drawRoundedRect(QRectF(s * 0.07, s * 0.05, s * 0.86, s * 0.79), s * 0.25, s * 0.25);
         // the face screen
         p.setBrush(QColor(0x14, 0x14, 0x1C));
-        p.drawRoundedRect(QRectF(s * 0.16, s * 0.24, s * 0.68, s * 0.4), s * 0.17, s * 0.17);
+        p.drawRoundedRect(QRectF(s * 0.145, s * 0.23, s * 0.71, s * 0.47), s * 0.2, s * 0.2);
         // two eyes of light
         p.setBrush(QColor(0xEE, 0xF8, 0xFF));
-        const qreal ew = std::max(1.5, s * 0.12), eh = std::max(2.5, s * 0.2);
-        p.drawRoundedRect(QRectF(s * 0.35 - ew / 2, s * 0.44 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
-        p.drawRoundedRect(QRectF(s * 0.65 - ew / 2, s * 0.44 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
+        const qreal ew = std::max(1.5, s * 0.14), eh = std::max(2.5, s * 0.21);
+        p.drawRoundedRect(QRectF(s * 0.35 - ew / 2, s * 0.45 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
+        p.drawRoundedRect(QRectF(s * 0.65 - ew / 2, s * 0.45 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
         icon.addPixmap(pm);
     }
     return icon;
@@ -119,30 +119,30 @@ QByteArray lumoSvg(const QColor &c) {
       <stop offset="1" stop-color="SHADE"/>
     </linearGradient>
     <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1D1D27"/>
-      <stop offset="1" stop-color="#0B0B10"/>
+      <stop offset="0" stop-color="#1B1B26"/>
+      <stop offset="1" stop-color="#0A0A10"/>
     </linearGradient>
   </defs>
+  <!-- four stubby legs and two little arms -->
   <g fill="SHADE">
-    <rect x="27" y="96" width="11" height="22" rx="4"/>
-    <rect x="44" y="96" width="11" height="22" rx="4"/>
-    <rect x="73" y="96" width="11" height="22" rx="4"/>
-    <rect x="90" y="96" width="11" height="22" rx="4"/>
+    <rect x="26.5" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="44" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="73" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="90.5" y="98" width="11" height="24.5" rx="4"/>
   </g>
   <g fill="ARM">
-    <rect x="2" y="62" width="18" height="18" rx="5"/>
-    <rect x="108" y="62" width="18" height="18" rx="5"/>
+    <rect x="2" y="64" width="18" height="17.5" rx="6"/>
+    <rect x="108" y="64" width="18" height="17.5" rx="6"/>
   </g>
-  <rect x="9" y="7" width="110" height="98" rx="28" fill="url(#body)" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/>
-  <ellipse cx="37" cy="17" rx="17" ry="5" fill="#fff" opacity=".32" transform="rotate(-12 37 17)"/>
-  <rect x="20" y="33" width="88" height="52" rx="24" fill="url(#screen)"/>
-  <rect x="34" y="38" width="44" height="3.5" rx="1.75" fill="#fff" opacity=".08"/>
+  <!-- the body -->
+  <rect x="9.75" y="7.75" width="108.5" height="100.5" rx="31" fill="url(#body)" stroke="#fff" stroke-opacity=".22" stroke-width="1.8"/>
+  <rect x="26" y="12.5" width="32" height="8" rx="4" fill="#fff" opacity=".36" transform="rotate(-8 42 16.5)"/>
+  <!-- the face screen, its lit rim and the eyes -->
+  <rect x="18.5" y="30" width="91" height="60" rx="26" fill="url(#screen)" stroke="#fff" stroke-opacity=".42" stroke-width="1.6"/>
   <g fill="#EEF8FF">
-    <ellipse cx="45" cy="58" rx="15" ry="18" opacity=".16"/>
-    <ellipse cx="83" cy="58" rx="15" ry="18" opacity=".16"/>
-    <rect x="38" y="46" width="14" height="24" rx="5"/>
-    <rect x="76" y="46" width="14" height="24" rx="5"/>
-    <rect x="58" y="74" width="12" height="3.5" rx="1.75" opacity=".85"/>
+    <rect x="35.5" y="44" width="17.5" height="26.5" rx="6.5"/>
+    <rect x="75" y="44" width="17.5" height="26.5" rx="6.5"/>
+    <rect x="58.5" y="75.5" width="11" height="3.5" rx="1.75" opacity=".9"/>
   </g>
 </svg>
 )svg";
@@ -274,18 +274,40 @@ void Shell::applyBlur() {
     // glass theme, which shows as a blurred panel over the desktop and
     // Settings. Give DWM the island's own rectangle only (in device pixels),
     // and switch the blur off when the theme doesn't ask for it.
-    // An empty region would mean the whole window: no blur until the island has a shape.
+    // Off, or until the island has a shape, DWM gets back what Qt gave the window:
+    // on, over an empty region. Switched off outright, the window's see-through
+    // part darkens what lies behind it, a faint rectangle around the island.
     const bool on = m_blur && !m_lastMask.isEmpty();
     const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
     const qreal dpr = m_island->devicePixelRatio();
     const QRectF r(QPointF(m_lastMask.topLeft()) * dpr, QSizeF(m_lastMask.size()) * dpr);
-    HRGN region = CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()));
+    HRGN region = on ? CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()))
+                     : CreateRectRgn(0, 0, -1, -1);
     DWM_BLURBEHIND blur = {};
     blur.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;
-    blur.fEnable = on;
+    blur.fEnable = TRUE;
     blur.hRgnBlur = region;
     DwmEnableBlurBehindWindow(hwnd, &blur);
     DeleteObject(region);
+#endif
+}
+
+void Shell::paintTitleBar(QObject *window, const QColor &ground, const QColor &ink) {
+#ifdef Q_OS_WIN
+    auto *w = qobject_cast<QWindow *>(window);
+    if (!w || !w->handle() || !ground.isValid() || !ink.isValid()) return;
+    const HWND hwnd = reinterpret_cast<HWND>(w->winId());
+    // Numbers, as older SDKs don't name them. The colours are Windows 11's (22000);
+    // Windows 10 refuses them and only takes the dark or light bar.
+    constexpr DWORD darkMode = 20, borderColor = 34, captionColor = 35, textColor = 36;
+    const BOOL dark = ground.lightnessF() < 0.5;
+    const COLORREF back = RGB(ground.red(), ground.green(), ground.blue()), text = RGB(ink.red(), ink.green(), ink.blue());
+    DwmSetWindowAttribute(hwnd, darkMode, &dark, sizeof dark);
+    DwmSetWindowAttribute(hwnd, captionColor, &back, sizeof back);
+    DwmSetWindowAttribute(hwnd, borderColor, &back, sizeof back);
+    DwmSetWindowAttribute(hwnd, textColor, &text, sizeof text);
+#else
+    Q_UNUSED(window) Q_UNUSED(ground) Q_UNUSED(ink)
 #endif
 }
 
@@ -542,11 +564,27 @@ void Shell::setFlag(const QString &key, bool on, void (Shell::*changed)()) {
     emit (this->*changed)();
 }
 
+// Before the wardrobe had two halves, "island/outfit" held the only choice: until
+// you pick a head, it stands for both (qml/Ui.qml keeps what each half knows).
 QString Shell::outfit() const { return QSettings().value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString(); }
 
 void Shell::setOutfit(const QString &outfit) {
     if (outfit == this->outfit()) return;
-    QSettings().setValue(QStringLiteral("island/outfit"), outfit);
+    QSettings settings;
+    if (!settings.contains(QStringLiteral("island/head"))) settings.setValue(QStringLiteral("island/head"), head());
+    settings.setValue(QStringLiteral("island/outfit"), outfit);
+    emit outfitChanged();
+}
+
+QString Shell::head() const {
+    const QSettings settings;
+    const QVariant head = settings.value(QStringLiteral("island/head"));
+    return head.isValid() ? head.toString() : settings.value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString();
+}
+
+void Shell::setHead(const QString &head) {
+    if (head == this->head() && QSettings().contains(QStringLiteral("island/head"))) return;
+    QSettings().setValue(QStringLiteral("island/head"), head);
     emit outfitChanged();
 }
 

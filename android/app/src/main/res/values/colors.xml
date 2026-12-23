@@ -3,4 +3,9 @@
     <color name="night">#FF0E0E13</color>
     <color name="terracotta">#FFD97757</color>
     <color name="icon_background">#FF16161D</color>
+    <!-- The phone's light mode; values-night has the dark one. -->
+    <color name="window">#FFF6F4F1</color>
+    <color name="widget_card">#F0FFFFFF</color>
+    <color name="widget_ink">#FF1B1B22</color>
+    <color name="widget_dim">#FF5F5F6E</color>
 </resources>

@@ -18,7 +18,7 @@ Item {
         Mascot {
             size: 24
             anchors.verticalCenter: parent.verticalCenter
-            color: bar.recording ? "#FF7A7A" : Ui.accent
+            color: bar.recording ? Ui.bad : Ui.accent
             mood: bar.st === "transcribing" ? "working" : bar.st === "done" ? "happy" : bar.st === "error" ? "sad" : "waiting"
             alive: bar.live
         }

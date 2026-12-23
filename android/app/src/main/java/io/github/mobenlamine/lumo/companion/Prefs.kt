@@ -13,11 +13,18 @@ object Prefs {
     /** When Allow needs your fingerprint: never, for risky commands, or always. */
     enum class Biometric { Off, Risky, Always }
     enum class Theme { System, Dark, Light }
+    /** The look that is the computer's own; the others are the ids of [Looks]. */
+    const val LIKE_COMPUTER = "computer"
 
     private val _biometric = MutableStateFlow(Biometric.Risky)
     val biometric: StateFlow<Biometric> = _biometric.asStateFlow()
     private val _theme = MutableStateFlow(Theme.System)
     val theme: StateFlow<Theme> = _theme.asStateFlow()
+    private val _look = MutableStateFlow(LIKE_COMPUTER)
+    val look: StateFlow<String> = _look.asStateFlow()
+    /** What the computer wears, as it last said: kept for when it is off. */
+    private val _computerLook = MutableStateFlow(Looks.classic)
+    val computerLook: StateFlow<Look> = _computerLook.asStateFlow()
     private val _dynamicColor = MutableStateFlow(false)
     val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
     private val _haptics = MutableStateFlow(true)
@@ -39,10 +46,16 @@ object Prefs {
     private val _live = MutableStateFlow(true)
     val live: StateFlow<Boolean> = _live.asStateFlow()
 
+    /** Your own quick replies to a session, after the app's. */
+    private val _replies = MutableStateFlow<List<String>>(emptyList())
+    val replies: StateFlow<List<String>> = _replies.asStateFlow()
+
     fun init(context: Context) {
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         _biometric.value = runCatching { Biometric.valueOf(prefs.getString("biometric", null)!!) }.getOrDefault(Biometric.Risky)
         _theme.value = runCatching { Theme.valueOf(prefs.getString("theme", null)!!) }.getOrDefault(Theme.System)
+        _look.value = prefs.getString("look", null)?.takeIf { id -> Looks.all.any { it.id == id } } ?: LIKE_COMPUTER
+        _computerLook.value = Look.parse(prefs.getString("computerLook", null))
         _dynamicColor.value = prefs.getBoolean("dynamicColor", false)
         _haptics.value = prefs.getBoolean("haptics", true)
         _usageAlerts.value = prefs.getBoolean("usageAlerts", true)
@@ -51,10 +64,19 @@ object Prefs {
         _quiet.value = Quiet(prefs.getBoolean("quiet", false), prefs.getInt("quietFrom", 22 * 60), prefs.getInt("quietTo", 7 * 60))
         _muted.value = prefs.getStringSet("muted", null)?.toSet().orEmpty()
         _live.value = prefs.getBoolean("live", true)
+        _replies.value = prefs.getString("replies", null)?.lines()?.filter { it.isNotBlank() }.orEmpty()
     }
 
     fun setBiometric(v: Biometric) { _biometric.value = v; prefs.edit().putString("biometric", v.name).apply() }
     fun setTheme(v: Theme) { _theme.value = v; prefs.edit().putString("theme", v.name).apply() }
+    fun setLook(v: String) { _look.value = v; prefs.edit().putString("look", v).apply() }
+    fun setComputerLook(v: Look) {
+        if (v == _computerLook.value) return
+        _computerLook.value = v
+        prefs.edit().putString("computerLook", v.toJson().toString()).apply()
+    }
+    /** The theme in use: the one chosen here, or the computer's. */
+    fun wornLook(): Look = if (_look.value == LIKE_COMPUTER) _computerLook.value else Looks.preset(_look.value)
     fun setDynamicColor(v: Boolean) { _dynamicColor.value = v; prefs.edit().putBoolean("dynamicColor", v).apply() }
     fun setHaptics(v: Boolean) { _haptics.value = v; prefs.edit().putBoolean("haptics", v).apply() }
     fun setUsageAlerts(v: Boolean) { _usageAlerts.value = v; prefs.edit().putBoolean("usageAlerts", v).apply() }
@@ -69,6 +91,7 @@ object Prefs {
         _muted.value = if (on) _muted.value + project else _muted.value - project
         prefs.edit().putStringSet("muted", _muted.value).apply()
     }
+    fun setReplies(v: List<String>) { _replies.value = v; prefs.edit().putString("replies", v.joinToString("\n") { it.replace("\n", " ") }).apply() }
     fun setLive(v: Boolean) { _live.value = v; prefs.edit().putBoolean("live", v).apply() }
 
     /** Right now, by the phone's clock. */

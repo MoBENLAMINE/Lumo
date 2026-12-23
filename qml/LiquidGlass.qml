@@ -3,11 +3,12 @@ import QtQuick
 // Liquid glass (Windows): what lies behind the island, bent at the rim, split
 // into its colors there, lightly frosted and more vivid, with a rim that
 // catches the light from the pointer. After liquid-glass-react.
-// Size it like the visible part of the island; the top edge is the screen's.
+// Size it like the visible part of the island.
 Item {
     id: glass
     property bool active: false
     property real radius: 19
+    property bool hung: true    // from the screen's edge; else it floats, round on every side
     // the pointer, in this item's coordinates, while it is over the island
     property bool pointerIn: false
     property point pointer: Qt.point(width / 2, height)
@@ -45,7 +46,8 @@ Item {
         property var source: backdropTexture
         property vector2d size: Qt.vector2d(width, height)
         property real radius: glass.radius
-        property real bezel: Math.max(6, Math.min(28, Math.min(width, height + glass.radius) * 0.4))
+        property real hung: glass.hung ? 1 : 0
+        property real bezel: Math.max(6, Math.min(28, Math.min(width, height + glass.radius * hung) * 0.4))
         property real refraction: Math.min(24, bezel * 0.9)
         property real aberration: 0.35
         property real frost: 3.0

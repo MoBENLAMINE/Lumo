@@ -61,6 +61,11 @@ $rate = ((Get-Frames) - $before) / 5
 Write-Host "Frames a second while a session works: $rate"
 Send-Event ($common + @{ hook_event_name = 'PermissionRequest'; tool_name = 'Bash'; tool_input = @{ command = 'git push origin main'; description = 'Publish the branch' } }) -NoWait
 Start-Sleep -Seconds 5
+# Nor while a request waits for an answer, which can take hours too.
+$before = Get-Frames
+Start-Sleep -Seconds 8
+$waiting = ((Get-Frames) - $before) / 8
+Write-Host "Frames a second while a request waits: $waiting"
 Show-Screen 'request'
 if ($Pictures) {
     # Around the island and Settings, by their places on a 1024×768 screen.
@@ -77,4 +82,5 @@ $lines | Write-Host
 if ($gone) { throw "lumo.exe exited after start with code $($lumo.ExitCode)" }
 $bad = $lines | Where-Object { $_ -match 'ReferenceError|TypeError|is not a type|is not installed|Unable to assign|Binding loop' }
 if ($rate -gt 25) { throw "The island redraws $rate times a second while a session works" }
+if ($waiting -gt 35) { throw "The island redraws $waiting times a second while a request waits" }
 if ($bad) { throw "The interface has errors:`n$($bad -join "`n")" }

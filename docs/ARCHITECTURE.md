@@ -13,6 +13,7 @@ src/
   PlanUsage         5-hour / weekly usage from Anthropic with the Claude Code login
   CloudSessions     your claude.ai/code sessions, listed every minute with the same login
   Companion         the phone companion's server: signed HTTP + long polls on the LAN, QR pairing, UDP discovery
+  PhoneDesk         what a phone may do beyond the agents: clothes, music, sound, timers, notes, sessions, chat
   Dictation         push-to-talk: key → microphone → Parakeet → paste
   Speech            sherpa-onnx offline recognizer (Parakeet TDT 0.6B v3, int8)
   Vocabulary        your words and spoken replacements, applied to transcripts
@@ -30,11 +31,18 @@ src/
   Ocr, Clipboard    text in pictures (Windows' own, or tesseract); the clipboard history
   Presence          is somebody at the computer?
   Updates, Health   new versions from GitHub's releases (checked against their digest); the diagnostic
+  Looks             the theme in use, the saved ones and light/dark/system, kept as text; the fonts
+  LookPreview       the small island of Settings → Themes, in a QML engine of its own
   Options           the newer preferences, one property map QML reads and writes
 qml/
   Island.qml        the island: rest · compact · open · dictation, springs and reactions
   Mascot.qml        the character, drawn with scene-graph items and Animators
-  Outfit.qml        its clothes, drawn with Qt Quick Shapes (behind the body and in front of it)
+  Outfit.qml        its clothes, drawn with Qt Quick Shapes (behind the body, on it and in front of it)
+  Clothes.js        the costumes' shapes, each a head and an outfit
+  Themes.js         the themes: presets, changes, checks of what a file brings in, contrast (plain JavaScript)
+  Ui.qml            what the theme in use means for every other file: colors, sizes, fonts
+  ThemesPage.qml    Settings → Themes
+  fonts/            the themes' fonts (SIL Open Font License, OFL.txt)
   …                 cards, chat, settings
 hook/lumo-hook.c    the relay
 ```
@@ -76,6 +84,24 @@ morphs with spring animations between four modes:
 | `dictation` | while you dictate |
 
 Every looping animation is gated on visibility, so the hidden or resting island renders no frames.
+
+## Themes
+
+A theme is a flat list of choices. The presets in `qml/Themes.js` hold a shared part, and colors for dark and for
+light. What is saved is a *look*, `{ base, name, shared, dark, light }`: the preset it starts from and only what was
+changed. `resolve(look, dark)` gives every choice, and `Ui.qml` turns them into what the other files read.
+
+`Looks` keeps this as text in the settings: `theme/mode` (`system`, `light` or `dark`), `theme/current` and
+`theme/mine`. The first time, it makes a look from the older `look/theme`, `look/accent`, `look/customAccent`,
+`look/customBackground` and `look/opacity`. A `.lumotheme` file is the same JSON, read up to 64 KB; a code is the same
+again behind `LUMO-`, in base64. Both go through `Themes.look()`, which drops unknown names and bad colors and brings
+sizes back within bounds.
+
+Settings → Themes works on a draft, and `looks.current` changes only on *Apply*. `tests/test_looks.cpp` checks the
+older settings, and that every preset and colorway reads in both versions.
+
+The wardrobe is kept apart from the theme, in `island/head` and `island/outfit`. Until a head is picked,
+`island/outfit` stands for both, as it did before.
 
 ## Dictation
 
@@ -125,7 +151,9 @@ without it gets `426` (an app from before encryption), and only the `401` that c
 The watch app (`android/wear`, same application id and key as the phone app) never talks to Lumo itself:
 the phone publishes a small summary as the Data Layer item `/lumo/state` (JSON: mood, headline, waiting
 requests with a `guarded` flag) and takes answers as `/lumo/act` messages, which go through the same
-`Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. `android/common` holds the
+`Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. For the rest it sends `/lumo/ask`
+`{n, computer, what, body}`, the phone asks `/v1/do/<what>` when `askFor` lets it, and sends back `/lumo/answer`
+`{n, answer}`. Lumo's clothes in Kotlin (`Clothes.kt`) come from `qml/Clothes.js`: `node android/tools/clothes.mjs`. `android/common` holds the
 Compose-drawn Lumo both apps use.
 
 The app pairs with several computers at once, one long poll each. Away from the local network, run both on a
@@ -136,11 +164,19 @@ mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv
 - `POST /v1/requests/<id>` with `{"action": "allow" | "always" | "deny" | "terminal" | "keepPlanning" | "answer"}`
   calls the same `AgentHub` methods as the island's buttons, so the same checks apply (answers must be the
   question's own labels).
+- `POST /v1/do/<what>` is the rest of the computer (`PhoneDesk`): `wear` (Lumo's clothes), `desk` (what the remote
+  shows), `music`, `sound`, `screen`, `power`, `timer`, `note`, `shelf`, `recap`, `folders` and `launch` (only a folder
+  where a session already ran), `find`, `read` and `resume` (only a session just found), `unqueue`, `chat`. The machine
+  is measured only while a phone has asked for `desk` in the last ten seconds. The state also carries `wear`, `timers`,
+  `pullRequests` and `runsOut`; a phone that sees no `wear` knows this Lumo is too old for all this.
+- `POST /v1/requests/<id>` also takes `{"action": "allowEdited", "command": …}`, for a request that has a `command`.
 - `POST /v1/hello` with `{"device": "<name>"}` names the phone in the computer's list.
 - `POST /v1/sessions/<id>/prompt` with `{"text": …}` writes to a session (`AgentHub::tell`) and answers how it went:
   `{"how": "sent" | "queued" | "other"}`; `/v1/sessions/<id>/dismiss` takes its card away.
 - `POST /v1/shelf` with `{"text": …}` or `{"name": …, "data": <base64>}` (8 MB at most, about 6 of file) adds to the
   shelf; a file goes to Downloads, under a plain name that never replaces one of yours.
+- The state's `look` is Lumo's theme, `{id, dark: {...}, light: {...}}` with its colors, shapes and fonts (from `Themes.js`),
+  for the phones and watches that follow the computer's.
 - The state's `away` says nobody is at the computer (locked, or idle for a while).
 - Risky requests carry `risk`. The patterns are in `src/Risk.h` and, for an older computer, in the app's `Prefs.kt`.
 - If its address changed, the phone broadcasts `lumo-discover <id>` on UDP 47801, where `<id>` is a hash of the

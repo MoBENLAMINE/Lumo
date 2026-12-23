@@ -2,120 +2,124 @@ package io.github.mobenlamine.lumo.companion.ui
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.mobenlamine.lumo.companion.LookSide
 import io.github.mobenlamine.lumo.companion.Prefs
+import io.github.mobenlamine.lumo.companion.R
 
-/**
- * Lumo's own colors, the island's: a dark night (or a light day), Claude's
- * terracotta, and the status lights. They follow the theme chosen in Settings.
- */
-object Palette {
-    internal var dark by mutableStateOf(true)
-    internal var dynamicAccent by mutableStateOf<Color?>(null)
-
-    val night get() = if (dark) Color(0xFF0E0E13) else Color(0xFFF6F4F1)
-    val card get() = if (dark) Color(0xFF1A1A21) else Color(0xFFFFFFFF)
-    val cardHigh get() = if (dark) Color(0xFF23232C) else Color(0xFFEDEAE6)
-    val line get() = if (dark) Color(0xFF2C2C36) else Color(0xFFDDD8D2)
-    val text get() = if (dark) Color(0xFFF3F3F7) else Color(0xFF1B1B22)
-    val dim get() = if (dark) Color(0xFF9C9CAA) else Color(0xFF5F5F6E)
-    val faint get() = if (dark) Color(0xFF5E5E6C) else Color(0xFF8E8E9C)
-    val accent get() = dynamicAccent ?: if (dark) Color(0xFFD97757) else Color(0xFFC0613F)
-    val glow get() = if (dark) Color(0xFF8FE3FF) else Color(0xFF2B9BC4)
-    val good get() = if (dark) Color(0xFF3DD68C) else Color(0xFF13894F)
-    val bad get() = if (dark) Color(0xFFFF6B6B) else Color(0xFFD03434)
-    val warn get() = if (dark) Color(0xFFF5C451) else Color(0xFFA66F00)
-    val info get() = if (dark) Color(0xFF7DD3FC) else Color(0xFF0B79B0)
-    /** Text on a [good] button. */
-    val onGood get() = if (dark) Color(0xFF06210F) else Color.White
-
-    fun status(status: String): Color = when (status) {
-        "working" -> info
-        "waiting" -> warn
-        "done" -> good
-        "error" -> bad
-        else -> dim
-    }
-
-    fun mood(mood: String): Color = when (mood) {
-        "alert" -> warn
-        "working" -> info
-        "happy" -> good
-        "sad" -> bad
-        "waiting" -> accent
-        else -> glow
-    }
-
-    fun parse(hex: String, fallback: Color = accent): Color =
-        runCatching { Color(android.graphics.Color.parseColor(hex)) }.getOrDefault(fallback)
-}
-
+/** Is it dark now, by the theme chosen in Settings? */
 @Composable
-fun LumoTheme(content: @Composable () -> Unit) {
+fun isDark(): Boolean {
     val theme by Prefs.theme.collectAsStateWithLifecycle()
-    val dynamic by Prefs.dynamicColor.collectAsStateWithLifecycle()
-    val dark = when (theme) {
+    return when (theme) {
         Prefs.Theme.Dark -> true
         Prefs.Theme.Light -> false
         Prefs.Theme.System -> isSystemInDarkTheme()
     }
+}
+
+/** [onDark] hears whether the theme is dark, now and at each change of theme. */
+@Composable
+fun LumoTheme(onDark: (Boolean) -> Unit = {}, content: @Composable () -> Unit) {
+    val choice by Prefs.look.collectAsStateWithLifecycle()
+    val computers by Prefs.computerLook.collectAsStateWithLifecycle()
+    val dynamic by Prefs.dynamicColor.collectAsStateWithLifecycle()
+    val dark = isDark()
     val context = LocalContext.current
     val material = if (dynamic && Build.VERSION.SDK_INT >= 31) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else null
-    SideEffect {
-        Palette.dark = dark
-        Palette.dynamicAccent = material?.primary
+    val accent = material?.primary
+    val language = LocalConfiguration.current.locales[0].language
+    val skin = remember(choice, computers, dark, accent, language) {
+        val side = Prefs.wornLook().side(dark)
+        Skin(side, accent, fontsOf(side, language))
     }
-    val scheme = if (dark) darkColorScheme(
-        primary = material?.primary ?: Color(0xFFD97757),
-        onPrimary = material?.onPrimary ?: Color.White,
-        secondary = Color(0xFF3DD68C),
-        onSecondary = Color(0xFF06210F),
-        background = Color(0xFF0E0E13),
-        onBackground = Color(0xFFF3F3F7),
-        surface = Color(0xFF1A1A21),
-        onSurface = Color(0xFFF3F3F7),
-        surfaceVariant = Color(0xFF23232C),
-        onSurfaceVariant = Color(0xFF9C9CAA),
-        surfaceContainer = Color(0xFF1A1A21),
-        surfaceContainerHigh = Color(0xFF23232C),
-        surfaceContainerHighest = Color(0xFF23232C),
-        outline = Color(0xFF2C2C36),
-        outlineVariant = Color(0xFF2C2C36),
-        error = Color(0xFFFF6B6B),
-    ) else lightColorScheme(
-        primary = material?.primary ?: Color(0xFFC0613F),
-        onPrimary = material?.onPrimary ?: Color.White,
-        secondary = Color(0xFF13894F),
-        onSecondary = Color.White,
-        background = Color(0xFFF6F4F1),
-        onBackground = Color(0xFF1B1B22),
-        surface = Color(0xFFFFFFFF),
-        onSurface = Color(0xFF1B1B22),
-        surfaceVariant = Color(0xFFEDEAE6),
-        onSurfaceVariant = Color(0xFF5F5F6E),
-        surfaceContainer = Color(0xFFFFFFFF),
-        surfaceContainerHigh = Color(0xFFEDEAE6),
-        surfaceContainerHighest = Color(0xFFEDEAE6),
-        outline = Color(0xFFDDD8D2),
-        outlineVariant = Color(0xFFDDD8D2),
-        error = Color(0xFFD03434),
+    // Palette is read while composing, so it is set before the content.
+    if (Palette.skin !== skin) Palette.skin = skin
+    LaunchedEffect(skin) { onDark(dark) }
+    MaterialTheme(colorScheme = scheme(skin, dark), shapes = shapes(skin), typography = typography(skin.fonts.body), content = content)
+}
+
+private fun scheme(s: Skin, dark: Boolean): ColorScheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+    primary = s.accent,
+    onPrimary = s.onAccent,
+    secondary = s.good,
+    onSecondary = s.onAllow,
+    background = s.bg,
+    onBackground = s.text,
+    surface = s.card,
+    onSurface = s.text,
+    surfaceVariant = s.control,
+    onSurfaceVariant = s.dim,
+    surfaceContainerLow = s.card,
+    surfaceContainer = s.card,
+    surfaceContainerHigh = s.card,
+    surfaceContainerHighest = s.control,
+    outline = s.line,
+    outlineVariant = s.line,
+    error = s.bad,
+)
+
+private fun shapes(s: Skin): Shapes = Shapes(
+    extraSmall = s.inner(8),
+    small = s.inner(10),
+    medium = s.inner(14),
+    large = s.inner(20),
+    extraLarge = RoundedCornerShape(if (s.side.radius < 10) s.side.radius.dp else 28.dp),
+)
+
+private fun typography(f: FontFamily): Typography {
+    val t = Typography()
+    if (f == FontFamily.Default) return t
+    return Typography(
+        displayLarge = t.displayLarge.copy(fontFamily = f), displayMedium = t.displayMedium.copy(fontFamily = f), displaySmall = t.displaySmall.copy(fontFamily = f),
+        headlineLarge = t.headlineLarge.copy(fontFamily = f), headlineMedium = t.headlineMedium.copy(fontFamily = f), headlineSmall = t.headlineSmall.copy(fontFamily = f),
+        titleLarge = t.titleLarge.copy(fontFamily = f), titleMedium = t.titleMedium.copy(fontFamily = f), titleSmall = t.titleSmall.copy(fontFamily = f),
+        bodyLarge = t.bodyLarge.copy(fontFamily = f), bodyMedium = t.bodyMedium.copy(fontFamily = f), bodySmall = t.bodySmall.copy(fontFamily = f),
+        labelLarge = t.labelLarge.copy(fontFamily = f), labelMedium = t.labelMedium.copy(fontFamily = f), labelSmall = t.labelSmall.copy(fontFamily = f),
     )
-    // Palette is read during composition, so set it before the content too (SideEffect runs after).
-    Palette.dark = dark
-    Palette.dynamicAccent = material?.primary
-    MaterialTheme(colorScheme = scheme, content = content)
+}
+
+private fun family(regular: Int, bold: Int) = FontFamily(Font(regular, FontWeight.Normal), Font(bold, FontWeight.Bold))
+
+/** The theme's fonts, which the app carries; in Arabic, and for a font it doesn't have, the phone's own. */
+internal fun fontsOf(side: LookSide, language: String): LookFonts {
+    if (language in setOf("ar", "fa", "ur")) return LookFonts()
+    fun named(name: String): FontFamily? = when (name) {
+        "Bricolage Grotesque" -> family(R.font.bricolage_grotesque_regular, R.font.bricolage_grotesque_bold)
+        "Readex Pro" -> family(R.font.readex_pro_regular, R.font.readex_pro_bold)
+        "Reem Kufi" -> family(R.font.reem_kufi_bold, R.font.reem_kufi_bold)
+        "Sometype Mono" -> family(R.font.sometype_mono_regular, R.font.sometype_mono_bold)
+        // It has one weight; a made-up bold would blur its pixels.
+        "Jersey 15" -> family(R.font.jersey15_regular, R.font.jersey15_regular)
+        "Inter" -> family(R.font.inter_regular, R.font.inter_bold)
+        "Figtree" -> family(R.font.figtree_regular, R.font.figtree_bold)
+        "Overpass" -> family(R.font.overpass_regular, R.font.overpass_bold)
+        "Archivo" -> family(R.font.archivo_regular, R.font.archivo_bold)
+        "Instrument Sans" -> family(R.font.instrument_sans_regular, R.font.instrument_sans_bold)
+        else -> null
+    }
+    val body = named(side.font) ?: FontFamily.Default
+    return LookFonts(body, named(side.headFont) ?: body, if (side.mono == "Sometype Mono") named(side.mono)!! else FontFamily.Monospace)
 }

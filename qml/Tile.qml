@@ -22,12 +22,12 @@ Rectangle {
 
     implicitWidth: 120
     implicitHeight: 56
-    radius: 14
+    radius: Ui.r(14)
     opacity: available ? 1 : 0.4
     color: on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, hover.hovered ? 0.3 : 0.22)
               : hover.hovered ? Ui.cardHover : Ui.card
-    border.width: activeFocus ? 2 : 1
-    border.color: activeFocus ? Ui.info : on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.45) : "transparent"
+    border.width: activeFocus ? 2 : Math.max(1, Ui.edgeWidth)
+    border.color: activeFocus ? Ui.info : on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.45) : Ui.edge
     scale: tap.pressed ? 0.97 : 1
     Behavior on color { ColorAnimation { duration: 140 } }
     Behavior on scale { NumberAnimation { duration: 80 } }
@@ -35,9 +35,9 @@ Rectangle {
     Rectangle {
         id: badge
         x: 10; anchors.verticalCenter: parent.verticalCenter
-        width: 32; height: 32; radius: 16
+        width: 32; height: 32; radius: Ui.rc(32)
         color: tile.on ? Ui.accent : Ui.line
-        Icon { anchors.centerIn: parent; path: tile.icon; size: 17; tint: tile.on ? "#0A0A0C" : Ui.text }
+        Icon { anchors.centerIn: parent; path: tile.icon; size: 17; tint: tile.on ? Ui.accentInk : Ui.text }
     }
     Column {
         anchors.left: badge.right; anchors.leftMargin: 9

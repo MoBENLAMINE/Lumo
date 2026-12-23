@@ -22,7 +22,9 @@ ColumnLayout {
         property color tint: Ui.accent
         Layout.fillWidth: true
         implicitHeight: 92
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         clip: true
         Sparkline {
@@ -43,7 +45,7 @@ ColumnLayout {
             x: 12; y: 28
             text: g.value < 0 ? "—" : Math.round(g.value) + "%"
             color: Ui.text
-            font.pixelSize: 22
+            font.pixelSize: Ui.px(22)
             font.weight: Font.DemiBold
         }
         Text {
@@ -83,7 +85,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 104
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         clip: true
         Sparkline {
@@ -111,12 +115,12 @@ ColumnLayout {
             Row {
                 spacing: 4
                 Icon { path: Ui.icons.down; size: 14; tint: Ui.info; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: systemStats.rate(systemStats.download); color: Ui.text; font.pixelSize: Ui.title; font.weight: Font.DemiBold }
+                Text { text: systemStats.rate(systemStats.download); color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold }
             }
             Row {
                 spacing: 4
                 Icon { path: Ui.icons.up; size: 14; tint: Ui.accent; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: systemStats.rate(systemStats.upload); color: Ui.text; font.pixelSize: Ui.title; font.weight: Font.DemiBold }
+                Text { text: systemStats.rate(systemStats.upload); color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold }
             }
         }
         Column {
@@ -141,7 +145,9 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: procCol.implicitHeight + 20
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         Column {
             id: procCol

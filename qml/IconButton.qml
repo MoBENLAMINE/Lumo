@@ -19,13 +19,13 @@ Rectangle {
     Accessible.name: tip
     Accessible.onPressAction: clicked()
     Keys.onPressed: (e) => { if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { e.accepted = true; clicked() } }
-    border.width: activeFocus ? 2 : 0
-    border.color: Ui.info
+    border.width: activeFocus ? 2 : filled ? Ui.edgeWidth : 0
+    border.color: activeFocus ? Ui.info : Ui.edge
 
     implicitWidth: size
     implicitHeight: size
-    radius: size / 2
-    color: hover.hovered ? (filled ? Ui.cardHover : Ui.line) : filled ? Ui.card : "transparent"
+    radius: Ui.rc(size)
+    color: hover.hovered ? (filled ? Ui.controlHover : Ui.control) : filled ? Ui.card : "transparent"
     scale: tap.pressed ? 0.9 : 1
     Behavior on color { ColorAnimation { duration: 120 } }
     Behavior on scale { NumberAnimation { duration: 80 } }

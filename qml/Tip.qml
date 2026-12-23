@@ -11,7 +11,7 @@ Rectangle {
     property bool above: false        // above the target instead of below
     property bool alignRight: false   // flush with its right edge instead of centred
     property real gap: 6
-    property color fill: Ui.cardHover
+    property color fill: Ui.panel
     property real fontSize: Ui.small
 
     readonly property point at: shown && target && parent
@@ -23,7 +23,7 @@ Rectangle {
     y: above ? at.y - height - gap : at.y + gap
     width: label.implicitWidth + 16
     height: label.implicitHeight + 10
-    radius: 6
+    radius: Ui.r(6)
     color: fill
     border.color: Ui.line
     Text {

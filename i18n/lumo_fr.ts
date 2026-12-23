@@ -247,6 +247,10 @@
         <translation>Ils apparaissent ici après leur première session.</translation>
     </message>
     <message>
+        <source>Bare head</source>
+        <translation>Tête nue</translation>
+    </message>
+    <message>
         <source>No outfit</source>
         <translation>Aucune tenue</translation>
     </message>
@@ -1514,8 +1518,8 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Réglages</translation>
     </message>
     <message>
-        <source>Wardrobe — rest on an outfit to try it on</source>
-        <translation>Garde-robe — survolez une tenue pour l&apos;essayer</translation>
+        <source>Wardrobe: rest on a piece to try it on</source>
+        <translation>Garde-robe : survolez une pièce pour l&apos;essayer</translation>
     </message>
     <message>
         <source>New session</source>
@@ -1592,6 +1596,41 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>Tools</source>
         <translation>Outils</translation>
+    </message>
+</context>
+<context>
+    <name>IslandFrame</name>
+    <message>
+        <source>Previous page</source>
+        <translation>Page précédente</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Page suivante</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
+        <source>Deny the top request</source>
+        <translation>Refuser la demande du haut</translation>
+    </message>
+    <message>
+        <source>Allow the top request</source>
+        <translation>Autoriser la demande du haut</translation>
     </message>
 </context>
 <context>
@@ -2675,6 +2714,10 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Musique</translation>
     </message>
     <message>
+        <source>The resting pill, the weather, notifications and the battery.</source>
+        <translation>La pilule au repos, la météo, les notifications et la batterie.</translation>
+    </message>
+    <message>
         <source>Agents</source>
         <translation>Agents</translation>
     </message>
@@ -2693,6 +2736,14 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>New versions, and what to do when something doesn&apos;t work.</source>
         <translation>Les nouvelles versions, et que faire quand quelque chose ne marche pas.</translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation>Thèmes</translation>
+    </message>
+    <message>
+        <source>Colors, shapes, fonts and motion, with a preview.</source>
+        <translation>Couleurs, formes, polices et animations, avec un aperçu.</translation>
     </message>
     <message>
         <source>Show what&apos;s playing</source>
@@ -2785,14 +2836,6 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>Not running on Wayland: the island uses a plain always-on-top window.</source>
         <translation>Pas sous Wayland : l&apos;île est une simple fenêtre toujours au premier plan.</translation>
-    </message>
-    <message>
-        <source>Lumo&apos;s color: Claude&apos;s terracotta, Windows&apos; accent, your wallpaper&apos;s, the album art&apos;s while music plays, or your own.</source>
-        <translation>La couleur de Lumo : la terre cuite de Claude, l&apos;accent de Windows, celle de votre fond d&apos;écran, celle de la pochette pendant la musique, ou la vôtre.</translation>
-    </message>
-    <message>
-        <source>Windows accent</source>
-        <translation>Accent de Windows</translation>
     </message>
     <message>
         <source>Your apps&apos; notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.</source>
@@ -3343,10 +3386,6 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Widgets</translation>
     </message>
     <message>
-        <source>Lumo&apos;s look, the resting pill, the weather, notifications and the battery.</source>
-        <translation>L&apos;apparence de Lumo, la pilule au repos, la météo, les notifications et la batterie.</translation>
-    </message>
-    <message>
         <source>Hide during fullscreen apps</source>
         <translation>Masquer pendant les apps en plein écran</translation>
     </message>
@@ -3369,50 +3408,6 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>The player takes the colors of the album art.</source>
         <translation>Le lecteur prend les couleurs de la pochette.</translation>
-    </message>
-    <message>
-        <source>Look</source>
-        <translation>Apparence</translation>
-    </message>
-    <message>
-        <source>Accent color</source>
-        <translation>Couleur d&apos;accent</translation>
-    </message>
-    <message>
-        <source>Lumo&apos;s color: Claude&apos;s terracotta, KDE&apos;s accent, your wallpaper&apos;s, the album art&apos;s while music plays, or your own.</source>
-        <translation>La couleur de Lumo : la terre cuite de Claude, l&apos;accent de KDE, celle de votre fond d&apos;écran, celle de la pochette pendant la musique, ou la vôtre.</translation>
-    </message>
-    <message>
-        <source>KDE accent</source>
-        <translation>Accent KDE</translation>
-    </message>
-    <message>
-        <source>Wallpaper</source>
-        <translation>Fond d&apos;écran</translation>
-    </message>
-    <message>
-        <source>Album art</source>
-        <translation>Pochette</translation>
-    </message>
-    <message>
-        <source>Custom</source>
-        <translation>Personnalisée</translation>
-    </message>
-    <message>
-        <source>Your color</source>
-        <translation>Votre couleur</translation>
-    </message>
-    <message>
-        <source>Any color, as #RRGGBB.</source>
-        <translation>N&apos;importe quelle couleur, en #RRVVBB.</translation>
-    </message>
-    <message>
-        <source>Reduce motion</source>
-        <translation>Réduire les animations</translation>
-    </message>
-    <message>
-        <source>Calms every animation: no dancing, no bursts of light, no flips.</source>
-        <translation>Calme toutes les animations : pas de danse, pas d&apos;éclats de lumière, pas de retournement.</translation>
     </message>
     <message>
         <source>Resting pill</source>
@@ -3569,46 +3564,6 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>In the fullscreen player (click the cover on the Music page). Looked up once per song on LRCLIB, and kept on this computer for the last 300 songs.</source>
         <translation>Dans le lecteur plein écran (cliquez la pochette sur la page Musique). Cherchées une fois par chanson sur LRCLIB, et gardées sur cet ordinateur pour les 300 dernières chansons.</translation>
-    </message>
-    <message>
-        <source>Theme</source>
-        <translation>Thème</translation>
-    </message>
-    <message>
-        <source>The island and Settings: dark, light, glass (the desktop shows through, blurred), your own background, or Starfall, a night sky.</source>
-        <translation>L&apos;île et les Réglages : sombre, clair, verre (le bureau transparaît, flouté), votre propre fond, ou Starfall, un ciel de nuit.</translation>
-    </message>
-    <message>
-        <source>Dark</source>
-        <translation>Sombre</translation>
-    </message>
-    <message>
-        <source>Light</source>
-        <translation>Clair</translation>
-    </message>
-    <message>
-        <source>Glass</source>
-        <translation>Verre</translation>
-    </message>
-    <message>
-        <source>Starfall</source>
-        <translation>Starfall</translation>
-    </message>
-    <message>
-        <source>Background</source>
-        <translation>Fond</translation>
-    </message>
-    <message>
-        <source>Any color, as #RRGGBB. Text turns dark on a light one.</source>
-        <translation>N&apos;importe quelle couleur, en #RRVVBB. Le texte devient sombre sur un fond clair.</translation>
-    </message>
-    <message>
-        <source>Opacity</source>
-        <translation>Opacité</translation>
-    </message>
-    <message>
-        <source>How much of the desktop shows through.</source>
-        <translation>Combien le bureau transparaît.</translation>
     </message>
     <message>
         <source>Long pill</source>
@@ -3873,6 +3828,1012 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>/s</source>
         <translation>/s</translation>
+    </message>
+</context>
+<context>
+    <name>ThemePreview</name>
+    <message>
+        <source>Lumo needs you</source>
+        <translation>Lumo vous attend</translation>
+    </message>
+    <message>
+        <source>2 agents working</source>
+        <translation>2 agents au travail</translation>
+    </message>
+    <message>
+        <source>All quiet</source>
+        <translation>Tout est calme</translation>
+    </message>
+    <message>
+        <source>Rewriting the login page</source>
+        <translation>Réécrit la page de connexion</translation>
+    </message>
+    <message>
+        <source>Checks passed</source>
+        <translation>Vérifications réussies</translation>
+    </message>
+    <message>
+        <source>Agents</source>
+        <translation>Agents</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <source>Media</source>
+        <translation>Médias</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Aujourd&apos;hui</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>Contrôles</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Outils</translation>
+    </message>
+    <message>
+        <source>Online shop</source>
+        <translation>Boutique en ligne</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>Au travail</translation>
+    </message>
+    <message>
+        <source>Mobile app</source>
+        <translation>App mobile</translation>
+    </message>
+    <message>
+        <source>Wants to run the tests</source>
+        <translation>Veut lancer les tests</translation>
+    </message>
+    <message>
+        <source>Needs you</source>
+        <translation>Vous attend</translation>
+    </message>
+    <message>
+        <source>Portfolio</source>
+        <translation>Portfolio</translation>
+    </message>
+    <message>
+        <source>Finished</source>
+        <translation>Terminé</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Terminé</translation>
+    </message>
+    <message>
+        <source>Run a command?</source>
+        <translation>Exécuter une commande ?</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Autoriser</translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation>Toujours</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Refuser</translation>
+    </message>
+    <message>
+        <source>Night drive</source>
+        <translation>Route de nuit</translation>
+    </message>
+    <message>
+        <source>The Lanterns</source>
+        <translation>Les Lanternes</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Maison</translation>
+    </message>
+    <message>
+        <source>Bluetooth</source>
+        <translation>Bluetooth</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Concentration</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>Sons</translation>
+    </message>
+    <message>
+        <source>A chime when Claude finishes.</source>
+        <translation>Un carillon quand Claude termine.</translation>
+    </message>
+    <message>
+        <source>Always show</source>
+        <translation>Toujours afficher</translation>
+    </message>
+    <message>
+        <source>The pill stays when nothing happens.</source>
+        <translation>La pilule reste là quand il ne se passe rien.</translation>
+    </message>
+    <message>
+        <source>Dance</source>
+        <translation>Danse</translation>
+    </message>
+    <message>
+        <source>Lumo moves to the music.</source>
+        <translation>Lumo bouge avec la musique.</translation>
+    </message>
+</context>
+<context>
+    <name>ThemesPage</name>
+    <message>
+        <source>“%1” is in your themes.</source>
+        <translation>« %1 » est dans vos thèmes.</translation>
+    </message>
+    <message>
+        <source>“%1” is up to date.</source>
+        <translation>« %1 » est à jour.</translation>
+    </message>
+    <message>
+        <source>My %1</source>
+        <translation>%1 perso</translation>
+    </message>
+    <message>
+        <source>That isn&apos;t a Lumo theme.</source>
+        <translation>Ce n&apos;est pas un thème Lumo.</translation>
+    </message>
+    <message>
+        <source>Here it is, in the preview. Apply it or save it to keep it.</source>
+        <translation>Le voici dans l&apos;aperçu. Appliquez-le ou enregistrez-le pour le garder.</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Classique</translation>
+    </message>
+    <message>
+        <source>Night light</source>
+        <translation>Veilleuse</translation>
+    </message>
+    <message>
+        <source>Zellige</source>
+        <translation>Zellige</translation>
+    </message>
+    <message>
+        <source>Cartridge</source>
+        <translation>Cartouche</translation>
+    </message>
+    <message>
+        <source>Metro line</source>
+        <translation>Ligne</translation>
+    </message>
+    <message>
+        <source>Synth</source>
+        <translation>Synthé</translation>
+    </message>
+    <message>
+        <source>Orbit</source>
+        <translation>Orbite</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Transparent</translation>
+    </message>
+    <message>
+        <source>Starfall</source>
+        <translation>Starfall</translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation>Lune</translation>
+    </message>
+    <message>
+        <source>Forest</source>
+        <translation>Forêt</translation>
+    </message>
+    <message>
+        <source>Rose</source>
+        <translation>Rose</translation>
+    </message>
+    <message>
+        <source>Mint tea</source>
+        <translation>Thé à la menthe</translation>
+    </message>
+    <message>
+        <source>Mint</source>
+        <translation>Menthe</translation>
+    </message>
+    <message>
+        <source>Arcade</source>
+        <translation>Arcade</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Violet</translation>
+    </message>
+    <message>
+        <source>Sage</source>
+        <translation>Sauge</translation>
+    </message>
+    <message>
+        <source>Graphite</source>
+        <translation>Graphite</translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation>Coucher de soleil</translation>
+    </message>
+    <message>
+        <source>Lumo as you know it</source>
+        <translation>Le Lumo que vous connaissez</translation>
+    </message>
+    <message>
+        <source>Lumo is the lamp</source>
+        <translation>La lampe, c&apos;est Lumo</translation>
+    </message>
+    <message>
+        <source>Tiles from Fez</source>
+        <translation>Les carreaux de Fès</translation>
+    </message>
+    <message>
+        <source>A handheld console</source>
+        <translation>Une console portable</translation>
+    </message>
+    <message>
+        <source>Fluent, with a side column</source>
+        <translation>Fluent, avec une colonne</translation>
+    </message>
+    <message>
+        <source>Floating glass</source>
+        <translation>Du verre qui flotte</translation>
+    </message>
+    <message>
+        <source>Its design system, to the letter</source>
+        <translation>Son design system à la lettre</translation>
+    </message>
+    <message>
+        <source>Every page is a station</source>
+        <translation>Chaque page est une station</translation>
+    </message>
+    <message>
+        <source>Keys and faders</source>
+        <translation>Des touches et des faders</translation>
+    </message>
+    <message>
+        <source>Every page is a planet</source>
+        <translation>Chaque page est une planète</translation>
+    </message>
+    <message>
+        <source>The desktop shows through</source>
+        <translation>Le bureau se voit à travers</translation>
+    </message>
+    <message>
+        <source>A night sky</source>
+        <translation>Un ciel de nuit</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation>Cadre</translation>
+    </message>
+    <message>
+        <source>Navigation</source>
+        <translation>Navigation</translation>
+    </message>
+    <message>
+        <source>Cards and buttons</source>
+        <translation>Cartes et boutons</translation>
+    </message>
+    <message>
+        <source>Backdrop</source>
+        <translation>Décor</translation>
+    </message>
+    <message>
+        <source>Fonts</source>
+        <translation>Polices</translation>
+    </message>
+    <message>
+        <source>Lumo</source>
+        <translation>Lumo</translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation>Animations</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Fond</translation>
+    </message>
+    <message>
+        <source>Background, lower down</source>
+        <translation>Bas du fond</translation>
+    </message>
+    <message>
+        <source>Cards</source>
+        <translation>Cartes</translation>
+    </message>
+    <message>
+        <source>Buttons</source>
+        <translation>Boutons</translation>
+    </message>
+    <message>
+        <source>Lines</source>
+        <translation>Lignes</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <source>Quiet text</source>
+        <translation>Texte discret</translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation>Accent</translation>
+    </message>
+    <message>
+        <source>Success</source>
+        <translation>Réussite</translation>
+    </message>
+    <message>
+        <source>Needs you</source>
+        <translation>Vous attend</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>At work</source>
+        <translation>Au travail</translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation>Coque</translation>
+    </message>
+    <message>
+        <source>Card: at work</source>
+        <translation>Carte : au travail</translation>
+    </message>
+    <message>
+        <source>Card: done</source>
+        <translation>Carte : terminé</translation>
+    </message>
+    <message>
+        <source>Card: needs you</source>
+        <translation>Carte : vous attend</translation>
+    </message>
+    <message>
+        <source>Card: error</source>
+        <translation>Carte : erreur</translation>
+    </message>
+    <message>
+        <source>Card: resting</source>
+        <translation>Carte : au repos</translation>
+    </message>
+    <message>
+        <source>Notch</source>
+        <translation>Encoche</translation>
+    </message>
+    <message>
+        <source>Floating panel</source>
+        <translation>Panneau flottant</translation>
+    </message>
+    <message>
+        <source>Mosaic</source>
+        <translation>Mosaïque</translation>
+    </message>
+    <message>
+        <source>Console</source>
+        <translation>Console</translation>
+    </message>
+    <message>
+        <source>Rail</source>
+        <translation>Rail</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Mots</translation>
+    </message>
+    <message>
+        <source>Stars</source>
+        <translation>Étoiles</translation>
+    </message>
+    <message>
+        <source>Tabs</source>
+        <translation>Onglets</translation>
+    </message>
+    <message>
+        <source>Side column</source>
+        <translation>Colonne</translation>
+    </message>
+    <message>
+        <source>Dock</source>
+        <translation>Dock</translation>
+    </message>
+    <message>
+        <source>Metro</source>
+        <translation>Métro</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Touches</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation>Ronds</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Arrondis</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Carrés</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <translation>Barre</translation>
+    </message>
+    <message>
+        <source>Knob</source>
+        <translation>Molette</translation>
+    </message>
+    <message>
+        <source>Diamonds</source>
+        <translation>Losanges</translation>
+    </message>
+    <message>
+        <source>Blocks</source>
+        <translation>Blocs</translation>
+    </message>
+    <message>
+        <source>Stations</source>
+        <translation>Stations</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Lamp</source>
+        <translation>Lampe</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Écran</translation>
+    </message>
+    <message>
+        <source>Dots</source>
+        <translation>Points</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>Grille</translation>
+    </message>
+    <message>
+        <source>Metro map</source>
+        <translation>Plan de métro</translation>
+    </message>
+    <message>
+        <source>Orbits</source>
+        <translation>Orbites</translation>
+    </message>
+    <message>
+        <source>Waves</source>
+        <translation>Vagues</translation>
+    </message>
+    <message>
+        <source>Still</source>
+        <translation>Immobile</translation>
+    </message>
+    <message>
+        <source>Calm</source>
+        <translation>Calme</translation>
+    </message>
+    <message>
+        <source>Springy</source>
+        <translation>Élastique</translation>
+    </message>
+    <message>
+        <source>Bouncy</source>
+        <translation>Bondissant</translation>
+    </message>
+    <message>
+        <source>The theme&apos;s</source>
+        <translation>Celui du thème</translation>
+    </message>
+    <message>
+        <source>Windows accent</source>
+        <translation>Accent de Windows</translation>
+    </message>
+    <message>
+        <source>KDE accent</source>
+        <translation>Accent KDE</translation>
+    </message>
+    <message>
+        <source>Wallpaper</source>
+        <translation>Fond d&apos;écran</translation>
+    </message>
+    <message>
+        <source>Album art</source>
+        <translation>Pochette</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>Le mien</translation>
+    </message>
+    <message>
+        <source>As the theme had it</source>
+        <translation>Revenir au réglage du thème</translation>
+    </message>
+    <message>
+        <source>The computer&apos;s own</source>
+        <translation>Celle de l&apos;ordinateur</translation>
+    </message>
+    <message>
+        <source>The usual one</source>
+        <translation>Celle d&apos;origine</translation>
+    </message>
+    <message>
+        <source>Like the text</source>
+        <translation>Comme le texte</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Sessions</source>
+        <translation>Sessions</translation>
+    </message>
+    <message>
+        <source>Request</source>
+        <translation>Demande</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Musique</translation>
+    </message>
+    <message>
+        <source>Controls</source>
+        <translation>Contrôles</translation>
+    </message>
+    <message>
+        <source>Pill</source>
+        <translation>Pilule</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Réglages</translation>
+    </message>
+    <message>
+        <source>See its light version</source>
+        <translation>Voir la version claire</translation>
+    </message>
+    <message>
+        <source>See its dark version</source>
+        <translation>Voir la version sombre</translation>
+    </message>
+    <message>
+        <source>On my wallpaper</source>
+        <translation>Sur mon fond d&apos;écran</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Annuler la modification</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Rétablir la modification</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>Avant</translation>
+    </message>
+    <message>
+        <source>Hold to see the theme Lumo wears now</source>
+        <translation>Maintenez pour voir le thème actuel de Lumo</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Appliquer</translation>
+    </message>
+    <message>
+        <source>Applied</source>
+        <translation>Appliqué</translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation>Thèmes</translation>
+    </message>
+    <message>
+        <source>Try anything: the preview follows every choice. Lumo changes when you apply it.</source>
+        <translation>Essayez tout : l&apos;aperçu suit chaque choix. Lumo change quand vous appliquez.</translation>
+    </message>
+    <message>
+        <source>Light or dark</source>
+        <translation>Clair ou sombre</translation>
+    </message>
+    <message>
+        <source>When Windows changes, Lumo changes with it, by itself.</source>
+        <translation>Quand Windows change, Lumo change avec lui, tout seul.</translation>
+    </message>
+    <message>
+        <source>When your desktop changes, Lumo changes with it, by itself.</source>
+        <translation>Quand votre bureau change, Lumo change avec lui, tout seul.</translation>
+    </message>
+    <message>
+        <source>Every theme has both versions; this is the one they all show.</source>
+        <translation>Chaque thème a les deux versions ; voici celle qu&apos;ils affichent tous.</translation>
+    </message>
+    <message>
+        <source>Version of every theme</source>
+        <translation>Version de tous les thèmes</translation>
+    </message>
+    <message>
+        <source>Applied right away.</source>
+        <translation>S&apos;applique tout de suite.</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Système</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <source>Pick a theme</source>
+        <translation>Choisissez un thème</translation>
+    </message>
+    <message>
+        <source>Surprise me</source>
+        <translation>Surprenez-moi</translation>
+    </message>
+    <message>
+        <source>Yours</source>
+        <translation>Les vôtres</translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation>D&apos;après %1</translation>
+    </message>
+    <message>
+        <source>Your theme</source>
+        <translation>Votre thème</translation>
+    </message>
+    <message>
+        <source>A code is a line of text: send it to anyone who has Lumo, they paste it here.</source>
+        <translation>Un code est une ligne de texte : envoyez-le à quelqu&apos;un qui a Lumo, il suffit de le coller ici.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Save as a theme of mine</source>
+        <translation>Enregistrer dans mes thèmes</translation>
+    </message>
+    <message>
+        <source>Your changes stay in the preview until you update it.</source>
+        <translation>Vos changements restent dans l&apos;aperçu jusqu&apos;à la mise à jour du thème.</translation>
+    </message>
+    <message>
+        <source>%1 choices changed from %2.</source>
+        <translation>Choix modifiés par rapport à %2 : %1.</translation>
+    </message>
+    <message>
+        <source>Change anything below, then keep your mix under its own name.</source>
+        <translation>Changez ce que vous voulez ci-dessous, puis gardez votre mélange sous son propre nom.</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Renommer</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Mettre à jour</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Dupliquer</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Partager</translation>
+    </message>
+    <message>
+        <source>Copy its code</source>
+        <translation>Copier son code</translation>
+    </message>
+    <message>
+        <source>Its code is copied.</source>
+        <translation>Son code est copié.</translation>
+    </message>
+    <message>
+        <source>Paste a code</source>
+        <translation>Coller un code</translation>
+    </message>
+    <message>
+        <source>Save to a file</source>
+        <translation>Enregistrer dans un fichier</translation>
+    </message>
+    <message>
+        <source>Open a file</source>
+        <translation>Ouvrir un fichier</translation>
+    </message>
+    <message>
+        <source>Undo every change</source>
+        <translation>Annuler tous les changements</translation>
+    </message>
+    <message>
+        <source>Mix the themes</source>
+        <translation>Mélanger les thèmes</translation>
+    </message>
+    <message>
+        <source>Each part from the theme you like. A locked part doesn&apos;t move when you ask for a surprise.</source>
+        <translation>Chaque partie vient du thème de votre choix. Une partie verrouillée ne bouge pas quand vous demandez une surprise.</translation>
+    </message>
+    <message>
+        <source>My choices</source>
+        <translation>Mes choix</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>Verrouillée</translation>
+    </message>
+    <message>
+        <source>Lock it</source>
+        <translation>Verrouiller</translation>
+    </message>
+    <message>
+        <source>Colors, dark version</source>
+        <translation>Couleurs, version sombre</translation>
+    </message>
+    <message>
+        <source>Colors, light version</source>
+        <translation>Couleurs, version claire</translation>
+    </message>
+    <message>
+        <source>The dark and the light versions each keep their own colors.</source>
+        <translation>Les versions sombre et claire gardent chacune leurs couleurs.</translation>
+    </message>
+    <message>
+        <source>Other colors for this theme</source>
+        <translation>Autres couleurs pour ce thème</translation>
+    </message>
+    <message>
+        <source>Its own</source>
+        <translation>Les siennes</translation>
+    </message>
+    <message>
+        <source>A whole palette from one color</source>
+        <translation>Toute une palette à partir d&apos;une couleur</translation>
+    </message>
+    <message>
+        <source>Dark and light, made to be read.</source>
+        <translation>Sombre et claire, faite pour être lisible.</translation>
+    </message>
+    <message>
+        <source>From my wallpaper</source>
+        <translation>De mon fond d&apos;écran</translation>
+    </message>
+    <message>
+        <source>From a picture</source>
+        <translation>D&apos;une image</translation>
+    </message>
+    <message>
+        <source>From the accent</source>
+        <translation>De l&apos;accent</translation>
+    </message>
+    <message>
+        <source>From the screen</source>
+        <translation>De l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Where the color of buttons and sliders comes from. The album&apos;s follows the music.</source>
+        <translation>D&apos;où vient la couleur des boutons et des curseurs. Celle de la pochette suit la musique.</translation>
+    </message>
+    <message>
+        <source>Every color</source>
+        <translation>Toutes les couleurs</translation>
+    </message>
+    <message>
+        <source>Pick one to change it.</source>
+        <translation>Choisissez-en une pour la changer.</translation>
+    </message>
+    <message>
+        <source>Take it from the screen</source>
+        <translation>La prendre à l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Some of it is hard to read</source>
+        <translation>Certains éléments sont difficiles à lire</translation>
+    </message>
+    <message>
+        <source>Everything reads well</source>
+        <translation>Tout se lit bien</translation>
+    </message>
+    <message>
+        <source>Every text stands out enough from what is behind it.</source>
+        <translation>Chaque texte se détache assez de ce qu&apos;il y a derrière.</translation>
+    </message>
+    <message>
+        <source>Fix it</source>
+        <translation>Corriger</translation>
+    </message>
+    <message>
+        <source>Cards take the color of their state</source>
+        <translation>Les cartes prennent la couleur de leur état</translation>
+    </message>
+    <message>
+        <source>At work, done, needs you…</source>
+        <translation>Au travail, terminé, vous attend…</translation>
+    </message>
+    <message>
+        <source>Shapes</source>
+        <translation>Formes</translation>
+    </message>
+    <message>
+        <source>How the island shows its pages.</source>
+        <translation>Comment l&apos;île montre ses pages.</translation>
+    </message>
+    <message>
+        <source>Sliders</source>
+        <translation>Curseurs</translation>
+    </message>
+    <message>
+        <source>Corners of the island</source>
+        <translation>Arrondi de l&apos;île</translation>
+    </message>
+    <message>
+        <source>Corners of the cards</source>
+        <translation>Arrondi des cartes</translation>
+    </message>
+    <message>
+        <source>Room between cards</source>
+        <translation>Espace entre les cartes</translation>
+    </message>
+    <message>
+        <source>Edge of the island</source>
+        <translation>Bordure de l&apos;île</translation>
+    </message>
+    <message>
+        <source>Edge of the cards</source>
+        <translation>Bordure des cartes</translation>
+    </message>
+    <message>
+        <source>Width of the island</source>
+        <translation>Largeur de l&apos;île</translation>
+    </message>
+    <message>
+        <source>Height of the pill</source>
+        <translation>Hauteur de la pilule</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Motif</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>Intensité</translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation>Verre</translation>
+    </message>
+    <message>
+        <source>The desktop shows through the island, blurred.</source>
+        <translation>Le bureau se voit à travers l&apos;île, en flou.</translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation>Opacité</translation>
+    </message>
+    <message>
+        <source>Text font</source>
+        <translation>Police du texte</translation>
+    </message>
+    <message>
+        <source>Title font</source>
+        <translation>Police des titres</translation>
+    </message>
+    <message>
+        <source>Code font</source>
+        <translation>Police du code</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Taille</translation>
+    </message>
+    <message>
+        <source>Lumo and motion</source>
+        <translation>Lumo et animations</translation>
+    </message>
+    <message>
+        <source>Lumo&apos;s color</source>
+        <translation>Couleur de Lumo</translation>
+    </message>
+    <message>
+        <source>Its own.</source>
+        <translation>La sienne.</translation>
+    </message>
+    <message>
+        <source>Follows the accent.</source>
+        <translation>Suit l&apos;accent.</translation>
+    </message>
+    <message>
+        <source>How the island moves</source>
+        <translation>Comment l&apos;île bouge</translation>
+    </message>
+    <message>
+        <source>Reduce motion</source>
+        <translation>Réduire les animations</translation>
+    </message>
+    <message>
+        <source>Calms every animation: no dancing, no bursts of light, no flips.</source>
+        <translation>Calme toutes les animations : pas de danse, pas d&apos;éclats de lumière, pas de retournement.</translation>
+    </message>
+    <message>
+        <source>Too close to what is behind: %1.</source>
+        <translation>Trop proche de ce qu&apos;il y a derrière : %1.</translation>
+    </message>
+    <message>
+        <source>Lumo theme (*.lumotheme)</source>
+        <translation>Thème Lumo (*.lumotheme)</translation>
+    </message>
+    <message>
+        <source>Saved.</source>
+        <translation>Enregistré.</translation>
+    </message>
+    <message>
+        <source>It couldn&apos;t be saved there.</source>
+        <translation>Impossible de l&apos;enregistrer à cet endroit.</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation>Images (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
     </message>
 </context>
 <context>
@@ -4190,6 +5151,10 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Aucun</translation>
     </message>
     <message>
+        <source>Jellaba hood</source>
+        <translation>Capuche de djellaba</translation>
+    </message>
+    <message>
         <source>Crown</source>
         <translation>Couronne</translation>
     </message>
@@ -4210,10 +5175,6 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Ingénieur</translation>
     </message>
     <message>
-        <source>Military</source>
-        <translation>Militaire</translation>
-    </message>
-    <message>
         <source>Headphones</source>
         <translation>Casque audio</translation>
     </message>
@@ -4230,8 +5191,24 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Magicien</translation>
     </message>
     <message>
+        <source>Officer&apos;s cap</source>
+        <translation>Casquette d&apos;officier</translation>
+    </message>
+    <message>
         <source>Astronaut</source>
         <translation>Astronaute</translation>
+    </message>
+    <message>
+        <source>White jellaba</source>
+        <translation>Djellaba blanche</translation>
+    </message>
+    <message>
+        <source>Dress uniform</source>
+        <translation>Uniforme de parade</translation>
+    </message>
+    <message>
+        <source>Space pack</source>
+        <translation>Sac spatial</translation>
     </message>
     <message>
         <source>now</source>
@@ -4294,6 +5271,18 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
 </context>
 <context>
     <name>Wardrobe</name>
+    <message>
+        <source>Head</source>
+        <translation>Tête</translation>
+    </message>
+    <message>
+        <source>Outfit</source>
+        <translation>Tenue</translation>
+    </message>
+    <message>
+        <source>Wear the whole costume</source>
+        <translation>Porter tout le costume</translation>
+    </message>
     <message>
         <source>in %1 sessions</source>
         <translation>dans %1 sessions</translation>

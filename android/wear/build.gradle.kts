@@ -63,5 +63,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
     // The watch's own voice and keyboard input.
     implementation("androidx.wear:wear-input:1.1.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    // The tile.
+    implementation("androidx.wear.tiles:tiles:1.4.1")
+    implementation("androidx.wear.protolayout:protolayout:1.2.1")
+    implementation("androidx.concurrent:concurrent-futures:1.2.0")
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
 }

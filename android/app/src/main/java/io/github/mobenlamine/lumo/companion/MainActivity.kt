@@ -3,8 +3,11 @@ package io.github.mobenlamine.lumo.companion
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +29,7 @@ import io.github.mobenlamine.lumo.companion.ui.LocalGuard
 import io.github.mobenlamine.lumo.companion.ui.LumoScreen
 import io.github.mobenlamine.lumo.companion.ui.LumoTheme
 import io.github.mobenlamine.lumo.companion.ui.PairActions
+import io.github.mobenlamine.lumo.companion.ui.Palette
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 
@@ -43,7 +48,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            LumoTheme {
+            LumoTheme(onDark = ::dress) {
                 CompositionLocalProvider(LocalGuard provides ::confirm) {
                     LumoScreen(
                         PairActions(
@@ -55,6 +60,15 @@ class MainActivity : FragmentActivity() {
             }
         }
         if (savedInstanceState == null) handle(intent)
+    }
+
+    /** The bars' icons and the window follow the app's theme, not only the phone's. */
+    private fun dress(dark: Boolean) {
+        enableEdgeToEdge(
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+            SystemBarStyle.auto(Color.argb(0xE6, 0xFF, 0xFF, 0xFF), Color.argb(0x80, 0x1B, 0x1B, 0x1B)) { dark },
+        )
+        window.setBackgroundDrawable(ColorDrawable(Palette.night.toArgb()))
     }
 
     override fun onNewIntent(intent: Intent) {

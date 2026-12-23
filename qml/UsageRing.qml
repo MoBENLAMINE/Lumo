@@ -41,7 +41,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         text: ring.label
         color: Ui.faint
-        font.pixelSize: 9
+        font.pixelSize: Ui.px(9)
     }
 
     HoverHandler { id: hover }

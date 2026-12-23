@@ -117,9 +117,12 @@ qt_add_executable(lumo
     src/Weather.cpp src/Weather.h
     src/Notifications.cpp src/Notifications.h
     src/Prefs.cpp src/Prefs.h src/Vivid.h
+    src/Looks.cpp src/Looks.h
+    src/LookPreview.cpp src/LookPreview.h
     src/Lyrics.cpp src/Lyrics.h
     src/Calendar.cpp src/Calendar.h
     src/Companion.cpp src/Companion.h
+    src/PhoneDesk.cpp src/PhoneDesk.h
     src/qrcodegen/qrcodegen.cpp src/qrcodegen/qrcodegen.hpp
     src/Backdrop.cpp src/Backdrop.h
     src/monocypher/monocypher.c src/monocypher/monocypher.h
@@ -166,15 +169,20 @@ if(Qt6LinguistTools_FOUND AND LUMO_TS)
 elseif(LUMO_TS)
     message(WARNING "Qt Linguist tools not found: Lumo is built in English only (install qt6-tools).")
 endif()
-set(LUMO_QML Island Mascot Ui SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
+set(LUMO_QML Island Mascot Ui Pulse SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
     Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard
     LiquidGlass Field Pick HoldButton NewSession ReviewWindow RecapCard CommandPalette Roamer Welcome
-    SetGroup SetRow AgentSettings IslandSettings HealthSettings)
+    SetGroup SetHeader SettingsNav SetTitle TitleBar SetRow AgentSettings IslandSettings HealthSettings
+    IslandFrame PageNav Pattern ThemesPage ThemePreview LookThumb)
 set(LUMO_QML_FILES)
 foreach(name IN LISTS LUMO_QML)
     # Served from the module root so they all see the module's own qmldir (and the Ui singleton).
     set_source_files_properties(qml/${name}.qml PROPERTIES QT_RESOURCE_ALIAS ${name}.qml)
     list(APPEND LUMO_QML_FILES qml/${name}.qml)
+endforeach()
+foreach(name IN ITEMS Themes Clothes)
+    set_source_files_properties(qml/${name}.js PROPERTIES QT_RESOURCE_ALIAS ${name}.js)
+    list(APPEND LUMO_QML_FILES qml/${name}.js)
 endforeach()
 set_source_files_properties(qml/Ui.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -189,6 +197,14 @@ qt_add_shaders(lumo "lumo_shaders"
     PREFIX "/lumo"
     BASE qml
     FILES qml/shaders/liquidglass.frag
+)
+
+# The themes' fonts (src/Looks.cpp), all under the SIL Open Font License.
+file(GLOB LUMO_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/fonts/*.ttf)
+qt_add_resources(lumo "lumo_fonts"
+    PREFIX "/lumo"
+    BASE qml
+    FILES ${LUMO_FONTS} qml/fonts/OFL.txt
 )
 
 # What it takes to build the hook on another machine (src/RemoteAgents.cpp).
@@ -320,6 +336,17 @@ if(LUMO_BUILD_TESTS)
     endif()
     add_dependencies(test_agents lumo-hook)
     add_test(NAME agents COMMAND test_agents)
+
+    # The themes: older settings, what is kept, and qml/Themes.js in a bare JavaScript engine.
+    qt_add_executable(test_looks tests/test_looks.cpp src/Looks.cpp src/Prefs.cpp)
+    target_include_directories(test_looks PRIVATE src)
+    target_compile_definitions(test_looks PRIVATE LUMO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(test_looks PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Test)
+    if(WIN32)
+        target_link_libraries(test_looks PRIVATE dwmapi advapi32)
+    endif()
+    add_test(NAME looks COMMAND test_looks)
+    set_tests_properties(looks PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
     # Needs the Parakeet model (skipped otherwise).
     qt_add_executable(test_speech tests/test_speech.cpp src/Speech.cpp)

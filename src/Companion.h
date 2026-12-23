@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
 #include <QPointer>
@@ -11,6 +12,7 @@
 #include <QUdpSocket>
 #include <QVariantList>
 
+#include <functional>
 #include <optional>
 
 class AgentHub;
@@ -32,11 +34,12 @@ class QTcpSocket;
 // Endpoints (all signed):
 //   GET  /v1/hello                       who this is: {name, version, id}
 //   GET  /v1/state?since=N               everything; waits up to 25 s while the state is still N
-//   POST /v1/requests/<id>               {action: allow|always|deny|terminal|keepPlanning|answer, feedback, answers}
+//   POST /v1/requests/<id>               {action: allow|always|deny|terminal|keepPlanning|answer|allowEdited, feedback, answers, command}
 //   POST /v1/hello                       {device}: the phone's name, for the list in Settings
 //   POST /v1/sessions/<id>/dismiss
 //   POST /v1/sessions/<id>/prompt        {text}: your next message; answers {how: sent|queued|other}
 //   POST /v1/shelf                       {text} or {name, data (base64)}: something shared to the computer
+//   POST /v1/do/<what>                   what else a phone can do here: see PhoneDesk
 // The phone finds the computer again after an address change with a UDP
 // broadcast "lumo-discover <id>" on port 47801; only a Lumo with that id answers.
 class Companion : public QObject {
@@ -54,6 +57,7 @@ class Companion : public QObject {
     Q_PROPERTY(QVariantList phones READ phones NOTIFY phoneChanged)
     // This computer is on a Tailscale network, so a phone on it reaches it from anywhere.
     Q_PROPERTY(bool tailscale READ tailscale NOTIFY changed)
+    Q_PROPERTY(QString look READ look WRITE setLook NOTIFY lookChanged)
     Q_PROPERTY(qint64 lastSeen READ lastSeen NOTIFY phoneChanged)
 
 public:
@@ -83,6 +87,17 @@ public:
     bool tailscale() const;
     // Nobody is at the computer: phones that only want alerts then may alert.
     void setAway(bool away);
+    /// Lumo's theme as {"id", "dark": {...}, "light": {...}}, for the phones that follow the computer's.
+    QString look() const { return QString::fromUtf8(QJsonDocument(m_look).toJson(QJsonDocument::Compact)); }
+    void setLook(const QString &json);
+
+    // More for the phones than the agents (PhoneDesk): what is added to every state…
+    void setExtra(std::function<QJsonObject()> extra) { m_extra = std::move(extra); }
+    // …said again when it changed, and who answers /v1/do/<what>, now or later.
+    void refresh() { m_coalesce.start(); }
+    using Reply = std::function<void(int status, const QJsonObject &answer)>;
+    using Doer = std::function<void(const QString &what, const QJsonObject &in, const Reply &reply)>;
+    void setDoer(Doer doer) { m_doer = std::move(doer); }
 
     // A new secret: every paired phone has to scan the code again.
     Q_INVOKABLE void resetPairing();
@@ -105,6 +120,7 @@ public:
                            const QByteArray &time, const QByteArray &body);
 
 signals:
+    void lookChanged();
     void changed();
     void phoneChanged();
     // Something a phone shared: a text, or a file now in your downloads.
@@ -156,6 +172,9 @@ private:
     QByteArray m_secret;
     QList<Phone> m_phones;
     bool m_away = true;
+    QJsonObject m_look;
+    std::function<QJsonObject()> m_extra;
+    Doer m_doer;
     quint16 m_preferredPort = kDefaultPort;
     QTcpServer m_server;
     QUdpSocket m_udp;

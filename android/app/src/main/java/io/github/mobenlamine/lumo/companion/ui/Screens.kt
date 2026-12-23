@@ -11,11 +11,6 @@ import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -24,8 +19,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -36,30 +29,31 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -71,12 +65,12 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -88,13 +82,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,14 +102,19 @@ import io.github.mobenlamine.lumo.companion.Computer
 import io.github.mobenlamine.lumo.companion.FileDiff
 import io.github.mobenlamine.lumo.companion.History
 import io.github.mobenlamine.lumo.companion.Link
+import io.github.mobenlamine.lumo.companion.Look
+import io.github.mobenlamine.lumo.companion.Looks
 import io.github.mobenlamine.lumo.companion.Lumo
 import io.github.mobenlamine.lumo.companion.LumoState
 import io.github.mobenlamine.lumo.companion.Notifier
 import io.github.mobenlamine.lumo.companion.Prefs
 import io.github.mobenlamine.lumo.companion.R
 import io.github.mobenlamine.lumo.companion.Request
+import io.github.mobenlamine.lumo.companion.PullRequest
 import io.github.mobenlamine.lumo.companion.Session
+import io.github.mobenlamine.lumo.companion.Worn
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /** What the pairing screen needs from the activity. */
 class PairActions(
@@ -127,7 +127,7 @@ class PairActions(
     val setAdding: (Boolean) -> Unit = {},
 )
 
-private enum class Page { Home, Settings, History }
+private enum class Page { Home, Settings, History, Desk, Wardrobe, Sessions, Chat }
 
 @Composable
 fun LumoScreen(pair: PairActions) {
@@ -136,21 +136,31 @@ fun LumoScreen(pair: PairActions) {
     var page by rememberSaveable { mutableStateOf(Page.Home) }
     var openSession by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Surface(Modifier.fillMaxSize(), color = Palette.night) {
-        Box(Modifier.safeDrawingPadding()) {
-            val selected = computers.firstOrNull { it.id == selectedId } ?: computers.firstOrNull()
+    val selected = computers.firstOrNull { it.id == selectedId } ?: computers.firstOrNull()
+    val worn = selected?.let { wornBy(it) }
+    // Every Lumo in the app is dressed like the computer's.
+    CompositionLocalProvider(LocalWear provides (worn?.let { Wear(it.worn, it.outfit) } ?: Wear())) {
+    LookFrame(Palette.skin, Modifier.safeDrawingPadding()) {
+        BoxWithConstraints {
+            // The bar steps aside for the keyboard, and for a session that fills the phone.
+            val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            val reading = page == Page.Home && maxWidth < 840.dp && selected != null && isOpen(selected, openSession)
+            val bar = selected != null && !pair.adding && !typing && !reading
+            Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
             val screen = when {
                 selected == null -> "pair"
                 pair.adding -> "add"
                 page == Page.Settings -> "settings"
                 page == Page.History -> "history"
+                page != Page.Home -> page.name + ":" + selected.id
                 else -> "home:" + selected.id
             }
             // Pages slide in from the side, and back.
             AnimatedContent(
                 screen,
                 transitionSpec = {
-                    val forward = initialState.startsWith("home") || initialState == "pair"
+                    val forward = depth(targetState) >= depth(initialState)
                     val dir = if (forward) 1 else -1
                     (slideInHorizontally(tween(260)) { it * dir / 4 } + fadeIn(tween(260))) togetherWith
                         (slideOutHorizontally(tween(200)) { -it * dir / 4 } + fadeOut(tween(200)))
@@ -172,20 +182,66 @@ fun LumoScreen(pair: PairActions) {
                         HistoryScreen { page = Page.Home }
                     }
                     else -> {
-                        val c = computers.firstOrNull { "home:" + it.id == target }
+                        val c = computers.firstOrNull { target.endsWith(":" + it.id) }
                         if (c != null) key(c.id) {
-                            Home(c, computers, openSession, onSession = { openSession = it }, onPage = { page = it })
+                            val state by c.state.collectAsStateWithLifecycle()
+                            when (target.substringBefore(":")) {
+                                Page.Desk.name -> {
+                                    BackHandler { page = Page.Home }
+                                    DeskScreen(c.id, c.name, state, { page = Page.Wardrobe }, { page = Page.Sessions }) { page = Page.Chat }
+                                }
+                                Page.Wardrobe.name -> {
+                                    BackHandler { page = Page.Desk }
+                                    state?.let { s -> s.wear?.let { WardrobeScreen(c.id, c.name, s.mood, it) { page = Page.Desk } } }
+                                }
+                                Page.Sessions.name -> {
+                                    BackHandler { page = Page.Desk }
+                                    SessionsScreen(c.id, onStarted = { openSession = null; page = Page.Home }) { page = Page.Desk }
+                                }
+                                Page.Chat.name -> {
+                                    BackHandler { page = Page.Desk }
+                                    ChatScreen(c.id) { page = Page.Desk }
+                                }
+                                else -> Home(c, computers, openSession) { openSession = it }
+                            }
                         }
                     }
                 }
             }
+            }
+            if (bar) LookNav(
+                listOf(stringResource(R.string.agents), stringResource(R.string.pc), stringResource(R.string.history), stringResource(R.string.settings)),
+                when (page) { Page.Home -> 0; Page.History -> 2; Page.Settings -> 3; else -> 1 },
+            ) { page = when (it) { 0 -> Page.Home; 1 -> Page.Desk; 2 -> Page.History; else -> Page.Settings } }
+            }
         }
     }
+    }
+}
+
+/** How far from the first page a screen is, so that going back slides back. */
+private fun depth(screen: String) = when (screen.substringBefore(":")) {
+    "pair", "home" -> 0
+    Page.Desk.name -> 1
+    "history" -> 2
+    else -> 3
+}
+
+@Composable
+private fun wornBy(c: Computer): Worn? {
+    val state by c.state.collectAsStateWithLifecycle()
+    return state?.wear
+}
+
+@Composable
+private fun isOpen(c: Computer, session: String?): Boolean {
+    val state by c.state.collectAsStateWithLifecycle()
+    return session != null && state?.sessions.orEmpty().any { it.id == session }
 }
 
 /** The list, and the open session beside it on a wide screen or over it on a phone. */
 @Composable
-private fun Home(c: Computer, all: List<Computer>, openSession: String?, onSession: (String?) -> Unit, onPage: (Page) -> Unit) {
+private fun Home(c: Computer, all: List<Computer>, openSession: String?, onSession: (String?) -> Unit) {
     val state by c.state.collectAsStateWithLifecycle()
     val link by c.link.collectAsStateWithLifecycle()
     val waiting = allRequests(all)
@@ -195,11 +251,11 @@ private fun Home(c: Computer, all: List<Computer>, openSession: String?, onSessi
         if (wide) {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
-                    HomeScreen(c, all, state, link, waiting, onSession = onSession, onPage = onPage)
+                    HomeScreen(c, all, state, link, waiting, onSession = onSession)
                 }
                 VerticalDivider(color = Palette.line)
                 Box(Modifier.weight(1.2f)) {
-                    if (session != null) SessionScreen(c.id, session, state!!.now, showBack = false) { onSession(null) }
+                    if (session != null) SessionScreen(c.id, session, state!!.now, state!!.pullRequests[session.cwd], showBack = false) { onSession(null) }
                     else Text(
                         stringResource(R.string.pick_session), color = Palette.faint, fontSize = 15.sp,
                         modifier = Modifier.align(Alignment.Center).padding(32.dp), textAlign = TextAlign.Center,
@@ -219,9 +275,9 @@ private fun Home(c: Computer, all: List<Computer>, openSession: String?, onSessi
                 val open = state?.sessions?.firstOrNull { it.id == id }
                 if (open != null) {
                     BackHandler { onSession(null) }
-                    SessionScreen(c.id, open, state!!.now, showBack = true) { onSession(null) }
+                    SessionScreen(c.id, open, state!!.now, state!!.pullRequests[open.cwd], showBack = true) { onSession(null) }
                 } else {
-                    HomeScreen(c, all, state, link, waiting, onSession = onSession, onPage = onPage)
+                    HomeScreen(c, all, state, link, waiting, onSession = onSession)
                 }
             }
         }
@@ -260,7 +316,7 @@ private fun PairScreen(pair: PairActions, onCancel: (() -> Unit)?) {
             modifier = Modifier.semantics { heading() },
         )
         Text(stringResource(R.string.pair_subtitle), color = Palette.dim, fontSize = 15.sp, textAlign = TextAlign.Center)
-        Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(18.dp), modifier = Modifier.widthIn(max = 560.dp)) {
+        LookCard(Modifier.widthIn(max = 560.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for ((i, step) in listOf(R.string.pair_step1, R.string.pair_step2, R.string.pair_step3).withIndex()) {
                     Row(verticalAlignment = Alignment.Top, modifier = Modifier.semantics(mergeDescendants = true) {}) {
@@ -278,7 +334,7 @@ private fun PairScreen(pair: PairActions, onCancel: (() -> Unit)?) {
             CircularProgressIndicator(color = Palette.accent)
             Text(stringResource(R.string.pairing_now), color = Palette.dim)
         } else {
-            Button(onClick = pair.scan, modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().height(52.dp)) {
+            Button(shape = Palette.button, onClick = pair.scan, modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().height(52.dp)) {
                 Text(stringResource(R.string.scan_code), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = { showPaste = !showPaste }) { Text(stringResource(R.string.paste_link), color = Palette.dim) }
@@ -287,7 +343,7 @@ private fun PairScreen(pair: PairActions, onCancel: (() -> Unit)?) {
                     value = paste, onValueChange = { paste = it }, modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
                     placeholder = { Text("lumo://pair?…") }, singleLine = true,
                 )
-                OutlinedButton(onClick = { pair.pairLink(paste) }, enabled = paste.isNotBlank()) { Text(stringResource(R.string.pair)) }
+                OutlinedButton(shape = Palette.button, onClick = { pair.pairLink(paste) }, enabled = paste.isNotBlank()) { Text(stringResource(R.string.pair)) }
             }
         }
         pair.error?.let { Text(it, color = Palette.bad, textAlign = TextAlign.Center, fontSize = 14.sp) }
@@ -300,7 +356,7 @@ private fun PairScreen(pair: PairActions, onCancel: (() -> Unit)?) {
 @Composable
 private fun HomeScreen(
     c: Computer, all: List<Computer>, state: LumoState?, link: Link, waiting: List<Pair<Computer, Request>>,
-    onSession: (String) -> Unit, onPage: (Page) -> Unit,
+    onSession: (String) -> Unit,
 ) {
     val pairing by c.pairing.collectAsStateWithLifecycle()
     val name = state?.name?.ifEmpty { null } ?: pairing.name
@@ -321,29 +377,31 @@ private fun HomeScreen(
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Palette.skin.gap),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            LookHeader { text, dim ->
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                    Text(name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text, modifier = Modifier.semantics { heading() })
+                    Text(name, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = Palette.head, color = text, modifier = Modifier.semantics { heading() })
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Dot(linkColor(link))
                         Spacer(Modifier.width(6.dp))
-                        Text(linkText(link, name), color = Palette.dim, fontSize = 13.sp)
+                        Text(linkText(link, name), color = dim, fontSize = 13.sp)
                     }
                 }
                 if (link != Link.Online && link != Link.Connecting) IconButton(onClick = { Lumo.retry() }) {
-                    Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = Palette.dim)
+                    Icon(Icons.Default.Refresh, stringResource(R.string.retry), tint = dim)
                 }
-                IconButton(onClick = { onPage(Page.History) }) {
-                    Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.history), tint = Palette.dim)
-                }
-                IconButton(onClick = { onPage(Page.Settings) }) { Icon(Icons.Default.Settings, stringResource(R.string.settings), tint = Palette.dim) }
             }
         }
         if (many) item { ComputerChips(all, c.id) }
         item { Hero(state, link, waiting.size) }
+        // At this pace the plan won't last until it starts again.
+        if (link == Link.Online && state != null) {
+            val out = state.fiveHourRunsOut.takeIf { it > 0 }?.let { R.string.runs_out_five to it }
+                ?: state.sevenDayRunsOut.takeIf { it > 0 }?.let { R.string.runs_out_seven to it }
+            if (out != null) item(key = "forecast") { Banner(stringResource(out.first, moment(LocalContext.current, out.second * 1000 - state.skew))) }
+        }
         when (link) {
             Link.Rejected -> item { Banner(stringResource(R.string.rejected_help)) }
             Link.Outdated -> item { Banner(stringResource(R.string.outdated_help)) }
@@ -373,7 +431,7 @@ private fun HomeScreen(
                     FilterChip(
                         selected = filter == f, onClick = { filter = f },
                         label = { Text("${stringResource(f.label)} · $n") },
-                        colors = FilterChipDefaults.filterChipColors(
+                        shape = Palette.skin.chipShape, colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Palette.accent.copy(alpha = 0.2f), selectedLabelColor = Palette.text, labelColor = Palette.dim,
                         ),
                     )
@@ -422,7 +480,7 @@ private fun ComputerChips(all: List<Computer>, selected: String) {
                 onClick = { Lumo.selected.value = c.id },
                 label = { Text(if (n > 0) "${c.name} · $n" else c.name) },
                 leadingIcon = { Dot(linkColor(l)) },
-                colors = FilterChipDefaults.filterChipColors(
+                shape = Palette.skin.chipShape, colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = Palette.accent.copy(alpha = 0.2f),
                     selectedLabelColor = Palette.text,
                     labelColor = Palette.dim,
@@ -432,68 +490,53 @@ private fun ComputerChips(all: List<Computer>, selected: String) {
     }
 }
 
-/**
- * The island, as on the computer: a black capsule with Lumo, what he's on now,
- * and the plan usage. It glows in the colour of his mood and grows with its news.
- */
+/** Lumo, what he's on now, and the plan usage. It glows in the colour of his mood and grows with its news. */
 @Composable
 private fun Hero(state: LumoState?, link: Link, waiting: Int) {
     val mood = if (link == Link.Online) state?.mood ?: "idle" else "sad"
     val glow by animateColorAsState(if (waiting > 0) Palette.warn else Palette.mood(mood), tween(500), label = "glow")
-    val pulse by rememberInfiniteTransition(label = "island").animateFloat(
-        0.25f, if (waiting > 0) 0.8f else 0.4f, infiniteRepeatable(tween(if (waiting > 0) 700 else 2000), RepeatMode.Reverse), label = "edge",
-    )
-    val islandText = Color(0xFFF3F3F7)
-    val islandDim = Color(0xFF9C9CAA)
-    Column(
-        Modifier.fillMaxWidth()
-            .shadow(18.dp, RoundedCornerShape(34.dp), ambientColor = glow, spotColor = glow)
-            .clip(RoundedCornerShape(34.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFF111117), Color(0xFF050507))))
-            .border(1.dp, glow.copy(alpha = pulse), RoundedCornerShape(34.dp))
-            .animateContentSize()
-            .padding(horizontal = 18.dp, vertical = 16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Mascot(mood, 92.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                val headline = when {
-                    link != Link.Online && state == null -> stringResource(R.string.link_connecting)
-                    state == null -> ""
-                    state.headline.isNotBlank() -> state.headline
-                    else -> stringResource(R.string.all_quiet)
-                }
-                AnimatedContent(
-                    headline,
-                    transitionSpec = { (fadeIn(tween(250)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(150)) },
-                    label = "headline",
-                ) { h ->
-                    Text(h, color = islandText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
-                if (!state?.headlineProject.isNullOrBlank())
-                    Text(state!!.headlineProject, color = Palette.parse(state.headlineColor), fontSize = 13.sp)
-                if (waiting > 0) {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        pluralStringResource(R.plurals.status_waiting, waiting, waiting),
-                        color = Color(0xFF1B1200), fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFF5C451)).padding(horizontal = 10.dp, vertical = 3.dp),
-                    )
-                } else {
-                    val working = state?.sessions?.count { it.status == "working" } ?: 0
-                    if (working > 0) Text(pluralStringResource(R.plurals.status_working, working, working), color = islandDim, fontSize = 12.sp)
+    val usage = state?.usage?.takeIf { it.has }
+    val now = state?.now ?: 0L
+    LookHero(
+        mood, waiting > 0, glow, planets = state?.sessions.orEmpty().map { Palette.status(it.status) },
+        usage = usage?.let { u ->
+            { ink ->
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    UsageRing(stringResource(R.string.five_hours), u.fiveHour, u.fiveHourReset, now, ink)
+                    UsageRing(stringResource(R.string.seven_days), u.sevenDay, u.sevenDayReset, now, ink)
                 }
             }
-        }
-        val usage = state?.usage
-        if (usage != null && usage.has) {
-            Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = Color(0xFF26262E))
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                UsageRing(stringResource(R.string.five_hours), usage.fiveHour, usage.fiveHourReset, state!!.now, onDark = true)
-                UsageRing(stringResource(R.string.seven_days), usage.sevenDay, usage.sevenDayReset, state!!.now, onDark = true)
+        },
+    ) { ink ->
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
+            val headline = when {
+                link != Link.Online && state == null -> stringResource(R.string.link_connecting)
+                state == null -> ""
+                state.headline.isNotBlank() -> state.headline
+                else -> stringResource(R.string.all_quiet)
+            }
+            AnimatedContent(
+                headline,
+                transitionSpec = { (fadeIn(tween(250)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(150)) },
+                label = "headline",
+            ) { h ->
+                Text(
+                    h, color = ink.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = Palette.head,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (!state?.headlineProject.isNullOrBlank())
+                Text(state!!.headlineProject, color = Palette.parse(state.headlineColor, ground = ink.ground), fontSize = 13.sp)
+            if (waiting > 0) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    pluralStringResource(R.plurals.status_waiting, waiting, waiting),
+                    color = Color(0xFF1B1200), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(Palette.skin.chipShape).background(Color(0xFFF5C451)).padding(horizontal = 10.dp, vertical = 3.dp),
+                )
+            } else {
+                val working = state?.sessions?.count { it.status == "working" } ?: 0
+                if (working > 0) Text(pluralStringResource(R.plurals.status_working, working, working), color = ink.dim, fontSize = 12.sp)
             }
         }
     }
@@ -511,7 +554,7 @@ private fun Section(title: String) {
 private fun Banner(text: String) {
     Text(
         text, color = Palette.text, fontSize = 14.sp, lineHeight = 20.sp,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.warn.copy(alpha = 0.12f)).padding(14.dp),
+        modifier = Modifier.fillMaxWidth().clip(Palette.skin.cardShape).background(Palette.warn.copy(alpha = 0.12f)).padding(14.dp),
     )
 }
 
@@ -533,7 +576,7 @@ private fun linkText(link: Link, name: String) = when (link) {
 // ---------------------------------------------------------------- one session
 
 @Composable
-private fun SessionScreen(computerId: String, session: Session, now: Long, showBack: Boolean, onBack: () -> Unit) {
+internal fun SessionScreen(computerId: String, session: Session, now: Long, pr: PullRequest?, showBack: Boolean, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -544,7 +587,7 @@ private fun SessionScreen(computerId: String, session: Session, now: Long, showB
                 }
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     Text(
-                        session.project.ifEmpty { session.agentName }, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text,
+                        session.project.ifEmpty { session.agentName }, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = Palette.head, color = Palette.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -561,20 +604,27 @@ private fun SessionScreen(computerId: String, session: Session, now: Long, showB
                 if (session.model.isNotBlank()) Tag(session.model, Palette.dim)
                 if (session.tools > 0) Tag(pluralStringResource(R.plurals.tools, session.tools, session.tools), Palette.dim)
                 Tag("+${session.added} −${session.removed}", Palette.good)
+                if (session.cost > 0) Tag("$" + "%.2f".format(session.cost), Palette.dim)
+                if (session.worktree.isNotBlank()) Tag(session.worktree, Palette.info)
                 Tag(ago(session.startedAt, now), Palette.dim)
             }
         }
         if (session.cwd.isNotBlank()) item {
-            Text(session.cwd, color = Palette.faint, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            Text(session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp)
         }
+        if (session.name.isNotBlank()) item { Text(session.name, color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+        if (session.context >= 0) item(key = "context") { ContextGauge(session.context) }
+        if (session.tasks.isNotEmpty()) item(key = "tasks") { TasksCard(session.tasks) }
+        if (session.subagents.isNotEmpty()) item(key = "subagents") { SubagentsCard(session.subagents, now) }
+        if (pr != null) item(key = "pr") { PullRequestCard(pr) }
         // A cloud session (claude.ai/code and the like) opens in the browser.
         if (session.url.startsWith("https://")) item {
-            OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(session.url))) } }) {
+            OutlinedButton(shape = Palette.button, onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(session.url))) } }) {
                 Text(stringResource(R.string.open_in_browser))
             }
         }
         if (session.prompt.isNotBlank()) item { Block(stringResource(R.string.you_asked), session.prompt, Palette.accent, markdown = false) }
-        if (session.lastMessage.isNotBlank()) item { Block(stringResource(R.string.answer), session.lastMessage, Palette.good, markdown = true) }
+        if (session.lastMessage.isNotBlank()) item { Block(stringResource(R.string.answer), session.lastMessage, Palette.good, markdown = true, key = "session:" + session.id) }
         if (session.canTell) item(key = "tell") { Tell(computerId, session) }
         if (session.diffs.isNotEmpty()) {
             item { Section(stringResource(R.string.files_changed)) }
@@ -623,22 +673,30 @@ private fun Tell(computerId: String, session: Session) {
     var text by rememberSaveable(session.id) { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var outcome by remember(session.id) { mutableStateOf<Int?>(null) }
-    Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(16.dp)) {
+    LookCard() {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (q in session.queued) Text(
-                stringResource(R.string.tell_waiting, q), color = Palette.dim, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
+            for (q in session.queued) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.tell_waiting, q), color = Palette.dim, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                // Not read yet: it can still be taken back.
+                TextButton(onClick = { scope.launch { Lumo.ask(computerId, "unqueue", JSONObject().put("session", session.id).put("text", q)) } }) {
+                    Text(stringResource(R.string.remove), color = Palette.dim)
+                }
+            }
             OutlinedTextField(
                 value = text, onValueChange = { text = it; outcome = null }, minLines = 1, maxLines = 6,
                 placeholder = { Text(stringResource(if (session.status == "working") R.string.tell_working else R.string.reply_hint)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(), trailingIcon = { MicButton { text = text.plusSaid(it); outcome = null } },
             )
+            QuickReplies(text) { text = it; outcome = null }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     outcome?.let { stringResource(it) }.orEmpty(), fontSize = 13.sp, modifier = Modifier.weight(1f),
                     color = if (outcome == R.string.tell_failed) Palette.bad else Palette.dim,
                 )
-                Button(enabled = !busy && text.isNotBlank(), onClick = {
+                Button(shape = Palette.button, enabled = !busy && text.isNotBlank(), onClick = {
                     busy = true
                     scope.launch {
                         val how = Lumo.tell(computerId, session.id, text.trim())
@@ -658,9 +716,9 @@ private fun Tell(computerId: String, session: Session) {
 }
 
 @Composable
-private fun Block(title: String, text: String, tint: Color, markdown: Boolean) {
+private fun Block(title: String, text: String, tint: Color, markdown: Boolean, key: String? = null) {
     var open by remember { mutableStateOf(false) }
-    Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(16.dp)) {
+    LookCard() {
         Column(Modifier.fillMaxWidth().clickable { open = !open }.padding(14.dp)) {
             Text(title, color = tint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
@@ -669,6 +727,10 @@ private fun Block(title: String, text: String, tint: Color, markdown: Boolean) {
                 text, color = Palette.text, fontSize = 14.sp, lineHeight = 20.sp,
                 maxLines = if (open) Int.MAX_VALUE else 8, overflow = TextOverflow.Ellipsis,
             )
+            if (key != null) Row {
+                ReadButton(key, text)
+                CopyButton(text)
+            }
         }
     }
 }
@@ -676,13 +738,13 @@ private fun Block(title: String, text: String, tint: Color, markdown: Boolean) {
 @Composable
 private fun DiffCard(diff: FileDiff) {
     var open by remember { mutableStateOf(false) }
-    Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(14.dp)) {
+    LookCard() {
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(diff.file, color = Palette.text, fontSize = 14.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("+${diff.added}", color = Palette.good, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                Text(diff.file, color = Palette.text, fontSize = 14.sp, fontFamily = Palette.mono, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("+${diff.added}", color = Palette.good, fontSize = 12.sp, fontFamily = Palette.mono)
                 Spacer(Modifier.width(6.dp))
-                Text("−${diff.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                Text("−${diff.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = Palette.mono)
             }
             if (open) Column(
                 Modifier.fillMaxWidth().background(Palette.night).horizontalScroll(rememberScrollState()).padding(10.dp)
@@ -694,7 +756,7 @@ private fun DiffCard(diff: FileDiff) {
                         else -> Palette.dim to Color.Transparent
                     }
                     Text(
-                        "${line.type.ifBlank { " " }} ${line.text}", color = color, fontFamily = FontFamily.Monospace,
+                        "${line.type.ifBlank { " " }} ${line.text}", color = color, fontFamily = Palette.mono,
                         fontSize = 12.sp, softWrap = false, modifier = Modifier.background(bg),
                     )
                 }
@@ -713,24 +775,39 @@ private fun DiffCard(diff: FileDiff) {
 private fun HistoryScreen(onBack: () -> Unit) {
     val entries by History.entries.collectAsStateWithLifecycle()
     var confirmClear by remember { mutableStateOf(false) }
+    var words by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableStateOf(0) }
+    val shown = remember(entries, words, kind) {
+        entries.filter { e ->
+            (kind == 0 || e.kind == (if (kind == 1) "session" else "answer")) &&
+                words.split(" ").all { w -> listOf(e.project, e.computer, e.title, e.detail).any { it.contains(w, ignoreCase = true) } }
+        }
+    }
     val now = System.currentTimeMillis()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text) }
+            LookHeader { ink, dim ->
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = ink) }
                 Text(
-                    stringResource(R.string.history), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text,
+                    stringResource(R.string.history), fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = Palette.head, color = ink,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                if (entries.isNotEmpty()) TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.clear), color = Palette.dim) }
+                if (entries.isNotEmpty()) TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.clear), color = dim) }
             }
         }
         if (entries.isEmpty()) item {
             Text(stringResource(R.string.history_empty), color = Palette.dim, fontSize = 14.sp, modifier = Modifier.padding(4.dp))
         }
-        items(entries, key = { "h" + it.at + it.kind + it.title.hashCode() }) { e ->
+        if (entries.size > 5) item(key = "find") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(words, { words = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.find)) })
+                Choices(listOf(stringResource(R.string.filter_all), stringResource(R.string.sessions), stringResource(R.string.answers)), kind) { kind = it }
+            }
+        }
+        if (entries.isNotEmpty() && shown.isEmpty()) item { Text(stringResource(R.string.none_found), color = Palette.dim, fontSize = 14.sp, modifier = Modifier.padding(4.dp)) }
+        items(shown, key = { "h" + it.at + it.kind + it.title.hashCode() }) { e ->
             val (label, tone) = outcome(e.outcome)
-            Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(14.dp)) {
+            LookCard() {
                 Column(Modifier.fillMaxWidth().padding(14.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Tag(label, tone)
@@ -747,9 +824,9 @@ private fun HistoryScreen(onBack: () -> Unit) {
                         maxLines = 3, overflow = TextOverflow.Ellipsis,
                     )
                     if (e.added + e.removed > 0) Row {
-                        Text("+${e.added}", color = Palette.good, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        Text("+${e.added}", color = Palette.good, fontSize = 12.sp, fontFamily = Palette.mono)
                         Spacer(Modifier.width(4.dp))
-                        Text("−${e.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                        Text("−${e.removed}", color = Palette.bad, fontSize = 12.sp, fontFamily = Palette.mono)
                     }
                 }
             }
@@ -767,6 +844,7 @@ private fun HistoryScreen(onBack: () -> Unit) {
 private fun outcome(o: String): Pair<String, Color> = when (o) {
     "allow" -> stringResource(R.string.allow) to Palette.good
     "always" -> stringResource(R.string.always) to Palette.good
+    "allowEdited" -> stringResource(R.string.allow_edited) to Palette.good
     "deny" -> stringResource(R.string.deny) to Palette.bad
     "keepPlanning" -> stringResource(R.string.keep_planning) to Palette.warn
     "answer" -> stringResource(R.string.answer) to Palette.info
@@ -797,9 +875,9 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
     val live by Prefs.live.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = Palette.text) }
-            Text(stringResource(R.string.settings), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Palette.text, modifier = Modifier.semantics { heading() })
+        LookHeader { ink, _ ->
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = ink) }
+            Text(stringResource(R.string.settings), fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = Palette.head, color = ink, modifier = Modifier.semantics { heading() })
         }
 
         Section(stringResource(R.string.computers))
@@ -813,7 +891,7 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
                         Text(c.name, color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             listOfNotNull(p.host ?: p.hosts.firstOrNull()).joinToString() + " · " + stringResource(R.string.port, p.port),
-                            color = Palette.dim, fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+                            color = Palette.dim, fontSize = 13.sp, fontFamily = Palette.mono,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Dot(linkColor(l))
@@ -840,7 +918,7 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
             }
             if (background && !unrestricted) {
                 Text(stringResource(R.string.battery_about), color = Palette.dim, fontSize = 13.sp)
-                OutlinedButton(onClick = {
+                OutlinedButton(shape = Palette.button, onClick = {
                     runCatching {
                         context.startActivity(
                             Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
@@ -892,9 +970,12 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
 
         Section(stringResource(R.string.appearance))
         SettingCard {
+            Text(stringResource(R.string.theme), color = Palette.text, fontSize = 15.sp)
+            LookGallery()
+            HorizontalDivider(color = Palette.line)
             Choice(stringResource(R.string.theme_system), theme == Prefs.Theme.System) { Prefs.setTheme(Prefs.Theme.System) }
-            Choice(stringResource(R.string.theme_dark), theme == Prefs.Theme.Dark) { Prefs.setTheme(Prefs.Theme.Dark) }
             Choice(stringResource(R.string.theme_light), theme == Prefs.Theme.Light) { Prefs.setTheme(Prefs.Theme.Light) }
+            Choice(stringResource(R.string.theme_dark), theme == Prefs.Theme.Dark) { Prefs.setTheme(Prefs.Theme.Dark) }
             if (Build.VERSION.SDK_INT >= 31) {
                 HorizontalDivider(color = Palette.line)
                 SwitchRow(stringResource(R.string.dynamic_color), stringResource(R.string.dynamic_color_about), dynamic, Prefs::setDynamicColor)
@@ -929,6 +1010,59 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
     }
 }
 
+/** Every theme in small; a tap wears it at once. The computer's own comes first. */
+@Composable
+private fun LookGallery() {
+    val worn by Prefs.look.collectAsStateWithLifecycle()
+    val computers by Prefs.computerLook.collectAsStateWithLifecycle()
+    val dark = isDark()
+    val language = LocalConfiguration.current.locales[0].language
+    val choices: List<Pair<String, Look>> = remember(computers) { listOf(Prefs.LIKE_COMPUTER to computers) + Looks.all.map { it.id to it } }
+    val list = rememberLazyListState(choices.indexOfFirst { it.first == worn }.coerceAtLeast(0))
+    LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.selectableGroup()) {
+        items(choices, key = { it.first }) { (id, look) ->
+            val on = id == worn
+            val skin = remember(look, dark, language) { look.side(dark).let { Skin(it, fonts = fontsOf(it, language)) } }
+            Column(
+                Modifier.width(120.dp).clip(Palette.skin.inner(16))
+                    .background(if (on) Palette.accent.copy(alpha = 0.14f) else Color.Transparent)
+                    .selectable(selected = on, role = Role.RadioButton) { Prefs.setLook(id) }.padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                LookMini(
+                    skin, Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(12.dp))
+                        .border(if (on) 2.dp else 1.dp, if (on) Palette.accent else Palette.line, RoundedCornerShape(12.dp)),
+                )
+                Text(
+                    stringResource(lookName(id)), color = Palette.text, fontSize = 13.sp, lineHeight = 16.sp, textAlign = TextAlign.Center,
+                    minLines = 2, maxLines = 2, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun lookName(id: String): Int = when (id) {
+    Prefs.LIKE_COMPUTER -> R.string.look_computer
+    "veilleuse" -> R.string.look_veilleuse
+    "zellige" -> R.string.look_zellige
+    "cartouche" -> R.string.look_cartouche
+    "windows" -> R.string.look_windows
+    "tahoe" -> R.string.look_tahoe
+    "depenses" -> R.string.look_depenses
+    "ligne" -> R.string.look_ligne
+    "synthe" -> R.string.look_synthe
+    "orbite" -> R.string.look_orbite
+    else -> R.string.look_classic
+}
+
+/** A time of today, or a day and a time. */
+private fun moment(context: Context, at: Long): String =
+    if (android.text.format.DateUtils.isToday(at)) DateFormat.getTimeFormat(context).format(at)
+    else android.text.format.DateUtils.formatDateTime(
+        context, at, android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_SHOW_TIME,
+    )
+
 /** "22:00", the way the phone writes a time. */
 private fun clock(context: Context, minutes: Int): String {
     val at = java.util.Calendar.getInstance().apply {
@@ -941,13 +1075,13 @@ private fun clock(context: Context, minutes: Int): String {
 @Composable
 private fun TimeButton(label: String, minutes: Int, onPick: (Int) -> Unit) {
     val context = LocalContext.current
-    OutlinedButton(onClick = {
+    OutlinedButton(shape = Palette.button, onClick = {
         TimePickerDialog(context, { _, h, m -> onPick(h * 60 + m) }, minutes / 60, minutes % 60, DateFormat.is24HourFormat(context)).show()
     }) { Text(label) }
 }
 
 @Composable
-private fun SwitchRow(title: String, about: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, about: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().selectable(selected = checked, role = Role.Switch) { onChange(!checked) },
         verticalAlignment = Alignment.CenterVertically,
@@ -964,7 +1098,7 @@ private fun SwitchRow(title: String, about: String, checked: Boolean, onChange: 
 @Composable
 private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+        Modifier.fillMaxWidth().clip(Palette.skin.inner(10)).selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -976,7 +1110,7 @@ private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun SettingCard(content: @Composable () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Palette.card), shape = RoundedCornerShape(16.dp)) {
+    LookCard() {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
     }
 }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -55,10 +53,10 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, color: Color = Pal
                 Text(inline(b.text), color = Palette.dim, fontSize = 14.sp, fontStyle = FontStyle.Italic, modifier = Modifier.padding(start = 8.dp))
             }
             is Markdown.Block.Code -> Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Palette.cardHigh)
+                Modifier.fillMaxWidth().clip(Palette.skin.inner(8)).background(Palette.cardHigh)
                     .horizontalScroll(rememberScrollState()).padding(10.dp)
             ) {
-                Text(b.text, color = color, fontFamily = FontFamily.Monospace, fontSize = 12.sp, softWrap = false)
+                Text(b.text, color = color, fontFamily = Palette.mono, fontSize = 12.sp, softWrap = false)
             }
             Markdown.Block.Rule -> HorizontalDivider(color = Palette.line)
         }
@@ -69,10 +67,11 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, color: Color = Pal
 private fun inline(text: String): AnnotatedString {
     val codeBg = Palette.cardHigh
     val accent = Palette.accent
-    return remember(text, codeBg, accent) {
+    val mono = Palette.mono
+    return remember(text, codeBg, accent, mono) {
         buildAnnotatedString {
             for (s in Markdown.spans(text)) when {
-                s.code -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBg, fontSize = 13.sp)) { append(s.text) }
+                s.code -> withStyle(SpanStyle(fontFamily = mono, background = codeBg, fontSize = 13.sp)) { append(s.text) }
                 s.link != null && (s.link.startsWith("https://") || s.link.startsWith("http://")) -> withLink(
                     LinkAnnotation.Url(s.link, TextLinkStyles(SpanStyle(color = accent, textDecoration = TextDecoration.Underline)))
                 ) { append(s.text) }

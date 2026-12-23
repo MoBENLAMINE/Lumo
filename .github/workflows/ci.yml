@@ -142,7 +142,33 @@ jobs:
       - name: Screenshots
         continue-on-error: true
         timeout-minutes: 10
-        run: ./gradlew --no-daemon recordRoborazziDebug --tests '*ScreenshotTest'
+        # If a picture never comes, the log says what the test was doing.
+        run: |
+          (sleep 420; for p in $(pgrep -f 'Gradle Test Executor'); do jstack "$p" | grep -A60 'SDK 34 Main\|Test worker'; done) &
+          ./gradlew --no-daemon recordRoborazziDebug --tests '*ScreenshotTest'
+      # The nine themes on one sheet, in the log, for who can't download the artifact.
+      - name: Themes in the log
+        if: always()
+        continue-on-error: true
+        working-directory: android/app/build/outputs/roborazzi
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for kind in ("theme", "cards", "page"):
+              pictures = [Image.open(f).convert("RGB") for f in sorted(glob.glob(kind + "_*.png"))]
+              if not pictures: continue
+              for p in pictures: p.thumbnail((620, 760))
+              w, h = max(p.width for p in pictures), max(p.height for p in pictures)
+              sheet = Image.new("RGB", (w * 4, h * -(-len(pictures) // 4)), "white")
+              for i, p in enumerate(pictures): sheet.paste(p, (i % 4 * w, i // 4 * h))
+              out = io.BytesIO(); sheet.save(out, "JPEG", quality=72)
+              data = base64.b64encode(out.getvalue()).decode()
+              print("PICTURE", kind)
+              for i in range(0, len(data), 4000): print("B64 " + data[i:i + 4000])
+              print("END")
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

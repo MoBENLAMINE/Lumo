@@ -24,7 +24,7 @@ Rectangle {
 
     implicitWidth: 220
     implicitHeight: Math.max(32, Math.min(maxHeight, input.implicitHeight + 4))
-    radius: 10
+    radius: Ui.r(10)
     color: Ui.cardHover
     border.width: 1
     border.color: input.activeFocus ? Ui.accent : Ui.line
@@ -44,7 +44,7 @@ Rectangle {
             color: Ui.text
             selectionColor: Ui.info
             font.pixelSize: Ui.body
-            font.family: f.mono ? Ui.mono : Qt.application.font.family
+            font.family: f.mono ? Ui.mono : Ui.font
             wrapMode: f.mono ? TextEdit.WrapAnywhere : TextEdit.Wrap
             verticalAlignment: TextEdit.AlignVCenter
             textFormat: TextEdit.PlainText
