@@ -848,9 +848,12 @@ Window {
                         visible: win.mood === "working"
                         Timer {
                             running: win.mode === "compact" && win.mood === "working" && !Ui.reduceMotion
-                            interval: 320
+                            interval: 325
                             repeat: true
-                            onTriggered: dots.lit = (dots.lit + 1) % 5
+                            onTriggered: {
+                                dots.lit = (dots.lit + 1) % 5
+                                interval = Ui.untilMark(325)   // in the same frame as Lumo's eyes
+                            }
                         }
                         Repeater {
                             model: 3

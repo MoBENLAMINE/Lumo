@@ -491,8 +491,9 @@ Item {
                 // Wander, or read left-to-right while working.
                 running: mascot.alive && (!mascot.lookAt || mascot.face === "working" || mascot.face === "thinking")
                 repeat: true
-                interval: mascot.face === "working" ? (mascot.tiny ? 650 : 1300) : 1800 + Math.random() * 1800
+                interval: 650
                 onTriggered: {
+                    interval = mascot.face !== "working" ? 1800 + Math.random() * 1800 : mascot.tiny ? Ui.untilMark(650) : 1300
                     if (mascot.face === "thinking") {
                         eyes.gx = 0.6; eyes.gy = -0.7
                     } else if (mascot.face === "working") {
@@ -723,8 +724,13 @@ Item {
                 running: (mascot.alive || mascot.blinks) && ["happy", "dizzy", "sleeping", "love", "wink", "annoyed"].indexOf(mascot.face) < 0
                 repeat: true
                 interval: 2600 + Math.random() * 2600
-                onTriggered: { interval = 2200 + Math.random() * 3200; blink.restart() }
+                onTriggered: {
+                    interval = 2200 + Math.random() * 3200
+                    if (mascot.tiny) { blinkScale.yScale = 0.1; lids.restart() } else blink.restart()
+                }
             }
+            // The small Lumo just shuts its eyes and opens them: two frames, not a dozen.
+            Timer { id: lids; interval: 120; onTriggered: blinkScale.yScale = 1 }
         }
 
         // ------------------------------------------------------------ mouth

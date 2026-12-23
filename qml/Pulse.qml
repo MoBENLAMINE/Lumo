@@ -17,8 +17,7 @@ Timer {
         value = 0
     }
     onTriggered: {
-        const now = Date.now(), left = step - now % step
-        value = (1 - Math.cos(2 * Math.PI * ((now - since) % period) / period)) / 2
-        interval = left < step / 4 ? left + step : left
+        value = (1 - Math.cos(2 * Math.PI * ((Date.now() - since) % period) / period)) / 2
+        interval = Ui.untilMark(step)
     }
 }

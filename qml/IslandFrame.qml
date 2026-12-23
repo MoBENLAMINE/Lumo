@@ -223,13 +223,17 @@ Item {
     // ------------------------------------------------------------ the backdrop
     Pattern {
         id: pattern
-        // clear of the round corners, but for what fades out on its own
-        readonly property real pad: frame.consoleOpen ? 0 : frame.kind === "mosaic" ? 3 : kind === "light" || !frame.open ? 0 : Math.max(Ui.look.border, frame.radius * 0.3)
+        // clear of the round corners, but for the light, which follows them
+        readonly property real pad: frame.consoleOpen ? 0 : frame.kind === "mosaic" ? 3 : kind === "light" ? 0 : Math.max(Ui.look.border, frame.radius * 0.3)
         visible: frame.shown && kind !== "none" && (frame.open || kind === "stars" || kind === "light")
         x: frame.consoleOpen ? screen.x + 6 : pad
         y: frame.consoleOpen ? screen.y + 6 : frame.kind === "panel" ? pad : 0
         width: Math.max(0, parent.width - 2 * x)
         height: Math.max(0, frame.consoleOpen ? screen.height - 12 : parent.height - y - pad)
         live: frame.live
+        small: !frame.open
+        topRadius: frame.kind === "panel" ? frame.radius : 0
+        bottomRadius: frame.consoleOpen || frame.kind === "mosaic" ? 0 : frame.radius
+        cut: frame.kind === "mosaic" ? Math.max(0, frame.cut - 1) : 0
     }
 }

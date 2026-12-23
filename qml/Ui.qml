@@ -275,4 +275,11 @@ QtObject {
         if (s < 3600) return qsTr("%1 min").arg(Math.round(s / 60))
         return qsTr("%1 h").arg(Math.round(s / 3600))
     }
+
+    // Milliseconds until the clock's next multiple of `step`: what ticks on the
+    // same marks is drawn in one frame.
+    function untilMark(step) {
+        const left = step - Date.now() % step
+        return left < step / 4 ? left + step : left
+    }
 }

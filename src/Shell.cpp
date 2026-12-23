@@ -274,15 +274,18 @@ void Shell::applyBlur() {
     // glass theme, which shows as a blurred panel over the desktop and
     // Settings. Give DWM the island's own rectangle only (in device pixels),
     // and switch the blur off when the theme doesn't ask for it.
-    // An empty region would mean the whole window: no blur until the island has a shape.
+    // Off, or until the island has a shape, DWM gets back what Qt gave the window:
+    // on, over an empty region. Switched off outright, the window's see-through
+    // part darkens what lies behind it, a faint rectangle around the island.
     const bool on = m_blur && !m_lastMask.isEmpty();
     const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
     const qreal dpr = m_island->devicePixelRatio();
     const QRectF r(QPointF(m_lastMask.topLeft()) * dpr, QSizeF(m_lastMask.size()) * dpr);
-    HRGN region = CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()));
+    HRGN region = on ? CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()))
+                     : CreateRectRgn(0, 0, -1, -1);
     DWM_BLURBEHIND blur = {};
     blur.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;
-    blur.fEnable = on;
+    blur.fEnable = TRUE;
     blur.hRgnBlur = region;
     DwmEnableBlurBehindWindow(hwnd, &blur);
     DeleteObject(region);

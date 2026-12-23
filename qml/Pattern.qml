@@ -14,8 +14,30 @@ Item {
     // the zellige covers only this much, above the page
     property real head: height
     // painted this wide: Settings' window is wider than the island
+    property bool small: false        // in the pill
     property real paintWidth: 720
     property real paintHeight: 900
+    // the shape's own corners, which the light must follow: rounded, or cut by `cut`
+    property real topRadius: 0
+    property real bottomRadius: 0
+    property real cut: 0
+    function outline(w, h, top, bottom, cut) {
+        if (w < 1 || h < 1) return [Qt.point(0, 0)]
+        const most = Math.min(w, h) / 2, t = Math.min(top, most), b = Math.min(cut || bottom, most), pts = []
+        // each corner from its centre, a quarter turn from `from`; a cut one has only its two ends
+        const corner = (cx, cy, r, from, steps) => {
+            for (let i = 0; i <= steps; i++) {
+                const a = from + i / steps * Math.PI / 2
+                pts.push(Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a)))
+            }
+        }
+        corner(t, t, t, Math.PI, t > 0 ? 12 : 1)
+        corner(w - t, t, t, -Math.PI / 2, t > 0 ? 12 : 1)
+        corner(w - b, h - b, b, 0, cut ? 1 : 12)
+        corner(b, h - b, b, Math.PI / 2, cut ? 1 : 12)
+        pts.push(pts[0])
+        return pts
+    }
     readonly property bool painted: ["zellige", "screen", "dots", "grid", "network", "orbits", "waves"].indexOf(kind) >= 0
     clip: true
 
@@ -23,6 +45,7 @@ Item {
     Shape {
         anchors.fill: parent
         visible: pattern.kind === "light"
+        preferredRendererType: Shape.CurveRenderer   // smooth edges
         opacity: Math.min(1, pattern.strength * (Ui.light ? 0.5 : 0.42))
         ShapePath {
             strokeColor: "transparent"
@@ -34,7 +57,7 @@ Item {
                 GradientStop { position: 0.7; color: Ui.alpha(Ui.lumo, 0.1) }
                 GradientStop { position: 1; color: Ui.alpha(Ui.lumo, 0) }
             }
-            PathPolyline { path: [Qt.point(0, 0), Qt.point(pattern.width, 0), Qt.point(pattern.width, pattern.height), Qt.point(0, pattern.height), Qt.point(0, 0)] }
+            PathPolyline { path: pattern.outline(pattern.width, pattern.height, pattern.topRadius, pattern.bottomRadius, pattern.cut) }
         }
     }
 
@@ -45,6 +68,7 @@ Item {
         opacity: Math.min(1, pattern.strength * 1.4)
         Shape {
             id: nebula
+            visible: !pattern.small   // its edges would show around a pill's corners
             width: 520; height: 520
             y: parent.height * 0.5 - 260
             preferredRendererType: Shape.CurveRenderer
