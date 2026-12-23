@@ -13,6 +13,15 @@ Rectangle {
     property real iconSize: 16
     signal clicked()
 
+    // By keyboard and for screen readers.
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: tip
+    Accessible.onPressAction: clicked()
+    Keys.onPressed: (e) => { if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { e.accepted = true; clicked() } }
+    border.width: activeFocus ? 2 : 0
+    border.color: Ui.info
+
     implicitWidth: size
     implicitHeight: size
     radius: size / 2

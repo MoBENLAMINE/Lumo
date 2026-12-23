@@ -131,6 +131,36 @@ ColumnLayout {
                 }
                 PillButton { text: qsTr("Reset"); onClicked: page.timers.resetTimer() }
             }
+            // more timers, each with a name; they go on after a restart
+            RowLayout {
+                visible: page.clockTab === "timer"
+                Layout.fillWidth: true
+                spacing: 8
+                Field { id: timerName; Layout.fillWidth: true; multiline: false; placeholder: qsTr("Another timer: its name"); onAccepted: addTimer.clicked() }
+                PillButton {
+                    id: addTimer
+                    text: qsTr("Start %1 min").arg(Math.round(page.timers.timerSet / 60))
+                    enabledLook: page.timers.timerSet >= 60
+                    onClicked: { page.timers.addNamed(timerName.text, Math.round(page.timers.timerSet / 60)); timerName.text = "" }
+                }
+            }
+            Repeater {
+                model: page.clockTab === "timer" ? page.timers.named : []
+                RowLayout {
+                    id: named
+                    required property var modelData
+                    readonly property int left: Math.max(0, Math.ceil((modelData.end - page.timers.now) / 1000))
+                    Layout.fillWidth: true
+                    spacing: 10
+                    Text { text: named.modelData.name; color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; Layout.preferredWidth: 150; textFormat: Text.PlainText }
+                    Rectangle {
+                        Layout.fillWidth: true; implicitHeight: 4; radius: 2; color: Ui.line
+                        Rectangle { width: parent.width * (1 - named.left / Math.max(1, named.modelData.total)); height: 4; radius: 2; color: Ui.accent }
+                    }
+                    Text { text: page.timers.clock(named.left); color: Ui.dim; font.pixelSize: Ui.body }
+                    IconButton { size: 22; iconSize: 10; filled: false; icon: Ui.icons.close; tip: qsTr("Stop"); onClicked: page.timers.removeNamed(named.modelData.id) }
+                }
+            }
 
             // stopwatch
             Text {
@@ -221,6 +251,99 @@ ColumnLayout {
         Tile { Layout.fillWidth: true; icon: Ui.icons.coffee; label: qsTr("Keep awake"); detail: power.keepAwake ? qsTr("On") : qsTr("Off"); on: power.keepAwake; onToggled: power.keepAwake = !power.keepAwake }
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        Tile { Layout.fillWidth: true; Layout.preferredWidth: 100; icon: Ui.icons.scan; label: qsTr("Text in a picture"); detail: ocr.busy ? qsTr("Reading…") : ocr.available ? qsTr("Pick a region, get its text") : qsTr("Not available here"); available: ocr.available; onToggled: ocr.capture() }
+        Tile { Layout.fillWidth: true; Layout.preferredWidth: 100; icon: Ui.icons.note; label: qsTr("Voice note"); detail: qsTr("Speak, it's written down"); onToggled: dictation.note() }
+        Tile { Layout.fillWidth: true; Layout.preferredWidth: 100; icon: Ui.icons.bellOff; label: qsTr("Quiet"); detail: options.focusMode ? qsTr("Only requests get through") : qsTr("Off"); on: options.focusMode; onToggled: options.focusMode = !options.focusMode }
+    }
+
+    // ---- notes
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: notesCol.implicitHeight + 20
+        radius: 14
+        color: Ui.card
+        ColumnLayout {
+            id: notesCol
+            property bool all: false
+            x: 12; y: 10
+            width: parent.width - 24
+            spacing: 8
+            RowLayout {
+                Layout.fillWidth: true
+                Icon { path: Ui.icons.note; size: 14; tint: Ui.dim }
+                Text { text: qsTr("Notes"); color: Ui.dim; font.pixelSize: Ui.small; Layout.fillWidth: true }
+                PillButton { visible: dictation.notes.length > 3; implicitHeight: 22; text: notesCol.all ? qsTr("Show fewer") : qsTr("Show all %1").arg(dictation.notes.length); textColor: Ui.info; onClicked: notesCol.all = !notesCol.all }
+            }
+            Field { Layout.fillWidth: true; placeholder: qsTr("Write a note"); onAccepted: if (text.trim().length) { dictation.addNote(text); text = "" } }
+            Repeater {
+                model: notesCol.all ? dictation.notes : dictation.notes.slice(0, 3)
+                RowLayout {
+                    id: note
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Text { Layout.fillWidth: true; text: note.modelData.text; color: Ui.text; font.pixelSize: Ui.body; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText }
+                    Text { text: Ui.ago(note.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                    IconButton { size: 24; iconSize: 13; filled: false; icon: Ui.icons.copy; tip: qsTr("Copy"); onClicked: shell.copyText(note.modelData.text) }
+                    IconButton { size: 24; iconSize: 12; filled: false; icon: Ui.icons.trash; tint: Ui.faint; tip: qsTr("Delete"); onClicked: dictation.removeNote(note.index) }
+                }
+            }
+        }
+    }
+
+    // ---- what you copied
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: copiedCol.implicitHeight + 20
+        radius: 14
+        color: Ui.card
+        ColumnLayout {
+            id: copiedCol
+            x: 12; y: 10
+            width: parent.width - 24
+            spacing: 6
+            RowLayout {
+                Layout.fillWidth: true
+                Icon { path: Ui.icons.copy; size: 14; tint: Ui.dim }
+                Text { text: qsTr("Clipboard history"); color: Ui.dim; font.pixelSize: Ui.small; Layout.fillWidth: true }
+                PillButton { visible: clipboard.items.length > 0; implicitHeight: 22; text: qsTr("Clear"); textColor: Ui.dim; onClicked: clipboard.clear() }
+                Toggle { on: options.clipboardHistory; onToggled: (v) => options.clipboardHistory = v }
+            }
+            Text {
+                visible: !options.clipboardHistory || clipboard.items.length === 0
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: options.clipboardHistory ? qsTr("The texts you copy will show up here.") : qsTr("Off. When it's on, the last texts you copied stay in memory until Lumo quits; what a password manager copies is left out.")
+                color: Ui.faint; font.pixelSize: Ui.small
+            }
+            Repeater {
+                model: clipboard.items.slice(0, 8)
+                Rectangle {
+                    id: copied
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    implicitHeight: 28
+                    radius: 8
+                    color: copiedHover.hovered ? Ui.cardHover : "transparent"
+                    HoverHandler { id: copiedHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: clipboard.copy(copied.index) }
+                    Text {
+                        anchors.left: parent.left; anchors.leftMargin: 8
+                        anchors.right: forgetIt.left; anchors.verticalCenter: parent.verticalCenter
+                        text: copied.modelData.text.replace(/\s+/g, " ").slice(0, 200)
+                        color: Ui.text; font.pixelSize: Ui.small; elide: Text.ElideRight; textFormat: Text.PlainText
+                    }
+                    IconButton { id: forgetIt; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 22; iconSize: 10; filled: false; icon: Ui.icons.close; tint: Ui.faint; tip: qsTr("Forget"); onClicked: clipboard.remove(copied.index) }
+                }
+            }
+        }
+    }
+
     // ---- the shelf
     Rectangle {
         Layout.fillWidth: true
@@ -292,6 +415,14 @@ ColumnLayout {
                                 color: Ui.text
                                 font.pixelSize: 10
                             }
+                        }
+                        IconButton {
+                            visible: itemHover.hovered && item.modelData.isImage && ocr.available
+                            anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 4
+                            size: 20; iconSize: 12
+                            icon: Ui.icons.scan
+                            tip: qsTr("Copy its text")
+                            onClicked: ocr.readFile(item.modelData.value)
                         }
                         IconButton {
                             visible: itemHover.hovered

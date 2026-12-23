@@ -5,6 +5,7 @@
 #include <QClipboard>
 #include <QDBusArgument>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageReader>
@@ -229,6 +230,12 @@ void Tools::pickColor() {
         emit colorPicked(m_color);
         emit notice(tr("%1 copied").arg(m_color));
     });
+}
+
+QString Tools::pictureFile(const QString &name) const {
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Lumo");
+    QDir().mkpath(dir);
+    return dir + QLatin1Char('/') + name + QDateTime::currentDateTime().toString(QStringLiteral(" yyyy-MM-dd HHmmss")) + QStringLiteral(".png");
 }
 
 void Tools::screenshot() {

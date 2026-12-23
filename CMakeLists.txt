@@ -168,7 +168,8 @@ elseif(LUMO_TS)
 endif()
 set(LUMO_QML Island Mascot Ui SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
     Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard
-    LiquidGlass)
+    LiquidGlass Field Pick HoldButton NewSession ReviewWindow RecapCard Palette Roamer Welcome
+    SetGroup SetRow AgentSettings IslandSettings HealthSettings)
 set(LUMO_QML_FILES)
 foreach(name IN LISTS LUMO_QML)
     # Served from the module root so they all see the module's own qmldir (and the Ui singleton).

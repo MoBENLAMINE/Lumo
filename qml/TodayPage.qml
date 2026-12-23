@@ -19,6 +19,51 @@ ColumnLayout {
     function weatherIcon(code, day) { return Ui.icons[weather.icon(code, day)] }
     function degrees(v) { return v + "°" }
 
+    // what happened while you looked away
+    Rectangle {
+        visible: notifications.history.length > 0
+        Layout.fillWidth: true
+        implicitHeight: heardCol.implicitHeight + 20
+        radius: 14
+        color: Ui.card
+        ColumnLayout {
+            id: heardCol
+            property bool all: false
+            x: 14; y: 10
+            width: parent.width - 28
+            spacing: 6
+            RowLayout {
+                Layout.fillWidth: true
+                Text { Layout.fillWidth: true; text: qsTr("Notifications"); color: Ui.text; font.pixelSize: Ui.body; font.weight: Font.DemiBold }
+                PillButton { visible: notifications.history.length > 3; implicitHeight: 22; text: heardCol.all ? qsTr("Show fewer") : qsTr("Show all %1").arg(notifications.history.length); textColor: Ui.info; onClicked: heardCol.all = !heardCol.all }
+                PillButton { implicitHeight: 22; text: qsTr("Clear"); textColor: Ui.dim; onClicked: notifications.clearHistory() }
+            }
+            Repeater {
+                model: heardCol.all ? notifications.history : notifications.history.slice(0, 3)
+                RowLayout {
+                    id: heard
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        Text { Layout.fillWidth: true; text: heard.modelData.summary || heard.modelData.app; color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; textFormat: Text.PlainText }
+                        Text {
+                            visible: text.length > 0
+                            Layout.fillWidth: true
+                            text: heard.modelData.body.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")
+                            color: Ui.dim; font.pixelSize: Ui.small; elide: Text.ElideRight; textFormat: Text.PlainText
+                        }
+                    }
+                    Text { text: Ui.ago(heard.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                    IconButton { size: 22; iconSize: 10; filled: false; icon: Ui.icons.close; tint: Ui.faint; tip: qsTr("Forget"); onClicked: notifications.forget(heard.index) }
+                }
+            }
+        }
+    }
+
     // date and the weather now
     Rectangle {
         Layout.fillWidth: true
@@ -231,6 +276,7 @@ ColumnLayout {
                     Rectangle { implicitWidth: 3; implicitHeight: 18; radius: 1.5; color: modelData.holiday ? Ui.warn : Ui.info }
                     Text { text: modelData.allDay ? qsTr("All day") : modelData.time; color: Ui.dim; font.pixelSize: Ui.small; Layout.preferredWidth: 64 }
                     Text { text: modelData.title; color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; Layout.fillWidth: true }
+                    PillButton { visible: !!modelData.link; implicitHeight: 24; text: qsTr("Join"); textColor: Ui.info; onClicked: Qt.openUrlExternally(modelData.link) }
                 }
             }
             Text {

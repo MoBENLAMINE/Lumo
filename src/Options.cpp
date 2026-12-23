@@ -1,5 +1,6 @@
 #include "Options.h"
 
+#include <QJSValue>
 #include <QSettings>
 
 namespace {
@@ -27,6 +28,7 @@ const QList<Default> &defaults() {
         {"hiddenPages", QStringList()},
         {"remindMinutes", 10},           // before an event (0: no reminder)
         {"clipboardHistory", false},
+        {"countdowns", QVariantList()},  // named timers: [{id, name, end, total}]
         // the companion on the desktop
         {"roam", false},
         {"roamX", 0.9},
@@ -59,6 +61,14 @@ void Options::reload() {
         insert(key, v);
         emit changed(key);
     }
+}
+
+QVariant Options::updateValue(const QString &key, const QVariant &input) {
+    QVariant v = input;
+    if (v.metaType() == QMetaType::fromType<QJSValue>()) v = v.value<QJSValue>().toVariant();
+    for (const Default &d : defaults())
+        if (key == QLatin1String(d.key) && v.metaType() != d.value.metaType()) v.convert(d.value.metaType());
+    return v;
 }
 
 void Options::set(const QString &key, const QVariant &value) {

@@ -44,13 +44,13 @@ QByteArray pictureData(const QString &path, QString *type) {
     return data;
 }
 
-const QString kSystemPrompt = QStringLiteral(
-    "You are Lumo, a small friendly assistant living at the top of the user's screen on "
 #ifdef Q_OS_WIN
-    "Windows. "
+#define LUMO_DESKTOP "Windows"
 #else
-    "Linux (KDE Plasma, Wayland). "
+#define LUMO_DESKTOP "Linux (KDE Plasma, Wayland)"
 #endif
+const QString kSystemPrompt = QStringLiteral(
+    "You are Lumo, a small friendly assistant living at the top of the user's screen on " LUMO_DESKTOP ". "
     "Answer briefly and clearly. Use Markdown only when it helps.");
 
 const QString kNotionPrompt = QStringLiteral(

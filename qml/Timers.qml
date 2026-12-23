@@ -44,14 +44,25 @@ Item {
     function pauseFocus() { focusLeft = Math.max(0, Math.ceil((focusEnd - Date.now()) / 1000)); focusEnd = 0 }
     function stopFocus() { focusEnd = 0; round = 0; onBreak = false; focusLeft = focusMinutes * 60 }
 
+    // ---- named timers: as many as you like, and they survive a restart
+    readonly property var named: options.countdowns
+    function addNamed(name, minutes) {
+        const end = Date.now() + minutes * 60000
+        options.countdowns = named.concat([{ id: String(end) + named.length, name: name.trim() || qsTr("%1 min").arg(minutes), end: end, total: minutes * 60 }])
+        now = Date.now()
+    }
+    function removeNamed(id) { options.countdowns = named.filter(c => c.id !== id) }
+    readonly property var nextNamed: named.length ? named.reduce((a, b) => a.end < b.end ? a : b) : null
+
     // what the pill's bubble counts: the soonest running countdown
-    readonly property bool anyRunning: timerRunning || watchRunning || focusRunning
+    readonly property bool anyRunning: timerRunning || watchRunning || focusRunning || named.length > 0
     property real now: Date.now()
     readonly property int timerRemaining: timerRunning ? Math.max(0, Math.ceil((timerEnd - now) / 1000)) : timerLeft
     readonly property int focusRemaining: focusRunning ? Math.max(0, Math.ceil((focusEnd - now) / 1000)) : focusLeft
-    readonly property string bubbleKind: focusRunning ? "focus" : timerRunning ? "timer" : watchRunning ? "stopwatch" : ""
+    readonly property string bubbleKind: focusRunning ? "focus" : timerRunning ? "timer" : nextNamed ? "named" : watchRunning ? "stopwatch" : ""
     readonly property string bubbleText: bubbleKind === "focus" ? clock(focusRemaining)
                                        : bubbleKind === "timer" ? clock(timerRemaining)
+                                       : bubbleKind === "named" ? clock(Math.max(0, Math.ceil((nextNamed.end - now) / 1000)))
                                        : bubbleKind === "stopwatch" ? clock(Math.floor((now - watchStart + watchKept) / 1000)) : ""
 
     signal finished(string kind, string message)
@@ -77,6 +88,10 @@ Item {
                 t.timerEnd = 0
                 t.timerLeft = t.timerSet
                 t.finished("timer", qsTr("Time's up"))
+            }
+            for (const c of t.named.filter(c => t.now >= c.end)) {
+                t.removeNamed(c.id)
+                t.finished("timer", c.name)
             }
             if (t.focusRunning && t.now >= t.focusEnd) {
                 if (!t.onBreak) {

@@ -17,6 +17,7 @@ Window {
     signal previewFinished()
     signal previewNeedsYou()
     signal previewGreeting()
+    signal welcomeRequested()
 
     // ------------------------------------------------------------ palette
     readonly property color bg: Ui.islandLow
@@ -48,7 +49,11 @@ Window {
         { title: qsTr("Chat"), subtitle: qsTr("Talk to Claude on your subscription, or to a local model."),
           icon: "M6 5h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-7l-4 3v-3h-1a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z" },
         { title: qsTr("About"), subtitle: qsTr("A tiny friend for your AI coding agents."),
-          icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" }
+          icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" },
+        // the pages in files of their own
+        { title: qsTr("Agents"), subtitle: qsTr("Requests, projects, permission rules, automations and other machines."), icon: Ui.icons.agents },
+        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Lumo on the desktop."), icon: Ui.icons.expand },
+        { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge }
     ]
 
     onPageChanged: {
@@ -1455,10 +1460,24 @@ Window {
                             title: qsTr("Clean-up")
                             description: qsTr("As said pastes your words as Parakeet heard them. Natural removes the ums and repeats. Polished also smooths the sentences.")
                             LumoCombo {
-                                model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished")]
-                                currentIndex: Math.max(0, ["said", "natural", "polished"].indexOf(dictation.style))
-                                onActivated: (i) => dictation.style = ["said", "natural", "polished"][i]
+                                model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
+                                currentIndex: Math.max(0, ["said", "natural", "polished", "translate"].indexOf(dictation.style))
+                                onActivated: (i) => dictation.style = ["said", "natural", "polished", "translate"][i]
                             }
+                        }
+                        SettingRow {
+                            title: qsTr("Translate into")
+                            description: qsTr("For the Translated style.")
+                            Pick {
+                                choices: [["English", qsTr("English")], ["French", qsTr("French")], ["Arabic", qsTr("Arabic")], ["Spanish", qsTr("Spanish")], ["German", qsTr("German")], ["Italian", qsTr("Italian")]].map(l => ({ id: l[0], label: l[1] }))
+                                value: options.translateTo
+                                onChosen: (v) => options.translateTo = v
+                            }
+                        }
+                        SettingRow {
+                            title: qsTr("Show the words while I speak")
+                            description: qsTr("Works out the sentence every second or so, on this computer: it uses the processor more.")
+                            Toggle { on: options.livePreview; onToggled: (v) => options.livePreview = v }
                         }
                         Repeater {
                             model: dictation.apps
@@ -1468,8 +1487,8 @@ Window {
                                 title: settings.appName(modelData.app)
                                 description: qsTr("In this app only")
                                 LumoCombo {
-                                    readonly property var ids: ["", "said", "natural", "polished"]
-                                    model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished")]
+                                    readonly property var ids: ["", "said", "natural", "polished", "translate"]
+                                    model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                     currentIndex: Math.max(0, ids.indexOf(dictation.appStyles[modelData.app] || ""))
                                     onActivated: (i) => dictation.setAppStyle(modelData.app, ids[i])
                                 }
@@ -1644,7 +1663,26 @@ Window {
                                         ActionButton { text: qsTr("Copy the link"); onClicked: shell.copyText(companion.pairingLink) }
                                         ActionButton { text: qsTr("New code"); onClicked: companion.resetPairing() }
                                     }
+                                    Note {
+                                        text: companion.tailscale ? qsTr("Tailscale is on: the phone reaches this computer away from home too.")
+                                                                  : qsTr("Away from home: install Tailscale on both, then pair the phone again.")
+                                    }
                                 }
+                            }
+                        }
+                    }
+
+                    Group {
+                        visible: companion.phones.length > 0
+                        title: qsTr("Paired phones")
+                        footer: qsTr("Each phone has a secret of its own: forgetting one leaves the others connected.")
+                        Repeater {
+                            model: companion.phones
+                            SettingRow {
+                                required property var modelData
+                                title: modelData.name
+                                description: modelData.lastSeen > 0 ? qsTr("Last seen %1").arg(new Date(modelData.lastSeen).toLocaleString(Qt.locale(), "d MMM HH:mm")) : ""
+                                ActionButton { text: qsTr("Forget"); onClicked: companion.forgetPhone(modelData.id) }
                             }
                         }
                     }
@@ -1729,6 +1767,10 @@ Window {
                         }
                     }
                 }
+
+                Page { index: 6; AgentSettings { Layout.fillWidth: true } }
+                Page { index: 7; IslandSettings { Layout.fillWidth: true } }
+                Page { index: 8; HealthSettings { Layout.fillWidth: true; onWelcomeRequested: settings.welcomeRequested() } }
 
                 // ------------------------------------------------ About
                 Page {

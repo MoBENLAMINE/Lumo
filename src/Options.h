@@ -17,6 +17,10 @@ public:
 signals:
     void changed(const QString &key);
 
+protected:
+    // A list or an object written by QML arrives as JavaScript: make it plain values.
+    QVariant updateValue(const QString &key, const QVariant &input) override;
+
 private:
     void save(const QString &key, const QVariant &value);
 };
