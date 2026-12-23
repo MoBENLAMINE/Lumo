@@ -21,6 +21,8 @@
   requests waiting on you with Allow and Deny (a fingerprint-guarded Allow stays on the phone), answers to
   Claude's questions, and a watch-face complication with the count. It talks to the computer through the
   phone, over the Wear OS Data Layer: nothing to pair on the watch.
+### Changed
+- Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.
 
 ### Fixed
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.

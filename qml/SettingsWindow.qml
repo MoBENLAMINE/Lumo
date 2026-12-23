@@ -852,10 +852,10 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Accent color")
-                            description: qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
+                            description: shell.windows ? qsTr("Lumo's color: Claude's terracotta, Windows' accent, your wallpaper's, the album art's while music plays, or your own.") : qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
                             LumoCombo {
                                 readonly property var choices: [
-                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: qsTr("KDE accent") },
+                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: shell.windows ? qsTr("Windows accent") : qsTr("KDE accent") },
                                     { id: "wallpaper", label: qsTr("Wallpaper") }, { id: "album", label: qsTr("Album art") },
                                     { id: "custom", label: qsTr("Custom") }
                                 ]
@@ -1084,7 +1084,7 @@ Window {
                         title: qsTr("Notifications")
                         SettingRow {
                             title: qsTr("Show notifications as pills")
-                            description: qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
+                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
                             Toggle { on: notifications.enabled; onToggled: (v) => notifications.enabled = v }
                         }
                         SettingRow {
@@ -1709,23 +1709,23 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your WhatsApp chat with Instinct with it typed in — you review it and press Send. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
                         SettingRow {
-                            title: qsTr("WhatsApp number")
+                            title: qsTr("Instinct email")
                             TextField {
                                 id: instinctField
                                 implicitWidth: 220
                                 implicitHeight: 32
-                                text: shell.instinctNumber ? "+" + shell.instinctNumber : ""
-                                placeholderText: qsTr("+212 6…")
+                                text: shell.instinctEmail
+                                placeholderText: qsTr("name@example.com")
                                 placeholderTextColor: Ui.faint
                                 color: Ui.text
                                 font.pixelSize: Ui.body
                                 leftPadding: 12
                                 background: Rectangle { radius: 8; color: Ui.card; border.color: instinctField.activeFocus ? Ui.accent : settings.groupLine }
-                                onAccepted: shell.instinctNumber = text
+                                onAccepted: shell.instinctEmail = text
                             }
-                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctNumber = instinctField.text }
+                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctEmail = instinctField.text }
                         }
                     }
                 }

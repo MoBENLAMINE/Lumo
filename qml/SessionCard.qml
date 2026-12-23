@@ -138,8 +138,8 @@ Rectangle {
                     icon: Ui.icons.jump
                     tip: qsTr("Bring its window forward")
                     onClicked: {
-                        // A cloud session opens in Claude Desktop, else in the browser; a local one comes forward.
-                        if (card.deepLink.length && Qt.openUrlExternally(card.deepLink)) return
+                        // A cloud session opens its own page on claude.ai. Claude Desktop's link opens the
+                        // app without going to the session, so it is not used here; a local one comes forward.
                         if (card.url.length) Qt.openUrlExternally(card.url)
                         else if (!card.deepLink.length) activeWindow.focusProcess(hub.sessionPids(card.sessionId))
                     }

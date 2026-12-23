@@ -75,8 +75,10 @@ Window {
     Binding { target: Ui; property: "theme"; value: prefs.theme }
     Binding { target: Ui; property: "customBackground"; value: prefs.customBackground }
     Binding { target: Ui; property: "surfaceOpacity"; value: prefs.opacity }
-    // glass: the desktop shows through the island, blurred by KWin
-    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" }
+    // glass: the desktop shows through the island, blurred by KWin (or DWM);
+    // on Windows the island draws liquid glass itself instead
+    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" && !liquidGlass.running }
+    Binding { target: Ui; property: "liquid"; value: liquidGlass.running }
 
     // ------------------------------------------------------------ notices
     // A short pill for what happens around you: the battery, a timer, a
@@ -90,8 +92,9 @@ Window {
     Timer { id: noticeTimer; onTriggered: win.notice = null }
     Connections {
         target: power
-        function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good) }
+        function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good); sounds.play("plug") }
         function onUnplugged(percent, minutesLeft) {
+            sounds.play("unplug")
             win.showNotice(Ui.icons.battery, qsTr("On battery"), percent + "%" + (minutesLeft > 0 ? "  ·  " + qsTr("%1 left").arg(Math.floor(minutesLeft / 60) + ":" + String(minutesLeft % 60).padStart(2, "0")) : ""), Ui.dim)
         }
         function onLow(percent) { win.showNotice(Ui.icons.battery, qsTr("Battery low"), percent + "%", Ui.bad, 8000); sounds.play("needs") }
@@ -470,6 +473,23 @@ Window {
                 sounds.play("pop")
                 mascot.poke()
             }
+        }
+
+        // Liquid glass under the shape: the island's visible part (its top
+        // is the screen edge), following the body as it springs.
+        LiquidGlass {
+            id: liquidGlass
+            x: body.x
+            y: 0
+            width: body.width
+            height: Math.max(0, win.bodyH)
+            radius: body.r
+            opacity: body.opacity
+            active: prefs.theme === "glass" && win.visible && win.mode !== "hidden" && win.bodyH > 2
+            interval: win.mode === "open" ? 33 : 50
+            pointerIn: rootHover.hovered
+            pointer: rootHover.hovered ? mapFromItem(root, rootHover.point.position.x, rootHover.point.position.y) : Qt.point(0, 0)
+            transform: Translate { x: win.shakeX }
         }
 
         // The ripple behind the shape (tinted by the reaction playing).
@@ -1055,15 +1075,13 @@ Window {
                                     HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
                                     TapHandler { onTapped: win.tab = railItem.modelData.id }
                                     // the name, for the pages showing only an icon
-                                    Rectangle {
-                                        visible: railHover.hovered && !railItem.current
-                                        z: 10
-                                        anchors.bottom: parent.top; anchors.bottomMargin: 6
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        width: railTip.implicitWidth + 14; height: railTip.implicitHeight + 8
-                                        radius: 6
-                                        color: "#1E1E26"
-                                        Text { id: railTip; anchors.centerIn: parent; text: railItem.modelData.label; color: Ui.text; font.pixelSize: 11 }
+                                    Tip {
+                                        target: railItem
+                                        shown: railHover.hovered && !railItem.current
+                                        above: true
+                                        fill: "#1E1E26"
+                                        fontSize: 11
+                                        text: railItem.modelData.label
                                     }
                                 }
                             }
