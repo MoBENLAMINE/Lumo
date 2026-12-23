@@ -24,7 +24,7 @@ Rectangle {
     radius: height / 2
     color: checked ? Qt.rgba(tint.r, tint.g, tint.b, 0.35)
                    : primary ? tint
-                   : mouse.containsMouse ? Ui.cardHover : Ui.card
+                   : mouse.containsMouse ? Ui.line : Ui.cardHover   // seen on a card too
     border.width: activeFocus ? 2 : checked ? 1 : 0
     border.color: activeFocus ? Ui.info : tint
     opacity: enabledLook ? 1 : 0.45

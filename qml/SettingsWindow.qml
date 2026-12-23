@@ -56,6 +56,13 @@ Window {
         { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge }
     ]
 
+    // Their order in the sidebar; one that isn't named here goes before the last.
+    readonly property var order: {
+        const known = [0, 1, 7, 3, 6, 4, 2, 8, 5]
+        const rest = pages.map((p, i) => i).filter(i => known.indexOf(i) < 0)
+        return known.slice(0, -1).concat(rest, known.slice(-1))
+    }
+
     onPageChanged: {
         scroller.contentY = 0
         pageFade.restart()
@@ -466,12 +473,11 @@ Window {
                 }
 
                 Repeater {
-                    model: settings.pages
+                    model: settings.order.map(i => Object.assign({ at: i }, settings.pages[i]))
                     Rectangle {
                         id: nav
                         required property var modelData
-                        required property int index
-                        readonly property bool current: settings.page === index
+                        readonly property bool current: settings.page === modelData.at
                         Layout.fillWidth: true
                         implicitHeight: 38
                         radius: 9
@@ -501,7 +507,7 @@ Window {
                             }
                         }
                         HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: settings.page = nav.index }
+                        TapHandler { onTapped: settings.page = nav.modelData.at }
                     }
                 }
 

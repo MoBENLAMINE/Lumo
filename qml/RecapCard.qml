@@ -78,7 +78,8 @@ Rectangle {
                         model: card.data_.days
                         Column {
                             required property var modelData
-                            width: (bars.width - 48) / 7
+                            // from the card, not the row: a row as wide as its columns would never settle
+                            width: (card.width - 92) / 7
                             spacing: 4
                             Item {
                                 width: parent.width; height: 46

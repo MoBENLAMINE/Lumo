@@ -40,7 +40,7 @@ Window {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 32
-        spacing: 18
+        spacing: 28
 
         RowLayout {
             Layout.fillWidth: true
