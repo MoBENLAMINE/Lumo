@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Microsoft Store package manifest for Nilo. build-msix.ps1 fills in @VERSION@ (four parts, e.g. 0.1.0.0).
+<!-- Microsoft Store package manifest for Nilo. build-msix.ps1 fills in @VERSION@ (four parts, e.g. 1.0.0.0; the first part must not be 0).
      Identity values are the ones reserved in Partner Center (product 9P2B0DP5D5KK): do not change them,
      the Store refuses a package whose identity differs from the reservation. -->
 <Package

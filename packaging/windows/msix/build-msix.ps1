@@ -1,5 +1,5 @@
 # Packs Nilo into a Microsoft Store package (.msix), from a folder made by `cmake --install`.
-#   ./build-msix.ps1 -Source C:\path\to\Nilo -Version 0.1.0 -Output C:\out
+#   ./build-msix.ps1 -Source C:\path\to\Nilo -Version 1.0.0 -Output C:\out
 # The package is unsigned: the Store signs it when it is submitted in Partner Center.
 param(
     [Parameter(Mandatory)] [string] $Source,
@@ -9,6 +9,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must be x.y.z, got '$Version'" }
+# The Store refuses a first part of 0 (app package requirements): 0.x.y is not accepted.
+if ([int]($Version.Split('.')[0]) -eq 0) { throw "Version $Version starts with 0: the Store needs a first part above 0 (for example 1.0.0)" }
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Source = (Resolve-Path $Source).Path
 if (-not (Test-Path (Join-Path $Source 'bin\nilo.exe'))) { throw "No bin\nilo.exe in $Source" }
