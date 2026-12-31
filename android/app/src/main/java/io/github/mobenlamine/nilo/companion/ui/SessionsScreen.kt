@@ -1,5 +1,7 @@
 package io.github.mobenlamine.nilo.companion.ui
 
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.TextStyle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -95,7 +97,7 @@ fun SessionsScreen(computerId: String, onStarted: () -> Unit, onBack: () -> Unit
                     if (list != null && list.isEmpty()) Text(stringResource(R.string.no_folders), color = Palette.dim, fontSize = 14.sp)
                     if (!list.isNullOrEmpty()) {
                         Choices(list.map { it.second }, list.indexOfFirst { it.first == folder }) { folder = list[it].first }
-                        Text(folder.orEmpty(), color = Palette.faint, fontSize = 12.sp, fontFamily = Palette.mono, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(style = TextStyle(textDirection = TextDirection.Ltr), folder.orEmpty(), color = Palette.faint, fontSize = 12.sp, fontFamily = Palette.mono, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         OutlinedTextField(
                             prompt, { prompt = it }, Modifier.fillMaxWidth(), minLines = 2, maxLines = 8,
                             placeholder = { Text(stringResource(R.string.new_session_hint)) },

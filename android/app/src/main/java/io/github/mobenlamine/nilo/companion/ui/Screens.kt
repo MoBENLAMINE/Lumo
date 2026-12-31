@@ -1,5 +1,7 @@
 package io.github.mobenlamine.nilo.companion.ui
 
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.TextStyle
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -610,7 +612,7 @@ internal fun SessionScreen(computerId: String, session: Session, now: Long, pr: 
             }
         }
         if (session.cwd.isNotBlank()) item {
-            Text(session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp)
+            Text(style = TextStyle(textDirection = TextDirection.Ltr), session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp)
         }
         if (session.name.isNotBlank()) item { Text(session.name, color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         if (session.context >= 0) item(key = "context") { ContextGauge(session.context) }

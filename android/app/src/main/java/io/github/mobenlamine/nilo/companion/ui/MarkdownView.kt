@@ -1,5 +1,7 @@
 package io.github.mobenlamine.nilo.companion.ui
 
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +58,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, color: Color = Pal
                 Modifier.fillMaxWidth().clip(Palette.skin.inner(8)).background(Palette.cardHigh)
                     .horizontalScroll(rememberScrollState()).padding(10.dp)
             ) {
-                Text(b.text, color = color, fontFamily = Palette.mono, fontSize = 12.sp, softWrap = false)
+                Text(style = TextStyle(textDirection = TextDirection.Ltr), b.text, color = color, fontFamily = Palette.mono, fontSize = 12.sp, softWrap = false)
             }
             Markdown.Block.Rule -> HorizontalDivider(color = Palette.line)
         }
