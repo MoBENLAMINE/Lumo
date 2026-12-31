@@ -175,7 +175,7 @@ private fun DrawScope.bot(s: Float, body: Color, light: Color, glow: Color, face
     val u = s / 100f
     val shade = Color(0xFF2A0D06)
     val ink = lerp(light, Color.White, 0.12f)
-    // behind him: a pack, swords, hair
+    // behind him: a pack, a sword, a cape, a scarf
     outfit?.let { clothes(it.back, u) }
     head?.let { clothes(it.back, u) }
     // four stubby legs

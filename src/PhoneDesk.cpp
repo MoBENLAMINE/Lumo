@@ -1,4 +1,5 @@
 #include "PhoneDesk.h"
+#include "Wardrobe.h"
 #include <algorithm>
 
 #include <QBuffer>
@@ -209,9 +210,10 @@ void PhoneDesk::run(const QString &what, const QJsonObject &in, const Reply &rep
     if (is("wear")) {
         // Only what is given changes; what has still to be earned is refused.
         const bool head = in.contains(QStringLiteral("head")), outfit = in.contains(QStringLiteral("outfit"));
-        if ((head && !owns(m_heads, text("head"))) || (outfit && !owns(m_outfits, text("outfit")))) return reply(400, error("not in the wardrobe"));
-        if (head) m.shell->setHead(text("head"));
-        if (outfit) m.shell->setOutfit(text("outfit"));
+        const QString headId = wardrobeId(text("head")), outfitId = wardrobeId(text("outfit"));
+        if ((head && !owns(m_heads, headId)) || (outfit && !owns(m_outfits, outfitId))) return reply(400, error("not in the wardrobe"));
+        if (head) m.shell->setHead(headId);
+        if (outfit) m.shell->setOutfit(outfitId);
         return reply(200, extra().value(QStringLiteral("wear")).toObject());
     }
 

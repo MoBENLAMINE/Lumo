@@ -8,7 +8,8 @@
   island that shows the result; Lumo changes when you apply. Undo and redo, a warning when a text is hard to read,
   a palette from one color or a picture, "Surprise me", themes of your own, and sharing by file or code.
 - Thirteen font families for the themes, under the SIL Open Font License (`qml/fonts/OFL.txt`).
-- Six costumes: Goku, Naruto, Luffy, Zoro, Zoro in Wano and a white jellaba.
+- Six costumes: ninja, pirate, swordsman, samurai, fighter and a white jellaba. The first five are original drawings;
+  a costume chosen in an earlier build moves to the one that takes its place.
 - Sessions: write to one from its card (queued until it finishes), start a new one, search and resume the past ones,
   see its tasks, sub-agents, model, context, cost, pull request and checks, and review its changes line by line.
 - Requests: what a risky command could do, a button to hold for it, the command to edit, a note with a refusal, what

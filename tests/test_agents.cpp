@@ -20,6 +20,7 @@
 #include "Git.h"
 #include "HookServer.h"
 #include "Options.h"
+#include "Wardrobe.h"
 #include "RemoteAgents.h"
 #include "Rules.h"
 #include "Sessions.h"
@@ -76,6 +77,23 @@ private slots:
         QCOMPARE(again.value(QStringLiteral("answerSeconds")).metaType(), QMetaType::fromType<int>());
         QCOMPARE(again.value(QStringLiteral("answerSeconds")).toInt(), 300);
         QCOMPARE(again.value(QStringLiteral("folders")).toStringList(), QStringList{QStringLiteral("/a")});
+    }
+
+    // A look saved with a costume that was replaced wears the one that took its place.
+    void oldCostumesMoveToTheNewOnes() {
+        QCOMPARE(wardrobeId(QStringLiteral("zorowano")), QStringLiteral("samurai"));
+        QCOMPARE(wardrobeId(QStringLiteral("crown")), QStringLiteral("crown"));
+        QCOMPARE(wardrobeId(QString()), QString());
+        const QVariantMap look{{QStringLiteral("head"), QStringLiteral("naruto")}, {QStringLiteral("outfit"), QStringLiteral("jellaba")}, {QStringLiteral("color"), QStringLiteral("#123456")}};
+        QSettings().setValue(QStringLiteral("options/projectLooks"), QVariantMap{{QStringLiteral("/a"), look}, {QStringLiteral("/b"), QVariantMap{{QStringLiteral("outfit"), QStringLiteral("luffy")}}}});
+        Options options;
+        const QVariantMap looks = options.value(QStringLiteral("projectLooks")).toMap();
+        const QVariantMap a = looks.value(QStringLiteral("/a")).toMap(), b = looks.value(QStringLiteral("/b")).toMap();
+        QCOMPARE(a.value(QStringLiteral("head")).toString(), QStringLiteral("ninja"));
+        QCOMPARE(a.value(QStringLiteral("outfit")).toString(), QStringLiteral("jellaba"));
+        QCOMPARE(a.value(QStringLiteral("color")).toString(), QStringLiteral("#123456"));
+        QCOMPARE(b.value(QStringLiteral("outfit")).toString(), QStringLiteral("pirate"));
+        QVERIFY(!b.contains(QStringLiteral("head")));
     }
 
     void findsOldSessions() {

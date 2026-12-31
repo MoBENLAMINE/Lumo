@@ -66,6 +66,11 @@
     <string name="usage_label">Forfait Claude (5 h)</string>
     <string name="wear_auto">Auto (musique)</string>
     <string name="wear_none">Rien</string>
+    <string name="wear_ninja">Ninja</string>
+    <string name="wear_pirate">Pirate</string>
+    <string name="wear_duelist">Sabreur</string>
+    <string name="wear_samurai">Samouraï</string>
+    <string name="wear_boxer">Combattant</string>
     <string name="wear_jellaba">Djellaba blanche</string>
     <string name="wear_tarbouche">Tarbouche</string>
     <string name="wear_crown">Couronne</string>

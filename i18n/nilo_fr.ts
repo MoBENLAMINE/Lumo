@@ -5151,6 +5151,26 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Aucun</translation>
     </message>
     <message>
+        <source>Ninja</source>
+        <translation>Ninja</translation>
+    </message>
+    <message>
+        <source>Pirate</source>
+        <translation>Pirate</translation>
+    </message>
+    <message>
+        <source>Swordsman</source>
+        <translation>Sabreur</translation>
+    </message>
+    <message>
+        <source>Samurai</source>
+        <translation>Samouraï</translation>
+    </message>
+    <message>
+        <source>Fighter</source>
+        <translation>Combattant</translation>
+    </message>
+    <message>
         <source>Jellaba hood</source>
         <translation>Capuche de djellaba</translation>
     </message>
