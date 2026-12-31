@@ -8,7 +8,7 @@ class QSoundEffect;
 
 // Nilo's little voice. Every sound is synthesized at start-up into the cache
 // directory (no audio files ship with the app). Drop a WAV with the same name
-// in ~/.config/lumo/sounds/ to replace one.
+// in ~/.config/nilo/sounds/ to replace one.
 //
 // The sounds follow the system's default output: at login Nilo may start
 // before the sound server has picked one, and a sound tied to that first

@@ -1324,8 +1324,8 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Rien à changer.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t copy lumo-hook to %1.</source>
-        <translation>Impossible de copier lumo-hook vers %1.</translation>
+        <source>Couldn&apos;t copy nilo-hook to %1.</source>
+        <translation>Impossible de copier nilo-hook vers %1.</translation>
     </message>
     <message>
         <source>Couldn&apos;t back up settings.json; nothing was changed.</source>
@@ -3342,8 +3342,8 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>En rythme : Nilo écoute ce que joue votre ordinateur pour trouver le tempo, en mémoire seulement. Rien n&apos;est enregistré.</translation>
     </message>
     <message>
-        <source>Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/lumo/sounds/.</source>
-        <translation>Remplacez un son en déposant un WAV nommé hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send ou reply dans ~/.config/lumo/sounds/.</translation>
+        <source>Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/nilo/sounds/.</source>
+        <translation>Remplacez un son en déposant un WAV nommé hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send ou reply dans ~/.config/nilo/sounds/.</translation>
     </message>
     <message>
         <source>Nothing</source>
@@ -4820,8 +4820,8 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <translation>Trop proche de ce qu&apos;il y a derrière : %1.</translation>
     </message>
     <message>
-        <source>Nilo theme (*.lumotheme)</source>
-        <translation>Thème Nilo (*.lumotheme)</translation>
+        <source>Nilo theme (*.nilotheme)</source>
+        <translation>Thème Nilo (*.nilotheme)</translation>
     </message>
     <message>
         <source>Saved.</source>

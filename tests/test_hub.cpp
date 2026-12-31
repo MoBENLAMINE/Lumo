@@ -1,4 +1,4 @@
-// End to end: the real lumo-hook binary talking to HookServer + AgentHub.
+// End to end: the real nilo-hook binary talking to HookServer + AgentHub.
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QLocalSocket>

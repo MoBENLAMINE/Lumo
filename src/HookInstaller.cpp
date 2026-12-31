@@ -28,12 +28,12 @@ const QStringList kEvents = {
 };
 
 // "nook-hook" is this app's hook from before it was renamed Nilo.
-bool isLegacy(const QString &command) { return command.contains(QLatin1String("nook-hook")); }
-bool isOurs(const QString &command) { return command.contains(QLatin1String("lumo-hook")) || isLegacy(command); }
+bool isLegacy(const QString &command) { return command.contains(QLatin1String("nook-hook")) || command.contains(QLatin1String("lumo-hook")); }
+bool isOurs(const QString &command) { return command.contains(QLatin1String("nilo-hook")) || isLegacy(command); }
 bool isCoucou(const QString &command) { return command.contains(QLatin1String("coucou-hook")); }
 
 // Where Claude Code looks for ~/.claude: on Windows that is %USERPROFILE%,
-// which lumo-hook reads too (QDir::homePath() asks the account instead).
+// which nilo-hook reads too (QDir::homePath() asks the account instead).
 QString home() {
 #ifdef Q_OS_WIN
     const QString profile = QDir::fromNativeSeparators(qEnvironmentVariable("USERPROFILE"));
@@ -42,12 +42,12 @@ QString home() {
     return QDir::homePath();
 }
 
-// lumo-hook, or lumo-hook.exe on Windows.
+// nilo-hook, or nilo-hook.exe on Windows.
 QString hookFile() {
 #ifdef Q_OS_WIN
-    return QStringLiteral("lumo-hook.exe");
+    return QStringLiteral("nilo-hook.exe");
 #else
-    return QStringLiteral("lumo-hook");
+    return QStringLiteral("nilo-hook");
 #endif
 }
 
@@ -203,7 +203,7 @@ void HookInstaller::prepare(bool install, bool replaceCoucou, bool statusLine) {
         next.insert(QStringLiteral("statusLine"), QJsonObject{{QStringLiteral("type"), QStringLiteral("command")},
                                                               {QStringLiteral("command"), hook + QStringLiteral(" --statusline")}});
     } else if (!install && isOurs(oldLine)) {
-        QFile prev(home() + QStringLiteral("/.config/lumo/statusline-previous"));
+        QFile prev(home() + QStringLiteral("/.config/nilo/statusline-previous"));
         const QString previous = prev.open(QIODevice::ReadOnly) ? QString::fromUtf8(prev.readAll()).trimmed() : QString();
         if (previous.isEmpty()) next.remove(QStringLiteral("statusLine"));
         else next.insert(QStringLiteral("statusLine"), QJsonObject{{QStringLiteral("type"), QStringLiteral("command")},
@@ -252,7 +252,7 @@ bool HookInstaller::apply() {
         return false;
     }
     if (!deployHook()) {
-        m_message = tr("Couldn't copy lumo-hook to %1.").arg(hookPath());
+        m_message = tr("Couldn't copy nilo-hook to %1.").arg(hookPath());
         emit changed();
         return false;
     }
@@ -269,8 +269,8 @@ bool HookInstaller::apply() {
         }
     }
     if (!m_previousStatusLine.isEmpty()) {
-        QDir().mkpath(home() + QStringLiteral("/.config/lumo"));
-        QSaveFile prev(home() + QStringLiteral("/.config/lumo/statusline-previous"));
+        QDir().mkpath(home() + QStringLiteral("/.config/nilo"));
+        QSaveFile prev(home() + QStringLiteral("/.config/nilo/statusline-previous"));
         if (prev.open(QIODevice::WriteOnly)) {
             prev.write(m_previousStatusLine.toUtf8());
             prev.commit();

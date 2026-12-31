@@ -1,5 +1,5 @@
 # Starts the packaged Nilo the way a person would, sends it a session and a
-# request through lumo-hook, and fails if it exits or its interface has errors.
+# request through nilo-hook, and fails if it exits or its interface has errors.
 param([Parameter(Mandatory)][string]$Source, [switch]$Pictures)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
@@ -30,24 +30,24 @@ function Click([int]$x, [int]$y) {
 function Send-Event([hashtable]$fields, [switch]$NoWait) {
     $file = New-TemporaryFile
     [System.IO.File]::WriteAllText($file, ($fields | ConvertTo-Json -Depth 8 -Compress))
-    Start-Process -FilePath "$Source\bin\lumo-hook.exe" -ArgumentList $fields.hook_event_name -RedirectStandardInput $file -NoNewWindow -Wait:(-not $NoWait)
+    Start-Process -FilePath "$Source\bin\nilo-hook.exe" -ArgumentList $fields.hook_event_name -RedirectStandardInput $file -NoNewWindow -Wait:(-not $NoWait)
 }
 
 if ($Pictures) {
     # Nilo on the taskbar, in French.
-    New-Item -Path 'HKCU:\Software\lumo\lumo\options' -Force | Out-Null
-    Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\options' -Name roam -Value 'true'
-    New-Item -Path 'HKCU:\Software\lumo\lumo\general' -Force | Out-Null
-    Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\general' -Name language -Value 'fr'
+    New-Item -Path 'HKCU:\Software\nilo\nilo\options' -Force | Out-Null
+    Set-ItemProperty -Path 'HKCU:\Software\nilo\nilo\options' -Name roam -Value 'true'
+    New-Item -Path 'HKCU:\Software\nilo\nilo\general' -Force | Out-Null
+    Set-ItemProperty -Path 'HKCU:\Software\nilo\nilo\general' -Name language -Value 'fr'
 }
 # The tour stays closed: it would animate.
-if (-not (Test-Path 'HKCU:\Software\lumo\lumo\options')) { New-Item -Path 'HKCU:\Software\lumo\lumo\options' -Force | Out-Null }
-Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\options' -Name welcomed -Value 'true'
+if (-not (Test-Path 'HKCU:\Software\nilo\nilo\options')) { New-Item -Path 'HKCU:\Software\nilo\nilo\options' -Force | Out-Null }
+Set-ItemProperty -Path 'HKCU:\Software\nilo\nilo\options' -Name welcomed -Value 'true'
 $log = Join-Path $env:RUNNER_TEMP 'nilo.log'
 $env:QT_FORCE_STDERR_LOGGING = '1'
 $env:QT_LOGGING_RULES = 'qt.scenegraph.time.renderloop.debug=true'   # a line for each frame drawn
 function Get-Frames { @(Select-String -Path $log -Pattern 'syncAndRender: frame rendered').Count }
-$nilo = Start-Process -FilePath "$Source\bin\lumo.exe" -RedirectStandardError $log -PassThru
+$nilo = Start-Process -FilePath "$Source\bin\nilo.exe" -RedirectStandardError $log -PassThru
 Start-Sleep -Seconds 12
 Show-Screen 'start'
 $common = @{ session_id = 'smoke'; cwd = "$env:RUNNER_TEMP" }
@@ -79,7 +79,7 @@ if (-not $gone) { Stop-Process -Id $nilo.Id }
 Start-Sleep -Seconds 1
 $lines = @(Get-Content $log -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch 'qt.scenegraph' })
 $lines | Write-Host
-if ($gone) { throw "lumo.exe exited after start with code $($nilo.ExitCode)" }
+if ($gone) { throw "nilo.exe exited after start with code $($nilo.ExitCode)" }
 $bad = $lines | Where-Object { $_ -match 'ReferenceError|TypeError|is not a type|is not installed|Unable to assign|Binding loop' }
 if ($rate -gt 25) { throw "The island redraws $rate times a second while a session works" }
 if ($waiting -gt 35) { throw "The island redraws $waiting times a second while a request waits" }

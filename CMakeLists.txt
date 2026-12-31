@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(lumo VERSION 0.1.0 LANGUAGES C CXX)
+project(nilo VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -72,15 +72,15 @@ option(NILO_BUILD_TESTS "Build the tests (needs Qt6 Test)" ON)
 
 # The relay Claude Code runs on every hook: plain C, starts in about a millisecond.
 # hook/protocol.h holds what it and the app must agree on.
-add_executable(lumo-hook hook/lumo-hook.c hook/protocol.h)
+add_executable(nilo-hook hook/nilo-hook.c hook/protocol.h)
 if(MSVC)
-    target_compile_options(lumo-hook PRIVATE /O2 /W3)
-    target_compile_definitions(lumo-hook PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_compile_options(nilo-hook PRIVATE /O2 /W3)
+    target_compile_definitions(nilo-hook PRIVATE _CRT_SECURE_NO_WARNINGS)
 else()
-    target_compile_options(lumo-hook PRIVATE -O2 -Wall -Wextra)
+    target_compile_options(nilo-hook PRIVATE -O2 -Wall -Wextra)
 endif()
 if(WIN32)
-    target_link_libraries(lumo-hook PRIVATE advapi32)
+    target_link_libraries(nilo-hook PRIVATE advapi32)
 endif()
 
 # Left Ctrl alone: /dev/input on Linux, a low-level keyboard hook on Windows.
@@ -89,7 +89,7 @@ if(WIN32)
 else()
     set(NILO_EVDEV src/EvdevKey.cpp)
 endif()
-qt_add_executable(lumo
+qt_add_executable(nilo
     src/main.cpp
     src/AgentHub.cpp src/AgentHub.h
     src/ChatBackend.cpp src/ChatBackend.h
@@ -144,20 +144,20 @@ qt_add_executable(lumo
     src/Health.cpp src/Health.h
 )
 # src: the QML type registration includes Backdrop.h by its bare name
-target_include_directories(lumo PRIVATE src hook)
+target_include_directories(nilo PRIVATE src hook)
 if(WIN32)
     # DwmEnableBlurBehindWindow: the glass island's blur, limited to its shape (src/Shell.cpp).
-    target_link_libraries(lumo PRIVATE dwmapi)
+    target_link_libraries(nilo PRIVATE dwmapi)
 endif()
-# Finds sherpa's libraries next to the build, and in lib/lumo once installed.
-set_target_properties(lumo PROPERTIES
+# Finds sherpa's libraries next to the build, and in lib/nilo once installed.
+set_target_properties(nilo PROPERTIES
     BUILD_RPATH ${SHERPA_DIR}/lib
-    INSTALL_RPATH "$ORIGIN/../lib/lumo")
+    INSTALL_RPATH "$ORIGIN/../lib/nilo")
 
-target_compile_definitions(lumo PRIVATE NILO_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(nilo PRIVATE NILO_VERSION="${PROJECT_VERSION}")
 if(KF6WindowSystem_FOUND)
-    target_link_libraries(lumo PRIVATE KF6::WindowSystem)
-    target_compile_definitions(lumo PRIVATE NILO_HAVE_KWINDOWSYSTEM)
+    target_link_libraries(nilo PRIVATE KF6::WindowSystem)
+    target_compile_definitions(nilo PRIVATE NILO_HAVE_KWINDOWSYSTEM)
 endif()
 
 # Translations (i18n/nilo_<language>.ts), built into the app when Qt's
@@ -165,7 +165,7 @@ endif()
 find_package(Qt6 QUIET COMPONENTS LinguistTools)
 file(GLOB NILO_TS ${CMAKE_CURRENT_SOURCE_DIR}/i18n/nilo_*.ts)
 if(Qt6LinguistTools_FOUND AND NILO_TS)
-    qt_add_translations(lumo TS_FILES ${NILO_TS} RESOURCE_PREFIX "/i18n")
+    qt_add_translations(nilo TS_FILES ${NILO_TS} RESOURCE_PREFIX "/i18n")
 elseif(NILO_TS)
     message(WARNING "Qt Linguist tools not found: Nilo is built in English only (install qt6-tools).")
 endif()
@@ -186,23 +186,23 @@ foreach(name IN ITEMS Themes Clothes)
 endforeach()
 set_source_files_properties(qml/Ui.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
-qt_add_qml_module(lumo
+qt_add_qml_module(nilo
     URI Nilo
     VERSION 1.0
     QML_FILES ${NILO_QML_FILES}
 )
 
-# The liquid glass theme's shader (qml/LiquidGlass.qml), as qrc:/lumo/shaders/*.qsb
-qt_add_shaders(lumo "lumo_shaders"
-    PREFIX "/lumo"
+# The liquid glass theme's shader (qml/LiquidGlass.qml), as qrc:/nilo/shaders/*.qsb
+qt_add_shaders(nilo "nilo_shaders"
+    PREFIX "/nilo"
     BASE qml
     FILES qml/shaders/liquidglass.frag
 )
 
 # The themes' fonts (src/Looks.cpp), all under the SIL Open Font License.
 file(GLOB NILO_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/fonts/*.ttf)
-qt_add_resources(lumo "lumo_fonts"
-    PREFIX "/lumo"
+qt_add_resources(nilo "nilo_fonts"
+    PREFIX "/nilo"
     BASE qml
     FILES ${NILO_FONTS} qml/fonts/OFL.txt
 )
@@ -210,51 +210,51 @@ qt_add_resources(lumo "lumo_fonts"
 # What it takes to build the hook on another machine (src/RemoteAgents.cpp).
 # Copies: a source file that is also a resource is no longer compiled.
 set(NILO_REMOTE)
-foreach(file IN ITEMS scripts/setup-remote.sh hook/lumo-hook.c hook/protocol.h)
+foreach(file IN ITEMS scripts/setup-remote.sh hook/nilo-hook.c hook/protocol.h)
     configure_file(${file} ${CMAKE_CURRENT_BINARY_DIR}/remote/${file} COPYONLY)
     list(APPEND NILO_REMOTE ${CMAKE_CURRENT_BINARY_DIR}/remote/${file})
 endforeach()
-qt_add_resources(lumo "lumo_remote"
-    PREFIX "/lumo"
+qt_add_resources(nilo "nilo_remote"
+    PREFIX "/nilo"
     BASE ${CMAKE_CURRENT_BINARY_DIR}
     FILES ${NILO_REMOTE}
 )
 
-target_link_libraries(lumo PRIVATE
+target_link_libraries(nilo PRIVATE
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::Multimedia Qt6::DBus sherpa)
-add_dependencies(lumo lumo-hook)
+add_dependencies(nilo nilo-hook)
 
 if(WIN32)
     # A GUI app: no console window behind the island.
-    set_target_properties(lumo PROPERTIES WIN32_EXECUTABLE TRUE)
-    # lumo.exe's icon (packaging/nilo.ico, rendered from the same SVG as the Linux one)
+    set_target_properties(nilo PROPERTIES WIN32_EXECUTABLE TRUE)
+    # nilo.exe's icon (packaging/nilo.ico, rendered from the same SVG as the Linux one)
     # and its version, in the file's properties
     configure_file(packaging/nilo.rc.in ${CMAKE_CURRENT_BINARY_DIR}/nilo.rc @ONLY)
-    target_sources(lumo PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/nilo.rc)
-    target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi
+    target_sources(nilo PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/nilo.rc)
+    target_link_libraries(nilo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi
         windowsapp wlanapi wbemuuid dxva2 version dwmapi)
-    target_compile_options(lumo PRIVATE /bigobj)
-    target_link_libraries(lumo PRIVATE Qt6::Sql)
-    # sherpa's DLLs next to lumo.exe, so it starts from the build folder.
-    add_custom_command(TARGET lumo POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:lumo>)
+    target_compile_options(nilo PRIVATE /bigobj)
+    target_link_libraries(nilo PRIVATE Qt6::Sql)
+    # sherpa's DLLs next to nilo.exe, so it starts from the build folder.
+    add_custom_command(TARGET nilo POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SHERPA_RUNTIME} $<TARGET_FILE_DIR:nilo>)
 
-    # `cmake --install` gives a folder (bin/) that runs on its own: lumo.exe,
-    # lumo-hook.exe, sherpa and the Qt libraries windeployqt picks.
-    install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    # `cmake --install` gives a folder (bin/) that runs on its own: nilo.exe,
+    # nilo-hook.exe, sherpa and the Qt libraries windeployqt picks.
+    install(TARGETS nilo nilo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES ${SHERPA_RUNTIME} DESTINATION ${CMAKE_INSTALL_BINDIR})
     # Microsoft's C++ runtime, for a PC that has never had it
     set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
     set(CMAKE_INSTALL_UCRT_LIBRARIES FALSE)
     include(InstallRequiredSystemLibraries)
-    qt_generate_deploy_qml_app_script(TARGET lumo OUTPUT_SCRIPT deploy_script NO_UNSUPPORTED_PLATFORM_ERROR)
+    qt_generate_deploy_qml_app_script(TARGET nilo OUTPUT_SCRIPT deploy_script NO_UNSUPPORTED_PLATFORM_ERROR)
     install(SCRIPT ${deploy_script})
 else()
-    target_link_libraries(lumo PRIVATE LayerShellQt::Interface KF6::GlobalAccel)
+    target_link_libraries(nilo PRIVATE LayerShellQt::Interface KF6::GlobalAccel)
 
-    install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(TARGETS nilo nilo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so ${SHERPA_DIR}/lib/libonnxruntime.so
-            DESTINATION ${CMAKE_INSTALL_LIBDIR}/lumo)
+            DESTINATION ${CMAKE_INSTALL_LIBDIR}/nilo)
     configure_file(packaging/io.github.mobenlamine.nilo.desktop.in io.github.mobenlamine.nilo.desktop @ONLY)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.mobenlamine.nilo.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
@@ -269,16 +269,16 @@ if(NILO_BUILD_TESTS)
     qt_add_executable(test_hub tests/test_hub.cpp
         src/AgentHub.cpp src/HookServer.cpp src/MapListModel.cpp src/Diff.cpp)
     target_include_directories(test_hub PRIVATE src hook)
-    target_compile_definitions(test_hub PRIVATE NILO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
+    target_compile_definitions(test_hub PRIVATE NILO_HOOK_PATH="$<TARGET_FILE:nilo-hook>")
     target_link_libraries(test_hub PRIVATE Qt6::Core Qt6::Network Qt6::Test)
-    add_dependencies(test_hub lumo-hook)
+    add_dependencies(test_hub nilo-hook)
     add_test(NAME hub COMMAND test_hub)
 
-    # settings.json merging, in a throwaway $HOME. Deploys the lumo-hook built next to it.
+    # settings.json merging, in a throwaway $HOME. Deploys the nilo-hook built next to it.
     qt_add_executable(test_installer tests/test_installer.cpp src/HookInstaller.cpp src/Diff.cpp)
     target_include_directories(test_installer PRIVATE src hook)
     target_link_libraries(test_installer PRIVATE Qt6::Core Qt6::Test)
-    add_dependencies(test_installer lumo-hook)
+    add_dependencies(test_installer nilo-hook)
     add_test(NAME installer COMMAND test_installer)
 
     # Cloud sessions: the list parser and how the hub shows them (no network).
@@ -329,12 +329,12 @@ if(NILO_BUILD_TESTS)
         src/Stats.cpp src/UsageWatch.cpp src/Automations.cpp src/RemoteAgents.cpp src/Updates.cpp src/ChatBackend.cpp src/ActiveWindow.cpp
         src/Platform.cpp src/HookServer.cpp src/AgentHub.cpp src/MapListModel.cpp src/Diff.cpp)
     target_include_directories(test_agents PRIVATE src hook)
-    target_compile_definitions(test_agents PRIVATE NILO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
+    target_compile_definitions(test_agents PRIVATE NILO_HOOK_PATH="$<TARGET_FILE:nilo-hook>")
     target_link_libraries(test_agents PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
     if(WIN32)
         target_link_libraries(test_agents PRIVATE user32 dwmapi ole32 windowsapp psapi)
     endif()
-    add_dependencies(test_agents lumo-hook)
+    add_dependencies(test_agents nilo-hook)
     add_test(NAME agents COMMAND test_agents)
 
     # The themes: older settings, what is kept, and qml/Themes.js in a bare JavaScript engine.

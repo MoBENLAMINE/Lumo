@@ -54,7 +54,7 @@ jobs:
           -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
       # The hook relay, the socket server, the settings.json merge and the phone server: the parts that touch untrusted input.
       - name: Build
-        run: cmake --build build -j"$(nproc)" --target lumo-hook test_hub test_installer test_vocabulary test_companion
+        run: cmake --build build -j"$(nproc)" --target nilo-hook test_hub test_installer test_vocabulary test_companion
       - name: Test
         env:
           ASAN_OPTIONS: detect_leaks=1
@@ -88,10 +88,10 @@ jobs:
       - name: Hub test log
         if: failure()
         run: build/test_hub.exe -o hub.txt,txt -v1; Get-Content hub.txt
-      # A folder that runs on its own: lumo.exe, lumo-hook.exe, sherpa and Qt.
+      # A folder that runs on its own: nilo.exe, nilo-hook.exe, sherpa and Qt.
       - name: Package
-        run: cmake --install build --prefix "${{ github.workspace }}/Lumo"
-      # The tests don't start the whole app: make sure lumo.exe itself stays up.
+        run: cmake --install build --prefix "${{ github.workspace }}/Nilo"
+      # The tests don't start the whole app: make sure nilo.exe itself stays up.
       # Nilo starts, its interface loads without an error, and a request from Claude Code's hook reaches it.
       - name: Smoke test
         shell: pwsh
@@ -108,15 +108,15 @@ jobs:
         timeout-minutes: 5
         shell: pwsh
         run: |
-          $dir = "$env:LOCALAPPDATA\Programs\Lumo"
+          $dir = "$env:LOCALAPPDATA\Programs\Nilo"
           $setup = (Get-Item packaging\windows\*-setup.exe).FullName
           # Not -Wait: it would also wait for the Nilo that the installer starts.
           (Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru).WaitForExit(120000) | Out-Null
-          if (-not (Test-Path "$dir\bin\lumo.exe")) { throw "Nilo wasn't installed" }
+          if (-not (Test-Path "$dir\bin\nilo.exe")) { throw "Nilo wasn't installed" }
           Start-Sleep -Seconds 5
           (Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru).WaitForExit(120000) | Out-Null
           Start-Sleep -Seconds 5
-          if (Test-Path "$dir\bin\lumo.exe") { throw "Nilo wasn't removed" }
+          if (Test-Path "$dir\bin\nilo.exe") { throw "Nilo wasn't removed" }
       - uses: actions/upload-artifact@v4
         with:
           name: Nilo-windows-setup

@@ -4,7 +4,7 @@
 #include <QString>
 
 // A session's own tab: inside tmux, Konsole, kitty and WezTerm, where the
-// variables the hook sends (see hook/lumo-hook.c) name it. Other terminals only
+// variables the hook sends (see hook/nilo-hook.c) name it. Other terminals only
 // have a window (ActiveWindow::focusProcess).
 namespace Terminals {
 

@@ -434,13 +434,13 @@ void Shell::setupShortcuts() {
 
 
 #ifdef Q_OS_WIN
-bool Shell::autostart() const { return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Lumo")); }
+bool Shell::autostart() const { return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Nilo")); }
 
 void Shell::setAutostart(bool on) {
     if (on == autostart()) return;
     QSettings run(kRunKey, QSettings::NativeFormat);
-    if (on) run.setValue(QStringLiteral("Lumo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
-    else run.remove(QStringLiteral("Lumo"));
+    if (on) run.setValue(QStringLiteral("Nilo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
+    else run.remove(QStringLiteral("Nilo"));
     emit autostartChanged();
 }
 
@@ -449,7 +449,7 @@ void Shell::setAutostart(bool on) {
 // build being tried) takes over only an entry whose program is gone.
 void Shell::followAutostart() {
     if (!autostart()) return;
-    QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Lumo")).toString().trimmed();
+    QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Nilo")).toString().trimmed();
     if (command.startsWith(QLatin1Char('"'))) command = command.section(QLatin1Char('"'), 1, 1);
     const QString here = QCoreApplication::applicationFilePath();
     if (QDir::fromNativeSeparators(command).compare(here, Qt::CaseInsensitive) == 0) return;

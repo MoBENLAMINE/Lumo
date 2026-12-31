@@ -2,8 +2,8 @@
 # Connects Claude Code on @HOST@ to Nilo on this computer. Written by Nilo
 # (Settings → Claude Code → Other machines); read it, then run it here:
 #     sh connect-@HOST@.sh
-# On @HOST@ it builds lumo-hook from its source (a C compiler is needed), keeps
-# the token in ~/.config/lumo/remote-token and adds the hooks to Claude Code's
+# On @HOST@ it builds nilo-hook from its source (a C compiler is needed), keeps
+# the token in ~/.config/nilo/remote-token and adds the hooks to Claude Code's
 # settings, after a dated backup. Then it prints what to add to ~/.ssh/config.
 set -eu
 
@@ -13,13 +13,13 @@ umask 077
 dir="$HOME/.local/share/nilo/bin"
 src=$(mktemp -d)
 trap 'rm -rf "$src"' EXIT
-mkdir -p "$dir" "$HOME/.config/lumo" "$HOME/.claude"
-echo '@HOOK@' | base64 -d > "$src/lumo-hook.c"
+mkdir -p "$dir" "$HOME/.config/nilo" "$HOME/.claude"
+echo '@HOOK@' | base64 -d > "$src/nilo-hook.c"
 echo '@PROTOCOL@' | base64 -d > "$src/protocol.h"
-"${CC:-cc}" -O2 -o "$src/lumo-hook" "$src/lumo-hook.c"
-mv -f "$src/lumo-hook" "$dir/lumo-hook"
-printf '%s' '@TOKEN@' > "$HOME/.config/lumo/remote-token"
-python3 - "$dir/lumo-hook" <<'PYTHON'
+"${CC:-cc}" -O2 -o "$src/nilo-hook" "$src/nilo-hook.c"
+mv -f "$src/nilo-hook" "$dir/nilo-hook"
+printf '%s' '@TOKEN@' > "$HOME/.config/nilo/remote-token"
+python3 - "$dir/nilo-hook" <<'PYTHON'
 import json, os, shlex, shutil, sys, time
 hook = shlex.quote(sys.argv[1])
 path = os.path.expanduser("~/.claude/settings.json")
@@ -32,7 +32,7 @@ hooks = settings.setdefault("hooks", {})
 waits = ("PermissionRequest", "Stop")
 for event in ("SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
               "PermissionRequest", "Notification", "Stop", "StopFailure", "SubagentStart", "SubagentStop"):
-    groups = [g for g in hooks.get(event, []) if not any("lumo-hook" in h.get("command", "") for h in g.get("hooks", []))]
+    groups = [g for g in hooks.get(event, []) if not any("nilo-hook" in h.get("command", "") for h in g.get("hooks", []))]
     groups.append({"hooks": [{"type": "command", "command": f"{hook} {event}", "timeout": @TIMEOUT@ if event in waits else 10}]})
     hooks[event] = groups
 with open(path + ".new", "w") as f:

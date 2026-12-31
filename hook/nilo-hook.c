@@ -1,8 +1,8 @@
 /*
- * lumo-hook — the relay Claude Code (or any agent) runs on each hook event.
+ * nilo-hook — the relay Claude Code (or any agent) runs on each hook event.
  *
- *   lumo-hook [--agent NAME] EVENT      a hook event, JSON on stdin
- *   lumo-hook --statusline              Claude Code's status line command
+ *   nilo-hook [--agent NAME] EVENT      a hook event, JSON on stdin
+ *   nilo-hook --statusline              Claude Code's status line command
  *
  * Wire format to the app ($XDG_RUNTIME_DIR/nilo.sock on Linux, the named pipe
  * \\.\pipe\nilo-<user> on Windows):
@@ -405,13 +405,13 @@ static void terminal_tab(char *out, size_t cap) {
 }
 
 /* The token of a session on another machine, whose events come through an SSH
- * tunnel: ~/.config/lumo/remote-token, written by the setup script. */
+ * tunnel: ~/.config/nilo/remote-token, written by the setup script. */
 static void remote_token(char *out, size_t cap) {
     out[0] = 0;
     const char *home = home_dir();
     char path[1024], raw[128];
     if (!home) return;
-    snprintf(path, sizeof path, "%s/.config/lumo/remote-token", home);
+    snprintf(path, sizeof path, "%s/.config/nilo/remote-token", home);
     FILE *f = fopen(path, "rb");
     if (!f) return;
     size_t n = fread(raw, 1, sizeof raw - 1, f);
@@ -480,7 +480,7 @@ static void previous_statusline(const char *raw, size_t len) {
     const char *home = home_dir();
     if (!home) return;
     char path[1024];
-    snprintf(path, sizeof path, "%s/.config/lumo/statusline-previous", home);
+    snprintf(path, sizeof path, "%s/.config/nilo/statusline-previous", home);
     FILE *f = fopen(path, "rb");
     if (!f) return;
     size_t n = 0;

@@ -34,7 +34,7 @@ var defaults = {
     pattern: "none",        // none | light | stars | zellige | screen | dots | grid | network | orbits | waves
     patternStrength: 0.5,
     font: "", headFont: "", mono: "", textScale: 1.0,
-    lumoColor: "",          // "" follows the accent
+    niloColor: "",          // "" follows the accent
     motion: "spring"        // still | calm | spring | bouncy
 }
 
@@ -49,7 +49,7 @@ var presets = [
         tones: ["#E1F0FB", "#DFF5E9", "#FDF0CF", "#FBDFDC", "#FFFFFF"] }, ways: [] },
     { id: "veilleuse", spec: { nav: "words", radius: 18, gap: 4, islandWidth: 600, pillHeight: 42, border: 0,
         pattern: "light", patternStrength: 0.6, font: "Bricolage Grotesque", headFont: "Bricolage Grotesque", mono: "JetBrains Mono",
-        lumoColor: "#D97757", motion: "calm" },
+        niloColor: "#D97757", motion: "calm" },
       dark: { bg: "#000000", bg2: "#000000", card: "#0E0E11", control: "#1D1D22", line: "#26262D", text: "#FFFFFF", dim: "#A3A3AE", accent: "#F0A07E",
         good: "#6FE3A5", warn: "#FFC85C", bad: "#FF7A6B", info: "#8FE3FF", tones: ["#0C1B22", "#0E2018", "#241B0A", "#26110D", "#0E0E11"] },
       light: { bg: "#FFFCF7", bg2: "#FFFCF7", card: "#FBF4EB", control: "#F3E8DD", line: "#EBDDD0", text: "#1D1512", dim: "#6B5E56", accent: "#B24D28",
@@ -59,7 +59,7 @@ var presets = [
         { id: "forest", dark: { accent: "#8FDDB0", text: "#F3FBF6", dim: "#93A89B" }, light: { accent: "#1F7348", bg: "#F9FDF9", bg2: "#F9FDF9", card: "#EBF5EE", control: "#DDEEE3", line: "#CEE3D6", text: "#10231A", dim: "#4E6658" } },
         { id: "rose", dark: { accent: "#FF9EBB", text: "#FFF5F8", dim: "#B49AA4" }, light: { accent: "#B0325C", bg: "#FFFAFB", bg2: "#FFFAFB", card: "#FCEEF2", control: "#F7E0E7", line: "#F0D1DB", text: "#2B1119", dim: "#74535E" } } ] },
     { id: "zellige", spec: { toned: true, frame: "mosaic", nav: "stars", buttons: "square", radius: 2, gap: 5, islandWidth: 640, pillHeight: 44, border: 0,
-        level: "diamonds", pattern: "zellige", patternStrength: 1.0, font: "Readex Pro", headFont: "Reem Kufi", mono: "Sometype Mono", lumoColor: "#CF5A35" },
+        level: "diamonds", pattern: "zellige", patternStrength: 1.0, font: "Readex Pro", headFont: "Reem Kufi", mono: "Sometype Mono", niloColor: "#CF5A35" },
       dark: { bg: "#0B1222", bg2: "#0B1222", card: "#1C294B", control: "#2C3B69", line: "#3A4C7D", text: "#F2F5FF", dim: "#A9B5D6", accent: "#F4B63A",
         good: "#59D3A8", warn: "#F4B63A", bad: "#FF9372", info: "#8FA1FF", shell: "#3D53E2", tones: ["#26397E", "#12392F", "#5A4208", "#6B2C1C", "#1C294B"] },
       light: { bg: "#FBFCFA", bg2: "#FBFCFA", card: "#E4EAF8", control: "#FFFFFF", line: "#B9C6E8", text: "#14203A", dim: "#4C5670", accent: "#2F45D0",
@@ -83,7 +83,7 @@ var presets = [
         { id: "arcade", dark: { bg: "#1B1030", bg2: "#1B1030", card: "#281845", control: "#3D2567", line: "#6A4BB3", text: "#FFE9F6", dim: "#C4A3F0", accent: "#FF7AC6", good: "#7DF0C4", warn: "#FFD166", bad: "#FF8A98", info: "#8FD3FF", shell: "#3A2A66", tones: ["#1F2A55", "#17403F", "#43266F", "#5A1E45", "#281845"] },
           light: { bg: "#FBEBF7", bg2: "#FBEBF7", card: "#FBEBF7", control: "#EFCDE8", line: "#D39ACB", text: "#2A1040", dim: "#6B3A80", accent: "#A3277A", good: "#0B6B50", warn: "#7A4A00", bad: "#A62440", info: "#2A4FA8", shell: "#CDBCEB", tones: ["#DCE3FB", "#D3F1E6", "#F5D9F0", "#FAD0D8", "#FBEBF7"] } } ] },
     { id: "windows", spec: { frame: "panel", frameRadius: 8, nav: "side", buttons: "soft", radius: 6, outline: 1, islandWidth: 624, level: "knob",
-        lumoColor: "#D97757", motion: "calm" },
+        niloColor: "#D97757", motion: "calm" },
       dark: { bg: "#202228", bg2: "#1C1E23", card: "#2B2E35", control: "#383C44", line: "#3F434C", text: "#FFFFFF", dim: "#C2C5CB", accent: "#60CDFF",
         good: "#6CCB5F", warn: "#FCE100", bad: "#FF99A4", info: "#60CDFF", tones: ["#1E3340", "#23361F", "#3B3712", "#442A2D", "#2B2E35"] },
       light: { bg: "#F3F3F3", bg2: "#EBEEF3", card: "#FFFFFF", control: "#F4F5F7", line: "#DEE0E4", text: "#1A1A1C", dim: "#5C5F66", accent: "#005FB8",
@@ -92,7 +92,7 @@ var presets = [
         { id: "violet", dark: { accent: "#C9B1FF", info: "#C9B1FF" }, light: { accent: "#6B4FB8", info: "#6B4FB8" } },
         { id: "sage", dark: { accent: "#8FD6A8", info: "#8FD6A8" }, light: { accent: "#2E6F4A", info: "#2E6F4A" } } ] },
     { id: "tahoe", spec: { frame: "panel", frameRadius: 30, nav: "rail", radius: 20, outline: 1, islandWidth: 600, pillHeight: 38, seeThrough: true, opacity: 0.72,
-        font: "Inter", headFont: "Inter", mono: "JetBrains Mono", lumoColor: "#D97757", motion: "spring" },
+        font: "Inter", headFont: "Inter", mono: "JetBrains Mono", niloColor: "#D97757", motion: "spring" },
       dark: { bg: "#123B7E", bg2: "#0A2352", card: "#1DFFFFFF", control: "#2BFFFFFF", line: "#29FFFFFF", text: "#FFFFFF", dim: "#D3E1F5", accent: "#5CB0FF",
         good: "#7CF0A2", warn: "#FFD479", bad: "#FFABA4", info: "#A5DBFF", tones: ["#335AB5FF", "#2E5AF096", "#33FFC850", "#33FF6E64", "#1DFFFFFF"] },
       light: { bg: "#D6E9FB", bg2: "#CFE4F9", card: "#A6FFFFFF", control: "#D9FFFFFF", line: "#1F0E2850", text: "#0E1B2E", dim: "#40526A", accent: "#0068D6",
@@ -101,28 +101,28 @@ var presets = [
         { id: "graphite", dark: { bg: "#34373E", bg2: "#1C1E23", accent: "#B9C2D0", dim: "#DADDE3", info: "#C9D6EA" }, light: { bg: "#ECEEF1", bg2: "#DFE2E7", accent: "#48505C", dim: "#4B525D", info: "#3D5A80" } },
         { id: "sunset", dark: { bg: "#7A2E4E", bg2: "#3A1636", accent: "#FFB38A", dim: "#F6D9DF", info: "#FFD0B8" }, light: { bg: "#FFE3D3", bg2: "#FBD3DC", accent: "#A83A5C", dim: "#63444F", info: "#8C2F6B", text: "#2C1220" } } ] },
     { id: "depenses", spec: { frame: "panel", frameRadius: 20, nav: "dock", buttons: "soft", radius: 16, outline: 1, islandWidth: 600, pillHeight: 40, level: "knob",
-        font: "Figtree", headFont: "Bricolage Grotesque", mono: "JetBrains Mono", lumoColor: "#D97757", motion: "calm" },
+        font: "Figtree", headFont: "Bricolage Grotesque", mono: "JetBrains Mono", niloColor: "#D97757", motion: "calm" },
       dark: { bg: "#101614", bg2: "#101614", card: "#18201D", control: "#222B28", line: "#2C3632", text: "#ECEFEC", dim: "#A9B3AE", accent: "#AAC5C0",
         good: "#54D6A8", warn: "#FFC97A", bad: "#FFB4AB", info: "#8FB3E8", tones: ["#1A2838", "#143028", "#352A14", "#3A1F1C", "#18201D"] },
       light: { bg: "#F5F3EE", bg2: "#F5F3EE", card: "#FFFFFF", control: "#EFECE4", line: "#E2DED4", text: "#16201D", dim: "#4F5A55", accent: "#0E5A4C",
         good: "#0E5A4C", warn: "#7A4A12", bad: "#BA1A1A", info: "#1E4E9B", shell: "#E2DED4", tones: ["#E3EBF7", "#DCEBE6", "#FBEBD3", "#FBE3E0", "#FFFFFF"] },
       ways: [] },
     { id: "ligne", spec: { frame: "panel", frameRadius: 9, border: 3, nav: "line", buttons: "square", radius: 5, outline: 1, islandWidth: 620, level: "stations", pattern: "none",
-        font: "Overpass", headFont: "Overpass", mono: "JetBrains Mono", lumoColor: "#D97757" },
+        font: "Overpass", headFont: "Overpass", mono: "JetBrains Mono", niloColor: "#D97757" },
       dark: { bg: "#0F1624", bg2: "#0F1624", card: "#182236", control: "#2A3957", line: "#2D3A55", text: "#F4F7FC", dim: "#A6B3CB", accent: "#5AA2FF",
         good: "#3DD18C", warn: "#FFD04A", bad: "#FF7A6E", info: "#5AA2FF", shell: "#0A0F1A", tones: ["#16305A", "#123A2C", "#443708", "#4A2020", "#182236"] },
       light: { bg: "#F4F6FA", bg2: "#F4F6FA", card: "#FFFFFF", control: "#E7ECF4", line: "#D5DCE8", text: "#10192B", dim: "#54617A", accent: "#0B5FD0",
         good: "#007A4B", warn: "#805600", bad: "#C22B28", info: "#0B5FD0", shell: "#10192B", tones: ["#DCE9FB", "#D8F0E5", "#FFEDB0", "#FADAD8", "#FFFFFF"] },
       ways: [] },
     { id: "synthe", spec: { frame: "panel", frameRadius: 14, border: 2, nav: "keys", buttons: "soft", radius: 8, outline: 0, islandWidth: 620, pillHeight: 40, level: "fader", pattern: "grid", patternStrength: 0.3,
-        font: "Archivo", headFont: "Archivo", mono: "JetBrains Mono", lumoColor: "#D97757", motion: "bouncy" },
+        font: "Archivo", headFont: "Archivo", mono: "JetBrains Mono", niloColor: "#D97757", motion: "bouncy" },
       dark: { bg: "#24272B", bg2: "#1B1D21", card: "#2C3035", control: "#3B4047", line: "#3E444B", text: "#F1F3F5", dim: "#A9B0B8", accent: "#FF6A2B",
         good: "#55DB94", warn: "#FFD15C", bad: "#FF8A80", info: "#7CBBFF", shell: "#0C0D0F", tones: ["#24384F", "#1F4231", "#4B3E17", "#4E2826", "#2C3035"] },
       light: { bg: "#DDE1E5", bg2: "#CBD0D6", card: "#ECEFF2", control: "#FAFBFC", line: "#C6CCD3", text: "#1C2025", dim: "#4F5760", accent: "#D4430A",
         good: "#0B6A40", warn: "#775000", bad: "#B0241B", info: "#1656B4", shell: "#15181B", tones: ["#D5E3F6", "#D2EBDE", "#FAE7B0", "#F6D2CE", "#ECEFF2"] },
       ways: [] },
     { id: "orbite", spec: { frame: "panel", frameRadius: 30, nav: "orbit", radius: 22, islandWidth: 620, pillHeight: 42, level: "knob", pattern: "orbits", patternStrength: 0.6,
-        font: "Instrument Sans", headFont: "Instrument Sans", mono: "JetBrains Mono", lumoColor: "#D97757", motion: "spring" },
+        font: "Instrument Sans", headFont: "Instrument Sans", mono: "JetBrains Mono", niloColor: "#D97757", motion: "spring" },
       dark: { bg: "#171334", bg2: "#0F0C26", card: "#231D4B", control: "#362E70", line: "#3A3270", text: "#F5F1FF", dim: "#B6ADD9", accent: "#FFC46B",
         good: "#7BE0B0", warn: "#FFCB7A", bad: "#FFA19B", info: "#93CEFF", shell: "#463D84", tones: ["#213B63", "#1C4541", "#4B3543", "#51264A", "#231D4B"] },
       light: { bg: "#F4F8FC", bg2: "#E3EDF7", card: "#FFFFFF", control: "#DFE9F5", line: "#D3DEEC", text: "#1B2450", dim: "#5A648C", accent: "#2F3F9E",
@@ -146,7 +146,7 @@ var parts = [
     { id: "cards", keys: ["buttons", "radius", "outline", "gap", "level"] },
     { id: "backdrop", keys: ["pattern", "patternStrength", "seeThrough", "opacity"] },
     { id: "text", keys: ["font", "headFont", "mono", "textScale"] },
-    { id: "lumo", keys: ["lumoColor"] },
+    { id: "nilo", keys: ["niloColor"] },
     { id: "motion", keys: ["motion"] }
 ]
 
@@ -209,6 +209,10 @@ function changed(l) { l = look(l); return Object.keys(l.shared).length + Object.
 // name, a color that isn't one or a size out of bounds is left out.
 function clean(changes) {
     var out = {}
+    // Themes saved before the rename kept the colour under lumoColor.
+    if (changes && changes.lumoColor !== undefined && changes.niloColor === undefined) {
+        changes = JSON.parse(JSON.stringify(changes)); changes.niloColor = changes.lumoColor; delete changes.lumoColor
+    }
     for (var k in changes || {}) {
         if (!Object.prototype.hasOwnProperty.call(defaults, k)) continue
         var v = changes[k], d = defaults[k]
@@ -221,7 +225,7 @@ function clean(changes) {
             for (var i = 0; i < 5 && i < v.length; i++) if (isColor(v[i])) list.push(String(v[i]))
             if (list.length === 5) out[k] = list
         } else if (k === "font" || k === "headFont" || k === "mono") { if (typeof v === "string" && v.length < 80) out[k] = v.replace(/[<>"]/g, "") }
-        else if (k === "lumoColor" && v === "") out[k] = ""
+        else if (k === "niloColor" && v === "") out[k] = ""
         else if (isColor(v)) out[k] = String(v)
     }
     return out

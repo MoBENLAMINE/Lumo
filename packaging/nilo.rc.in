@@ -1,6 +1,6 @@
 #include <winver.h>
 
-// lumo.exe's own icon, for Explorer, shortcuts and the taskbar before Nilo draws its own
+// nilo.exe's own icon, for Explorer, shortcuts and the taskbar before Nilo draws its own
 IDI_ICON1 ICON "@CMAKE_CURRENT_SOURCE_DIR@/packaging/nilo.ico"
 
 VS_VERSION_INFO VERSIONINFO

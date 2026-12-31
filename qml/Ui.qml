@@ -258,8 +258,8 @@ QtObject {
 
     // Nilo's color for an agent's: Claude's own terracotta becomes the theme's
     // Nilo color, or your accent; the other agents keep theirs.
-    readonly property color nilo: look.lumoColor || accent
-    function lumoColor(agentColor) {
+    readonly property color nilo: look.niloColor || accent
+    function niloColor(agentColor) {
         return Qt.colorEqual(agentColor, "#D97757") ? nilo : agentColor
     }
 

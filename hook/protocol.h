@@ -1,5 +1,5 @@
 /*
- * What lumo-hook (C) and the app (C++) must agree on. Change it here only.
+ * What nilo-hook (C) and the app (C++) must agree on. Change it here only.
  */
 #pragma once
 

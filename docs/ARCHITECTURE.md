@@ -1,13 +1,13 @@
 # How Nilo works
 
-Nilo is one Qt 6 process (`nilo`) plus a tiny C relay (`lumo-hook`) that agents run on each hook event.
+Nilo is one Qt 6 process (`nilo`) plus a tiny C relay (`nilo-hook`) that agents run on each hook event.
 
 ```
 src/
   main.cpp          wiring: every object below, exposed to QML as a context property
-  HookServer        Unix socket server for lumo-hook
+  HookServer        Unix socket server for nilo-hook
   AgentHub          sessions, steps, diffs, pending requests; builds the hook's decision
-  HookInstaller     merges lumo-hook into ~/.claude/settings.json (diff, backup, explicit Apply)
+  HookInstaller     merges nilo-hook into ~/.claude/settings.json (diff, backup, explicit Apply)
   Shell             the Wayland layer-shell surface, input region, tray, shortcuts, preferences
   ChatBackend       chat through `claude -p` (subscription), the Notion connector, or Ollama
   PlanUsage         5-hour / weekly usage from Anthropic with the Claude Code login
@@ -44,12 +44,12 @@ qml/
   ThemesPage.qml    Settings → Themes
   fonts/            the themes' fonts (SIL Open Font License, OFL.txt)
   …                 cards, chat, settings
-hook/lumo-hook.c    the relay
+hook/nilo-hook.c    the relay
 ```
 
 ## The hook
 
-Claude Code runs `lumo-hook <Event>` with the event's JSON on stdin. The relay connects to
+Claude Code runs `nilo-hook <Event>` with the event's JSON on stdin. The relay connects to
 `$XDG_RUNTIME_DIR/nilo.sock` (the directory must be private; the server must run as the same user) and sends:
 
 ```
@@ -93,7 +93,7 @@ changed. `resolve(look, dark)` gives every choice, and `Ui.qml` turns them into 
 
 `Looks` keeps this as text in the settings: `theme/mode` (`system`, `light` or `dark`), `theme/current` and
 `theme/mine`. The first time, it makes a look from the older `look/theme`, `look/accent`, `look/customAccent`,
-`look/customBackground` and `look/opacity`. A `.lumotheme` file is the same JSON, read up to 64 KB; a code is the same
+`look/customBackground` and `look/opacity`. A `.nilotheme` file is the same JSON, read up to 64 KB; a code is the same
 again behind `NILO-`, in base64. Both go through `Themes.look()`, which drops unknown names and bad colors and brings
 sizes back within bounds.
 

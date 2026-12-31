@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QVariantList>
 
-// Wires lumo-hook into ~/.claude/settings.json. Never writes blind: prepare()
+// Wires nilo-hook into ~/.claude/settings.json. Never writes blind: prepare()
 // builds the merged file and its diff, apply() makes a dated backup first and
 // only runs on an explicit click.
 class HookInstaller : public QObject {

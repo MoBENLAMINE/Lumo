@@ -1324,8 +1324,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>لا شيء للتغيير.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t copy lumo-hook to %1.</source>
-        <translation>تعذّر نسخ lumo-hook إلى %1.</translation>
+        <source>Couldn&apos;t copy nilo-hook to %1.</source>
+        <translation>تعذّر نسخ nilo-hook إلى %1.</translation>
     </message>
     <message>
         <source>Couldn&apos;t back up settings.json; nothing was changed.</source>
@@ -3342,8 +3342,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>على الإيقاع: يستمع Nilo إلى ما يشغّله حاسوبك ليجده، في الذاكرة فقط. لا يُسجَّل شيء.</translation>
     </message>
     <message>
-        <source>Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/lumo/sounds/.</source>
-        <translation>استبدل صوتًا بوضع ملف WAV باسم hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send أو reply في ~/.config/lumo/sounds/.</translation>
+        <source>Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/nilo/sounds/.</source>
+        <translation>استبدل صوتًا بوضع ملف WAV باسم hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send أو reply في ~/.config/nilo/sounds/.</translation>
     </message>
     <message>
         <source>Nothing</source>
@@ -4820,8 +4820,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>قريب جدًا من لون ما خلفه: %1.</translation>
     </message>
     <message>
-        <source>Nilo theme (*.lumotheme)</source>
-        <translation>سمة Nilo (*.lumotheme)</translation>
+        <source>Nilo theme (*.nilotheme)</source>
+        <translation>سمة Nilo (*.nilotheme)</translation>
     </message>
     <message>
         <source>Saved.</source>

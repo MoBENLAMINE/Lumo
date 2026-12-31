@@ -673,9 +673,9 @@ Item {
             SetGroup {
                 title: qsTr("Nilo and motion")
                 Choice {
-                    key: "lumoColor"
+                    key: "niloColor"
                     title: qsTr("Nilo's color")
-                    description: page.spec.lumoColor ? qsTr("Its own.") : qsTr("Follows the accent.")
+                    description: page.spec.niloColor ? qsTr("Its own.") : qsTr("Follows the accent.")
                     wide: true
                     Flow {
                         Layout.fillWidth: true
@@ -687,8 +687,8 @@ Item {
                                 required property string modelData
                                 size: 34; alive: false; enabled: true
                                 color: modelData || page.accentOf(page.spec)
-                                onPoked: page.set("lumoColor", modelData)
-                                Rectangle { visible: String(page.spec.lumoColor).toUpperCase() === tinted.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 40; width: 6; height: 6; radius: 3; color: Ui.accent }
+                                onPoked: page.set("niloColor", modelData)
+                                Rectangle { visible: String(page.spec.niloColor).toUpperCase() === tinted.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 40; width: 6; height: 6; radius: 3; color: Ui.accent }
                             }
                         }
                     }
@@ -723,7 +723,7 @@ Item {
         return qsTr("Too close to what is behind: %1.").arg(seen.join(", ").toLowerCase())
     }
 
-    FileDialog { id: exportFile; fileMode: FileDialog.SaveFile; defaultSuffix: "nilotheme"; nameFilters: [qsTr("Nilo theme (*.lumotheme)")]; onAccepted: page.note(looks.save(selectedFile, JSON.stringify(page.draft, null, 2)) ? qsTr("Saved.") : qsTr("It couldn't be saved there.")) }
-    FileDialog { id: importFile; nameFilters: [qsTr("Nilo theme (*.lumotheme)")]; onAccepted: page.read(looks.open(selectedFile)) }
+    FileDialog { id: exportFile; fileMode: FileDialog.SaveFile; defaultSuffix: "nilotheme"; nameFilters: [qsTr("Nilo theme (*.nilotheme)")]; onAccepted: page.note(looks.save(selectedFile, JSON.stringify(page.draft, null, 2)) ? qsTr("Saved.") : qsTr("It couldn't be saved there.")) }
+    FileDialog { id: importFile; nameFilters: [qsTr("Nilo theme (*.nilotheme)")]; onAccepted: page.read(looks.open(selectedFile)) }
     FileDialog { id: pictureFile; nameFilters: [qsTr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)")]; onAccepted: page.dress(looks.colorOf(selectedFile)) }
 }

@@ -6,7 +6,7 @@
 
 class QLocalSocket;
 
-// Listens on $XDG_RUNTIME_DIR/nilo.sock (Windows: the pipe nilo-<user>) for lumo-hook. Each connection carries
+// Listens on $XDG_RUNTIME_DIR/nilo.sock (Windows: the pipe nilo-<user>) for nilo-hook. Each connection carries
 // one header line, then the agent's raw payload until the hook shuts its write
 // side. The socket stays open only while a decision may still be written.
 class HookServer : public QObject {

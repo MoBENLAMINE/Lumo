@@ -3,6 +3,8 @@
 #include <QFileInfo>
 #include <QUrl>
 #include <QDir>
+#include <QDirIterator>
+#include <QSettings>
 #include <QFile>
 #include <QLocale>
 #include <QStandardPaths>
@@ -81,6 +83,48 @@ void migrateFromNook() {
 }
 }
 
+// The app was called Lumo before. Its settings, sounds and downloaded models are copied
+// once to the new folders, and launch at login follows the new name. The old copies stay.
+namespace {
+void copyTree(const QString &from, const QString &to) {
+    QDirIterator it(from, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        const QString target = to + QLatin1Char('/') + QDir(from).relativeFilePath(it.filePath());
+        if (it.fileInfo().isDir()) { QDir().mkpath(target); continue; }
+        if (QFile::exists(target)) continue;
+        QDir().mkpath(QFileInfo(target).path());
+        QFile::copy(it.filePath(), target);
+    }
+}
+
+void migrateFromLumo() {
+    const QString config = QDir::homePath() + QStringLiteral("/.config/");
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/');
+    if (QDir(config + QStringLiteral("lumo")).exists() && !QFile::exists(config + QStringLiteral("nilo/.from-lumo")))
+        copyTree(config + QStringLiteral("lumo"), config + QStringLiteral("nilo"));
+    if (QDir(data + QStringLiteral("lumo")).exists() && !QFile::exists(data + QStringLiteral("nilo/.from-lumo")))
+        copyTree(data + QStringLiteral("lumo"), data + QStringLiteral("nilo"));
+    if (QDir(config + QStringLiteral("nilo")).exists()) {
+        QFile mark(config + QStringLiteral("nilo/.from-lumo"));
+        if (mark.open(QIODevice::WriteOnly)) mark.write("1");
+    }
+    // The settings store: the registry on Windows, nilo.conf on Linux.
+    QSettings oldSettings(QStringLiteral("lumo"), QStringLiteral("lumo"));
+    QSettings newSettings(QStringLiteral("nilo"), QStringLiteral("nilo"));
+    if (newSettings.allKeys().isEmpty())
+        for (const QString &key : oldSettings.allKeys()) newSettings.setValue(key, oldSettings.value(key));
+#ifdef Q_OS_WIN
+    // Launch at login: the entry is named after the app.
+    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
+    if (run.contains(QStringLiteral("Lumo"))) {
+        run.setValue(QStringLiteral("Nilo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
+        run.remove(QStringLiteral("Lumo"));
+    }
+#endif
+}
+}
+
 namespace {
 // The diagnostic page (Settings → Updates): what Nilo needs, and what to do about it.
 struct Checks {
@@ -154,8 +198,8 @@ public:
 }
 
 int main(int argc, char *argv[]) {
-    QApplication::setOrganizationName(QStringLiteral("lumo"));
-    QApplication::setApplicationName(QStringLiteral("lumo"));
+    QApplication::setOrganizationName(QStringLiteral("nilo"));
+    QApplication::setApplicationName(QStringLiteral("nilo"));
     QApplication::setApplicationDisplayName(QStringLiteral("Nilo"));
     QApplication::setDesktopFileName(QStringLiteral("io.github.mobenlamine.nilo"));
     QApplication::setApplicationVersion(QStringLiteral(NILO_VERSION));
@@ -163,6 +207,7 @@ int main(int argc, char *argv[]) {
     app.setQuitOnLastWindowClosed(false);
 
     migrateFromNook();
+    migrateFromLumo();
 
     if (HookServer::otherInstanceRunning()) {
         qWarning("Nilo is already running.");

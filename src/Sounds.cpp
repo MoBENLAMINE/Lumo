@@ -151,7 +151,7 @@ Sounds::Sounds(QObject *parent) : QObject(parent) {
     m_muted = s.value(QStringLiteral("sound/muted"), false).toBool();
     m_volume = s.value(QStringLiteral("sound/volume"), 0.6).toDouble();
     const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/sounds");
-    const QString custom = QDir::homePath() + QStringLiteral("/.config/lumo/sounds");
+    const QString custom = QDir::homePath() + QStringLiteral("/.config/nilo/sounds");
     QDir().mkpath(cache);
     const auto &all = recipes();
     for (auto it = all.begin(); it != all.end(); ++it) {

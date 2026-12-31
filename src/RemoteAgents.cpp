@@ -119,7 +119,7 @@ QString RemoteAgents::sshConfig(const QString &host) const {
 
 QString RemoteAgents::writeSetup(const QString &host) {
     if (!validHost(host) || m_token.isEmpty()) return {};
-    QFile in(QStringLiteral(":/nilo/remote/scripts/setup-remote.sh")), hook(QStringLiteral(":/nilo/remote/hook/lumo-hook.c")), protocol(QStringLiteral(":/nilo/remote/hook/protocol.h"));
+    QFile in(QStringLiteral(":/nilo/remote/scripts/setup-remote.sh")), hook(QStringLiteral(":/nilo/remote/hook/nilo-hook.c")), protocol(QStringLiteral(":/nilo/remote/hook/protocol.h"));
     if (!in.open(QIODevice::ReadOnly) || !hook.open(QIODevice::ReadOnly) || !protocol.open(QIODevice::ReadOnly)) return {};
     QByteArray script = in.readAll();
     script.replace("@HOST@", host.toLatin1()).replace("@TOKEN@", m_token).replace("@PORT@", QByteArray::number(kPort));

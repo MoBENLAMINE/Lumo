@@ -237,7 +237,7 @@ click.
 ## How it works
 
 ```
-Claude Code ─hook─▶ lumo-hook (C, ~1 ms) ─$XDG_RUNTIME_DIR/nilo.sock─▶ HookServer ─▶ AgentHub ─▶ QML island
+Claude Code ─hook─▶ nilo-hook (C, ~1 ms) ─$XDG_RUNTIME_DIR/nilo.sock─▶ HookServer ─▶ AgentHub ─▶ QML island
                         ▲                                                  │
                         └──────────── decision (Allow / Deny / answers) ◀──┘
 ```

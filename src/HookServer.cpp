@@ -26,7 +26,7 @@ HookServer::HookServer(QObject *parent) : QObject(parent) {
 QString HookServer::socketPath() {
 #ifdef Q_OS_WIN
     // A named pipe, \\.\pipe\nilo-<user>: QLocalServer adds the prefix.
-    // lumo-hook names it the same way ($NILO_PIPE overrides both, for tests).
+    // nilo-hook names it the same way ($NILO_PIPE overrides both, for tests).
     const QString forced = qEnvironmentVariable("NILO_PIPE");
     if (!forced.isEmpty()) return forced;
     wchar_t user[257];

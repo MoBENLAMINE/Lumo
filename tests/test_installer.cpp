@@ -89,7 +89,7 @@ private slots:
         QCOMPARE(hooks.value(QStringLiteral("Stop")).toArray().size(), 2);
         const QJsonObject permission =
             hooks.value(QStringLiteral("PermissionRequest")).toArray().first().toObject().value(QStringLiteral("hooks")).toArray().first().toObject();
-        QVERIFY(permission.value(QStringLiteral("command")).toString().contains(QStringLiteral("lumo-hook")));
+        QVERIFY(permission.value(QStringLiteral("command")).toString().contains(QStringLiteral("nilo-hook")));
         QCOMPARE(permission.value(QStringLiteral("timeout")).toInt(), NILO_PERMISSION_HOOK_TIMEOUT_S);
         QVERIFY(installer.installed());
         QVERIFY(!installer.outdated());
@@ -114,7 +114,7 @@ private slots:
 
     // Hooks from an older Nilo give up sooner: Nilo says so, and updating keeps one of each.
     void olderHooksAreUpdated() {
-        write(R"json({"hooks":{"PermissionRequest":[{"hooks":[{"type":"command","command":"/x/lumo-hook PermissionRequest","timeout":120}]}]}})json");
+        write(R"json({"hooks":{"PermissionRequest":[{"hooks":[{"type":"command","command":"/x/nilo-hook PermissionRequest","timeout":120}]}]}})json");
         HookInstaller installer;
         QVERIFY(installer.installed());
         QVERIFY(installer.outdated());

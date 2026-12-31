@@ -95,7 +95,7 @@ Window {
     }
     Binding { target: Ui; property: "reduceMotion"; value: prefs.reduceMotion || Ui.look.motion === "still" }
     // Nilo's icon wears Nilo's color (but not each album's: that would redraw it every song)
-    Binding { target: shell; property: "accent"; value: Ui.look.lumoColor || win.steadyAccent }
+    Binding { target: shell; property: "accent"; value: Ui.look.niloColor || win.steadyAccent }
     // every text wears the theme's font
     readonly property string wornFont: Ui.look.font
     onWornFontChanged: looks.useFont(wornFont)
@@ -693,7 +693,7 @@ Window {
             rimLit: win.hasRequests || win.callingYou || win.mood === "happy"
             rim: win.hasRequests || win.callingYou ? Ui.soft(Ui.warn, 0.55)
                : win.mood === "happy" ? Ui.soft(Ui.good, 0.55)
-               : Ui.soft(Ui.lumoColor(hub.headlineColor), 0.22)
+               : Ui.soft(Ui.niloColor(hub.headlineColor), 0.22)
             lamp: win.mode === "open" ? Qt.point(openCol.x + 20, openCol.y + 20) : win.mode === "greeting" ? Qt.point(width / 2, height / 2) : Qt.point(28, height / 2)
             head: topNav.active ? openCol.y + topNav.y + topNav.height + 6 : 60
             transform: Translate { x: win.shakeX }
@@ -823,7 +823,7 @@ Window {
                         id: miniMascot
                         size: 24
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Ui.lumoColor(hub.headlineColor)
+                        color: Ui.niloColor(hub.headlineColor)
                         mood: win.mood === "idle" ? (win.callingYou ? "waiting" : "idle") : win.mood
                         badge: win.mood === "alert" || win.callingYou
                         head: win.head
@@ -885,7 +885,7 @@ Window {
                             model: 3
                             Rectangle {
                                 required property int index
-                                width: 4; height: 4; radius: 2; color: Ui.lumoColor(hub.headlineColor)
+                                width: 4; height: 4; radius: 2; color: Ui.niloColor(hub.headlineColor)
                                 opacity: Ui.reduceMotion ? 0.7 : [1, 0.55, 0.2][Math.min(2, (dots.lit - index + 5) % 5)]
                             }
                         }
@@ -1093,7 +1093,7 @@ Window {
                         Mascot {
                             id: mascot
                             size: 40
-                            color: Ui.lumoColor(hub.headlineColor)
+                            color: Ui.niloColor(hub.headlineColor)
                             mood: win.mood === "idle" && win.tab === "chat" && chat.busy ? "thinking" : win.mood
                             badge: hub.requests.count > 0
                             head: wardrobePanel.tryingHead !== undefined ? Ui.headFor(wardrobePanel.tryingHead, true) : win.head
