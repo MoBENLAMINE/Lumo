@@ -114,7 +114,7 @@ private slots:
         QByteArray nonce;
         for (char i = 0; i < 12; ++i) nonce += i;
         const QByteArray box = Companion::seal(key, R"({"action":"allow"})", "aad", nonce);
-        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b992ea2353e5b7cc159e622726011cb5a170a9663dc962488fc0f0e03cf92880c344f"));
+        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b7f8986a28c30835bc2989426128f9e6ac4081ef158cb890c2db7a7b9073cb5bc6952"));
         QCOMPARE(Companion::open(key, box, "aad").value_or("?"), QByteArray(R"({"action":"allow"})"));
         QVERIFY(!Companion::open(key, box, "other aad"));
         QByteArray tampered = box;

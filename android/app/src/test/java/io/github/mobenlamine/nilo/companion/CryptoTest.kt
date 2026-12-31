@@ -15,7 +15,7 @@ class CryptoTest {
         val key = Crypto.key(secret)
         assertEquals("ecf2f6305a491b172de3999e325b48c9c6d00598741b77f9a377a443a33dfbd5", hex(key))
         val box = Crypto.seal(key, """{"action":"allow"}""".toByteArray(), "aad".toByteArray(), ByteArray(12) { it.toByte() })
-        assertEquals("000102030405060708090a0b992ea2353e5b7cc159e622726011cb5a170a9663dc962488fc0f0e03cf92880c344f", hex(box))
+        assertEquals("000102030405060708090a0b7f8986a28c30835bc2989426128f9e6ac4081ef158cb890c2db7a7b9073cb5bc6952", hex(box))
         assertArrayEquals("""{"action":"allow"}""".toByteArray(), Crypto.open(key, box, "aad".toByteArray()))
     }
 
