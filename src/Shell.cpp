@@ -50,7 +50,7 @@ public:
     bool add(UINT modifiers, UINT key, std::function<void()> action) {
         m_actions.push_back(std::move(action));
         if (RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key)) return true;
-        qWarning("Lumo: the shortcut Win+Alt+%c is taken by another app", char(key));
+        qWarning("Nilo: the shortcut Win+Alt+%c is taken by another app", char(key));
         return false;
     }
     bool nativeEventFilter(const QByteArray &type, void *message, qintptr *) override {
@@ -326,7 +326,7 @@ void Shell::setKeyboard(bool on) {
 
 void Shell::setupTray() {
     m_tray = new QSystemTrayIcon(lumoIcon(m_accent), this);
-    m_tray->setToolTip(QStringLiteral("Lumo"));
+    m_tray->setToolTip(QStringLiteral("Nilo"));
     auto *menu = new QMenu();
     QAction *open = menu->addAction(QString(), this, &Shell::toggleRequested);
     // The way back when the island was hidden with its eye button.
@@ -346,7 +346,7 @@ void Shell::setupTray() {
         chat->setText(tr("Chat"));
         dashboard->setText(tr("Dashboard"));
         prefs->setText(tr("Settings…"));
-        quit->setText(tr("Quit Lumo"));
+        quit->setText(tr("Quit Nilo"));
     };
     label();
     // Queued, so the new translation is loaded first.
@@ -388,32 +388,32 @@ void Shell::setupShortcuts() {
     });
     return;
 #else
-    auto *chat = new QAction(tr("Open Lumo chat"), this);
+    auto *chat = new QAction(tr("Open Nilo chat"), this);
     chat->setObjectName(QStringLiteral("open-chat"));
     chat->setProperty("componentName", QStringLiteral("lumo"));
-    chat->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    chat->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(chat, QKeySequence(Qt::META | Qt::ALT | Qt::Key_N));
     connect(chat, &QAction::triggered, this, &Shell::chatRequested);
 
-    auto *toggle = new QAction(tr("Show or hide the Lumo island"), this);
+    auto *toggle = new QAction(tr("Show or hide the Nilo island"), this);
     toggle->setObjectName(QStringLiteral("toggle-island"));
     toggle->setProperty("componentName", QStringLiteral("lumo"));
-    toggle->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    toggle->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(toggle, QKeySequence(Qt::META | Qt::ALT | Qt::Key_I));
     connect(toggle, &QAction::triggered, this, &Shell::toggleRequested);
 
     // Answer the top request without reaching for the mouse.
-    auto *allow = new QAction(tr("Allow Lumo's top request"), this);
+    auto *allow = new QAction(tr("Allow Nilo's top request"), this);
     allow->setObjectName(QStringLiteral("allow-request"));
     allow->setProperty("componentName", QStringLiteral("lumo"));
-    allow->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    allow->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(allow, QKeySequence(Qt::META | Qt::ALT | Qt::Key_Y));
     connect(allow, &QAction::triggered, this, &Shell::allowTopRequested);
 
-    auto *deny = new QAction(tr("Deny Lumo's top request"), this);
+    auto *deny = new QAction(tr("Deny Nilo's top request"), this);
     deny->setObjectName(QStringLiteral("deny-request"));
     deny->setProperty("componentName", QStringLiteral("lumo"));
-    deny->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    deny->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(deny, QKeySequence(Qt::META | Qt::ALT | Qt::Key_D));
     connect(deny, &QAction::triggered, this, &Shell::denyTopRequested);
 
@@ -421,14 +421,14 @@ void Shell::setupShortcuts() {
         auto *action = new QAction(text, this);
         action->setObjectName(QLatin1String(name));
         action->setProperty("componentName", QStringLiteral("lumo"));
-        action->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+        action->setProperty("componentDisplayName", QStringLiteral("Nilo"));
         KGlobalAccel::setGlobalShortcut(action, QKeySequence(Qt::META | Qt::ALT | key));
         connect(action, &QAction::triggered, this, signal);
     };
     more(tr("Ask Claude about the selected text"), "ask-selection", Qt::Key_A, &Shell::askRequested);
     more(tr("Change the selected text by voice"), "edit-selection", Qt::Key_E, &Shell::editRequested);
     more(tr("Keep a voice note"), "voice-note", Qt::Key_V, &Shell::noteRequested);
-    more(tr("Open Lumo's command palette"), "command-palette", Qt::Key_P, &Shell::paletteRequested);
+    more(tr("Open Nilo's command palette"), "command-palette", Qt::Key_P, &Shell::paletteRequested);
 #endif
 }
 
@@ -467,7 +467,7 @@ void Shell::setAutostart(bool on) {
         QDir().mkpath(QDir::homePath() + QStringLiteral("/.config/autostart"));
         QFile f(autostartFile());
         if (f.open(QIODevice::WriteOnly))
-            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Lumo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
+            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Nilo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
                                    "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n")
                         .arg(QCoreApplication::applicationFilePath())
                         .toUtf8());
@@ -613,13 +613,13 @@ void Shell::setInstinctEmail(const QString &address) {
 }
 
 QString Shell::sendToInstinct(const QString &text) {
-    const QString message = tr("From Claude, via Lumo:") + QStringLiteral("\n\n") + text.trimmed();
+    const QString message = tr("From Claude, via Nilo:") + QStringLiteral("\n\n") + text.trimmed();
     copyText(message);   // also on the clipboard, in case the mail app cuts a long body
     const QString email = instinctEmail();
     if (email.isEmpty()) return tr("Copied — paste it to Instinct.");
     // mailto: with subject and body percent-encoded, so the mail app opens a draft.
     const QByteArray link = "mailto:" + email.toUtf8()
-        + "?subject=" + QUrl::toPercentEncoding(tr("From Lumo"))
+        + "?subject=" + QUrl::toPercentEncoding(tr("From Nilo"))
         + "&body=" + QUrl::toPercentEncoding(message);
     QDesktopServices::openUrl(QUrl::fromEncoded(link));
     return tr("Your mail app is open with the text — review it and press Send.");

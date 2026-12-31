@@ -18,7 +18,7 @@ Window {
     readonly property real maxOpenH: Math.max(Ui.maxOpenHeight, height - 40)
     visible: false
     color: "transparent"
-    title: "Lumo"
+    title: "Nilo"
 
     // A running timer, stopwatch or focus session, counting in the pill;
     // a click opens the Tools page.
@@ -172,7 +172,7 @@ Window {
         function onChanged() {
             if (!updates.version.length || win.saidVersion === updates.version) return
             win.saidVersion = updates.version
-            win.showNotice(Ui.icons.down, qsTr("Lumo %1 is out").arg(updates.version), qsTr("click to see it"), Ui.accent, 9000, () => { settings.page = 8; shell.settingsRequested() })
+            win.showNotice(Ui.icons.down, qsTr("Nilo %1 is out").arg(updates.version), qsTr("click to see it"), Ui.accent, 9000, () => { settings.page = 8; shell.settingsRequested() })
         }
     }
     property string saidVersion: ""
@@ -839,7 +839,7 @@ Window {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: hub.headlineAgent || "Lumo"
+                        text: hub.headlineAgent || "Nilo"
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -989,7 +989,7 @@ Window {
                     Text {
                         visible: !win.musicShown && !prefs.longPill
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Lumo"
+                        text: "Nilo"
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -1113,7 +1113,7 @@ Window {
                             Layout.fillWidth: true
                             Text {
                                 text: win.dizzyNotice ? qsTr("Too many pokes!")
-                                    : hub.requests.count ? qsTr("Lumo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
+                                    : hub.requests.count ? qsTr("Nilo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
                                 color: hub.requests.count ? Ui.warn : Ui.text
                                 Behavior on color { ColorAnimation { duration: 200 } }
                                 font.pixelSize: Ui.title; font.family: Ui.headFont
@@ -1276,8 +1276,8 @@ Window {
                                         wrapMode: Text.Wrap
                                         color: Ui.text
                                         font.pixelSize: Ui.small
-                                        text: installer.outdated && !installer.needsUpdate ? qsTr("Lumo can do more with Claude Code now. Update the connection (you'll see the change first).")
-                                            : qsTr("Nook is now Lumo. Update the Claude Code connection to the new hook path (you'll see the change first).")
+                                        text: installer.outdated && !installer.needsUpdate ? qsTr("Nilo can do more with Claude Code now. Update the connection (you'll see the change first).")
+                                            : qsTr("The hook path has changed since Nook. Update the Claude Code connection (you'll see the change first).")
                                     }
                                     PillButton {
                                         text: qsTr("Review…")
@@ -1347,7 +1347,7 @@ Window {
                                     wrapMode: Text.Wrap
                                     color: Ui.dim
                                     font.pixelSize: Ui.body
-                                    text: installer.installed ? qsTr("No agent is running. Start Claude Code in a terminal and Lumo will follow it here.")
+                                    text: installer.installed ? qsTr("No agent is running. Start Claude Code in a terminal and Nilo will follow it here.")
                                                               : qsTr("Connect Claude Code to see its sessions, approve its requests and answer its questions from here.")
                                 }
                                 PillButton {

@@ -465,7 +465,7 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
     const QByteArray key = m_phones[phone].key;
     // Everything past this point travels encrypted: an older app is told to update.
     if (req.headers.value("x-lumo-enc") != "1") {
-        reply(socket, 426, errorJson("update the Lumo app"));
+        reply(socket, 426, errorJson("update the Nilo app"));
         return;
     }
     {

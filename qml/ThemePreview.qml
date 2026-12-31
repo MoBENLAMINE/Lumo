@@ -114,7 +114,7 @@ Item {
                         Layout.fillWidth: true
                         Text {
                             Layout.fillWidth: true
-                            text: root.scene === "request" ? qsTr("Lumo needs you") : root.scene === "agents" ? qsTr("2 agents working") : qsTr("All quiet")
+                            text: root.scene === "request" ? qsTr("Nilo needs you") : root.scene === "agents" ? qsTr("2 agents working") : qsTr("All quiet")
                             color: root.scene === "request" ? Ui.warn : Ui.text
                             font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold
                             elide: Text.ElideRight
@@ -326,7 +326,7 @@ Item {
             SetGroup {
                 title: qsTr("Settings")
                 Repeater {
-                    model: [[qsTr("Sounds"), qsTr("A chime when Claude finishes.")], [qsTr("Always show"), qsTr("The pill stays when nothing happens.")], [qsTr("Dance"), qsTr("Lumo moves to the music.")]]
+                    model: [[qsTr("Sounds"), qsTr("A chime when Claude finishes.")], [qsTr("Always show"), qsTr("The pill stays when nothing happens.")], [qsTr("Dance"), qsTr("Nilo moves to the music.")]]
                     SetRow {
                         required property var modelData
                         required property int index

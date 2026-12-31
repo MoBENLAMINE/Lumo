@@ -12,7 +12,7 @@ ColumnLayout {
     SetGroup {
         title: qsTr("Updates")
         SetRow {
-            title: updates.version ? qsTr("Lumo %1 is out").arg(updates.version) : qsTr("Lumo %1").arg(Qt.application.version)
+            title: updates.version ? qsTr("Nilo %1 is out").arg(updates.version) : qsTr("Nilo %1").arg(Qt.application.version)
             description: updates.status
             PillButton { visible: updates.progress < 0 && !updates.version; text: qsTr("Check now"); onClicked: updates.check() }
             PillButton { visible: updates.version.length > 0; text: qsTr("What's new"); onClicked: Qt.openUrlExternally(updates.page) }

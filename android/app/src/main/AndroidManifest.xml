@@ -21,7 +21,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
 
-    <!-- Lumo on your computer speaks plain HTTP on your own network (each request is signed and encrypted). -->
+    <!-- Nilo on your computer speaks plain HTTP on your own network (each request is signed and encrypted). -->
     <application
         android:name=".LumoApp"
         android:allowBackup="false"
@@ -55,7 +55,7 @@
             </intent-filter>
         </activity>
 
-        <!-- "Share to Lumo" from any app: it lands on the computer's shelf. -->
+        <!-- "Share to Nilo" from any app: it lands on the computer's shelf. -->
         <activity
             android:name=".ShareActivity"
             android:exported="true"
@@ -82,14 +82,14 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps a connection to the Lumo desktop app on the local network, so permission requests from AI coding agents reach the phone at once." />
+                android:value="Keeps a connection to the Nilo desktop app on the local network, so permission requests from AI coding agents reach the phone at once." />
         </service>
 
         <receiver
             android:name=".ActionReceiver"
             android:exported="false" />
 
-        <!-- Answers sent from the Lumo app on a Wear OS watch. -->
+        <!-- Answers sent from the Nilo app on a Wear OS watch. -->
         <service
             android:name=".WearActions"
             android:exported="true">

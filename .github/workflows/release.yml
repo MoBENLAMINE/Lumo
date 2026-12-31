@@ -62,4 +62,4 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" packaging/windows/*-setup.exe packaging/windows/SHA256SUMS --verify-tag --title "Lumo ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" packaging/windows/*-setup.exe packaging/windows/SHA256SUMS --verify-tag --title "Nilo ${GITHUB_REF_NAME#v}" --generate-notes

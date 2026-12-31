@@ -474,7 +474,7 @@ private slots:
         int ms = 0;
         run(QStringLiteral("PermissionRequest"), bash(QStringLiteral("s4")), {}, &raw, &ms);
         QVERIFY(raw.trimmed().isEmpty());
-        QVERIFY2(ms < 500, "without Lumo the hook must exit at once");
+        QVERIFY2(ms < 500, "without Nilo the hook must exit at once");
     }
 };
 

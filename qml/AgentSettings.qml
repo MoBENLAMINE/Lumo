@@ -27,7 +27,7 @@ ColumnLayout {
     }
 
     SetGroup {
-        title: qsTr("What Lumo tells you")
+        title: qsTr("What Nilo tells you")
         SetRow { title: qsTr("When a session finishes"); description: qsTr("The project and the first words of the answer."); Toggle { on: options.doneNotices; onToggled: (v) => options.doneNotices = v } }
         SetRow { title: qsTr("When a plan limit gets close"); description: qsTr("At 80 and 95 %, and when it's back."); Toggle { on: options.quotaAlerts; onToggled: (v) => options.quotaAlerts = v } }
         SetRow { title: qsTr("Pull requests and their checks"); description: qsTr("On each session's card, with GitHub's gh command."); Toggle { on: options.pullRequests; onToggled: (v) => options.pullRequests = v } }
@@ -162,7 +162,7 @@ ColumnLayout {
             visible: remoteAgents.enabled
             wide: true
             title: qsTr("Set a machine up")
-            description: qsTr("Its name as ssh knows it. Lumo writes a script; you run it, once.")
+            description: qsTr("Its name as ssh knows it. Nilo writes a script; you run it, once.")
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8

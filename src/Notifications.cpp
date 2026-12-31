@@ -107,7 +107,7 @@ void Notifications::poll() {
         }
         if (lines.isEmpty()) continue;
         const QString app = appName(q.value(2).toString());
-        if (app.compare(QLatin1String("Lumo"), Qt::CaseInsensitive) == 0) continue;
+        if (app.compare(QLatin1String("Nilo"), Qt::CaseInsensitive) == 0) continue;
         const QString summary = lines.takeFirst();
         heard(app, summary, lines.join(QLatin1Char('\n')));
     }
@@ -140,7 +140,7 @@ void Notifications::start() {
         m_buffer += m_monitor->readAllStandardOutput();
         if (m_buffer.size() > 1 << 20) m_buffer.clear();   // never grow without bound
         for (const Parsed &n : parse(m_buffer)) {
-            if (n.app != QLatin1String("Lumo")) heard(n.app, n.summary, n.body);
+            if (n.app != QLatin1String("Nilo")) heard(n.app, n.summary, n.body);
         }
     });
     m_monitor->start(QStringLiteral("dbus-monitor"),

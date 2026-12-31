@@ -1,6 +1,6 @@
-# How Lumo works
+# How Nilo works
 
-Lumo is one Qt 6 process (`lumo`) plus a tiny C relay (`lumo-hook`) that agents run on each hook event.
+Nilo is one Qt 6 process (`lumo`) plus a tiny C relay (`lumo-hook`) that agents run on each hook event.
 
 ```
 src/
@@ -60,14 +60,14 @@ Claude Code runs `lumo-hook <Event>` with the event's JSON on stdin. The relay c
 `pids` is the chain of parent processes, used to find the session's terminal or editor window.
 
 `PermissionRequest` waits for an answer (110 s at most; Settings can shorten it), and `Stop` waits only when you asked
-Lumo to listen after a session finishes, so that a message from the island goes straight in. The app writes back the exact line Claude Code expects —
+Nilo to listen after a session finishes, so that a message from the island goes straight in. The app writes back the exact line Claude Code expects —
 `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{…}}}` — and only after a click. No app, no
 answer, or a timeout all mean silence, and Claude Code asks in its terminal as usual. Fire-and-forget events never hold
 the agent more than a few milliseconds.
 
 The timeouts on both sides live in `hook/protocol.h`, which the relay and the app both include. The app gives up 5 s
 before the hook does, and the hook timeout written into `settings.json` is 10 s longer than the hook's wait. Agents
-whose `PermissionRequest` Lumo can't answer (anything but Claude Code) get a *notice*: their hook leaves at
+whose `PermissionRequest` Nilo can't answer (anything but Claude Code) get a *notice*: their hook leaves at
 once, and the card stays up for 8 s or until it is dismissed.
 
 ## The island
@@ -78,7 +78,7 @@ morphs with spring animations between four modes:
 
 | Mode | When |
 |---|---|
-| `rest` | nothing going on (a pill with Lumo) |
+| `rest` | nothing going on (a pill with Nilo) |
 | `compact` | an agent works, finished, or needs your next prompt |
 | `open` | hovered, pinned, or a request is waiting |
 | `dictation` | while you dictate |
@@ -119,11 +119,11 @@ Ctrl+V — Ctrl+Shift+V in terminals — sent through the RemoteDesktop portal o
 Cloud sessions run on Anthropic's VMs. They never read `~/.claude/settings.json`, so the hook never fires for them and
 they can't reach `lumo.sock`. Instead `CloudSessions` asks `api.anthropic.com/v1/code/sessions` once a minute, with the
 login Claude Code keeps and the organization from `~/.claude.json`. That is the endpoint the Claude Code CLI itself uses
-to list them; it is not a documented public API, so a change on Anthropic's side turns the list off until Lumo follows.
+to list them; it is not a documented public API, so a change on Anthropic's side turns the list off until Nilo follows.
 
 `AgentHub::setCloudSessions` turns each session into an island card (`cloud:<id>`): running or pending is working,
 requires action is waiting for you on claude.ai, idle is waiting for your next prompt, failed is an error. A settled
-session stays for as long as an idle local one does. Sounds play only for changes Lumo saw happen. A card that you close
+session stays for as long as an idle local one does. Sounds play only for changes Nilo saw happen. A card that you close
 stays closed until its status changes. Approvals still happen on claude.ai.
 
 ## Chat
@@ -138,7 +138,7 @@ waits for the Notion one, and allows only its read tools unless you switch edits
 `lumo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Each phone gets a secret of its own: the
 code on screen becomes that phone's the first time it is used, and a new code is made for the next one. Forgetting a
 phone drops only its secret. Exported settings never carry them. Every request carries
-`X-Lumo-Time` (ms) and `X-Lumo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Lumo refuses a time more
+`X-Lumo-Time` (ms) and `X-Lumo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Nilo refuses a time more
 than 5 minutes off (and answers its own time, so a phone with a wrong clock can correct itself) and a signature it
 has seen before. The secret never crosses the network.
 
@@ -146,15 +146,15 @@ Bodies are encrypted both ways with ChaCha20-Poly1305 (RFC 8439; Monocypher on t
 cipher on the phone, hence Android 9+). The key is HMAC-SHA256(secret, `lumo-enc-v1`); a box is
 `nonce(12) ‖ ciphertext ‖ tag(16)`. A request's box is bound to `METHOD\nTARGET\nTIME` (its associated data) and
 the answer's to the request's signature, so neither can be replayed elsewhere. Requests say `X-Lumo-Enc: 1`; one
-without it gets `426` (an app from before encryption), and only the `401` that carries Lumo's clock is plain.
+without it gets `426` (an app from before encryption), and only the `401` that carries Nilo's clock is plain.
 
-The watch app (`android/wear`, same application id and key as the phone app) never talks to Lumo itself:
+The watch app (`android/wear`, same application id and key as the phone app) never talks to Nilo itself:
 the phone publishes a small summary as the Data Layer item `/lumo/state` (JSON: mood, headline, waiting
 requests with a `guarded` flag) and takes answers as `/lumo/act` messages, which go through the same
 `Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. For the rest it sends `/lumo/ask`
 `{n, computer, what, body}`, the phone asks `/v1/do/<what>` when `askFor` lets it, and sends back `/lumo/answer`
-`{n, answer}`. Lumo's clothes in Kotlin (`Clothes.kt`) come from `qml/Clothes.js`: `node android/tools/clothes.mjs`. `android/common` holds the
-Compose-drawn Lumo both apps use.
+`{n, answer}`. Nilo's clothes in Kotlin (`Clothes.kt`) come from `qml/Clothes.js`: `node android/tools/clothes.mjs`. `android/common` holds the
+Compose-drawn Nilo both apps use.
 
 The app pairs with several computers at once, one long poll each. Away from the local network, run both on a
 mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv4 the computer has).
@@ -164,20 +164,20 @@ mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv
 - `POST /v1/requests/<id>` with `{"action": "allow" | "always" | "deny" | "terminal" | "keepPlanning" | "answer"}`
   calls the same `AgentHub` methods as the island's buttons, so the same checks apply (answers must be the
   question's own labels).
-- `POST /v1/do/<what>` is the rest of the computer (`PhoneDesk`): `wear` (Lumo's clothes), `desk` (what the remote
+- `POST /v1/do/<what>` is the rest of the computer (`PhoneDesk`): `wear` (Nilo's clothes), `desk` (what the remote
   shows), `music`, `sound`, `screen`, `power`, `timer`, `note`, `shelf`, `recap`, `folders` and `launch` (only a folder
   where a session already ran), `find`, `read` and `resume` (only a session just found), `unqueue`, `chat`. The machine
   is measured only while a phone has asked for `desk` in the last ten seconds. The state also carries `wear`, `timers`,
-  `pullRequests` and `runsOut`; a phone that sees no `wear` knows this Lumo is too old for all this.
+  `pullRequests` and `runsOut`; a phone that sees no `wear` knows this Nilo is too old for all this.
 - `POST /v1/requests/<id>` also takes `{"action": "allowEdited", "command": …}`, for a request that has a `command`.
 - `POST /v1/hello` with `{"device": "<name>"}` names the phone in the computer's list.
 - `POST /v1/sessions/<id>/prompt` with `{"text": …}` writes to a session (`AgentHub::tell`) and answers how it went:
   `{"how": "sent" | "queued" | "other"}`; `/v1/sessions/<id>/dismiss` takes its card away.
 - `POST /v1/shelf` with `{"text": …}` or `{"name": …, "data": <base64>}` (8 MB at most, about 6 of file) adds to the
   shelf; a file goes to Downloads, under a plain name that never replaces one of yours.
-- The state's `look` is Lumo's theme, `{id, dark: {...}, light: {...}}` with its colors, shapes and fonts (from `Themes.js`),
+- The state's `look` is Nilo's theme, `{id, dark: {...}, light: {...}}` with its colors, shapes and fonts (from `Themes.js`),
   for the phones and watches that follow the computer's.
 - The state's `away` says nobody is at the computer (locked, or idle for a while).
 - Risky requests carry `risk`. The patterns are in `src/Risk.h` and, for an older computer, in the app's `Prefs.kt`.
 - If its address changed, the phone broadcasts `lumo-discover <id>` on UDP 47801, where `<id>` is a hash of the
-  secret; only the Lumo with that secret answers, with its port.
+  secret; only the Nilo with that secret answers, with its port.

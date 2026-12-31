@@ -15,8 +15,8 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "Lumo"
-            VALUE "ProductName", "Lumo"
+            VALUE "FileDescription", "Nilo"
+            VALUE "ProductName", "Nilo"
             VALUE "FileVersion", "@PROJECT_VERSION@"
             VALUE "ProductVersion", "@PROJECT_VERSION@"
         END

@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Lumo">
 
-        <!-- It needs the Lumo app on the phone, which holds the link to the computers. -->
+        <!-- It needs the Nilo app on the phone, which holds the link to the computers. -->
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="false" />

@@ -158,7 +158,7 @@ void HookInstaller::prepare(bool install, bool replaceCoucou, bool statusLine) {
         m_hasNext = false;
         m_preview.clear();
         m_next = {};
-        m_message = tr("~/.claude/settings.json isn't valid JSON, so Lumo won't touch it. Fix the file and try again.");
+        m_message = tr("~/.claude/settings.json isn't valid JSON, so Nilo won't touch it. Fix the file and try again.");
         emit changed();
         return;
     }
@@ -247,7 +247,7 @@ bool HookInstaller::apply() {
     if (!ok) {
         m_hasNext = false;
         m_preview.clear();
-        m_message = tr("~/.claude/settings.json isn't valid JSON, so Lumo won't touch it. Fix the file and try again.");
+        m_message = tr("~/.claude/settings.json isn't valid JSON, so Nilo won't touch it. Fix the file and try again.");
         emit changed();
         return false;
     }
@@ -285,7 +285,7 @@ bool HookInstaller::apply() {
     }
     m_hasNext = false;
     m_preview.clear();
-    m_message = tr("Done. New Claude Code sessions will show up in Lumo.");
+    m_message = tr("Done. New Claude Code sessions will show up in Nilo.");
     refresh();
     return true;
 }

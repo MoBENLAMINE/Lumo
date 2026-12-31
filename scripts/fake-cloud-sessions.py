@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A fake claude.ai session list, to measure how fast Lumo shows a change.
+"""A fake claude.ai session list, to measure how fast Nilo shows a change.
 
     python3 scripts/fake-cloud-sessions.py [port]
 
@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         with lock:
             status, since = state["status"], state["since"]
-        print(f"{stamp()}  Lumo asked; answering {status}", flush=True)
+        print(f"{stamp()}  Nilo asked; answering {status}", flush=True)
         worker = {"running": "running", "requires_action": "requires_action"}.get(status, "idle")
         body = {
             "data": [{

@@ -368,7 +368,7 @@ void Beat::tryNext()
         {QStringLiteral("parec"),
          {QStringLiteral("--device=@DEFAULT_MONITOR@"), QStringLiteral("--format=s16le"),
           QStringLiteral("--rate=%1").arg(Rate), QStringLiteral("--channels=1"), QStringLiteral("--raw"),
-          QStringLiteral("--latency-msec=30"), QStringLiteral("--client-name=Lumo"),
+          QStringLiteral("--latency-msec=30"), QStringLiteral("--client-name=Nilo"),
           QStringLiteral("--stream-name=Beat")}},
         {QStringLiteral("pw-record"),
          {QStringLiteral("--rate"), QString::number(Rate), QStringLiteral("--channels"), QStringLiteral("1"),

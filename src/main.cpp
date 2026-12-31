@@ -75,7 +75,7 @@ void migrateFromNook() {
         QFile::remove(oldAutostart);
         QFile f(config + QStringLiteral("autostart/io.github.mobenlamine.lumo.desktop"));
         if (f.open(QIODevice::WriteOnly))
-            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Lumo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
+            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Nilo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
                                    "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n").arg(QCoreApplication::applicationFilePath()).toUtf8());
     }
 }
@@ -92,17 +92,17 @@ public:
     };
     health.add({QStringLiteral("claude"), [=] {
         const bool ok = !QStandardPaths::findExecutable(Platform::claudeProgram()).isEmpty() || QFileInfo(Platform::claudeProgram()).isExecutable();
-        return row(tr("Claude Code"), ok, ok ? tr("Installed") : tr("Lumo can't find the claude command. Install Claude Code, then sign in."), ok ? QString() : tr("Open the guide"));
+        return row(tr("Claude Code"), ok, ok ? tr("Installed") : tr("Nilo can't find the claude command. Install Claude Code, then sign in."), ok ? QString() : tr("Open the guide"));
     }, [] { QDesktopServices::openUrl(QUrl(QStringLiteral("https://code.claude.com/docs/en/setup"))); }});
     health.add({QStringLiteral("socket"), [=] {
-        return row(tr("Link with the hooks"), listening, listening ? tr("Listening") : tr("Another program holds Lumo's socket. Restart Lumo."));
+        return row(tr("Link with the hooks"), listening, listening ? tr("Listening") : tr("Another program holds Nilo's socket. Restart Nilo."));
     }, {}});
     health.add({QStringLiteral("hooks"), [=, &installer] {
         installer.refresh();
         const QString hook = installer.hookPath();
-        if (!installer.installed()) return row(tr("Claude Code hooks"), false, tr("Not connected: Lumo can't see your sessions."), tr("Connect…"));
+        if (!installer.installed()) return row(tr("Claude Code hooks"), false, tr("Not connected: Nilo can't see your sessions."), tr("Connect…"));
         if (!QFileInfo(hook).isExecutable()) return row(tr("Claude Code hooks"), false, tr("The relay program is missing."), tr("Put it back"));
-        if (installer.needsUpdate() || installer.outdated()) return row(tr("Claude Code hooks"), false, tr("Installed by an older Lumo: some features need the new ones."), tr("Update…"));
+        if (installer.needsUpdate() || installer.outdated()) return row(tr("Claude Code hooks"), false, tr("Installed by an older Nilo: some features need the new ones."), tr("Update…"));
         return row(tr("Claude Code hooks"), true, tr("Connected"));
     }, [&installer] {
         // Settings change only after you have seen how: this shows the preview.
@@ -156,7 +156,7 @@ public:
 int main(int argc, char *argv[]) {
     QApplication::setOrganizationName(QStringLiteral("lumo"));
     QApplication::setApplicationName(QStringLiteral("lumo"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Lumo"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Nilo"));
     QApplication::setDesktopFileName(QStringLiteral("io.github.mobenlamine.lumo"));
     QApplication::setApplicationVersion(QStringLiteral(LUMO_VERSION));
     QApplication app(argc, argv);
@@ -165,7 +165,7 @@ int main(int argc, char *argv[]) {
     migrateFromNook();
 
     if (HookServer::otherInstanceRunning()) {
-        qWarning("Lumo is already running.");
+        qWarning("Nilo is already running.");
         return 0;
     }
 
@@ -298,7 +298,7 @@ int main(int argc, char *argv[]) {
     QObject::connect(&chat, &ChatBackend::replied, &sounds, [&] { sounds.play(QStringLiteral("reply")); });
 
     const bool listening = server.listen();
-    if (!listening) qWarning("Lumo couldn't listen on %s", qPrintable(HookServer::socketPath()));
+    if (!listening) qWarning("Nilo couldn't listen on %s", qPrintable(HookServer::socketPath()));
     Checks::add(health, listening, installer, dictation, ocr, companion, shell);
 
     QQmlApplicationEngine engine;

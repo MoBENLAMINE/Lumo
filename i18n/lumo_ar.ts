@@ -203,8 +203,8 @@
         <translation>متوقف</translation>
     </message>
     <message>
-        <source>What Lumo tells you</source>
-        <translation>ما يخبرك به Lumo</translation>
+        <source>What Nilo tells you</source>
+        <translation>ما يخبرك به Nilo</translation>
     </message>
     <message>
         <source>When a session finishes</source>
@@ -419,8 +419,8 @@
         <translation>إعداد جهاز</translation>
     </message>
     <message>
-        <source>Its name as ssh knows it. Lumo writes a script; you run it, once.</source>
-        <translation>اسمه كما يعرفه ssh. يكتب Lumo نصًا برمجيًا تشغّله مرة واحدة.</translation>
+        <source>Its name as ssh knows it. Nilo writes a script; you run it, once.</source>
+        <translation>اسمه كما يعرفه ssh. يكتب Nilo نصًا برمجيًا تشغّله مرة واحدة.</translation>
     </message>
     <message>
         <source>me@server</source>
@@ -963,8 +963,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
 <context>
     <name>Dashboard</name>
     <message>
-        <source>Lumo — Dashboard</source>
-        <translation>Lumo — لوحة المعلومات</translation>
+        <source>Nilo — Dashboard</source>
+        <translation>Nilo — لوحة المعلومات</translation>
     </message>
     <message>
         <source>Close (Esc)</source>
@@ -1060,8 +1060,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
 <context>
     <name>FullscreenPlayer</name>
     <message>
-        <source>Lumo — Now playing</source>
-        <translation>Lumo — قيد التشغيل</translation>
+        <source>Nilo — Now playing</source>
+        <translation>Nilo — قيد التشغيل</translation>
     </message>
     <message>
         <source>Finding the lyrics…</source>
@@ -1099,8 +1099,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>مثبّت</translation>
     </message>
     <message>
-        <source>Lumo can&apos;t find the claude command. Install Claude Code, then sign in.</source>
-        <translation>لا يجد Lumo الأمر claude. ثبّت Claude Code ثم سجّل الدخول.</translation>
+        <source>Nilo can&apos;t find the claude command. Install Claude Code, then sign in.</source>
+        <translation>لا يجد Nilo الأمر claude. ثبّت Claude Code ثم سجّل الدخول.</translation>
     </message>
     <message>
         <source>Open the guide</source>
@@ -1115,16 +1115,16 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>يستمع</translation>
     </message>
     <message>
-        <source>Another program holds Lumo&apos;s socket. Restart Lumo.</source>
-        <translation>برنامج آخر يشغل منفذ Lumo. أعد تشغيل Lumo.</translation>
+        <source>Another program holds Nilo&apos;s socket. Restart Nilo.</source>
+        <translation>برنامج آخر يشغل منفذ Nilo. أعد تشغيل Nilo.</translation>
     </message>
     <message>
         <source>Claude Code hooks</source>
         <translation>ارتباطات (hooks) Claude Code</translation>
     </message>
     <message>
-        <source>Not connected: Lumo can&apos;t see your sessions.</source>
-        <translation>غير متصل: لا يستطيع Lumo رؤية جلساتك.</translation>
+        <source>Not connected: Nilo can&apos;t see your sessions.</source>
+        <translation>غير متصل: لا يستطيع Nilo رؤية جلساتك.</translation>
     </message>
     <message>
         <source>Connect…</source>
@@ -1139,8 +1139,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>إعادته</translation>
     </message>
     <message>
-        <source>Installed by an older Lumo: some features need the new ones.</source>
-        <translation>ثبّتها إصدار أقدم من Lumo: بعض الميزات تحتاج إلى الجديدة.</translation>
+        <source>Installed by an older Nilo: some features need the new ones.</source>
+        <translation>ثبّتها إصدار أقدم من Nilo: بعض الميزات تحتاج إلى الجديدة.</translation>
     </message>
     <message>
         <source>Update…</source>
@@ -1242,12 +1242,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>التحديثات</translation>
     </message>
     <message>
-        <source>Lumo %1 is out</source>
-        <translation>صدر Lumo %1</translation>
+        <source>Nilo %1 is out</source>
+        <translation>صدر Nilo %1</translation>
     </message>
     <message>
-        <source>Lumo %1</source>
-        <translation>Lumo %1</translation>
+        <source>Nilo %1</source>
+        <translation>Nilo %1</translation>
     </message>
     <message>
         <source>Check now</source>
@@ -1336,12 +1336,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>تعذّرت كتابة settings.json.</translation>
     </message>
     <message>
-        <source>Done. New Claude Code sessions will show up in Lumo.</source>
-        <translation>تم. ستظهر جلسات Claude Code الجديدة في Lumo.</translation>
+        <source>Done. New Claude Code sessions will show up in Nilo.</source>
+        <translation>تم. ستظهر جلسات Claude Code الجديدة في Nilo.</translation>
     </message>
     <message>
-        <source>~/.claude/settings.json isn&apos;t valid JSON, so Lumo won&apos;t touch it. Fix the file and try again.</source>
-        <translation>الملف ~/.claude/settings.json ليس JSON صالحًا، لذا لن يلمسه Lumo. أصلح الملف ثم حاول مجددًا.</translation>
+        <source>~/.claude/settings.json isn&apos;t valid JSON, so Nilo won&apos;t touch it. Fix the file and try again.</source>
+        <translation>الملف ~/.claude/settings.json ليس JSON صالحًا، لذا لن يلمسه Nilo. أصلح الملف ثم حاول مجددًا.</translation>
     </message>
 </context>
 <context>
@@ -1390,8 +1390,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>نقرات كثيرة!</translation>
     </message>
     <message>
-        <source>Lumo needs you</source>
-        <translation>Lumo يحتاجك</translation>
+        <source>Nilo needs you</source>
+        <translation>Nilo يحتاجك</translation>
     </message>
     <message>
         <source>1 agent working</source>
@@ -1474,8 +1474,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>من هاتفك</translation>
     </message>
     <message>
-        <source>Lumo %1 is out</source>
-        <translation>صدر Lumo %1</translation>
+        <source>Nilo %1 is out</source>
+        <translation>صدر Nilo %1</translation>
     </message>
     <message>
         <source>click to see it</source>
@@ -1534,20 +1534,20 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الملخص</translation>
     </message>
     <message>
-        <source>Lumo can do more with Claude Code now. Update the connection (you&apos;ll see the change first).</source>
-        <translation>يستطيع Lumo الآن فعل المزيد مع Claude Code. حدّث الاتصال (سترى التغيير أولًا).</translation>
+        <source>Nilo can do more with Claude Code now. Update the connection (you&apos;ll see the change first).</source>
+        <translation>يستطيع Nilo الآن فعل المزيد مع Claude Code. حدّث الاتصال (سترى التغيير أولًا).</translation>
     </message>
     <message>
-        <source>Nook is now Lumo. Update the Claude Code connection to the new hook path (you&apos;ll see the change first).</source>
-        <translation>أصبح اسم Nook الآن Lumo. حدّث الاتصال بـ Claude Code إلى مسار الخطّاف الجديد (سترى التغيير أولًا).</translation>
+        <source>The hook path has changed since Nook. Update the Claude Code connection (you&apos;ll see the change first).</source>
+        <translation>تغيّر مسار الخطّاف منذ Nook. حدّث الاتصال بـ Claude Code (سترى التغيير أولًا).</translation>
     </message>
     <message>
         <source>Review…</source>
         <translation>مراجعة…</translation>
     </message>
     <message>
-        <source>No agent is running. Start Claude Code in a terminal and Lumo will follow it here.</source>
-        <translation>لا يوجد وكيل يعمل. شغّل Claude Code في طرفية وسيتابعه Lumo هنا.</translation>
+        <source>No agent is running. Start Claude Code in a terminal and Nilo will follow it here.</source>
+        <translation>لا يوجد وكيل يعمل. شغّل Claude Code في طرفية وسيتابعه Nilo هنا.</translation>
     </message>
     <message>
         <source>Connect Claude Code to see its sessions, approve its requests and answer its questions from here.</source>
@@ -1740,12 +1740,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>تمر الطلبات والتذكيرات والمؤقتات فقط؛ والباقي ينتظر. جلسات التركيز تفعّله تلقائيًا.</translation>
     </message>
     <message>
-        <source>Lumo on the desktop</source>
-        <translation>Lumo على سطح المكتب</translation>
+        <source>Nilo on the desktop</source>
+        <translation>Nilo على سطح المكتب</translation>
     </message>
     <message>
-        <source>Let Lumo out of the island</source>
-        <translation>دع Lumo يخرج من الجزيرة</translation>
+        <source>Let Nilo out of the island</source>
+        <translation>دع Nilo يخرج من الجزيرة</translation>
     </message>
     <message>
         <source>It stands above the taskbar, shows its mood and takes a few steps now and then. Drag it, click it to open the island, right-click to send it home.</source>
@@ -1856,8 +1856,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>تحديد منطقة يتطلب Spectacle.</translation>
     </message>
     <message>
-        <source>This file isn&apos;t a picture Lumo can read.</source>
-        <translation>هذا الملف ليس صورة يستطيع Lumo قراءتها.</translation>
+        <source>This file isn&apos;t a picture Nilo can read.</source>
+        <translation>هذا الملف ليس صورة يستطيع Nilo قراءتها.</translation>
     </message>
     <message>
         <source>Windows has no text recognition for your languages. Add it in Windows&apos; language settings.</source>
@@ -2182,8 +2182,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
 <context>
     <name>Roamer</name>
     <message>
-        <source>Lumo on the desktop</source>
-        <translation>Lumo على سطح المكتب</translation>
+        <source>Nilo on the desktop</source>
+        <translation>Nilo على سطح المكتب</translation>
     </message>
 </context>
 <context>
@@ -2526,32 +2526,32 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الهاتف</translation>
     </message>
     <message>
-        <source>The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.</source>
-        <translation>يعرض تطبيق Lumo لأندرويد جلساتك ويجيب على الطلبات من هاتفك، على نفس الشبكة التي يتصل بها هذا الحاسوب. كل ما يمر بينهما موقّع ومشفّر بالسر الموجود في الرمز. الرمز الجديد يلغي اقتران كل الهواتف. خارج المنزل، ضع الجهازين على Tailscale.</translation>
+        <source>The Nilo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.</source>
+        <translation>يعرض تطبيق Nilo لأندرويد جلساتك ويجيب على الطلبات من هاتفك، على نفس الشبكة التي يتصل بها هذا الحاسوب. كل ما يمر بينهما موقّع ومشفّر بالسر الموجود في الرمز. الرمز الجديد يلغي اقتران كل الهواتف. خارج المنزل، ضع الجهازين على Tailscale.</translation>
     </message>
     <message>
         <source>Answer from your phone</source>
         <translation>الرد من هاتفك</translation>
     </message>
     <message>
-        <source>Off: Lumo listens to nothing on the network.</source>
-        <translation>متوقف: لا يستمع Lumo إلى أي شيء على الشبكة.</translation>
+        <source>Off: Nilo listens to nothing on the network.</source>
+        <translation>متوقف: لا يستمع Nilo إلى أي شيء على الشبكة.</translation>
     </message>
     <message>
         <source>Your phone is connected.</source>
         <translation>هاتفك متصل.</translation>
     </message>
     <message>
-        <source>Open Lumo on your phone, tap Pair and scan the code.</source>
-        <translation>افتح Lumo على هاتفك، واضغط اقتران وامسح الرمز.</translation>
+        <source>Open Nilo on your phone, tap Pair and scan the code.</source>
+        <translation>افتح Nilo على هاتفك، واضغط اقتران وامسح الرمز.</translation>
     </message>
     <message>
         <source>Waiting</source>
         <translation>في الانتظار</translation>
     </message>
     <message>
-        <source>Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.</source>
-        <translation>امسحه بتطبيق Lumo. يجد الهاتف هذا الحاسوب من جديد بنفسه إذا تغيّر عنوانه.</translation>
+        <source>Scan it with the Nilo app. The phone finds this computer again by itself if its address changes.</source>
+        <translation>امسحه بتطبيق Nilo. يجد الهاتف هذا الحاسوب من جديد بنفسه إذا تغيّر عنوانه.</translation>
     </message>
     <message>
         <source>This computer: %1, port %2</source>
@@ -2578,8 +2578,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>عام</translation>
     </message>
     <message>
-        <source>How Lumo looks, sounds and behaves.</source>
-        <translation>كيف يبدو Lumo ويصدر الأصوات ويتصرف.</translation>
+        <source>How Nilo looks, sounds and behaves.</source>
+        <translation>كيف يبدو Nilo ويصدر الأصوات ويتصرف.</translation>
     </message>
     <message>
         <source>Dictation</source>
@@ -2654,8 +2654,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>اللغة</translation>
     </message>
     <message>
-        <source>Lumo&apos;s own words. System follows your desktop.</source>
-        <translation>كلمات Lumo نفسه. النظام يتبع سطح مكتبك.</translation>
+        <source>Nilo&apos;s own words. System follows your desktop.</source>
+        <translation>كلمات Nilo نفسه. النظام يتبع سطح مكتبك.</translation>
     </message>
     <message>
         <source>System</source>
@@ -2666,16 +2666,16 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الجزيرة</translation>
     </message>
     <message>
-        <source>Start Lumo when you log in</source>
-        <translation>شغّل Lumo عند تسجيل الدخول</translation>
+        <source>Start Nilo when you log in</source>
+        <translation>شغّل Nilo عند تسجيل الدخول</translation>
     </message>
     <message>
-        <source>Say hello when Lumo starts</source>
-        <translation>قل مرحبًا عند تشغيل Lumo</translation>
+        <source>Say hello when Nilo starts</source>
+        <translation>قل مرحبًا عند تشغيل Nilo</translation>
     </message>
     <message>
-        <source>The island opens, Lumo pops up and waves, then it gets out of your way.</source>
-        <translation>تنفتح الجزيرة، يظهر Lumo ويلوّح، ثم يبتعد عن طريقك.</translation>
+        <source>The island opens, Nilo pops up and waves, then it gets out of your way.</source>
+        <translation>تنفتح الجزيرة، يظهر Nilo ويلوّح، ثم يبتعد عن طريقك.</translation>
     </message>
     <message>
         <source>Play</source>
@@ -2726,8 +2726,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الطلبات والمشاريع وقواعد الأذونات والأتمتة والأجهزة الأخرى.</translation>
     </message>
     <message>
-        <source>Its pages, text size, reminders and Lumo on the desktop.</source>
-        <translation>صفحاتها وحجم النص والتذكيرات وLumo على سطح المكتب.</translation>
+        <source>Its pages, text size, reminders and Nilo on the desktop.</source>
+        <translation>صفحاتها وحجم النص والتذكيرات وNilo على سطح المكتب.</translation>
     </message>
     <message>
         <source>Updates</source>
@@ -2754,8 +2754,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>Spotify أو متصفحك أو أي مشغّل MPRIS.</translation>
     </message>
     <message>
-        <source>Lumo dances while music plays</source>
-        <translation>Lumo يرقص أثناء تشغيل الموسيقى</translation>
+        <source>Nilo dances while music plays</source>
+        <translation>Nilo يرقص أثناء تشغيل الموسيقى</translation>
     </message>
     <message>
         <source>Sounds</source>
@@ -2794,16 +2794,16 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>خزانة الملابس</translation>
     </message>
     <message>
-        <source>Auto puts Lumo&apos;s headphones on while music plays. You can also right-click Lumo in the island.</source>
-        <translation>Auto يضع السماعات على Lumo أثناء تشغيل الموسيقى. يمكنك أيضًا النقر بزر الفأرة الأيمن على Lumo في الجزيرة.</translation>
+        <source>Auto puts Nilo&apos;s headphones on while music plays. You can also right-click Nilo in the island.</source>
+        <translation>Auto يضع السماعات على Nilo أثناء تشغيل الموسيقى. يمكنك أيضًا النقر بزر الفأرة الأيمن على Nilo في الجزيرة.</translation>
     </message>
     <message>
         <source>Shortcuts</source>
         <translation>الاختصارات</translation>
     </message>
     <message>
-        <source>Change them in System Settings → Shortcuts → Lumo.</source>
-        <translation>غيّرها من إعدادات النظام ← الاختصارات ← Lumo.</translation>
+        <source>Change them in System Settings → Shortcuts → Nilo.</source>
+        <translation>غيّرها من إعدادات النظام ← الاختصارات ← Nilo.</translation>
     </message>
     <message>
         <source>Fixed on Windows. If another app took one first, that shortcut does nothing.</source>
@@ -2838,12 +2838,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>لا يعمل على Wayland: الجزيرة نافذة عادية فوق كل شيء.</translation>
     </message>
     <message>
-        <source>Your apps&apos; notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.</source>
-        <translation>تظهر إشعارات تطبيقاتك في الجزيرة أيضًا. يحتفظ Windows بها؛ وLumo يقرؤها فقط، على هذا الحاسوب.</translation>
+        <source>Your apps&apos; notifications also show up in the island. Windows keeps its own; Nilo only reads them, on this computer.</source>
+        <translation>تظهر إشعارات تطبيقاتك في الجزيرة أيضًا. يحتفظ Windows بها؛ وNilo يقرؤها فقط، على هذا الحاسوب.</translation>
     </message>
     <message>
-        <source>Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Lumo switches by itself. Note that any app you run can then read the keyboard.</source>
-        <translation>لا يسمح Wayland لأي تطبيق برؤية Ctrl وحده. لتضغط Ctrl الأيسر وحده، أضف نفسك إلى مجموعة input (sudo usermod -aG input $USER)، ثم سجّل الخروج والدخول: يتحوّل Lumo تلقائيًا. انتبه إلى أن أي تطبيق تشغّله سيتمكن حينها من قراءة لوحة المفاتيح.</translation>
+        <source>Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Nilo switches by itself. Note that any app you run can then read the keyboard.</source>
+        <translation>لا يسمح Wayland لأي تطبيق برؤية Ctrl وحده. لتضغط Ctrl الأيسر وحده، أضف نفسك إلى مجموعة input (sudo usermod -aG input $USER)، ثم سجّل الخروج والدخول: يتحوّل Nilo تلقائيًا. انتبه إلى أن أي تطبيق تشغّله سيتمكن حينها من قراءة لوحة المفاتيح.</translation>
     </message>
     <message>
         <source>Dictate anywhere</source>
@@ -3010,8 +3010,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>تقول، مثل بريدي</translation>
     </message>
     <message>
-        <source>Lumo writes, e.g. me@example.com</source>
-        <translation>يكتب Lumo، مثل me@example.com</translation>
+        <source>Nilo writes, e.g. me@example.com</source>
+        <translation>يكتب Nilo، مثل me@example.com</translation>
     </message>
     <message>
         <source>Snippets</source>
@@ -3026,8 +3026,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>العبارة التي تقولها، مثل توقيع</translation>
     </message>
     <message>
-        <source>The text Lumo pastes, on as many lines as you like</source>
-        <translation>النص الذي يلصقه Lumo، بالعدد الذي تريده من الأسطر</translation>
+        <source>The text Nilo pastes, on as many lines as you like</source>
+        <translation>النص الذي يلصقه Nilo، بالعدد الذي تريده من الأسطر</translation>
     </message>
     <message>
         <source>Add snippet</source>
@@ -3146,12 +3146,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الاتصال</translation>
     </message>
     <message>
-        <source>Lumo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Lumo isn&apos;t running, the hook exits at once and Claude Code carries on as usual.</source>
-        <translation>يضيف Lumo خطّافه (%1) إلى ~/.claude/settings.json حتى تصل كل جلسة وأداة وطلب إذن وسؤال إلى الجزيرة. إذا لم يكن Lumo يعمل، يخرج الخطّاف فورًا ويواصل Claude Code كالمعتاد.</translation>
+        <source>Nilo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Nilo isn&apos;t running, the hook exits at once and Claude Code carries on as usual.</source>
+        <translation>يضيف Nilo خطّافه (%1) إلى ~/.claude/settings.json حتى تصل كل جلسة وأداة وطلب إذن وسؤال إلى الجزيرة. إذا لم يكن Nilo يعمل، يخرج الخطّاف فورًا ويواصل Claude Code كالمعتاد.</translation>
     </message>
     <message>
-        <source>Claude Code reports to Lumo</source>
-        <translation>Claude Code يُبلغ Lumo</translation>
+        <source>Claude Code reports to Nilo</source>
+        <translation>Claude Code يُبلغ Nilo</translation>
     </message>
     <message>
         <source>Not connected yet</source>
@@ -3302,8 +3302,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>بلا قياس عن بُعد، بلا حساب</translation>
     </message>
     <message>
-        <source>Lumo only talks to what you use: Claude Code, Anthropic&apos;s usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.</source>
-        <translation>لا يتحدث Lumo إلا مع ما تستخدمه: Claude Code، ونقطة استخدام Anthropic بتسجيل دخولك إلى Claude، وOllama المحلي، وموصل Notion الخاص بك. لا يُرسل شيء ولا يُوافق عليه دون نقرتك.</translation>
+        <source>Nilo only talks to what you use: Claude Code, Anthropic&apos;s usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.</source>
+        <translation>لا يتحدث Nilo إلا مع ما تستخدمه: Claude Code، ونقطة استخدام Anthropic بتسجيل دخولك إلى Claude، وOllama المحلي، وموصل Notion الخاص بك. لا يُرسل شيء ولا يُوافق عليه دون نقرتك.</translation>
     </message>
     <message>
         <source>Hook socket</source>
@@ -3326,8 +3326,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>فتح على GitHub</translation>
     </message>
     <message>
-        <source>Quit Lumo</source>
-        <translation>إنهاء Lumo</translation>
+        <source>Quit Nilo</source>
+        <translation>إنهاء Nilo</translation>
     </message>
     <message>
         <source>The island, dictation and the hook&apos;s answers stop until you start it again.</source>
@@ -3338,8 +3338,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>إنهاء</translation>
     </message>
     <message>
-        <source>On the beat: Lumo listens to what your computer plays to find it, in memory only. Nothing is recorded.</source>
-        <translation>على الإيقاع: يستمع Lumo إلى ما يشغّله حاسوبك ليجده، في الذاكرة فقط. لا يُسجَّل شيء.</translation>
+        <source>On the beat: Nilo listens to what your computer plays to find it, in memory only. Nothing is recorded.</source>
+        <translation>على الإيقاع: يستمع Nilo إلى ما يشغّله حاسوبك ليجده، في الذاكرة فقط. لا يُسجَّل شيء.</translation>
     </message>
     <message>
         <source>Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/lumo/sounds/.</source>
@@ -3426,8 +3426,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>العنصر الثاني</translation>
     </message>
     <message>
-        <source>From Open-Meteo, free and without an account, for the city you type: Lumo never looks you up by your address.</source>
-        <translation>من Open-Meteo، مجانًا وبلا حساب، للمدينة التي تكتبها: لا يحدد Lumo موقعك أبدًا من عنوانك.</translation>
+        <source>From Open-Meteo, free and without an account, for the city you type: Nilo never looks you up by your address.</source>
+        <translation>من Open-Meteo، مجانًا وبلا حساب، للمدينة التي تكتبها: لا يحدد Nilo موقعك أبدًا من عنوانك.</translation>
     </message>
     <message>
         <source>Show the weather</source>
@@ -3466,8 +3466,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>إظهار الإشعارات كحبوب</translation>
     </message>
     <message>
-        <source>Your apps&apos; notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.</source>
-        <translation>تظهر إشعارات تطبيقاتك أيضًا في الجزيرة. يحتفظ Plasma بإشعاراته؛ ويكتفي Lumo بقراءتها على هذا الحاسوب.</translation>
+        <source>Your apps&apos; notifications also show up in the island. Plasma keeps its own; Nilo only reads them, on this computer.</source>
+        <translation>تظهر إشعارات تطبيقاتك أيضًا في الجزيرة. يحتفظ Plasma بإشعاراته؛ ويكتفي Nilo بقراءتها على هذا الحاسوب.</translation>
     </message>
     <message>
         <source>Do Not Disturb</source>
@@ -3498,8 +3498,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>في صفحة النظام، يُطلب من api.ipify.org مرة كل 10 دقائق على الأكثر أثناء عرضها.</translation>
     </message>
     <message>
-        <source>Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.</source>
-        <translation>لا اتصال مباشر بين Instinct وClaude، لذا يمر Lumo عبرك. «إرسال إلى Instinct» (تحت إجابات المحادثة والجلسات المنتهية والإملاءات) ينسخ النص ويفتح تطبيق بريدك برسالة جاهزة إلى Instinct؛ تراجعها وتضغط إرسال. يرد Instinct بالبريد. في محادثة Notion، «من Instinct» يجد الصفحات التي وسمها Instinct بـ «(Made by Instinct)»، وتُقرأ كمعلومات فقط.</translation>
+        <source>Instinct and Claude have no direct connection, so Nilo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.</source>
+        <translation>لا اتصال مباشر بين Instinct وClaude، لذا يمر Nilo عبرك. «إرسال إلى Instinct» (تحت إجابات المحادثة والجلسات المنتهية والإملاءات) ينسخ النص ويفتح تطبيق بريدك برسالة جاهزة إلى Instinct؛ تراجعها وتضغط إرسال. يرد Instinct بالبريد. في محادثة Notion، «من Instinct» يجد الصفحات التي وسمها Instinct بـ «(Made by Instinct)»، وتُقرأ كمعلومات فقط.</translation>
     </message>
     <message>
         <source>Instinct email</source>
@@ -3542,8 +3542,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الإبلاغ عن مشكلة</translation>
     </message>
     <message>
-        <source>Copies a short report: Lumo&apos;s version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.</source>
-        <translation>ينسخ تقريرًا قصيرًا: إصدار Lumo ونظامك وإعداداته البسيطة، دون أسمائك. لا يُرسل شيء: تقرؤه ثم تلصقه حيث تشاء.</translation>
+        <source>Copies a short report: Nilo&apos;s version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.</source>
+        <translation>ينسخ تقريرًا قصيرًا: إصدار Nilo ونظامك وإعداداته البسيطة، دون أسمائك. لا يُرسل شيء: تقرؤه ثم تلصقه حيث تشاء.</translation>
     </message>
     <message>
         <source>Copy report</source>
@@ -3554,8 +3554,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>نُسخ</translation>
     </message>
     <message>
-        <source>Lumo settings (*.ini)</source>
-        <translation>إعدادات Lumo (*.ini)</translation>
+        <source>Nilo settings (*.ini)</source>
+        <translation>إعدادات Nilo (*.ini)</translation>
     </message>
     <message>
         <source>Synced lyrics</source>
@@ -3598,8 +3598,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>لوحة المعلومات</translation>
     </message>
     <message>
-        <source>Also in Lumo&apos;s menu in the system tray. Esc closes it; nothing in it runs once it&apos;s closed.</source>
-        <translation>موجودة أيضًا في قائمة Lumo في شريط النظام. يغلقها Esc؛ ولا يعمل فيها شيء بعد إغلاقها.</translation>
+        <source>Also in Nilo&apos;s menu in the system tray. Esc closes it; nothing in it runs once it&apos;s closed.</source>
+        <translation>موجودة أيضًا في قائمة Nilo في شريط النظام. يغلقها Esc؛ ولا يعمل فيها شيء بعد إغلاقها.</translation>
     </message>
     <message>
         <source>A whole screen of tiles</source>
@@ -3693,16 +3693,16 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الإعدادات…</translation>
     </message>
     <message>
-        <source>Quit Lumo</source>
-        <translation>إنهاء Lumo</translation>
+        <source>Quit Nilo</source>
+        <translation>إنهاء Nilo</translation>
     </message>
     <message>
-        <source>Open Lumo chat</source>
-        <translation>فتح دردشة Lumo</translation>
+        <source>Open Nilo chat</source>
+        <translation>فتح دردشة Nilo</translation>
     </message>
     <message>
-        <source>Show or hide the Lumo island</source>
-        <translation>إظهار جزيرة Lumo أو إخفاؤها</translation>
+        <source>Show or hide the Nilo island</source>
+        <translation>إظهار جزيرة Nilo أو إخفاؤها</translation>
     </message>
     <message>
         <source>Ask Claude about the selected text</source>
@@ -3717,20 +3717,20 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>حفظ ملاحظة صوتية</translation>
     </message>
     <message>
-        <source>Open Lumo&apos;s command palette</source>
-        <translation>فتح لوحة أوامر Lumo</translation>
+        <source>Open Nilo&apos;s command palette</source>
+        <translation>فتح لوحة أوامر Nilo</translation>
     </message>
     <message>
-        <source>From Claude, via Lumo:</source>
-        <translation>من Claude، عبر Lumo:</translation>
+        <source>From Claude, via Nilo:</source>
+        <translation>من Claude، عبر Nilo:</translation>
     </message>
     <message>
         <source>Copied — paste it to Instinct.</source>
         <translation>نُسخ: ألصقه في Instinct.</translation>
     </message>
     <message>
-        <source>From Lumo</source>
-        <translation>من Lumo</translation>
+        <source>From Nilo</source>
+        <translation>من Nilo</translation>
     </message>
     <message>
         <source>Your mail app is open with the text — review it and press Send.</source>
@@ -3741,12 +3741,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>لوحة المعلومات</translation>
     </message>
     <message>
-        <source>Allow Lumo&apos;s top request</source>
-        <translation>السماح بطلب Lumo العلوي</translation>
+        <source>Allow Nilo&apos;s top request</source>
+        <translation>السماح بطلب Nilo العلوي</translation>
     </message>
     <message>
-        <source>Deny Lumo&apos;s top request</source>
-        <translation>رفض طلب Lumo العلوي</translation>
+        <source>Deny Nilo&apos;s top request</source>
+        <translation>رفض طلب Nilo العلوي</translation>
     </message>
 </context>
 <context>
@@ -3833,8 +3833,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
 <context>
     <name>ThemePreview</name>
     <message>
-        <source>Lumo needs you</source>
-        <translation>Lumo يحتاجك</translation>
+        <source>Nilo needs you</source>
+        <translation>Nilo يحتاجك</translation>
     </message>
     <message>
         <source>2 agents working</source>
@@ -3981,8 +3981,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الرقص</translation>
     </message>
     <message>
-        <source>Lumo moves to the music.</source>
-        <translation>يتحرك Lumo مع الموسيقى.</translation>
+        <source>Nilo moves to the music.</source>
+        <translation>يتحرك Nilo مع الموسيقى.</translation>
     </message>
 </context>
 <context>
@@ -4000,8 +4000,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>سمتي: %1</translation>
     </message>
     <message>
-        <source>That isn&apos;t a Lumo theme.</source>
-        <translation>هذه ليست سمة Lumo.</translation>
+        <source>That isn&apos;t a Nilo theme.</source>
+        <translation>هذه ليست سمة Nilo.</translation>
     </message>
     <message>
         <source>Here it is, in the preview. Apply it or save it to keep it.</source>
@@ -4084,12 +4084,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>غروب</translation>
     </message>
     <message>
-        <source>Lumo as you know it</source>
-        <translation>Lumo كما تعرفه</translation>
+        <source>Nilo as you know it</source>
+        <translation>Nilo كما تعرفه</translation>
     </message>
     <message>
-        <source>Lumo is the lamp</source>
-        <translation>Lumo هو المصباح</translation>
+        <source>Nilo is the lamp</source>
+        <translation>Nilo هو المصباح</translation>
     </message>
     <message>
         <source>Tiles from Fez</source>
@@ -4156,8 +4156,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الخطوط</translation>
     </message>
     <message>
-        <source>Lumo</source>
-        <translation>Lumo</translation>
+        <source>Nilo</source>
+        <translation>Nilo</translation>
     </message>
     <message>
         <source>Motion</source>
@@ -4460,8 +4460,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>قبل</translation>
     </message>
     <message>
-        <source>Hold to see the theme Lumo wears now</source>
-        <translation>اضغط مطوّلًا لرؤية سمة Lumo الحالية</translation>
+        <source>Hold to see the theme Nilo wears now</source>
+        <translation>اضغط مطوّلًا لرؤية سمة Nilo الحالية</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -4480,20 +4480,20 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>السمات</translation>
     </message>
     <message>
-        <source>Try anything: the preview follows every choice. Lumo changes when you apply it.</source>
-        <translation>جرّب ما تشاء: المعاينة تتبع كل اختيار. ولا يتغير Lumo إلا عند التطبيق.</translation>
+        <source>Try anything: the preview follows every choice. Nilo changes when you apply it.</source>
+        <translation>جرّب ما تشاء: المعاينة تتبع كل اختيار. ولا يتغير Nilo إلا عند التطبيق.</translation>
     </message>
     <message>
         <source>Light or dark</source>
         <translation>فاتح أو داكن</translation>
     </message>
     <message>
-        <source>When Windows changes, Lumo changes with it, by itself.</source>
-        <translation>عندما يتغير Windows، يتغير Lumo معه تلقائيًا.</translation>
+        <source>When Windows changes, Nilo changes with it, by itself.</source>
+        <translation>عندما يتغير Windows، يتغير Nilo معه تلقائيًا.</translation>
     </message>
     <message>
-        <source>When your desktop changes, Lumo changes with it, by itself.</source>
-        <translation>عندما يتغير سطح مكتبك، يتغير Lumo معه تلقائيًا.</translation>
+        <source>When your desktop changes, Nilo changes with it, by itself.</source>
+        <translation>عندما يتغير سطح مكتبك، يتغير Nilo معه تلقائيًا.</translation>
     </message>
     <message>
         <source>Every theme has both versions; this is the one they all show.</source>
@@ -4540,8 +4540,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>سمتك</translation>
     </message>
     <message>
-        <source>A code is a line of text: send it to anyone who has Lumo, they paste it here.</source>
-        <translation>الرمز سطر من النص: أرسله إلى أي شخص لديه Lumo، فيلصقه هنا.</translation>
+        <source>A code is a line of text: send it to anyone who has Nilo, they paste it here.</source>
+        <translation>الرمز سطر من النص: أرسله إلى أي شخص لديه Nilo، فيلصقه هنا.</translation>
     </message>
     <message>
         <source>Name</source>
@@ -4788,12 +4788,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>الحجم</translation>
     </message>
     <message>
-        <source>Lumo and motion</source>
-        <translation>Lumo والحركة</translation>
+        <source>Nilo and motion</source>
+        <translation>Nilo والحركة</translation>
     </message>
     <message>
-        <source>Lumo&apos;s color</source>
-        <translation>لون Lumo</translation>
+        <source>Nilo&apos;s color</source>
+        <translation>لون Nilo</translation>
     </message>
     <message>
         <source>Its own.</source>
@@ -4820,8 +4820,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>قريب جدًا من لون ما خلفه: %1.</translation>
     </message>
     <message>
-        <source>Lumo theme (*.lumotheme)</source>
-        <translation>سمة Lumo (*.lumotheme)</translation>
+        <source>Nilo theme (*.lumotheme)</source>
+        <translation>سمة Nilo (*.lumotheme)</translation>
     </message>
     <message>
         <source>Saved.</source>
@@ -5092,8 +5092,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>ستظهر هنا النصوص التي تنسخها.</translation>
     </message>
     <message>
-        <source>Off. When it&apos;s on, the last texts you copied stay in memory until Lumo quits; what a password manager copies is left out.</source>
-        <translation>متوقف. عند تفعيله، تبقى آخر النصوص المنسوخة في الذاكرة حتى إغلاق Lumo؛ ويُستثنى ما ينسخه مدير كلمات المرور.</translation>
+        <source>Off. When it&apos;s on, the last texts you copied stay in memory until Nilo quits; what a password manager copies is left out.</source>
+        <translation>متوقف. عند تفعيله، تبقى آخر النصوص المنسوخة في الذاكرة حتى إغلاق Nilo؛ ويُستثنى ما ينسخه مدير كلمات المرور.</translation>
     </message>
     <message>
         <source>Forget</source>
@@ -5238,12 +5238,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>تعذر الوصول إلى GitHub.</translation>
     </message>
     <message>
-        <source>Lumo is up to date.</source>
-        <translation>Lumo محدّث.</translation>
+        <source>Nilo is up to date.</source>
+        <translation>Nilo محدّث.</translation>
     </message>
     <message>
-        <source>Downloading Lumo %1…</source>
-        <translation>جارٍ تنزيل Lumo %1…</translation>
+        <source>Downloading Nilo %1…</source>
+        <translation>جارٍ تنزيل Nilo %1…</translation>
     </message>
     <message>
         <source>The download failed.</source>
@@ -5347,12 +5347,12 @@ Drop a file, a picture or a PDF here to ask about it.</source>
 <context>
     <name>Welcome</name>
     <message>
-        <source>Welcome to Lumo</source>
-        <translation>مرحبًا بك في Lumo</translation>
+        <source>Welcome to Nilo</source>
+        <translation>مرحبًا بك في Nilo</translation>
     </message>
     <message>
-        <source>Hello, I&apos;m Lumo</source>
-        <translation>مرحبًا، أنا Lumo</translation>
+        <source>Hello, I&apos;m Nilo</source>
+        <translation>مرحبًا، أنا Nilo</translation>
     </message>
     <message>
         <source>Speak instead of typing</source>
@@ -5431,8 +5431,8 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>تنزيل</translation>
     </message>
     <message>
-        <source>The Lumo app for Android</source>
-        <translation>تطبيق Lumo لأندرويد</translation>
+        <source>The Nilo app for Android</source>
+        <translation>تطبيق Nilo لأندرويد</translation>
     </message>
     <message>
         <source>Pair it by scanning a code in Settings → Claude Code.</source>

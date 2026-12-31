@@ -603,8 +603,8 @@ void AgentHub::deny(const QString &requestId, const QString &reason) {
     // A note says why, and Claude reads it: "use the staging database instead".
     const QString r = reason.trimmed().left(2000);
     release(requestId, decisionLine({{QStringLiteral("behavior"), QStringLiteral("deny")},
-                                     {QStringLiteral("message"), r.isEmpty() ? QStringLiteral("Denied from Lumo")
-                                                                             : QStringLiteral("Denied from Lumo. The user says: ") + r}}));
+                                     {QStringLiteral("message"), r.isEmpty() ? QStringLiteral("Denied from Nilo")
+                                                                             : QStringLiteral("Denied from Nilo. The user says: ") + r}}));
 }
 
 void AgentHub::answer(const QString &requestId, const QVariantMap &answers) {
@@ -744,7 +744,7 @@ void AgentHub::hearMessage(const QString &id, const QStringList &messages, QLoca
     const QString text = messages.join(QStringLiteral("\n\n"));
     // Claude Code carries on with a Stop hook's reason, as if you had typed it.
     const QJsonObject out{{QStringLiteral("decision"), QStringLiteral("block")},
-                          {QStringLiteral("reason"), QStringLiteral("The user sent this message from Lumo:\n\n") + text}};
+                          {QStringLiteral("reason"), QStringLiteral("The user sent this message from Nilo:\n\n") + text}};
     socket->write("\n" + QJsonDocument(out).toJson(QJsonDocument::Compact) + '\n');
     socket->flush();
     socket->disconnectFromServer();

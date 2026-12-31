@@ -282,8 +282,8 @@ private slots:
         row("bad tones", "{ tones: ['#111111', 'red', '#333333', '#444444', '#555555'] }", "{}");
         row("tones that aren't", "{ tones: 5 }", "{}");
         row("fonts", "{ font: '<b>In\"ter</b>', headFont: '', mono: 4 }", "{'font':'bInter/b','headFont':''}");
-        row("Lumo's color", "{ lumoColor: '' }", "{'lumoColor':''}");
-        row("bad Lumo's color", "{ lumoColor: 'blue' }", "{}");
+        row("Nilo's color", "{ lumoColor: '' }", "{'lumoColor':''}");
+        row("bad Nilo's color", "{ lumoColor: 'blue' }", "{}");
         // names every JavaScript object already has
         row("built-in names", "JSON.parse('{\"constructor\": \"x\", \"toString\": 1, \"__proto__\": 2}')", "{}");
     }

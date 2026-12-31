@@ -23,7 +23,7 @@ Window {
     x: Screen.virtualX + Math.round(room * place)
     y: Screen.virtualY + Screen.desktopAvailableHeight - height + 4
     visible: shell.windows && options.roam && !(prefs.hideOnFullscreen && activeWindow.fullscreen)
-    title: qsTr("Lumo on the desktop")
+    title: qsTr("Nilo on the desktop")
 
     NumberAnimation { id: walk; target: win; property: "place"; easing.type: Easing.InOutSine }
     Timer {

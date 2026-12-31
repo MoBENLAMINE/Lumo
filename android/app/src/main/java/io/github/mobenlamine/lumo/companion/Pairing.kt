@@ -56,7 +56,7 @@ data class Pairing(
             if (secret.size < 32) return null
             val hosts = query["h"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
             val port = query["p"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: DEFAULT_PORT
-            return Pairing(query["n"]?.takeIf { it.isNotBlank() } ?: "Lumo", hosts, port, secret, query["last"])
+            return Pairing(query["n"]?.takeIf { it.isNotBlank() } ?: "Nilo", hosts, port, secret, query["last"])
         }
 
         private const val PREFS = "pairing"

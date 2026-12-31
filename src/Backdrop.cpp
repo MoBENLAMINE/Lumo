@@ -188,7 +188,7 @@ void Backdrop::restart() {
     m_geometry->start(m_interval);
 
     m_thread = new QThread();
-    m_thread->setObjectName(QStringLiteral("Lumo backdrop"));
+    m_thread->setObjectName(QStringLiteral("Nilo backdrop"));
     m_timer = new QTimer();
     m_timer->setTimerType(Qt::PreciseTimer);
     m_timer->moveToThread(m_thread);

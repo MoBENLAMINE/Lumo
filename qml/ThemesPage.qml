@@ -95,7 +95,7 @@ Item {
             l = JSON.parse(t.indexOf("LUMO-") === 0 ? decodeURIComponent(Qt.atob(t.slice(5))) : t)
             l = l && typeof l.base === "string" ? Themes.look(l) : null
         } catch (e) { l = null }
-        if (!l) { note(qsTr("That isn't a Lumo theme.")); return }
+        if (!l) { note(qsTr("That isn't a Nilo theme.")); return }
         wear(l)
         note(qsTr("Here it is, in the preview. Apply it or save it to keep it."))
     }
@@ -123,12 +123,12 @@ Item {
         arcade: qsTr("Arcade"), violet: qsTr("Violet"), sage: qsTr("Sage"), graphite: qsTr("Graphite"), sunset: qsTr("Sunset")
     })
     readonly property var hints: ({
-        classic: qsTr("Lumo as you know it"), veilleuse: qsTr("Lumo is the lamp"), zellige: qsTr("Tiles from Fez"), cartouche: qsTr("A handheld console"),
+        classic: qsTr("Nilo as you know it"), veilleuse: qsTr("Nilo is the lamp"), zellige: qsTr("Tiles from Fez"), cartouche: qsTr("A handheld console"),
         windows: qsTr("Fluent, with a side column"), tahoe: qsTr("Floating glass"), depenses: qsTr("Its design system, to the letter"), ligne: qsTr("Every page is a station"),
         synthe: qsTr("Keys and faders"), orbite: qsTr("Every page is a planet"), glass: qsTr("The desktop shows through"), starfall: qsTr("A night sky")
     })
     function themeName(id) { return names[id] || id }
-    readonly property var partNames: ({ colors: qsTr("Colors"), frame: qsTr("Frame"), nav: qsTr("Navigation"), cards: qsTr("Cards and buttons"), backdrop: qsTr("Backdrop"), text: qsTr("Fonts"), lumo: qsTr("Lumo"), motion: qsTr("Motion") })
+    readonly property var partNames: ({ colors: qsTr("Colors"), frame: qsTr("Frame"), nav: qsTr("Navigation"), cards: qsTr("Cards and buttons"), backdrop: qsTr("Backdrop"), text: qsTr("Fonts"), lumo: qsTr("Nilo"), motion: qsTr("Motion") })
     readonly property var colorNames: ({
         bg: qsTr("Background"), bg2: qsTr("Background, lower down"), card: qsTr("Cards"), control: qsTr("Buttons"), line: qsTr("Lines"), text: qsTr("Text"), dim: qsTr("Quiet text"),
         accent: qsTr("Accent"), good: qsTr("Success"), warn: qsTr("Needs you"), bad: qsTr("Error"), info: qsTr("At work"), shell: qsTr("Shell"),
@@ -304,7 +304,7 @@ Item {
             IconButton { icon: Ui.icons.camera; active: page.backdrop === "wallpaper"; tip: qsTr("On my wallpaper"); onClicked: page.backdrop = page.backdrop === "wallpaper" ? "plain" : "wallpaper" }
             IconButton { icon: Ui.icons.restart; rotation: 0; tip: qsTr("Undo"); opacity: page.past.length ? 1 : 0.4; onClicked: page.undo() }
             IconButton { icon: Ui.icons.history; tip: qsTr("Redo"); opacity: page.future.length ? 1 : 0.4; onClicked: page.redo(); transform: Scale { origin.x: 15; xScale: -1 } }
-            PillButton { id: compare; implicitHeight: 30; text: qsTr("Before"); enabledLook: page.dirty; Tip { target: compare; shown: compareHover.hovered; above: true; text: qsTr("Hold to see the theme Lumo wears now") } HoverHandler { id: compareHover } }
+            PillButton { id: compare; implicitHeight: 30; text: qsTr("Before"); enabledLook: page.dirty; Tip { target: compare; shown: compareHover.hovered; above: true; text: qsTr("Hold to see the theme Nilo wears now") } HoverHandler { id: compareHover } }
             Item { Layout.fillWidth: true }
             PillButton { visible: page.dirty; implicitHeight: 32; text: qsTr("Cancel"); onClicked: page.wear(page.worn) }
             PillButton { implicitHeight: 32; primary: true; tint: Ui.accent; text: page.dirty ? qsTr("Apply") : qsTr("Applied"); enabledLook: page.dirty; onClicked: page.apply() }
@@ -341,13 +341,13 @@ Item {
 
             SetHeader {
                 title: qsTr("Themes")
-                subtitle: qsTr("Try anything: the preview follows every choice. Lumo changes when you apply it.")
+                subtitle: qsTr("Try anything: the preview follows every choice. Nilo changes when you apply it.")
             }
 
             // ------------------------------------------------ light or dark
             SetGroup {
                 title: qsTr("Light or dark")
-                footer: looks.mode === "system" ? (shell.windows ? qsTr("When Windows changes, Lumo changes with it, by itself.") : qsTr("When your desktop changes, Lumo changes with it, by itself."))
+                footer: looks.mode === "system" ? (shell.windows ? qsTr("When Windows changes, Nilo changes with it, by itself.") : qsTr("When your desktop changes, Nilo changes with it, by itself."))
                                                 : qsTr("Every theme has both versions; this is the one they all show.")
                 SetRow {
                     title: qsTr("Version of every theme")
@@ -430,7 +430,7 @@ Item {
             // ------------------------------------------------ save
             SetGroup {
                 title: qsTr("Your theme")
-                footer: qsTr("A code is a line of text: send it to anyone who has Lumo, they paste it here.")
+                footer: qsTr("A code is a line of text: send it to anyone who has Nilo, they paste it here.")
                 SetRow {
                     title: page.own >= 0 ? qsTr("Name") : qsTr("Save as a theme of mine")
                     description: page.own >= 0 ? qsTr("Your changes stay in the preview until you update it.") : page.customized ? qsTr("%1 choices changed from %2.").arg(Themes.changed(page.draft)).arg(page.themeName(page.draft.base)) : qsTr("Change anything below, then keep your mix under its own name.")
@@ -671,10 +671,10 @@ Item {
 
             // ------------------------------------------------ Lumo
             SetGroup {
-                title: qsTr("Lumo and motion")
+                title: qsTr("Nilo and motion")
                 Choice {
                     key: "lumoColor"
-                    title: qsTr("Lumo's color")
+                    title: qsTr("Nilo's color")
                     description: page.spec.lumoColor ? qsTr("Its own.") : qsTr("Follows the accent.")
                     wide: true
                     Flow {
@@ -723,7 +723,7 @@ Item {
         return qsTr("Too close to what is behind: %1.").arg(seen.join(", ").toLowerCase())
     }
 
-    FileDialog { id: exportFile; fileMode: FileDialog.SaveFile; defaultSuffix: "lumotheme"; nameFilters: [qsTr("Lumo theme (*.lumotheme)")]; onAccepted: page.note(looks.save(selectedFile, JSON.stringify(page.draft, null, 2)) ? qsTr("Saved.") : qsTr("It couldn't be saved there.")) }
-    FileDialog { id: importFile; nameFilters: [qsTr("Lumo theme (*.lumotheme)")]; onAccepted: page.read(looks.open(selectedFile)) }
+    FileDialog { id: exportFile; fileMode: FileDialog.SaveFile; defaultSuffix: "lumotheme"; nameFilters: [qsTr("Nilo theme (*.lumotheme)")]; onAccepted: page.note(looks.save(selectedFile, JSON.stringify(page.draft, null, 2)) ? qsTr("Saved.") : qsTr("It couldn't be saved there.")) }
+    FileDialog { id: importFile; nameFilters: [qsTr("Nilo theme (*.lumotheme)")]; onAccepted: page.read(looks.open(selectedFile)) }
     FileDialog { id: pictureFile; nameFilters: [qsTr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)")]; onAccepted: page.dress(looks.colorOf(selectedFile)) }
 }

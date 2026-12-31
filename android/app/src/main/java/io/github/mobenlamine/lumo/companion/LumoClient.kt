@@ -13,10 +13,10 @@ import java.net.SocketTimeoutException
 import java.net.URL
 
 /** The phone and the computer don't speak the same version: one of them needs an update. */
-class OutdatedException(val phoneIsOld: Boolean) : IOException("Update Lumo")
+class OutdatedException(val phoneIsOld: Boolean) : IOException("Update Nilo")
 
 /** Lumo turned the pairing down: the code changed on the computer, or the phone's clock is far off. */
-class RejectedException : IOException("Lumo refused this phone")
+class RejectedException : IOException("Nilo refused this phone")
 
 /**
  * Talks to Lumo on the computer: signed HTTP on the local network, and a UDP
@@ -109,7 +109,7 @@ class LumoClient(private val onMoved: (Pairing) -> Unit) {
         throw RejectedException()
     }
 
-    /** Asks the network "where is Lumo <id>?"; only that computer answers. Returns its address and port. */
+    /** Asks the network "where is Nilo <id>?"; only that computer answers. Returns its address and port. */
     private fun discover(pairing: Pairing): Pair<String, Int>? = runCatching {
         DatagramSocket().use { socket ->
             socket.broadcast = true

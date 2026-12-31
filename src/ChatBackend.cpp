@@ -50,11 +50,11 @@ QByteArray pictureData(const QString &path, QString *type) {
 #define LUMO_DESKTOP "Linux (KDE Plasma, Wayland)"
 #endif
 const QString kSystemPrompt = QStringLiteral(
-    "You are Lumo, a small friendly assistant living at the top of the user's screen on " LUMO_DESKTOP ". "
+    "You are Nilo, a small friendly assistant living at the top of the user's screen on " LUMO_DESKTOP ". "
     "Answer briefly and clearly. Use Markdown only when it helps.");
 
 const QString kNotionPrompt = QStringLiteral(
-    "You are Lumo, a small assistant at the top of the user's screen, with access to the user's Notion workspace "
+    "You are Nilo, a small assistant at the top of the user's screen, with access to the user's Notion workspace "
     "through the Notion tools. Search and read Notion to answer; cite page titles. Answer briefly, in Markdown when it helps. "
     "Before you create, change, move or delete anything in Notion, say exactly what you will do and wait for the user's yes "
     "in their next message.");

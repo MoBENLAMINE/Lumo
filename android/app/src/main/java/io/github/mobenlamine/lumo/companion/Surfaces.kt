@@ -52,7 +52,7 @@ object Summary {
             ?.takeIf { (_, r) -> r.kind == "permission" && !Risk.isRisky(r) && !Prefs.needsBiometric(r) }
         val detail = first?.second?.detail?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
         return Now(
-            all.joinToString(", ") { it.name }.ifEmpty { "Lumo" }, text, waiting, working, online,
+            all.joinToString(", ") { it.name }.ifEmpty { "Nilo" }, text, waiting, working, online,
             if (detail != null) "$headline: $detail" else headline, first?.first, first?.second?.id,
         )
     }

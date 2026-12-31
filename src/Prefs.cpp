@@ -214,7 +214,7 @@ bool Prefs::importSettings(const QUrl &file) {
 QString Prefs::problemReport() const {
     QString out;
     QTextStream s(&out);
-    s << "Lumo " << QCoreApplication::applicationVersion() << "\n";
+    s << "Nilo " << QCoreApplication::applicationVersion() << "\n";
     s << "Qt " << qVersion() << ", " << QSysInfo::prettyProductName() << ", kernel " << QSysInfo::kernelVersion() << "\n";
     s << "Desktop: " << qEnvironmentVariable("XDG_CURRENT_DESKTOP") << " " << qEnvironmentVariable("KDE_SESSION_VERSION")
       << ", session " << qEnvironmentVariable("XDG_SESSION_TYPE") << "\n";

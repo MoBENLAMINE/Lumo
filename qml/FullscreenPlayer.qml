@@ -9,7 +9,7 @@ import QtQuick.Window
 // Space plays or pauses, ← and → seek, [ and ] nudge the lyrics.
 Window {
     id: fs
-    title: qsTr("Lumo — Now playing")
+    title: qsTr("Nilo — Now playing")
     color: "#000000"
     flags: Qt.Window | Qt.FramelessWindowHint
     visible: false

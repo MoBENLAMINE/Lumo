@@ -120,7 +120,7 @@ fun LumoBot(mood: String, size: Dp, modifier: Modifier = Modifier, color: Color 
 
     Canvas(
         modifier.size(size)
-            .semantics { contentDescription = "Lumo" }
+            .semantics { contentDescription = "Nilo" }
             .clickable(remember { MutableInteractionSource() }, indication = null) {
                 scope.launch {
                     squash.snapTo(0.16f)

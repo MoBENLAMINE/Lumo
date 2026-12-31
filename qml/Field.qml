@@ -18,7 +18,7 @@ Rectangle {
 
     function edit() {
         // The island only takes the keyboard when you write in it.
-        if (Window.window && Window.window.title === "Lumo") shell.setKeyboard(true)
+        if (Window.window && Window.window.title === "Nilo") shell.setKeyboard(true)
         input.forceActiveFocus()
     }
 

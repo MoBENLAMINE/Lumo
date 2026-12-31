@@ -46,6 +46,6 @@ class PrefsTest {
         assertEquals(listOf("then test"), s.sessions[0].queued)
         assertTrue(s.sessions[0].canTell)
         assertFalse(s.sessions[1].canTell)
-        assertFalse("an older Lumo says nothing about it", LumoState.parse(JSONObject("{}")).away)
+        assertFalse("an older Nilo says nothing about it", LumoState.parse(JSONObject("{}")).away)
     }
 }

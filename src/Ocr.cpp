@@ -90,7 +90,7 @@ void Ocr::readFile(const QUrl &file) {
     QImageReader reader(file.toLocalFile());
     reader.setAutoTransform(true);
     const QImage image = reader.read();
-    if (image.isNull()) finish({}, tr("This file isn't a picture Lumo can read."));
+    if (image.isNull()) finish({}, tr("This file isn't a picture Nilo can read."));
     else read(image);
 }
 

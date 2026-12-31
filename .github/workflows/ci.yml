@@ -98,7 +98,7 @@ jobs:
         run: ./packaging/windows/smoke.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo"
       - uses: actions/upload-artifact@v4
         with:
-          name: Lumo-windows-x64
+          name: Nilo-windows-x64
           path: Lumo
       # The installer, and what it installs: silently, started, then removed.
       - name: Installer
@@ -112,14 +112,14 @@ jobs:
           $setup = (Get-Item packaging\windows\*-setup.exe).FullName
           # Not -Wait: it would also wait for the Lumo that the installer starts.
           (Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru).WaitForExit(120000) | Out-Null
-          if (-not (Test-Path "$dir\bin\lumo.exe")) { throw "Lumo wasn't installed" }
+          if (-not (Test-Path "$dir\bin\lumo.exe")) { throw "Nilo wasn't installed" }
           Start-Sleep -Seconds 5
           (Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru).WaitForExit(120000) | Out-Null
           Start-Sleep -Seconds 5
-          if (Test-Path "$dir\bin\lumo.exe") { throw "Lumo wasn't removed" }
+          if (Test-Path "$dir\bin\lumo.exe") { throw "Nilo wasn't removed" }
       - uses: actions/upload-artifact@v4
         with:
-          name: Lumo-windows-setup
+          name: Nilo-windows-setup
           path: packaging/windows/*-setup.exe
 
   # The phone companion (android/): unit tests, then an APK ready to install.
@@ -172,7 +172,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Lumo-android-screens
+          name: Nilo-android-screens
           path: android/app/build/outputs/roborazzi
           if-no-files-found: ignore
       # The signing key comes from the repository's secrets; without them the APK is
@@ -194,13 +194,13 @@ jobs:
         run: ./gradlew --no-daemon assembleRelease
       - name: Name the APKs
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Lumo-android.apk
-          cp wear/build/outputs/apk/release/wear-release.apk Lumo-wear.apk
+          cp app/build/outputs/apk/release/app-release.apk Nilo-android.apk
+          cp wear/build/outputs/apk/release/wear-release.apk Nilo-wear.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lumo-android
-          path: android/Lumo-android.apk
+          name: Nilo-android
+          path: android/Nilo-android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lumo-wear
-          path: android/Lumo-wear.apk
+          name: Nilo-wear
+          path: android/Nilo-wear.apk

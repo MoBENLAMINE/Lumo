@@ -1,4 +1,4 @@
-# Makes Lumo-<version>-setup.exe next to lumo.iss, with Inno Setup (installed if missing).
+# Makes Nilo-<version>-setup.exe next to lumo.iss, with Inno Setup (installed if missing).
 param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = 'Stop'
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

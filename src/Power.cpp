@@ -232,11 +232,11 @@ void Power::setKeepAwake(bool on) {
         // The screen stays on (no blanking, no lock) and the PC doesn't sleep.
         QDBusReply<uint> screen = session.call(QDBusMessage::createMethodCall(
             QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"), QStringLiteral("org.freedesktop.ScreenSaver"),
-            QStringLiteral("Inhibit")) << QStringLiteral("Lumo") << tr("Keep awake is on"), QDBus::Block, 2000);
+            QStringLiteral("Inhibit")) << QStringLiteral("Nilo") << tr("Keep awake is on"), QDBus::Block, 2000);
         QDBusReply<uint> sleep = session.call(QDBusMessage::createMethodCall(
             QStringLiteral("org.freedesktop.PowerManagement"), QStringLiteral("/org/freedesktop/PowerManagement/Inhibit"),
             QStringLiteral("org.freedesktop.PowerManagement.Inhibit"), QStringLiteral("Inhibit"))
-            << QStringLiteral("Lumo") << tr("Keep awake is on"), QDBus::Block, 2000);
+            << QStringLiteral("Nilo") << tr("Keep awake is on"), QDBus::Block, 2000);
         m_cookie = screen.isValid() ? std::max(1u, screen.value()) : 0;
         m_sleepCookie = sleep.isValid() ? sleep.value() : 0;
         if (!m_cookie && m_sleepCookie) m_cookie = 1;   // at least sleep is held off

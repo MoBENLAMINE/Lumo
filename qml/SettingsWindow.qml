@@ -50,7 +50,7 @@ Window {
 
     // 24×24 stroke icons, one per page.
     readonly property var pages: [
-        { title: qsTr("General"), subtitle: qsTr("How Lumo looks, sounds and behaves."),
+        { title: qsTr("General"), subtitle: qsTr("How Nilo looks, sounds and behaves."),
           icon: "M4 8h9 M17 8h3 M4 16h3 M11 16h9 M13 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" },
         { title: qsTr("Widgets"), subtitle: qsTr("The resting pill, the weather, notifications and the battery."),
           icon: "M4 5h7v7h-7z M13 5h7v4h-7z M13 11h7v8h-7z M4 14h7v5h-7z" },
@@ -64,7 +64,7 @@ Window {
           icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" },
         // the pages in files of their own
         { title: qsTr("Agents"), subtitle: qsTr("Requests, projects, permission rules, automations and other machines."), icon: Ui.icons.agents },
-        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Lumo on the desktop."), icon: Ui.icons.expand },
+        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Nilo on the desktop."), icon: Ui.icons.expand },
         { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge },
         { title: qsTr("Themes"), subtitle: qsTr("Colors, shapes, fonts and motion, with a preview."), icon: Ui.icons.picker }
     ]
@@ -483,7 +483,7 @@ Window {
                     }
                     ColumnLayout {
                         spacing: 0
-                        Text { text: "Lumo"; color: settings.sideInk; font.pixelSize: Ui.px(settings.handheld ? 26 : 18); font.weight: settings.handheld ? Font.Normal : Font.Bold; font.family: Ui.headFont }
+                        Text { text: "Nilo"; color: settings.sideInk; font.pixelSize: Ui.px(settings.handheld ? 26 : 18); font.weight: settings.handheld ? Font.Normal : Font.Bold; font.family: Ui.headFont }
                         Text { text: qsTr("Settings"); color: settings.sideDim; font.pixelSize: Ui.small + 1 }
                     }
                 }
@@ -711,7 +711,7 @@ Window {
                         title: qsTr("Language")
                         SettingRow {
                             title: qsTr("Language")
-                            description: qsTr("Lumo's own words. System follows your desktop.")
+                            description: qsTr("Nilo's own words. System follows your desktop.")
                             LumoCombo {
                                 // Each language in its own words.
                                 readonly property var languages: [
@@ -728,12 +728,12 @@ Window {
                     Group {
                         title: qsTr("Island")
                         SettingRow {
-                            title: qsTr("Start Lumo when you log in")
+                            title: qsTr("Start Nilo when you log in")
                             Toggle { on: shell.autostart; onToggled: (v) => shell.autostart = v }
                         }
                         SettingRow {
-                            title: qsTr("Say hello when Lumo starts")
-                            description: qsTr("The island opens, Lumo pops up and waves, then it gets out of your way.")
+                            title: qsTr("Say hello when Nilo starts")
+                            description: qsTr("The island opens, Nilo pops up and waves, then it gets out of your way.")
                             ActionButton { text: qsTr("Play"); onClicked: settings.previewGreeting() }
                             Toggle { on: shell.greeting; onToggled: (v) => shell.greeting = v }
                         }
@@ -773,8 +773,8 @@ Window {
                             Toggle { on: shell.showMusic; onToggled: (v) => shell.showMusic = v }
                         }
                         SettingRow {
-                            title: qsTr("Lumo dances while music plays")
-                            description: qsTr("On the beat: Lumo listens to what your computer plays to find it, in memory only. Nothing is recorded.")
+                            title: qsTr("Nilo dances while music plays")
+                            description: qsTr("On the beat: Nilo listens to what your computer plays to find it, in memory only. Nothing is recorded.")
                             Toggle { on: shell.dance; onToggled: (v) => shell.dance = v }
                         }
                         SettingRow {
@@ -816,7 +816,7 @@ Window {
 
                     Group {
                         title: qsTr("Wardrobe")
-                        footer: qsTr("Auto puts Lumo's headphones on while music plays. You can also right-click Lumo in the island.")
+                        footer: qsTr("Auto puts Nilo's headphones on while music plays. You can also right-click Nilo in the island.")
                         Pane {
                             Wardrobe {
                                 Layout.fillWidth: true
@@ -830,7 +830,7 @@ Window {
 
                     Group {
                         title: qsTr("Shortcuts")
-                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Lumo.")
+                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Nilo.")
                         SettingRow {
                             title: qsTr("Open the chat")
                             Keycap { text: shell.metaKey }
@@ -953,7 +953,7 @@ Window {
 
                     Group {
                         title: qsTr("Weather")
-                        footer: qsTr("From Open-Meteo, free and without an account, for the city you type: Lumo never looks you up by your address.")
+                        footer: qsTr("From Open-Meteo, free and without an account, for the city you type: Nilo never looks you up by your address.")
                         SettingRow {
                             title: qsTr("Show the weather")
                             Toggle { on: weather.enabled; onToggled: (v) => weather.enabled = v }
@@ -981,7 +981,7 @@ Window {
 
                     Group {
                         title: qsTr("Dashboard")
-                        footer: qsTr("Also in Lumo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.")
+                        footer: qsTr("Also in Nilo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.")
                         SettingRow {
                             title: qsTr("A whole screen of tiles")
                             description: qsTr("The clock, Today, Music, System, Controls and Tools side by side.")
@@ -1076,7 +1076,7 @@ Window {
                         title: qsTr("Notifications")
                         SettingRow {
                             title: qsTr("Show notifications as pills")
-                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
+                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Nilo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Nilo only reads them, on this computer.")
                             Toggle { on: notifications.enabled; onToggled: (v) => notifications.enabled = v }
                         }
                         SettingRow {
@@ -1123,7 +1123,7 @@ Window {
                     Group {
                         title: qsTr("Dictation")
                         footer: dictation.keyMode !== "evdev" && !shell.windows
-                                ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Lumo switches by itself. Note that any app you run can then read the keyboard.")
+                                ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Nilo switches by itself. Note that any app you run can then read the keyboard.")
                                 : ""
                         SettingRow {
                             title: qsTr("Dictate anywhere")
@@ -1384,7 +1384,7 @@ Window {
                                 Layout.fillWidth: true
                                 spacing: 8
                                 LumoField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
-                                LumoField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Lumo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
+                                LumoField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Nilo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
                                 ActionButton {
                                     id: addRepBtn
                                     text: qsTr("Add")
@@ -1424,7 +1424,7 @@ Window {
                                 TextArea {
                                     id: snippetText
                                     anchors.fill: parent
-                                    placeholderText: qsTr("The text Lumo pastes, on as many lines as you like")
+                                    placeholderText: qsTr("The text Nilo pastes, on as many lines as you like")
                                     placeholderTextColor: Ui.faint
                                     color: Ui.text
                                     font.pixelSize: Ui.body
@@ -1551,9 +1551,9 @@ Window {
 
                     Group {
                         title: qsTr("Connection")
-                        footer: qsTr("Lumo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Lumo isn't running, the hook exits at once and Claude Code carries on as usual.").arg(installer.hookPath)
+                        footer: qsTr("Nilo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Nilo isn't running, the hook exits at once and Claude Code carries on as usual.").arg(installer.hookPath)
                         SettingRow {
-                            title: installer.installed ? qsTr("Claude Code reports to Lumo") : qsTr("Not connected yet")
+                            title: installer.installed ? qsTr("Claude Code reports to Nilo") : qsTr("Not connected yet")
                             description: installer.installed ? qsTr("New sessions show up in the island.")
                                                              : qsTr("Connect once; you'll see every change before it's written.")
                             StatusPill {
@@ -1613,13 +1613,13 @@ Window {
 
                     Group {
                         title: qsTr("Phone")
-                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
+                        footer: qsTr("The Nilo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
                         SettingRow {
                             title: qsTr("Answer from your phone")
-                            description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")
+                            description: !companion.enabled ? qsTr("Off: Nilo listens to nothing on the network.")
                                        : companion.error.length > 0 ? companion.error
                                        : companion.phoneConnected ? qsTr("Your phone is connected.")
-                                       : qsTr("Open Lumo on your phone, tap Pair and scan the code.")
+                                       : qsTr("Open Nilo on your phone, tap Pair and scan the code.")
                             StatusPill {
                                 visible: companion.enabled && companion.error.length === 0
                                 text: companion.phoneConnected ? qsTr("Connected") : qsTr("Waiting")
@@ -1660,7 +1660,7 @@ Window {
                                     Note {
                                         Layout.fillWidth: true
                                         color: Ui.text
-                                        text: qsTr("Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.")
+                                        text: qsTr("Scan it with the Nilo app. The phone finds this computer again by itself if its address changes.")
                                     }
                                     Note {
                                         Layout.fillWidth: true
@@ -1735,7 +1735,7 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Nilo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
                         SettingRow {
                             title: qsTr("Instinct email")
                             TextField {
@@ -1801,7 +1801,7 @@ Window {
                                     outfit: Ui.outfitChoice(shell.outfit)
                                 }
                             }
-                            Text { Layout.alignment: Qt.AlignHCenter; text: "Lumo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold; font.family: Ui.headFont }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: "Nilo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold; font.family: Ui.headFont }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: qsTr("Version %1").arg(Qt.application.version || "0.1")
@@ -1825,7 +1825,7 @@ Window {
                         title: qsTr("Privacy")
                         SettingRow {
                             title: qsTr("No telemetry, no account")
-                            description: qsTr("Lumo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.")
+                            description: qsTr("Nilo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.")
                         }
                         SettingRow {
                             title: qsTr("Hook socket")
@@ -1846,7 +1846,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Report a problem")
-                            description: qsTr("Copies a short report: Lumo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.")
+                            description: qsTr("Copies a short report: Nilo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.")
                             ActionButton { text: qsTr("Copy report"); onClicked: { prefs.copyProblemReport(); text = qsTr("Copied") } }
                         }
                         FileDialog {
@@ -1854,13 +1854,13 @@ Window {
                             fileMode: FileDialog.SaveFile
                             defaultSuffix: "ini"
                             currentFile: "file:///" + "lumo-settings.ini"
-                            nameFilters: [qsTr("Lumo settings (*.ini)")]
+                            nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.exportSettings(selectedFile)
                         }
                         FileDialog {
                             id: importDialog
                             fileMode: FileDialog.OpenFile
-                            nameFilters: [qsTr("Lumo settings (*.ini)")]
+                            nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.importSettings(selectedFile)
                         }
                     }
@@ -1873,7 +1873,7 @@ Window {
                             ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Lumo") }
                         }
                         SettingRow {
-                            title: qsTr("Quit Lumo")
+                            title: qsTr("Quit Nilo")
                             description: qsTr("The island, dictation and the hook's answers stop until you start it again.")
                             ActionButton { text: qsTr("Quit"); textColor: Ui.bad; onClicked: shell.quit() }
                         }

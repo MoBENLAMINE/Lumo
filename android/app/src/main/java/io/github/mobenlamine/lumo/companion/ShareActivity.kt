@@ -17,7 +17,7 @@ import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 
-/** "Share to Lumo": a text, a link or a file lands on the computer's shelf. */
+/** "Share to Nilo": a text, a link or a file lands on the computer's shelf. */
 class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

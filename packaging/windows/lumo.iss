@@ -10,7 +10,7 @@
 
 [Setup]
 AppId={{6B0E0B0B-7F0C-4B4E-9D53-5D1C0B0E7A21}
-AppName=Lumo
+AppName=Nilo
 AppVersion={#Version}
 AppPublisher=Mohammed BENLAMINE
 AppPublisherURL=https://github.com/MoBENLAMINE/Lumo
@@ -22,7 +22,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 OutputDir=.
-OutputBaseFilename=Lumo-{#Version}-setup
+OutputBaseFilename=Nilo-{#Version}-setup
 SetupIconFile=..\lumo.ico
 UninstallDisplayIcon={app}\bin\lumo.exe
 Compression=lzma2
@@ -46,11 +46,11 @@ Type: filesandordirs; Name: "{app}\bin"
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Lumo"; Filename: "{app}\bin\lumo.exe"
-Name: "{autodesktop}\Lumo"; Filename: "{app}\bin\lumo.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Nilo"; Filename: "{app}\bin\lumo.exe"
+Name: "{autodesktop}\Nilo"; Filename: "{app}\bin\lumo.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\bin\lumo.exe"; Description: "{cm:LaunchProgram,Lumo}"; Flags: nowait postinstall
+Filename: "{app}\bin\lumo.exe"; Description: "{cm:LaunchProgram,Nilo}"; Flags: nowait postinstall
 
 [Code]
 const
