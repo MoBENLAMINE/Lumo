@@ -158,7 +158,7 @@ class ScreenshotTest {
         }
     }
 
-    private val worn = """{"wear": {"head": "goku", "worn": "goku", "outfit": "goku", "finished": 14}}"""
+    private val worn = """{"wear": {"head": "pirate", "worn": "pirate", "outfit": "pirate", "finished": 14}}"""
 
     @Test
     fun wardrobe() {

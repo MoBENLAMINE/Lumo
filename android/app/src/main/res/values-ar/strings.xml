@@ -188,6 +188,11 @@
     <string name="sessions_left">بعد %1$d جلسات</string>
     <string name="wear_auto">تلقائي (موسيقى)</string>
     <string name="wear_none">لا شيء</string>
+    <string name="wear_ninja">نينجا</string>
+    <string name="wear_pirate">قرصان</string>
+    <string name="wear_duelist">سيّاف</string>
+    <string name="wear_samurai">ساموراي</string>
+    <string name="wear_boxer">مقاتل</string>
     <string name="wear_jellaba">جلابة بيضاء</string>
     <string name="wear_tarbouche">طربوش</string>
     <string name="wear_crown">تاج</string>

@@ -158,11 +158,11 @@ glowing screen for a face. The light on that screen tells you how your agents ar
 
 <p align="center"><img src="docs/media/moods.png" width="720" alt="Nilo's moods: idle, working, needs you, done, waiting, sad, dizzy and annoyed"></p>
 
-It has a wardrobe, too, in two halves: what goes on its head and what goes on its body. Wear a whole costume (Goku,
-Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba) or mix two. Right-click Nilo in the island, or open Settings →
+It has a wardrobe, too, in two halves: what goes on its head and what goes on its body. Wear a whole costume (ninja,
+pirate, swordsman, samurai, fighter, a white jellaba) or mix two. Right-click Nilo in the island, or open Settings →
 General. **Auto**, for the head, puts the headphones on by themselves while music plays.
 
-<p align="center"><img src="docs/media/outfits.png" width="720" alt="Nilo dressed up: Goku, Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba, a crown and a Moroccan tarbouche"></p>
+<p align="center"><img src="docs/media/outfits.png" width="720" alt="Nilo dressed up: ninja, pirate, swordsman, samurai, fighter, a white jellaba, a crown and a Moroccan tarbouche"></p>
 
 ## Install
 

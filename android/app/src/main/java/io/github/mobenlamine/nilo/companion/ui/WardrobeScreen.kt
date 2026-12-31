@@ -133,30 +133,28 @@ private fun Piece(wear: Wear, name: String, on: Boolean, left: Int, onPick: () -
     }
 }
 
-/** What a piece is called; the heroes keep their names in every language. */
+/** What a piece is called. */
 @Composable
-fun pieceName(id: String, outfit: Boolean): String = when (id) {
-    "goku" -> "Goku"
-    "naruto" -> "Naruto"
-    "luffy" -> "Luffy"
-    "zoro" -> "Zoro"
-    "zorowano" -> "Zoro (Wano)"
-    else -> stringResource(
-        when (id) {
-            Wardrobe.AUTO -> R.string.wear_auto
-            "" -> R.string.wear_none
-            "jellaba" -> R.string.wear_jellaba
-            "tarbouche" -> R.string.wear_tarbouche
-            "crown" -> R.string.wear_crown
-            "lion" -> R.string.wear_lion
-            "student" -> R.string.wear_student
-            "engineer" -> R.string.wear_engineer
-            "military" -> R.string.wear_military
-            "headphones" -> R.string.wear_headphones
-            "sunglasses" -> R.string.wear_sunglasses
-            "wizard" -> R.string.wear_wizard
-            "medal" -> R.string.wear_medal
-            else -> R.string.wear_astronaut
-        }
-    )
-}
+fun pieceName(id: String, outfit: Boolean): String = stringResource(
+    when (id) {
+        Wardrobe.AUTO -> R.string.wear_auto
+        "" -> R.string.wear_none
+        "ninja" -> R.string.wear_ninja
+        "pirate" -> R.string.wear_pirate
+        "duelist" -> R.string.wear_duelist
+        "samurai" -> R.string.wear_samurai
+        "boxer" -> R.string.wear_boxer
+        "jellaba" -> R.string.wear_jellaba
+        "tarbouche" -> R.string.wear_tarbouche
+        "crown" -> R.string.wear_crown
+        "lion" -> R.string.wear_lion
+        "student" -> R.string.wear_student
+        "engineer" -> R.string.wear_engineer
+        "military" -> R.string.wear_military
+        "headphones" -> R.string.wear_headphones
+        "sunglasses" -> R.string.wear_sunglasses
+        "wizard" -> R.string.wear_wizard
+        "medal" -> R.string.wear_medal
+        else -> R.string.wear_astronaut
+    }
+)
