@@ -23,7 +23,7 @@ Q_DECLARE_METATYPE(CloudSession)
 // The body of the session list (`{"data":[…]}`) as sessions. Pure: no network.
 QList<CloudSession> parseCloudSessions(const QByteArray &body);
 
-// Lists your cloud sessions every minute, so Lumo can show them next to the
+// Lists your cloud sessions every minute, so Nilo can show them next to the
 // local ones. It uses the claude.ai login Claude Code keeps in
 // ~/.claude/.credentials.json (the same one PlanUsage reads) and the org id
 // from ~/.claude.json, and asks api.anthropic.com only. Approvals for a cloud

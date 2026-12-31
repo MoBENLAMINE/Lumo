@@ -1,6 +1,6 @@
 import QtQuick
 
-// Pick what Lumo wears, on its head and on its body. Resting on a tile lets you
+// Pick what Nilo wears, on its head and on its body. Resting on a tile lets you
 // try it on (`tryingHead`, `tryingOutfit`: undefined when you don't).
 // "Auto" puts the headphones on while music plays, so its tile wears them.
 Column {
@@ -12,13 +12,13 @@ Column {
     // One half at a time, with two tabs, where room is short.
     property bool tabs: false
     property string half: "head"
-    property color mascotColor: Ui.lumo
+    property color mascotColor: Ui.nilo
     signal headPicked(string id)
     signal outfitPicked(string id)
 
     readonly property string wornHead: Ui.headChoice(head)
     readonly property string wornOutfit: Ui.outfitChoice(outfit)
-    // The other half of the costume Lumo wears a half of; "" when it's whole.
+    // The other half of the costume Nilo wears a half of; "" when it's whole.
     readonly property string rest: {
         const h = wornHead, o = wornOutfit
         if (half === "outfit" && o && o !== h && has(Ui.heads, o)) return o

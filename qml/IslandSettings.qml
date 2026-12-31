@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // Settings → Island and reading: the pages and their order, text size and
-// contrast, reminders, and Lumo on the desktop.
+// contrast, reminders, and Nilo on the desktop.
 ColumnLayout {
     id: page
     spacing: 26

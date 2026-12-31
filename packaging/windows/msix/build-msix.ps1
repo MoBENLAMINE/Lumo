@@ -1,5 +1,5 @@
 # Packs Nilo into a Microsoft Store package (.msix), from a folder made by `cmake --install`.
-#   ./build-msix.ps1 -Source C:\path\to\Lumo -Version 0.1.0 -Output C:\out
+#   ./build-msix.ps1 -Source C:\path\to\Nilo -Version 0.1.0 -Output C:\out
 # The package is unsigned: the Store signs it when it is submitted in Partner Center.
 param(
     [Parameter(Mandatory)] [string] $Source,
@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must be x.y.z, got '$Version'" }
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Source = (Resolve-Path $Source).Path
-if (-not (Test-Path (Join-Path $Source 'bin\lumo.exe'))) { throw "No bin\lumo.exe in $Source" }
+if (-not (Test-Path (Join-Path $Source 'bin\nilo.exe'))) { throw "No bin\nilo.exe in $Source" }
 
 # makeappx.exe comes with the Windows SDK (preinstalled on windows-latest runners).
 $makeappx = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue |

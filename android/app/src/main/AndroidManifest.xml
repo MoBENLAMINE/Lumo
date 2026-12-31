@@ -23,13 +23,13 @@
 
     <!-- Nilo on your computer speaks plain HTTP on your own network (each request is signed and encrypted). -->
     <application
-        android:name=".LumoApp"
+        android:name=".NiloApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Lumo"
+        android:theme="@style/Theme.Nilo"
         android:usesCleartextTraffic="true"
         tools:targetApi="35">
 
@@ -46,12 +46,12 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
-            <!-- The pairing code is a lumo://pair link: the camera app can open it too. -->
+            <!-- The pairing code is a nilo://pair link: the camera app can open it too. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="lumo" android:host="pair" />
+                <data android:scheme="nilo" android:host="pair" />
             </intent-filter>
         </activity>
 
@@ -62,7 +62,7 @@
             android:excludeFromRecents="true"
             android:label="@string/share_label"
             android:taskAffinity=""
-            android:theme="@style/Theme.Lumo.Share">
+            android:theme="@style/Theme.Nilo.Share">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -95,13 +95,13 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
-                <data android:scheme="wear" android:host="*" android:pathPrefix="/lumo/" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/nilo/" />
             </intent-filter>
         </service>
 
         <!-- The home-screen widget. -->
         <receiver
-            android:name=".LumoWidget"
+            android:name=".NiloWidget"
             android:exported="false"
             android:label="@string/app_name">
             <intent-filter>
@@ -109,12 +109,12 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/lumo_widget" />
+                android:resource="@xml/nilo_widget" />
         </receiver>
 
         <!-- The Quick Settings tile. -->
         <service
-            android:name=".LumoTile"
+            android:name=".NiloTile"
             android:exported="true"
             android:icon="@drawable/ic_notification"
             android:label="@string/app_name"

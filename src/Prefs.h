@@ -6,7 +6,7 @@
 #include <QStringList>
 #include <QUrl>
 
-// How Lumo behaves, beyond the basics in Shell and the theme in Looks: the
+// How Nilo behaves, beyond the basics in Shell and the theme in Looks: the
 // colors your desktop lends to a theme, reduce
 // motion, hiding in fullscreen, what the resting pill shows; plus exporting
 // and importing all settings, and a problem report for the clipboard.
@@ -62,7 +62,7 @@ public:
     // Every setting, into one .ini file (Settings → General → Backup).
     Q_INVOKABLE bool exportSettings(const QUrl &file) const;
     Q_INVOKABLE bool importSettings(const QUrl &file);
-    // Lumo's version, the system and the main settings, with your user name,
+    // Nilo's version, the system and the main settings, with your user name,
     // computer name and home folder taken out; copied to the clipboard.
     Q_INVOKABLE QString problemReport() const;
     Q_INVOKABLE void copyProblemReport() const;

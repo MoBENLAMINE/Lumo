@@ -17,7 +17,7 @@ The container has no `makeappx` or MSVC, so the script, the manifest (well-forme
 1. **Start with Windows.** In a package, `Shell::autostart` uses the `NiloStartup` startup task
    (`src/StartupStore.cpp`, WinRT `StartupTask`) declared in the manifest. The normal install still uses the
    `HKCU\...\Run` value. The first time, Windows shows its own prompt.
-2. **Hook path.** In a package the hook goes to `%USERPROFILE%\.claude\nilo\lumo-hook.exe`, not to the
+2. **Hook path.** In a package the hook goes to `%USERPROFILE%\.claude\nilo\nilo-hook.exe`, not to the
    version-named install folder or to AppData (AppData writes are redirected for packaged apps, so Claude Code
    would never find the file). At each start the app refreshes that copy when the settings point to it.
 3. **Updates.** The GitHub update check is off in a package, and the Updates page says the Store updates Nilo.

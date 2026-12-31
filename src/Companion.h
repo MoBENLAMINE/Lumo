@@ -18,7 +18,7 @@
 class AgentHub;
 class QTcpSocket;
 
-// The phone companion: a small HTTP server on your local network that the Lumo
+// The phone companion: a small HTTP server on your local network that the Nilo
 // Android app talks to. It shows the phone what the island shows (sessions,
 // requests, plan usage) and lets it answer the requests.
 //
@@ -41,7 +41,7 @@ class QTcpSocket;
 //   POST /v1/shelf                       {text} or {name, data (base64)}: something shared to the computer
 //   POST /v1/do/<what>                   what else a phone can do here: see PhoneDesk
 // The phone finds the computer again after an address change with a UDP
-// broadcast "lumo-discover <id>" on port 47801; only a Lumo with that id answers.
+// broadcast "nilo-discover <id>" on port 47801; only a Nilo with that id answers.
 class Companion : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY changed)
@@ -65,7 +65,7 @@ public:
     static constexpr quint16 kDiscoveryPort = 47801;
     static constexpr qint64 kClockWindowMs = 5 * 60 * 1000;
 
-    // persist: read and write the switch and the secret in Lumo's settings.
+    // persist: read and write the switch and the secret in Nilo's settings.
     // Tests pass false and set them by hand.
     explicit Companion(AgentHub *hub, bool persist = true, QObject *parent = nullptr);
     ~Companion() override;
@@ -87,7 +87,7 @@ public:
     bool tailscale() const;
     // Nobody is at the computer: phones that only want alerts then may alert.
     void setAway(bool away);
-    /// Lumo's theme as {"id", "dark": {...}, "light": {...}}, for the phones that follow the computer's.
+    /// Nilo's theme as {"id", "dark": {...}, "light": {...}}, for the phones that follow the computer's.
     QString look() const { return QString::fromUtf8(QJsonDocument(m_look).toJson(QJsonDocument::Compact)); }
     void setLook(const QString &json);
 
@@ -115,7 +115,7 @@ public:
     static QByteArray seal(const QByteArray &key, const QByteArray &plain, const QByteArray &aad, const QByteArray &nonce = {});
     static std::optional<QByteArray> open(const QByteArray &key, const QByteArray &box, const QByteArray &aad);
 
-    // The signature the phone puts in X-Lumo-Sig (lowercase hex).
+    // The signature the phone puts in X-Nilo-Sig (lowercase hex).
     static QByteArray sign(const QByteArray &secret, const QByteArray &method, const QByteArray &target,
                            const QByteArray &time, const QByteArray &body);
 

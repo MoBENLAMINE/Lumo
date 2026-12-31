@@ -133,7 +133,7 @@ void BeatTracker::frame(QList<Event> &out)
             m_lastBeat = t;
         }
         // Earlier than that: an off-beat (a hi-hat, a syncopation); it still
-        // counted for the tempo, but Lumo stays on the beat.
+        // counted for the tempo, but Nilo stays on the beat.
     } else if (m_period > 0 && t - m_lastBeat >= 1.08 * m_period && t - m_lastOnset < 2.5) {
         // The beat should have come and didn't: keep time through it, softly.
         m_lastBeat += m_period;
@@ -203,7 +203,7 @@ Beat::Beat(QObject *parent)
     m_tick.setInterval(60);
     connect(&m_tick, &QTimer::timeout, this, [this] {
         // Nothing heard for a while (no capture tool, a muted browser tab…):
-        // keep a steady tempo so Lumo still dances.
+        // keep a steady tempo so Nilo still dances.
         if (m_sinceReal.isValid() && m_sinceReal.elapsed() < 2500)
             return;
         if (!m_sinceBeat.isValid() || m_sinceBeat.elapsed() >= SteadyPeriod * 1000) {
@@ -373,7 +373,7 @@ void Beat::tryNext()
         {QStringLiteral("pw-record"),
          {QStringLiteral("--rate"), QString::number(Rate), QStringLiteral("--channels"), QStringLiteral("1"),
           QStringLiteral("--format"), QStringLiteral("s16"), QStringLiteral("--latency"), QStringLiteral("30ms"),
-          QStringLiteral("-P"), QStringLiteral("{ stream.capture.sink = true node.name = lumo-beat }"),
+          QStringLiteral("-P"), QStringLiteral("{ stream.capture.sink = true node.name = nilo-beat }"),
           QStringLiteral("-")}},
     };
     if (m_attempt >= tools.size()) {

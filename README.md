@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="packaging/io.github.mobenlamine.lumo.svg" width="112" alt="Nilo">
+<img src="packaging/io.github.mobenlamine.nilo.svg" width="112" alt="Nilo">
 
 # Nilo
 
@@ -15,7 +15,7 @@
 
 <img src="docs/media/greeting.gif" width="640" alt="Nilo says hello: the island opens at the top of the screen in a burst of light, Nilo pops up, smiles and waves">
 
-[What it does](#what-it-does) · [Meet Nilo](#meet-lumo) · [Install](#install) · [Set up](#set-up) · [How it works](#how-it-works)
+[What it does](#what-it-does) · [Meet Nilo](#meet-nilo) · [Install](#install) · [Set up](#set-up) · [How it works](#how-it-works)
 
 </div>
 
@@ -168,7 +168,7 @@ General. **Auto**, for the head, puts the headphones on by themselves while musi
 
 ### Windows 11
 
-Download `Lumo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Nilo/releases) and run it: it
+Download `Nilo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Nilo/releases) and run it: it
 installs for you alone, without administrator rights. Until the installer is signed, Windows may warn about an unknown
 publisher (*More info → Run anyway*); `SHA256SUMS` in the release lets you check the file. Every CI run also has the
 installer (`Nilo-windows-setup`) and a folder that runs as it is (`Nilo-windows-x64`).
@@ -237,7 +237,7 @@ click.
 ## How it works
 
 ```
-Claude Code ─hook─▶ lumo-hook (C, ~1 ms) ─$XDG_RUNTIME_DIR/lumo.sock─▶ HookServer ─▶ AgentHub ─▶ QML island
+Claude Code ─hook─▶ nilo-hook (C, ~1 ms) ─$XDG_RUNTIME_DIR/nilo.sock─▶ HookServer ─▶ AgentHub ─▶ QML island
                         ▲                                                  │
                         └──────────── decision (Allow / Deny / answers) ◀──┘
 ```

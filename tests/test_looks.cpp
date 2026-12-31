@@ -1,4 +1,4 @@
-// The themes: what an older Lumo's settings become, what is kept and read back,
+// The themes: what an older Nilo's settings become, what is kept and read back,
 // and the choices themselves (qml/Themes.js), run in a bare JavaScript engine.
 // No window, no real settings.
 #include <QDir>
@@ -53,12 +53,12 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         QStandardPaths::setTestModeEnabled(true);
-        QCoreApplication::setOrganizationName(QStringLiteral("lumo-test"));
+        QCoreApplication::setOrganizationName(QStringLiteral("nilo-test"));
         QCoreApplication::setApplicationName(QStringLiteral("looks"));
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_dir.path() + QStringLiteral("/config"));
 
-        QFile f(QStringLiteral(LUMO_SOURCE_DIR "/qml/Themes.js"));
+        QFile f(QStringLiteral(NILO_SOURCE_DIR "/qml/Themes.js"));
         QVERIFY(f.open(QIODevice::ReadOnly));
         QCOMPARE(f.readLine().trimmed(), QByteArray(".pragma library"));   // QML's, not JavaScript's
         const QJSValue loaded = m_js.evaluate(QString::fromUtf8(f.readAll()), QStringLiteral("Themes.js"), 2);
@@ -72,7 +72,7 @@ private slots:
     }
     void init() { QSettings().clear(); }
 
-    // ------------------------------------------------------------ from an older Lumo
+    // ------------------------------------------------------------ from an older Nilo
 
     void migrates_data() {
         QTest::addColumn<QVariantMap>("old");
@@ -191,7 +191,7 @@ private slots:
         QCOMPARE(looks.current(), q("{'base':'orbite'}"));
         QCOMPARE(looks.mine(), q("[{'base':'ligne'}]"));
     }
-    // A backup made by a Lumo from before the themes, brought into this one.
+    // A backup made by a Nilo from before the themes, brought into this one.
     void importsAnOlderBackup() {
         {
             QSettings old(file("old.ini").toLocalFile(), QSettings::IniFormat);
@@ -211,10 +211,10 @@ private slots:
         Prefs prefs;
         const Looks looks(&prefs);
         const QString text = q("{'base':'zellige','name':'Fès ليل'}");
-        QVERIFY(looks.save(file("a.lumotheme"), text));
-        QCOMPARE(looks.open(file("a.lumotheme")), text);
-        QVERIFY(looks.save(file("a.lumotheme"), QStringLiteral("{}")));   // over it
-        QCOMPARE(looks.open(file("a.lumotheme")), QStringLiteral("{}"));
+        QVERIFY(looks.save(file("a.nilotheme"), text));
+        QCOMPARE(looks.open(file("a.nilotheme")), text);
+        QVERIFY(looks.save(file("a.nilotheme"), QStringLiteral("{}")));   // over it
+        QCOMPARE(looks.open(file("a.nilotheme")), QStringLiteral("{}"));
 
         const QString most(64 * 1024, QLatin1Char('a'));
         QVERIFY(looks.save(file("most"), most));
@@ -242,7 +242,7 @@ private slots:
         QCOMPARE(js(QStringLiteral("Object.keys(%1).filter(function (k) { return defaults[k] === undefined })").arg(spec)), QStringLiteral("[]"));
         // The dark version is the darker one.
         QCOMPARE(js(QStringLiteral("luminance(%1.bg) < luminance(%1.text)").arg(spec)), v);
-        // Its fonts are among those Lumo brings.
+        // Its fonts are among those Nilo brings.
         QCOMPARE(js(QStringLiteral("['font', 'headFont', 'mono'].filter(function (k) { return fonts.indexOf(%1[k]) < 0 })").arg(spec)), QStringLiteral("[]"));
     }
     void presetsRead_data() { presetRows(); }
@@ -256,7 +256,7 @@ private slots:
                                    ".filter(function (w) { return w[1].length > 0 })").arg(id, v)), QStringLiteral("[]"));
     }
     void fontsAreBundled() {
-        const QStringList files = QDir(QStringLiteral(LUMO_SOURCE_DIR "/qml/fonts")).entryList({QStringLiteral("*.ttf")});
+        const QStringList files = QDir(QStringLiteral(NILO_SOURCE_DIR "/qml/fonts")).entryList({QStringLiteral("*.ttf")});
         for (const QJsonValue &font : QJsonDocument::fromJson(js("fonts.filter(function (f) { return f })").toUtf8()).array()) {
             const QString name = font.toString().remove(QLatin1Char(' '));
             QVERIFY2(!files.filter(name + QLatin1Char('-')).isEmpty(), qPrintable(name));
@@ -282,8 +282,8 @@ private slots:
         row("bad tones", "{ tones: ['#111111', 'red', '#333333', '#444444', '#555555'] }", "{}");
         row("tones that aren't", "{ tones: 5 }", "{}");
         row("fonts", "{ font: '<b>In\"ter</b>', headFont: '', mono: 4 }", "{'font':'bInter/b','headFont':''}");
-        row("Nilo's color", "{ lumoColor: '' }", "{'lumoColor':''}");
-        row("bad Nilo's color", "{ lumoColor: 'blue' }", "{}");
+        row("Nilo's color", "{ niloColor: '' }", "{'niloColor':''}");
+        row("bad Nilo's color", "{ niloColor: 'blue' }", "{}");
         // names every JavaScript object already has
         row("built-in names", "JSON.parse('{\"constructor\": \"x\", \"toString\": 1, \"__proto__\": 2}')", "{}");
     }

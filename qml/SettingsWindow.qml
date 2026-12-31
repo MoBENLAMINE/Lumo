@@ -5,7 +5,7 @@ import QtQuick.Window
 import QtQuick.Dialogs
 import "Themes.js" as Themes
 
-// Lumo's settings: a sidebar of pages, each page a stack of grouped cards.
+// Nilo's settings: a sidebar of pages, each page a stack of grouped cards.
 Window {
     id: settings
     width: 880
@@ -146,7 +146,7 @@ Window {
 
     // ------------------------------------------------------------ building blocks
 
-    component LumoSlider: Slider {
+    component NiloSlider: Slider {
         id: s
         implicitWidth: 180
         implicitHeight: 24
@@ -171,7 +171,7 @@ Window {
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
 
-    component LumoField: TextField {
+    component NiloField: TextField {
         id: field
         color: Ui.text
         placeholderTextColor: Ui.faint
@@ -191,7 +191,7 @@ Window {
         return last.charAt(0).toUpperCase() + last.slice(1)
     }
 
-    component LumoCombo: ComboBox {
+    component NiloCombo: ComboBox {
         id: c
         implicitWidth: 240
         implicitHeight: 32
@@ -712,7 +712,7 @@ Window {
                         SettingRow {
                             title: qsTr("Language")
                             description: qsTr("Nilo's own words. System follows your desktop.")
-                            LumoCombo {
+                            NiloCombo {
                                 // Each language in its own words.
                                 readonly property var languages: [
                                     { id: "", name: qsTr("System") }, { id: "en", name: "English" },
@@ -745,7 +745,7 @@ Window {
                         SettingRow {
                             title: qsTr("Screen")
                             description: qsTr("Where the island sits. If that screen is unplugged, the primary one takes it until it's back.")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var choices: [{ name: "", label: qsTr("Primary screen") }].concat(shell.screens)
                                 model: choices.map(c => c.label)
                                 currentIndex: Math.max(0, choices.findIndex(c => c.name === shell.screen))
@@ -796,14 +796,14 @@ Window {
 
                     Group {
                         title: qsTr("Sounds")
-                        footer: qsTr("Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/lumo/sounds/.")
+                        footer: qsTr("Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/nilo/sounds/.")
                         SettingRow {
                             title: qsTr("Play sounds")
                             Toggle { on: !sounds.muted; onToggled: (v) => sounds.muted = !v }
                         }
                         SettingRow {
                             title: qsTr("Volume")
-                            LumoSlider { from: 0; to: 1; value: sounds.volume; onMoved: sounds.volume = value }
+                            NiloSlider { from: 0; to: 1; value: sounds.volume; onMoved: sounds.volume = value }
                             ActionButton { text: qsTr("Test"); onClicked: sounds.play("hello") }
                         }
                         SettingRow {
@@ -918,7 +918,7 @@ Window {
                         SettingRow {
                             visible: prefs.longPill
                             title: qsTr("Add an item")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var remaining: settings.pillChoices.filter(c => c.id && prefs.longPillItems.indexOf(c.id) < 0)
                                 model: [qsTr("Choose…")].concat(remaining.map(c => c.label))
                                 currentIndex: 0
@@ -936,7 +936,7 @@ Window {
                             SettingRow {
                                 required property int index
                                 title: index === 0 ? qsTr("First item") : qsTr("Second item")
-                                LumoCombo {
+                                NiloCombo {
                                     readonly property var choices: settings.pillChoices
                                     model: choices.map(c => c.label)
                                     currentIndex: Math.max(0, choices.findIndex(c => c.id === (prefs.pillItems[index] || "")))
@@ -961,7 +961,7 @@ Window {
                         SettingRow {
                             title: qsTr("City")
                             description: weather.city || qsTr("Add the country to pick between places with the same name, like Paris, Texas.")
-                            LumoField {
+                            NiloField {
                                 id: cityField
                                 placeholderText: qsTr("Casablanca")
                                 implicitWidth: 180
@@ -989,7 +989,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Screen")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var choices: [{ name: "", label: qsTr("The screen in front") }].concat(shell.screens)
                                 model: choices.map(c => c.label)
                                 currentIndex: Math.max(0, choices.findIndex(c => c.name === prefs.dashboardScreen))
@@ -1026,7 +1026,7 @@ Window {
                             readonly property var remaining: ["clock", "today", "media", "system", "controls", "tools"].filter(t => prefs.dashboardTiles.indexOf(t) < 0)
                             visible: remaining.length > 0
                             title: qsTr("Add a tile")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var names: ({ clock: qsTr("Clock"), today: qsTr("Today"), media: qsTr("Music"), system: qsTr("System"),
                                                                 controls: qsTr("Controls"), tools: qsTr("Tools") })
                                 model: [qsTr("Choose…")].concat(addTile.remaining.map(t => names[t]))
@@ -1063,7 +1063,7 @@ Window {
                         SettingRow {
                             title: qsTr("Holidays of")
                             description: qsTr("A two-letter country code, like MA or FR. Empty for none.")
-                            LumoField {
+                            NiloField {
                                 text: calendar.country
                                 implicitWidth: 70
                                 maximumLength: 2
@@ -1096,7 +1096,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Low battery at")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var levels: [5, 10, 15, 20, 25, 30, 40, 50]
                                 model: levels.map(l => l + "%")
                                 currentIndex: Math.max(0, levels.indexOf(power.lowThreshold))
@@ -1140,7 +1140,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Microphone")
-                            LumoCombo {
+                            NiloCombo {
                                 id: micBox
                                 property var mics: [{ id: "", name: qsTr("System default") }].concat(dictation.microphones())
                                 model: mics.map(m => m.name)
@@ -1362,7 +1362,7 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                LumoField { id: newWord; Layout.fillWidth: true; placeholderText: qsTr("A name or a word, e.g. Parakeet"); onAccepted: addWordBtn.clicked() }
+                                NiloField { id: newWord; Layout.fillWidth: true; placeholderText: qsTr("A name or a word, e.g. Parakeet"); onAccepted: addWordBtn.clicked() }
                                 ActionButton { id: addWordBtn; text: qsTr("Add"); onClicked: { dictation.vocabulary.addWord(newWord.text); newWord.text = "" } }
                             }
                         }
@@ -1383,8 +1383,8 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                LumoField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
-                                LumoField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Nilo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
+                                NiloField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
+                                NiloField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Nilo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
                                 ActionButton {
                                     id: addRepBtn
                                     text: qsTr("Add")
@@ -1414,7 +1414,7 @@ Window {
                                     ActionButton { implicitHeight: 26; text: qsTr("Remove"); onClicked: dictation.vocabulary.removeSnippet(modelData.trigger) }
                                 }
                             }
-                            LumoField { id: newTrigger; Layout.fillWidth: true; placeholderText: qsTr("The phrase you say, e.g. sign off") }
+                            NiloField { id: newTrigger; Layout.fillWidth: true; placeholderText: qsTr("The phrase you say, e.g. sign off") }
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 84
@@ -1446,7 +1446,7 @@ Window {
                         SettingRow {
                             title: qsTr("Clean-up")
                             description: qsTr("As said pastes your words as Parakeet heard them. Natural removes the ums and repeats. Polished also smooths the sentences.")
-                            LumoCombo {
+                            NiloCombo {
                                 model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                 currentIndex: Math.max(0, ["said", "natural", "polished", "translate"].indexOf(dictation.style))
                                 onActivated: (i) => dictation.style = ["said", "natural", "polished", "translate"][i]
@@ -1473,7 +1473,7 @@ Window {
                                 visible: modelData.app !== "other"
                                 title: settings.appName(modelData.app)
                                 description: qsTr("In this app only")
-                                LumoCombo {
+                                NiloCombo {
                                     readonly property var ids: ["", "said", "natural", "polished", "translate"]
                                     model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                     currentIndex: Math.max(0, ids.indexOf(dictation.appStyles[modelData.app] || ""))
@@ -1719,7 +1719,7 @@ Window {
                         SettingRow {
                             title: qsTr("Model")
                             description: chat.provider === "ollama" && chat.models.length === 0 ? qsTr("No local model found. Is Ollama running?") : ""
-                            LumoCombo {
+                            NiloCombo {
                                 model: chat.models
                                 currentIndex: chat.models.indexOf(chat.model)
                                 onActivated: (i) => chat.model = chat.models[i]
@@ -1777,7 +1777,7 @@ Window {
                             id: hero
                             anchors.centerIn: parent
                             spacing: 6
-                            // a lit stage: Lumo's light fading out behind it
+                            // a lit stage: Nilo's light fading out behind it
                             Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.bottomMargin: 6
@@ -1829,7 +1829,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Hook socket")
-                            description: "$XDG_RUNTIME_DIR/lumo.sock"
+                            description: "$XDG_RUNTIME_DIR/nilo.sock"
                         }
                     }
 
@@ -1853,7 +1853,7 @@ Window {
                             id: exportDialog
                             fileMode: FileDialog.SaveFile
                             defaultSuffix: "ini"
-                            currentFile: "file:///" + "lumo-settings.ini"
+                            currentFile: "file:///" + "nilo-settings.ini"
                             nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.exportSettings(selectedFile)
                         }

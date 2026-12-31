@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import "Clothes.js" as Clothes
 
-// One half of Lumo's clothes, what goes on its head or on its body, drawn in
+// One half of Nilo's clothes, what goes on its head or on its body, drawn in
 // code at any size `s`, over a body that fills an s × s square (its screen spans
 // 0.13–0.87 × 0.22–0.70, the eyes are centred at 0.343 / 0.657 × 0.44). Hats sit
 // on the head and may stick out above it. Mascot.qml draws each half in three

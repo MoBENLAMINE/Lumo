@@ -1,13 +1,13 @@
 # How Nilo works
 
-Nilo is one Qt 6 process (`lumo`) plus a tiny C relay (`lumo-hook`) that agents run on each hook event.
+Nilo is one Qt 6 process (`nilo`) plus a tiny C relay (`nilo-hook`) that agents run on each hook event.
 
 ```
 src/
   main.cpp          wiring: every object below, exposed to QML as a context property
-  HookServer        Unix socket server for lumo-hook
+  HookServer        Unix socket server for nilo-hook
   AgentHub          sessions, steps, diffs, pending requests; builds the hook's decision
-  HookInstaller     merges lumo-hook into ~/.claude/settings.json (diff, backup, explicit Apply)
+  HookInstaller     merges nilo-hook into ~/.claude/settings.json (diff, backup, explicit Apply)
   Shell             the Wayland layer-shell surface, input region, tray, shortcuts, preferences
   ChatBackend       chat through `claude -p` (subscription), the Notion connector, or Ollama
   PlanUsage         5-hour / weekly usage from Anthropic with the Claude Code login
@@ -44,13 +44,13 @@ qml/
   ThemesPage.qml    Settings → Themes
   fonts/            the themes' fonts (SIL Open Font License, OFL.txt)
   …                 cards, chat, settings
-hook/lumo-hook.c    the relay
+hook/nilo-hook.c    the relay
 ```
 
 ## The hook
 
-Claude Code runs `lumo-hook <Event>` with the event's JSON on stdin. The relay connects to
-`$XDG_RUNTIME_DIR/lumo.sock` (the directory must be private; the server must run as the same user) and sends:
+Claude Code runs `nilo-hook <Event>` with the event's JSON on stdin. The relay connects to
+`$XDG_RUNTIME_DIR/nilo.sock` (the directory must be private; the server must run as the same user) and sends:
 
 ```
 {"agent":"","event":"PreToolUse","ppid":123,"pids":[123,120,98],"term":"konsole","len":1834}\n
@@ -93,8 +93,8 @@ changed. `resolve(look, dark)` gives every choice, and `Ui.qml` turns them into 
 
 `Looks` keeps this as text in the settings: `theme/mode` (`system`, `light` or `dark`), `theme/current` and
 `theme/mine`. The first time, it makes a look from the older `look/theme`, `look/accent`, `look/customAccent`,
-`look/customBackground` and `look/opacity`. A `.lumotheme` file is the same JSON, read up to 64 KB; a code is the same
-again behind `LUMO-`, in base64. Both go through `Themes.look()`, which drops unknown names and bad colors and brings
+`look/customBackground` and `look/opacity`. A `.nilotheme` file is the same JSON, read up to 64 KB; a code is the same
+again behind `NILO-`, in base64. Both go through `Themes.look()`, which drops unknown names and bad colors and brings
 sizes back within bounds.
 
 Settings → Themes works on a draft, and `looks.current` changes only on *Apply*. `tests/test_looks.cpp` checks the
@@ -117,7 +117,7 @@ Ctrl+V — Ctrl+Shift+V in terminals — sent through the RemoteDesktop portal o
 ## Cloud sessions
 
 Cloud sessions run on Anthropic's VMs. They never read `~/.claude/settings.json`, so the hook never fires for them and
-they can't reach `lumo.sock`. Instead `CloudSessions` asks `api.anthropic.com/v1/code/sessions` once a minute, with the
+they can't reach `nilo.sock`. Instead `CloudSessions` asks `api.anthropic.com/v1/code/sessions` once a minute, with the
 login Claude Code keeps and the organization from `~/.claude.json`. That is the endpoint the Claude Code CLI itself uses
 to list them; it is not a documented public API, so a change on Anthropic's side turns the list off until Nilo follows.
 
@@ -135,24 +135,24 @@ waits for the Notion one, and allows only its read tools unless you switch edits
 ## The phone companion
 
 `src/Companion` serves the Android app (`android/`) when you turn it on. Pairing is a QR code holding
-`lumo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Each phone gets a secret of its own: the
+`nilo://pair?n=<host>&h=<ipv4,…>&p=<port>&k=<32-byte secret, base64url>`. Each phone gets a secret of its own: the
 code on screen becomes that phone's the first time it is used, and a new code is made for the next one. Forgetting a
 phone drops only its secret. Exported settings never carry them. Every request carries
-`X-Lumo-Time` (ms) and `X-Lumo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Nilo refuses a time more
+`X-Nilo-Time` (ms) and `X-Nilo-Sig` = hex HMAC-SHA256(secret, `METHOD\nTARGET\nTIME\nBODY`); Nilo refuses a time more
 than 5 minutes off (and answers its own time, so a phone with a wrong clock can correct itself) and a signature it
 has seen before. The secret never crosses the network.
 
 Bodies are encrypted both ways with ChaCha20-Poly1305 (RFC 8439; Monocypher on the computer, the platform's
-cipher on the phone, hence Android 9+). The key is HMAC-SHA256(secret, `lumo-enc-v1`); a box is
+cipher on the phone, hence Android 9+). The key is HMAC-SHA256(secret, `nilo-enc-v1`); a box is
 `nonce(12) ‖ ciphertext ‖ tag(16)`. A request's box is bound to `METHOD\nTARGET\nTIME` (its associated data) and
-the answer's to the request's signature, so neither can be replayed elsewhere. Requests say `X-Lumo-Enc: 1`; one
+the answer's to the request's signature, so neither can be replayed elsewhere. Requests say `X-Nilo-Enc: 1`; one
 without it gets `426` (an app from before encryption), and only the `401` that carries Nilo's clock is plain.
 
 The watch app (`android/wear`, same application id and key as the phone app) never talks to Nilo itself:
-the phone publishes a small summary as the Data Layer item `/lumo/state` (JSON: mood, headline, waiting
-requests with a `guarded` flag) and takes answers as `/lumo/act` messages, which go through the same
-`Lumo.act` as the app's buttons. A guarded Allow is refused from the watch. For the rest it sends `/lumo/ask`
-`{n, computer, what, body}`, the phone asks `/v1/do/<what>` when `askFor` lets it, and sends back `/lumo/answer`
+the phone publishes a small summary as the Data Layer item `/nilo/state` (JSON: mood, headline, waiting
+requests with a `guarded` flag) and takes answers as `/nilo/act` messages, which go through the same
+`Nilo.act` as the app's buttons. A guarded Allow is refused from the watch. For the rest it sends `/nilo/ask`
+`{n, computer, what, body}`, the phone asks `/v1/do/<what>` when `askFor` lets it, and sends back `/nilo/answer`
 `{n, answer}`. Nilo's clothes in Kotlin (`Clothes.kt`) come from `qml/Clothes.js`: `node android/tools/clothes.mjs`. `android/common` holds the
 Compose-drawn Nilo both apps use.
 
@@ -179,5 +179,5 @@ mesh VPN such as Tailscale and pair over its addresses (the code lists every IPv
   for the phones and watches that follow the computer's.
 - The state's `away` says nobody is at the computer (locked, or idle for a while).
 - Risky requests carry `risk`. The patterns are in `src/Risk.h` and, for an older computer, in the app's `Prefs.kt`.
-- If its address changed, the phone broadcasts `lumo-discover <id>` on UDP 47801, where `<id>` is a hash of the
+- If its address changed, the phone broadcasts `nilo-discover <id>` on UDP 47801, where `<id>` is a hash of the
   secret; only the Nilo with that secret answers, with its port.

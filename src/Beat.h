@@ -71,10 +71,10 @@ private:
     double m_lastBeat = -10;
 };
 
-// The beat of whatever the computer is playing, for Lumo to dance to.
+// The beat of whatever the computer is playing, for Nilo to dance to.
 // While `active`, it listens to the default output's monitor (parec, or
 // pw-record) at a low rate, in memory only: nothing is kept or sent. If
-// neither tool is there, it keeps a steady tempo instead, so Lumo still moves.
+// neither tool is there, it keeps a steady tempo instead, so Nilo still moves.
 class Beat : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)

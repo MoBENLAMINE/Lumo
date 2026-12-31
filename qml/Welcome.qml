@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 
-// The first minutes with Lumo: connect Claude Code, turn on what you want,
+// The first minutes with Nilo: connect Claude Code, turn on what you want,
 // learn the keys. Everything here is in Settings too.
 Window {
     id: win

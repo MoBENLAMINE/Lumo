@@ -32,7 +32,7 @@ public:
     Q_INVOKABLE void refreshModel();
     bool keepLoaded() const { return m_keepLoaded; }
     void setKeepLoaded(bool on);
-    // Fetches Parakeet (~640 MB) from the sherpa-onnx releases into Lumo's folder.
+    // Fetches Parakeet (~640 MB) from the sherpa-onnx releases into Nilo's folder.
     Q_INVOKABLE void download();
     double downloadProgress() const { return m_progress; }
     bool downloading() const { return m_downloading; }

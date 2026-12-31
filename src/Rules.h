@@ -5,7 +5,7 @@
 
 // What Claude Code may do, or never do, without asking: the rules "Always"
 // writes, read from ~/.claude/settings.json and from the folders you work in.
-// Lumo only ever takes one away, after a click, with a dated backup of the file.
+// Nilo only ever takes one away, after a click, with a dated backup of the file.
 class Rules : public QObject {
     Q_OBJECT
     // [{rule, kind: allow | ask | deny, file, where}]

@@ -5,7 +5,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: page
     signal welcomeRequested()
-    // Lumo has prepared a change to Claude Code's settings: show it.
+    // Nilo has prepared a change to Claude Code's settings: show it.
     signal reviewRequested()
     spacing: 26
 

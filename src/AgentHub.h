@@ -85,7 +85,7 @@ public:
     Q_INVOKABLE void unqueue(const QString &sessionId, int index);
     // A finished session stops listening: its terminal is all yours again.
     Q_INVOKABLE void stopListening(const QString &sessionId);
-    // What finds the session's own terminal tab again (see hook/lumo-hook.c).
+    // What finds the session's own terminal tab again (see hook/nilo-hook.c).
     QJsonObject sessionTab(const QString &sessionId) const { return m_tabs.value(sessionId); }
     // Where Claude Code writes the session down, or "".
     Q_INVOKABLE QString sessionTranscript(const QString &sessionId) const { return m_transcripts.value(sessionId); }
@@ -116,7 +116,7 @@ signals:
     void riskyTop();
     void tellWanted(const QString &sessionId, const QString &text);
     // For the automations: how a session stands now ("finished", "failed" or
-    // "needs"), and the message it just got, from its terminal or from Lumo.
+    // "needs"), and the message it just got, from its terminal or from Nilo.
     void settled(const QString &sessionId, const QString &how);
     void prompted(const QString &sessionId, const QString &text);
     // What happened, for the recap: "prompt", "tool", "edit", "turn" or "done".

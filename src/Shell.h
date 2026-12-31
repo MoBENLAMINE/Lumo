@@ -32,13 +32,13 @@ class Shell : public QObject {
     Q_PROPERTY(QString screen READ screenName WRITE setScreenName NOTIFY screenChanged)
     // The screens to pick from: [{ name, label }], the primary one first.
     Q_PROPERTY(QVariantList screens READ screens NOTIFY screensChanged)
-    // Lumo's own language: "fr", "pt_BR"…; "" follows the desktop.
+    // Nilo's own language: "fr", "pt_BR"…; "" follows the desktop.
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
-    // Lumo says hello when it starts: the island opens and Lumo waves.
+    // Nilo says hello when it starts: the island opens and Nilo waves.
     Q_PROPERTY(bool greeting READ greeting WRITE setGreeting NOTIFY greetingChanged)
     Q_PROPERTY(bool showMusic READ showMusic WRITE setShowMusic NOTIFY showMusicChanged)
     Q_PROPERTY(bool dance READ dance WRITE setDance NOTIFY danceChanged)
-    // What Lumo wears on its head ("auto": headphones with music, "" is
+    // What Nilo wears on its head ("auto": headphones with music, "" is
     // nothing) and on its body.
     Q_PROPERTY(QString head READ head WRITE setHead NOTIFY outfitChanged)
     Q_PROPERTY(QString outfit READ outfit WRITE setOutfit NOTIFY outfitChanged)
@@ -46,7 +46,7 @@ class Shell : public QObject {
     Q_PROPERTY(QString instinctEmail READ instinctEmail WRITE setInstinctEmail NOTIFY instinctEmailChanged)
     // KWin blurs what's behind the island (the glass theme), where it can.
     Q_PROPERTY(bool blur READ blur WRITE setBlur NOTIFY blurChanged)
-    // Lumo's accent: its icon takes it, in the tray, the windows and the launcher.
+    // Nilo's accent: its icon takes it, in the tray, the windows and the launcher.
     Q_PROPERTY(QColor accent READ accent WRITE setAccent NOTIFY accentChanged)
 public:
     explicit Shell(QObject *parent = nullptr);
@@ -63,7 +63,7 @@ public:
     QString metaKey() const { return QStringLiteral("Win"); }
     // Win+Alt+D belongs to Windows (the date and time).
     QString denyKey() const { return QStringLiteral("X"); }
-    // Launch at login starts this Lumo, not an older copy in another folder.
+    // Launch at login starts this Nilo, not an older copy in another folder.
     void followAutostart();
 #else
     bool windows() const { return false; }
@@ -112,8 +112,8 @@ public:
     Q_INVOKABLE void setKeyboard(bool on);
     // The title bar Windows draws on a window, in the theme's colours.
     Q_INVOKABLE void paintTitleBar(QObject *window, const QColor &ground, const QColor &ink);
-    // Quit Lumo: the island says goodbye first (farewellRequested), then calls
-    // quitNow(). If it doesn't within a few seconds, Lumo quits anyway.
+    // Quit Nilo: the island says goodbye first (farewellRequested), then calls
+    // quitNow(). If it doesn't within a few seconds, Nilo quits anyway.
     Q_INVOKABLE void quit();
     Q_INVOKABLE void quitNow();
 

@@ -74,7 +74,7 @@ bool type(const QJsonObject &tab, const QString &text) {
     if (in == QLatin1String("tmux")) {
         // Pasted, not typed: a line break in the text doesn't send it early.
         const QStringList to{QStringLiteral("-S"), s(tab, "tmux").section(u',', 0, 0)};
-        const QString pane = s(tab, "tmuxPane"), buffer = QStringLiteral("lumo");
+        const QString pane = s(tab, "tmuxPane"), buffer = QStringLiteral("nilo");
         return run(QStringLiteral("tmux"), to + QStringList{QStringLiteral("load-buffer"), QStringLiteral("-b"), buffer, QStringLiteral("-")}, text.toUtf8())
                && run(QStringLiteral("tmux"), to + QStringList{QStringLiteral("paste-buffer"), QStringLiteral("-p"), QStringLiteral("-d"), QStringLiteral("-b"),
                                                                 buffer, QStringLiteral("-t"), pane})

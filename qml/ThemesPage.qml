@@ -6,7 +6,7 @@ import QtQuick.Window
 import "Themes.js" as Themes
 
 // Settings → Themes. What you try is a draft, shown at once on a small island;
-// Lumo itself changes when you apply it. A draft starts from a theme, takes any
+// Nilo itself changes when you apply it. A draft starts from a theme, takes any
 // part of another, and can be saved as a theme of your own.
 Item {
     id: page
@@ -87,12 +87,12 @@ Item {
     }
 
     // ---- to and from others: a file, or a code to paste
-    function code() { return "LUMO-" + Qt.btoa(encodeURIComponent(JSON.stringify(draft))) }
+    function code() { return "NILO-" + Qt.btoa(encodeURIComponent(JSON.stringify(draft))) }
     function read(text) {
         const t = String(text || "").trim()
         let l = null
         try {
-            l = JSON.parse(t.indexOf("LUMO-") === 0 ? decodeURIComponent(Qt.atob(t.slice(5))) : t)
+            l = JSON.parse(t.indexOf("NILO-") === 0 ? decodeURIComponent(Qt.atob(t.slice(5))) : t)
             l = l && typeof l.base === "string" ? Themes.look(l) : null
         } catch (e) { l = null }
         if (!l) { note(qsTr("That isn't a Nilo theme.")); return }
@@ -128,7 +128,7 @@ Item {
         synthe: qsTr("Keys and faders"), orbite: qsTr("Every page is a planet"), glass: qsTr("The desktop shows through"), starfall: qsTr("A night sky")
     })
     function themeName(id) { return names[id] || id }
-    readonly property var partNames: ({ colors: qsTr("Colors"), frame: qsTr("Frame"), nav: qsTr("Navigation"), cards: qsTr("Cards and buttons"), backdrop: qsTr("Backdrop"), text: qsTr("Fonts"), lumo: qsTr("Nilo"), motion: qsTr("Motion") })
+    readonly property var partNames: ({ colors: qsTr("Colors"), frame: qsTr("Frame"), nav: qsTr("Navigation"), cards: qsTr("Cards and buttons"), backdrop: qsTr("Backdrop"), text: qsTr("Fonts"), nilo: qsTr("Nilo"), motion: qsTr("Motion") })
     readonly property var colorNames: ({
         bg: qsTr("Background"), bg2: qsTr("Background, lower down"), card: qsTr("Cards"), control: qsTr("Buttons"), line: qsTr("Lines"), text: qsTr("Text"), dim: qsTr("Quiet text"),
         accent: qsTr("Accent"), good: qsTr("Success"), warn: qsTr("Needs you"), bad: qsTr("Error"), info: qsTr("At work"), shell: qsTr("Shell"),
@@ -669,13 +669,13 @@ Item {
                 Amount { key: "textScale"; step: 0.05; shown: 100; unit: " %"; title: qsTr("Size") }
             }
 
-            // ------------------------------------------------ Lumo
+            // ------------------------------------------------ Nilo
             SetGroup {
                 title: qsTr("Nilo and motion")
                 Choice {
-                    key: "lumoColor"
+                    key: "niloColor"
                     title: qsTr("Nilo's color")
-                    description: page.spec.lumoColor ? qsTr("Its own.") : qsTr("Follows the accent.")
+                    description: page.spec.niloColor ? qsTr("Its own.") : qsTr("Follows the accent.")
                     wide: true
                     Flow {
                         Layout.fillWidth: true
@@ -687,8 +687,8 @@ Item {
                                 required property string modelData
                                 size: 34; alive: false; enabled: true
                                 color: modelData || page.accentOf(page.spec)
-                                onPoked: page.set("lumoColor", modelData)
-                                Rectangle { visible: String(page.spec.lumoColor).toUpperCase() === tinted.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 40; width: 6; height: 6; radius: 3; color: Ui.accent }
+                                onPoked: page.set("niloColor", modelData)
+                                Rectangle { visible: String(page.spec.niloColor).toUpperCase() === tinted.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 40; width: 6; height: 6; radius: 3; color: Ui.accent }
                             }
                         }
                     }
@@ -723,7 +723,7 @@ Item {
         return qsTr("Too close to what is behind: %1.").arg(seen.join(", ").toLowerCase())
     }
 
-    FileDialog { id: exportFile; fileMode: FileDialog.SaveFile; defaultSuffix: "lumotheme"; nameFilters: [qsTr("Nilo theme (*.lumotheme)")]; onAccepted: page.note(looks.save(selectedFile, JSON.stringify(page.draft, null, 2)) ? qsTr("Saved.") : qsTr("It couldn't be saved there.")) }
-    FileDialog { id: importFile; nameFilters: [qsTr("Nilo theme (*.lumotheme)")]; onAccepted: page.read(looks.open(selectedFile)) }
+    FileDialog { id: exportFile; fileMode: FileDialog.SaveFile; defaultSuffix: "nilotheme"; nameFilters: [qsTr("Nilo theme (*.nilotheme)")]; onAccepted: page.note(looks.save(selectedFile, JSON.stringify(page.draft, null, 2)) ? qsTr("Saved.") : qsTr("It couldn't be saved there.")) }
+    FileDialog { id: importFile; nameFilters: [qsTr("Nilo theme (*.nilotheme)")]; onAccepted: page.read(looks.open(selectedFile)) }
     FileDialog { id: pictureFile; nameFilters: [qsTr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)")]; onAccepted: page.dress(looks.colorOf(selectedFile)) }
 }

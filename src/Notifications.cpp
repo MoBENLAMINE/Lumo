@@ -59,7 +59,7 @@ void Notifications::forget(int index) {
 
 #ifdef Q_OS_WIN
 namespace {
-const QString kDb = QStringLiteral("lumo-notifications");
+const QString kDb = QStringLiteral("nilo-notifications");
 
 // "Microsoft.WindowsStore_8wekyb3d8bbwe!App", "MSEdge", "{…}\\Discord.exe" → a name
 QString appName(QString id) {
@@ -72,7 +72,7 @@ QString appName(QString id) {
 }
 }
 
-// Windows keeps every toast in a small SQLite file of the user's; Lumo reads
+// Windows keeps every toast in a small SQLite file of the user's; Nilo reads
 // the new ones (read only) and never touches the file.
 void Notifications::poll() {
     QSqlDatabase db = QSqlDatabase::database(kDb, false);

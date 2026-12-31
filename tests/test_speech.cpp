@@ -1,5 +1,5 @@
-// Parakeet through Lumo's Speech class, on a WAV (16 kHz mono s16) given in
-// LUMO_TEST_WAV. Skipped when the model or the file is missing.
+// Parakeet through Nilo's Speech class, on a WAV (16 kHz mono s16) given in
+// NILO_TEST_WAV. Skipped when the model or the file is missing.
 #include <QElapsedTimer>
 #include <QFile>
 #include <QSignalSpy>
@@ -13,8 +13,8 @@ private slots:
     void transcribes() {
         Speech speech;
         if (!speech.modelPresent()) QSKIP("Parakeet model not installed");
-        QFile wav(qEnvironmentVariable("LUMO_TEST_WAV"));
-        if (!wav.open(QIODevice::ReadOnly)) QSKIP("set LUMO_TEST_WAV");
+        QFile wav(qEnvironmentVariable("NILO_TEST_WAV"));
+        if (!wav.open(QIODevice::ReadOnly)) QSKIP("set NILO_TEST_WAV");
         const QByteArray data = wav.readAll().mid(44);
         std::vector<float> samples(size_t(data.size() / 2));
         const auto *pcm = reinterpret_cast<const qint16 *>(data.constData());

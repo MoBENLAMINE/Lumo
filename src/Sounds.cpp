@@ -67,8 +67,8 @@ double note(double semitonesFromA4) { return 440.0 * std::pow(2.0, semitonesFrom
 const QHash<QString, std::vector<Note>> &recipes() {
     static const QHash<QString, std::vector<Note>> r = {
         {QStringLiteral("hello"), {{0, .16, note(3), note(3), .35}, {.09, .16, note(7), note(7), .35}, {.18, .3, note(10), note(10), .35}}},
-        // Lumo says hello at launch: one piece that follows the whole greeting (Island.qml's
-        // greetFx, which starts it). The island opens on a rising swell; Lumo pops out at
+        // Nilo says hello at launch: one piece that follows the whole greeting (Island.qml's
+        // greetFx, which starts it). The island opens on a rising swell; Nilo pops out at
         // 0.28 s and light scatters as chimes; a "ta-da" when it smiles at 0.95 s; the arm
         // rises at 1.8 s; a "hi" on each wave (2.19, 2.53, 2.87 s); a falling swell as the island
         // closes at 3.3 s. A soft bed runs underneath, so it never goes quiet.
@@ -93,10 +93,10 @@ const QHash<QString, std::vector<Note>> &recipes() {
             {3.05, .30, note(22), note(19), .05}, {3.15, .25, note(15), note(15), .06},
             {3.30, .55, note(10), note(-2), .12},
         }},
-        // Lumo says goodbye when you quit it: follows Island.qml's farewellFx. A soft swell
-        // as the island opens; a pop as Lumo appears (0.18 s); the arm rises (0.5 s); a
+        // Nilo says goodbye when you quit it: follows Island.qml's farewellFx. A soft swell
+        // as the island opens; a pop as Nilo appears (0.18 s); the arm rises (0.5 s); a
         // falling "bye" on each wave (0.85, 1.19, 1.53 s); a wink (2.0 s); the light gathers
-        // back into Lumo as it shrinks away (2.45 s); a last low note as the island closes.
+        // back into Nilo as it shrinks away (2.45 s); a last low note as the island closes.
         {QStringLiteral("bye"), {
             {0.00, .35, note(-9), note(3), .12}, {0.04, .30, note(-2), note(10), .06},
             {0.18, .09, note(15), note(22), .22},
@@ -151,7 +151,7 @@ Sounds::Sounds(QObject *parent) : QObject(parent) {
     m_muted = s.value(QStringLiteral("sound/muted"), false).toBool();
     m_volume = s.value(QStringLiteral("sound/volume"), 0.6).toDouble();
     const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/sounds");
-    const QString custom = QDir::homePath() + QStringLiteral("/.config/lumo/sounds");
+    const QString custom = QDir::homePath() + QStringLiteral("/.config/nilo/sounds");
     QDir().mkpath(cache);
     const auto &all = recipes();
     for (auto it = all.begin(); it != all.end(); ++it) {

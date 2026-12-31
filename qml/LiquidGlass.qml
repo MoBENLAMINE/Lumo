@@ -54,6 +54,6 @@ Item {
         property real saturation: 1.45
         property real shine: Ui.light ? 0.35 : 0.6
         property vector2d light: glass.light
-        fragmentShader: "qrc:/lumo/shaders/liquidglass.frag.qsb"
+        fragmentShader: "qrc:/nilo/shaders/liquidglass.frag.qsb"
     }
 }

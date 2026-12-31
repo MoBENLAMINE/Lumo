@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Settings → Agents: how requests are answered, what Lumo tells you, how each
+// Settings → Agents: how requests are answered, what Nilo tells you, how each
 // project looks, your permission rules, automations, and other machines.
 ColumnLayout {
     id: page
@@ -58,7 +58,7 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Mascot { size: 26; alive: false; color: project.look.color || Ui.lumo; head: Ui.projectHead(project.look); outfit: Ui.outfitChoice(project.look.outfit || "") }
+                    Mascot { size: 26; alive: false; color: project.look.color || Ui.nilo; head: Ui.projectHead(project.look); outfit: Ui.outfitChoice(project.look.outfit || "") }
                     Repeater {
                         model: ["", "#D97757", "#7AA2F7", "#4FD1C5", "#B48CFF", "#FF8FB1", "#F5C451", "#3DD68C"]
                         Rectangle {

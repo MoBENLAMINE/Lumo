@@ -7,7 +7,7 @@
 class QNetworkAccessManager;
 
 // The weather where you are, from Open-Meteo (free, no key, no account). Your
-// city is what you type in Settings: Lumo never looks you up by IP. Fetched
+// city is what you type in Settings: Nilo never looks you up by IP. Fetched
 // only when something shows it, at most every 30 minutes.
 class Weather : public QObject {
     Q_OBJECT

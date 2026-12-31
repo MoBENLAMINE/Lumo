@@ -1,6 +1,6 @@
 import QtQuick
 
-// The island while you dictate: Lumo listening, nine bars following your
+// The island while you dictate: Nilo listening, nine bars following your
 // voice, then the words that were pasted.
 Item {
     id: bar

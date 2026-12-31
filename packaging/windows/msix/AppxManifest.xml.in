@@ -23,7 +23,7 @@
   </Properties>
 
   <Dependencies>
-    <!-- Same floor as the installer (packaging/windows/lumo.iss): Windows 11 build 22000. -->
+    <!-- Same floor as the installer (packaging/windows/nilo.iss): Windows 11 build 22000. -->
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
@@ -34,7 +34,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="Nilo" Executable="bin\lumo.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Nilo" Executable="bin\nilo.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Nilo"
         Description="Companion for Claude Code"
@@ -45,7 +45,7 @@
       </uap:VisualElements>
       <Extensions>
         <!-- Launch at login (src/StartupStore.cpp). Off until the user turns it on in Nilo or in Settings > Apps > Startup. -->
-        <desktop:Extension Category="windows.startupTask" Executable="bin\lumo.exe" EntryPoint="Windows.FullTrustApplication">
+        <desktop:Extension Category="windows.startupTask" Executable="bin\nilo.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="NiloStartup" Enabled="false" DisplayName="Nilo" />
         </desktop:Extension>
       </Extensions>

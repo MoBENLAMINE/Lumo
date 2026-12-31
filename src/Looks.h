@@ -8,7 +8,7 @@
 class QQuickItem;
 class Prefs;
 
-// Your themes: the one Lumo wears, those you made, and whether they show their
+// Your themes: the one Nilo wears, those you made, and whether they show their
 // dark or their light version. What a theme is made of is QML's business
 // (qml/Themes.js); here it is only text, kept, exported and imported.
 class Looks : public QObject {
@@ -21,7 +21,7 @@ class Looks : public QObject {
     Q_PROPERTY(QString current READ current WRITE setCurrent NOTIFY changed)
     // The themes you saved: a JSON list of the same
     Q_PROPERTY(QString mine READ mine WRITE setMine NOTIFY changed)
-    // The desktop's own font, and every font installed (or that Lumo brings).
+    // The desktop's own font, and every font installed (or that Nilo brings).
     Q_PROPERTY(QString systemFont READ systemFont CONSTANT)
     Q_PROPERTY(QStringList families READ families CONSTANT)
 public:
@@ -53,7 +53,7 @@ public:
     // Reads everything again, after an import.
     void reload();
 
-    // The look an older Lumo's settings (look/theme…) amount to; empty when there are none.
+    // The look an older Nilo's settings (look/theme…) amount to; empty when there are none.
     static QString migrated(QString *mode);
 
     // Every text under an item that wears `from` wears `to`.

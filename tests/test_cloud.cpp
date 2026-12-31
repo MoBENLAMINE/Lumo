@@ -121,7 +121,7 @@ private slots:
         QSignalSpy waiting(&hub, &AgentHub::waitingForYou);
         QSignalSpy failed(&hub, &AgentHub::sessionFailed);
 
-        // Already waiting when Lumo starts: no sound.
+        // Already waiting when Nilo starts: no sound.
         hub.setCloudSessions({cs(QStringLiteral("x"), QStringLiteral("requires_action"))});
         QCOMPARE(waiting.count(), 0);
 
