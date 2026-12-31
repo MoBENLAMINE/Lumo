@@ -612,7 +612,7 @@ internal fun SessionScreen(computerId: String, session: Session, now: Long, pr: 
             }
         }
         if (session.cwd.isNotBlank()) item {
-            Text(style = TextStyle(textDirection = TextDirection.Ltr), session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp)
+            Text(session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp, style = TextStyle(textDirection = TextDirection.Ltr))
         }
         if (session.name.isNotBlank()) item { Text(session.name, color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         if (session.context >= 0) item(key = "context") { ContextGauge(session.context) }

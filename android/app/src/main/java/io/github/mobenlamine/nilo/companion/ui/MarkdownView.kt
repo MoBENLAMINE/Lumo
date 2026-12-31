@@ -58,7 +58,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier, color: Color = Pal
                 Modifier.fillMaxWidth().clip(Palette.skin.inner(8)).background(Palette.cardHigh)
                     .horizontalScroll(rememberScrollState()).padding(10.dp)
             ) {
-                Text(style = TextStyle(textDirection = TextDirection.Ltr), b.text, color = color, fontFamily = Palette.mono, fontSize = 12.sp, softWrap = false)
+                Text(b.text, color = color, fontFamily = Palette.mono, fontSize = 12.sp, softWrap = false, style = TextStyle(textDirection = TextDirection.Ltr))
             }
             Markdown.Block.Rule -> HorizontalDivider(color = Palette.line)
         }

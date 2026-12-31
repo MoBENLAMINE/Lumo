@@ -268,7 +268,7 @@ private fun RequestCard(r: WatchRequest, onAnswered: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(r.title, fontWeight = FontWeight.Bold, color = if (r.risky) Bad.on("waiting") else Ink, fontSize = 14.sp)
             if (r.question != null) Text(r.question.text, fontSize = 13.sp, color = Ink)
-            else if (r.detail.isNotBlank()) Text(style = TextStyle(textDirection = TextDirection.Ltr), r.detail, fontSize = 12.sp, color = Dim, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            else if (r.detail.isNotBlank()) Text(r.detail, fontSize = 12.sp, color = Dim, maxLines = 4, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr))
             Spacer(Modifier.height(4.dp))
             when {
                 r.question != null -> for (o in r.question.options) Chip(

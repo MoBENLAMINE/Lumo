@@ -271,7 +271,7 @@ private fun Detail(text: String, mono: Boolean) {
                             line.startsWith("$ ") -> Palette.info
                             else -> Palette.text
                         }
-                        Text(style = TextStyle(textDirection = TextDirection.Ltr), line, fontFamily = Palette.mono, fontSize = 12.sp, color = color, softWrap = false)
+                        Text(line, fontFamily = Palette.mono, fontSize = 12.sp, color = color, softWrap = false, style = TextStyle(textDirection = TextDirection.Ltr))
                     }
                 }
             }
