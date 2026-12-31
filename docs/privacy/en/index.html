@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: Nilo</title>
+<meta name="description" content="What Nilo does with your data: what stays on your computer, what goes to the Internet, and how to turn each connection off.">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../../en/">Nilo</a>
+  <nav><a href="../../en/">Home</a><a href="../">Français</a></nav>
+</header>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated: 31 December 2026. Applies to Nilo for Windows and Linux, its Android companion app and its watch app.</p>
+
+  <h2>Who publishes Nilo</h2>
+  <p>Nilo is published by <strong>mo_benlamine</strong> (Mohammed BENLAMINE). For any question about your data, open a request on <a href="https://github.com/MoBENLAMINE/Nilo/issues">GitHub Issues</a>.</p>
+
+  <h2>In short</h2>
+  <ul>
+    <li>No Nilo account, no telemetry, no advertising, no sale of data.</li>
+    <li>Nilo does not track you. It does not contact any server run by us: we operate none.</li>
+    <li>Your settings, your session history and speech recognition stay on your device.</li>
+    <li>Connections to the Internet are listed below. Each one serves a feature you use, and most can be switched off.</li>
+  </ul>
+
+  <h2>What stays on your device</h2>
+  <ul>
+    <li><strong>Settings</strong>, stored locally (in the Windows settings store, or in your configuration files on Linux).</li>
+    <li><strong>Claude Code sessions</strong>: Nilo receives the state of your agents through a local connection (a socket on your computer). Nothing leaves the machine for this.</li>
+    <li><strong>Dictation</strong>: speech recognition runs on your computer with the sherpa-onnx engine, downloaded once from GitHub. Audio is not sent to the Internet.</li>
+    <li><strong>Local models</strong>: if you use Ollama, Nilo talks to it on your own machine (127.0.0.1).</li>
+  </ul>
+
+  <h2>What goes to the Internet</h2>
+  <p>Each service below receives only what its feature needs. These services also see your computer's IP address, as with any Internet request.</p>
+  <div class="card"><ul>
+    <li><strong>Anthropic (api.anthropic.com).</strong> Nilo uses the login token of your Claude Code, already saved on your computer, to read your plan usage and the list of your cloud sessions. You can switch off the cloud session list in Settings → Claude Code.</li>
+    <li><strong>Public IP address (api.ipify.org).</strong> Nilo asks for your public IP address about every 10 minutes, to display it in the system settings. You can turn it off there.</li>
+    <li><strong>Weather (Open-Meteo).</strong> If you enter a city, its name is sent to the place search service, then the city's latitude and longitude (rounded to three decimals) to get the forecast. Nilo never sends your address or GPS position. No weather request is made unless you choose a city.</li>
+    <li><strong>Lyrics (lrclib.net).</strong> To show the lyrics of the current track, Nilo sends its title, artist and duration.</li>
+    <li><strong>Calendar.</strong> The iCal links you add are read directly by Nilo. For public holidays, the chosen country and the year are sent to date.nager.at.</li>
+    <li><strong>Updates (api.github.com).</strong> About once a day, Nilo checks the latest published version. You can turn this off in Settings → Updates.</li>
+    <li><strong>GitHub.</strong> Once, to download the dictation engine.</li>
+    <li><strong>Notion connector.</strong> If you use the Notion connector of your Claude account, requests go through your Claude account, under its own rules.</li>
+  </ul></div>
+
+  <h2>Android companion app and watch app</h2>
+  <p>The phone and the watch only talk to your computer, on your local network, and only if you turn the feature on (it is off by default). Traffic is encrypted (ChaCha20-Poly1305), and only phones holding the pairing secret can connect. These apps open no connection to the Internet, and no data is sent to a server run by the publisher.</p>
+
+  <h2>Sending by email</h2>
+  <p>The "Send to Instinct" option opens a draft in your email app. Nilo sends nothing itself: you read it and send it yourself.</p>
+
+  <h2>Your rights</h2>
+  <p>You can access, correct or delete your data. Since it is on your device, uninstalling Nilo and deleting its local settings removes it. For any request, write through GitHub Issues. Depending on your country, you may also complain to your data protection authority (in France, the CNIL).</p>
+
+  <h2>Children</h2>
+  <p>Nilo does not collect data, including from children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the date at the top of this page changes too, and the new version is published at the same address.</p>
+</main>
+<footer>
+  <p><a href="../../en/">Nilo</a> · <a href="../">Français</a></p>
+</footer>
+</body>
+</html>

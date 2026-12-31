@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité : Nilo</title>
+<meta name="description" content="Ce que fait Nilo avec vos données : ce qui reste sur votre ordinateur et ce qui part sur Internet, et comment le désactiver.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../">Nilo</a>
+  <nav><a href="../">Accueil</a><a href="en/">English</a></nav>
+</header>
+<main>
+  <h1>Politique de confidentialité</h1>
+  <p class="muted">Dernière mise à jour : 31 décembre 2026. Application : Nilo pour Windows et Linux, ainsi que son application compagnon Android et son application montre.</p>
+
+  <h2>Qui édite Nilo</h2>
+  <p>Nilo est édité par <strong>mo_benlamine</strong> (Mohammed BENLAMINE). Pour toute question sur vos données, ouvrez une demande sur <a href="https://github.com/MoBENLAMINE/Nilo/issues">GitHub Issues</a>.</p>
+
+  <h2>En résumé</h2>
+  <ul>
+    <li>Pas de compte Nilo, pas de télémétrie, pas de publicité, pas de revente de données.</li>
+    <li>Nilo ne vous suit pas. Il ne se connecte à aucun serveur à nous : nous n'en exploitons pas.</li>
+    <li>Vos réglages, votre historique de sessions et la reconnaissance vocale restent sur votre appareil.</li>
+    <li>Les envois vers Internet sont listés ci-dessous. Chacun correspond à une fonction que vous utilisez, et la plupart peuvent être désactivés.</li>
+  </ul>
+
+  <h2>Ce qui reste sur votre appareil</h2>
+  <ul>
+    <li><strong>Réglages</strong> enregistrés localement (dans le stockage de Windows, ou dans vos fichiers de configuration sous Linux).</li>
+    <li><strong>Sessions Claude Code</strong> : Nilo reçoit l'état de vos agents par une connexion locale (un socket sur votre ordinateur). Rien ne sort de la machine pour cela.</li>
+    <li><strong>Dictée</strong> : la reconnaissance vocale tourne sur votre ordinateur, avec un moteur (sherpa-onnx) téléchargé une seule fois depuis GitHub. L'audio n'est pas envoyé à Internet.</li>
+    <li><strong>Modèles locaux</strong> : si vous utilisez Ollama, Nilo lui parle à l'adresse de votre machine (127.0.0.1).</li>
+  </ul>
+
+  <h2>Ce qui part sur Internet</h2>
+  <p>Chaque service ci-dessous reçoit seulement ce qui est nécessaire à la fonction. Les services reçoivent aussi l'adresse IP de votre ordinateur, comme pour toute requête Internet.</p>
+  <div class="card"><ul>
+    <li><strong>Anthropic (api.anthropic.com).</strong> Nilo utilise le jeton de connexion de votre Claude Code, déjà enregistré sur votre ordinateur, pour lire l'usage de votre forfait et la liste de vos sessions cloud. Vous pouvez désactiver la liste des sessions cloud dans Réglages → Claude Code.</li>
+    <li><strong>Adresse IP publique (api.ipify.org).</strong> Nilo demande votre adresse IP publique environ toutes les 10 minutes, pour l'afficher dans les réglages système. Désactivable dans les réglages système.</li>
+    <li><strong>Météo (Open-Meteo).</strong> Si vous indiquez une ville, son nom est envoyé au service de recherche de lieux, puis la latitude et la longitude de la ville (arrondies à trois décimales) pour récupérer les prévisions. Nilo n'envoie ni votre adresse ni votre position GPS. Pas de météo si vous ne choisissez pas de ville.</li>
+    <li><strong>Paroles (lrclib.net).</strong> Pour afficher les paroles du morceau en cours, Nilo envoie le titre, l'artiste et la durée du morceau.</li>
+    <li><strong>Calendrier.</strong> Les liens iCal que vous ajoutez sont lus directement par Nilo. Pour les jours fériés, le pays choisi et l'année sont envoyés à date.nager.at.</li>
+    <li><strong>Mises à jour (api.github.com).</strong> Une fois par jour environ, Nilo consulte la dernière version publiée. Désactivable dans Réglages → Mises à jour.</li>
+    <li><strong>GitHub.</strong> Une fois, pour télécharger le moteur de dictée.</li>
+    <li><strong>Connecteur Notion.</strong> Si vous utilisez le connecteur Notion de votre compte Claude, les requêtes passent par votre compte Claude, selon ses propres règles.</li>
+  </ul></div>
+
+  <h2>Application compagnon Android et montre</h2>
+  <p>Le téléphone et la montre ne parlent qu'à votre ordinateur, sur votre réseau local, et seulement si vous activez la fonction (désactivée par défaut). Le trafic est chiffré (ChaCha20-Poly1305) et seuls les téléphones qui possèdent le secret d'appairage peuvent s'y connecter. Les applications n'ouvrent aucune connexion vers Internet. Aucune donnée n'est envoyée à un serveur de l'éditeur.</p>
+
+  <h2>Envoi par e-mail</h2>
+  <p>L'option « Envoyer à Instinct » ouvre un brouillon dans votre application de messagerie. Nilo n'envoie rien lui-même : vous relisez et envoyez vous-même.</p>
+
+  <h2>Vos droits</h2>
+  <p>Vous pouvez accéder à vos données, les corriger ou les effacer. Comme elles sont sur votre appareil, il suffit de désinstaller Nilo et de supprimer ses réglages locaux. Pour toute demande, écrivez via GitHub Issues. Selon votre pays, vous pouvez aussi déposer une réclamation auprès de votre autorité de protection des données (en France, la CNIL).</p>
+
+  <h2>Enfants</h2>
+  <p>Nilo ne collecte pas de données, y compris celles des enfants.</p>
+
+  <h2>Modifications</h2>
+  <p>Si cette politique change, la date en haut de cette page change aussi, et la nouvelle version est publiée à la même adresse.</p>
+</main>
+<footer>
+  <p><a href="../">Nilo</a> · <a href="en/">English</a></p>
+</footer>
+</body>
+</html>
