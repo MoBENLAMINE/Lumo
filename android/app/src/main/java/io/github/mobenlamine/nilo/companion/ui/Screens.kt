@@ -921,7 +921,7 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
                 OutlinedButton(shape = Palette.button, onClick = {
                     runCatching {
                         context.startActivity(
-                            Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+                            Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) // Settings list, no special permission needed
                         )
                     }
                     unrestricted = power.isIgnoringBatteryOptimizations(context.packageName)
