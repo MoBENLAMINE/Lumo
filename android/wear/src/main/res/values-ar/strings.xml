@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="complication_label">طلبات Lumo</string>
+    <string name="complication_label">طلبات Nilo</string>
     <string name="all_quiet">كل شيء هادئ</string>
-    <string name="open_phone">افتح Lumo مرة على هاتفك.</string>
+    <string name="open_phone">افتح Nilo مرة على هاتفك.</string>
     <string name="not_paired">اربط حاسوبًا في تطبيق الهاتف.</string>
     <string name="offline">لا يصل الهاتف إلى حاسوبك.</string>
     <string name="allow_on_phone">اسمح من الهاتف</string>
@@ -62,7 +62,7 @@
     <string name="started">تُفتح على الحاسوب.</string>
     <string name="no_folders">لا مشاريع بعد.</string>
     <string name="pick_project">اختر مشروعًا</string>
-    <string name="tile_label">وكلاء Lumo</string>
+    <string name="tile_label">وكلاء Nilo</string>
     <string name="usage_label">خطة Claude (5 س)</string>
     <string name="wear_auto">تلقائي (موسيقى)</string>
     <string name="wear_none">لا شيء</string>

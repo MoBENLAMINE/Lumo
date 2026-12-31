@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 
-// The first minutes with Lumo: connect Claude Code, turn on what you want,
+// The first minutes with Nilo: connect Claude Code, turn on what you want,
 // learn the keys. Everything here is in Settings too.
 Window {
     id: win
-    title: qsTr("Welcome to Lumo")
+    title: qsTr("Welcome to Nilo")
     width: 620; height: 500
     minimumWidth: 520; minimumHeight: 440
     color: Ui.islandLow
@@ -58,7 +58,7 @@ Window {
                 spacing: 4
                 Text {
                     Layout.fillWidth: true
-                    text: [qsTr("Hello, I'm Lumo"), qsTr("Speak instead of typing"), qsTr("Even from the sofa"), qsTr("The keys worth knowing")][win.step]
+                    text: [qsTr("Hello, I'm Nilo"), qsTr("Speak instead of typing"), qsTr("Even from the sofa"), qsTr("The keys worth knowing")][win.step]
                     color: Ui.text; font.pixelSize: Ui.px(24); font.weight: Font.Bold; wrapMode: Text.Wrap
                 }
                 Text {
@@ -101,7 +101,7 @@ Window {
             Layout.fillWidth: true
             spacing: 16
             Line {
-                icon: Ui.icons.chat; title: qsTr("The Lumo app for Android"); text: qsTr("Pair it by scanning a code in Settings → Claude Code.")
+                icon: Ui.icons.chat; title: qsTr("The Nilo app for Android"); text: qsTr("Pair it by scanning a code in Settings → Claude Code.")
                 Toggle { on: companion.enabled; onToggled: (v) => companion.enabled = v }
             }
             Line { icon: Ui.icons.today; title: qsTr("Calendar reminders"); text: qsTr("Add your calendar's private link in Settings → Widgets.") }

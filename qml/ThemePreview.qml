@@ -24,7 +24,7 @@ Item {
 
     readonly property var worn: clothes.split(",")
     readonly property bool pill: scene === "pill"
-    // One animation anywhere redraws every window of Lumo, the island too: still
+    // One animation anywhere redraws every window of Nilo, the island too: still
     // when nobody works in the settings.
     readonly property bool awake: visible && Window.active
 
@@ -67,7 +67,7 @@ Item {
                 visible: !root.pill
                 anchors.fill: parent
                 open: true; live: root.awake
-                rim: root.scene === "request" ? Ui.soft(Ui.warn, 0.55) : Ui.soft(Ui.lumo, 0.22)
+                rim: root.scene === "request" ? Ui.soft(Ui.warn, 0.55) : Ui.soft(Ui.nilo, 0.22)
                 rimLit: root.scene === "request"
                 lamp: Qt.point(col.x + 20, col.y + 20)
                 head: topNav.active ? col.y + topNav.y + topNav.height + 6 : 60
@@ -104,7 +104,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 10
                     Mascot {
-                        size: 40; color: Ui.lumo; alive: root.awake
+                        size: 40; color: Ui.nilo; alive: root.awake
                         mood: root.scene === "request" ? "alert" : root.scene === "agents" ? "working" : root.scene === "music" ? "happy" : "idle"
                         head: root.worn[0] || ""; outfit: root.worn[1] || ""
                         badge: root.scene === "request"
@@ -114,7 +114,7 @@ Item {
                         Layout.fillWidth: true
                         Text {
                             Layout.fillWidth: true
-                            text: root.scene === "request" ? qsTr("Lumo needs you") : root.scene === "agents" ? qsTr("2 agents working") : qsTr("All quiet")
+                            text: root.scene === "request" ? qsTr("Nilo needs you") : root.scene === "agents" ? qsTr("2 agents working") : qsTr("All quiet")
                             color: root.scene === "request" ? Ui.warn : Ui.text
                             font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold
                             elide: Text.ElideRight
@@ -150,13 +150,13 @@ Item {
                             anchors.fill: parent
                             open: false; live: root.awake
                             rimLit: one.modelData.mood === "happy"
-                            rim: one.modelData.mood === "happy" ? Ui.soft(Ui.good, 0.55) : Ui.soft(Ui.lumo, 0.22)
+                            rim: one.modelData.mood === "happy" ? Ui.soft(Ui.good, 0.55) : Ui.soft(Ui.nilo, 0.22)
                             lamp: Qt.point(28, height / 2)
                         }
                         Row {
                             anchors.verticalCenter: parent.verticalCenter
                             x: 14; spacing: 10
-                            Mascot { size: 26; color: Ui.lumo; mood: one.modelData.mood; alive: false; head: root.worn[0] || ""; outfit: root.worn[1] || "" }
+                            Mascot { size: 26; color: Ui.nilo; mood: one.modelData.mood; alive: false; head: root.worn[0] || ""; outfit: root.worn[1] || "" }
                             Text { anchors.verticalCenter: parent.verticalCenter; text: one.modelData.text; color: Ui.text; font.pixelSize: Ui.body; font.weight: Font.Medium; font.family: Ui.headFont }
                         }
                         Text { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 16; text: one.modelData.more; color: one.modelData.mood === "happy" ? Ui.good : Ui.dim; font.pixelSize: Ui.small }
@@ -197,7 +197,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
-            Mascot { size: 24; color: Ui.lumo; alive: false; mood: session.status === "working" ? "working" : session.status === "waiting" ? "alert" : "idle" }
+            Mascot { size: 24; color: Ui.nilo; alive: false; mood: session.status === "working" ? "working" : session.status === "waiting" ? "alert" : "idle" }
             Text { Layout.fillWidth: true; text: session.project; color: Ui.text; font.pixelSize: Ui.body; font.weight: Font.DemiBold; elide: Text.ElideRight }
             Text { visible: session.added.length > 0; text: "+" + session.added; color: Ui.readableOn(Ui.good, Ui.tone(session.status)); font.pixelSize: Ui.small; font.family: Ui.mono }
             Rectangle {
@@ -326,7 +326,7 @@ Item {
             SetGroup {
                 title: qsTr("Settings")
                 Repeater {
-                    model: [[qsTr("Sounds"), qsTr("A chime when Claude finishes.")], [qsTr("Always show"), qsTr("The pill stays when nothing happens.")], [qsTr("Dance"), qsTr("Lumo moves to the music.")]]
+                    model: [[qsTr("Sounds"), qsTr("A chime when Claude finishes.")], [qsTr("Always show"), qsTr("The pill stays when nothing happens.")], [qsTr("Dance"), qsTr("Nilo moves to the music.")]]
                     SetRow {
                         required property var modelData
                         required property int index

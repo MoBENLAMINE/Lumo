@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="complication_label">Demandes Lumo</string>
+    <string name="complication_label">Demandes Nilo</string>
     <string name="all_quiet">Tout est calme</string>
-    <string name="open_phone">Ouvrez Lumo une fois sur votre téléphone.</string>
+    <string name="open_phone">Ouvrez Nilo une fois sur votre téléphone.</string>
     <string name="not_paired">Associez un ordinateur dans l’app du téléphone.</string>
     <string name="offline">Le téléphone ne joint pas votre ordinateur.</string>
     <string name="allow_on_phone">Autoriser sur le téléphone</string>
@@ -62,7 +62,7 @@
     <string name="started">Elle s’ouvre sur l’ordinateur.</string>
     <string name="no_folders">Aucun projet encore.</string>
     <string name="pick_project">Choisissez un projet</string>
-    <string name="tile_label">Les agents de Lumo</string>
+    <string name="tile_label">Les agents de Nilo</string>
     <string name="usage_label">Forfait Claude (5 h)</string>
     <string name="wear_auto">Auto (musique)</string>
     <string name="wear_none">Rien</string>

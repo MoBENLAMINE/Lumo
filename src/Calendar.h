@@ -15,7 +15,7 @@ class QNetworkAccessManager;
 // events from the private calendar links you add (Google Calendar, Outlook,
 // iCloud, Nextcloud… any iCal .ics link). Fetched when the Today page opens,
 // at most every 30 minutes; with a reminder set, fetched every 30 minutes too, so
-// Lumo can tell you a few minutes before an event starts.
+// Nilo can tell you a few minutes before an event starts.
 class Calendar : public QObject {
     Q_OBJECT
     Q_PROPERTY(QStringList links READ links WRITE setLinks NOTIFY settingsChanged)

@@ -17,7 +17,7 @@ void LookPreview::componentComplete() {
         if (shell->metaObject()->indexOfSignal("languageChanged()") >= 0)
             connect(shell, SIGNAL(languageChanged()), m_engine, SLOT(retranslate()), Qt::QueuedConnection);
 
-    QQmlComponent component(m_engine, QUrl(QStringLiteral("qrc:/qt/qml/Lumo/ThemePreview.qml")));
+    QQmlComponent component(m_engine, QUrl(QStringLiteral("qrc:/qt/qml/Nilo/ThemePreview.qml")));
     QObject *made = component.createWithInitialProperties({{QStringLiteral("spec"), m_spec}, {QStringLiteral("accent"), m_accent},
         {QStringLiteral("scene"), m_scene}, {QStringLiteral("picture"), m_picture}, {QStringLiteral("clothes"), m_clothes}});
     m_root = qobject_cast<QQuickItem *>(made);

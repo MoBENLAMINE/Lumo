@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // Settings → Island and reading: the pages and their order, text size and
-// contrast, reminders, and Lumo on the desktop.
+// contrast, reminders, and Nilo on the desktop.
 ColumnLayout {
     id: page
     spacing: 26
@@ -59,7 +59,7 @@ ColumnLayout {
 
     SetGroup {
         visible: shell.windows
-        title: qsTr("Lumo on the desktop")
-        SetRow { title: qsTr("Let Lumo out of the island"); description: qsTr("It stands above the taskbar, shows its mood and takes a few steps now and then. Drag it, click it to open the island, right-click to send it home."); Toggle { on: options.roam; onToggled: (v) => options.roam = v } }
+        title: qsTr("Nilo on the desktop")
+        SetRow { title: qsTr("Let Nilo out of the island"); description: qsTr("It stands above the taskbar, shows its mood and takes a few steps now and then. Drag it, click it to open the island, right-click to send it home."); Toggle { on: options.roam; onToggled: (v) => options.roam = v } }
     }
 }

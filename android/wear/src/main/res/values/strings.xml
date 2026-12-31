@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Lumo</string>
-    <string name="complication_label">Lumo requests</string>
+    <string name="app_name" translatable="false">Nilo</string>
+    <string name="complication_label">Nilo requests</string>
     <string name="all_quiet">All quiet</string>
-    <string name="open_phone">Open Lumo on your phone once.</string>
+    <string name="open_phone">Open Nilo on your phone once.</string>
     <string name="not_paired">Pair a computer in the phone app.</string>
     <string name="offline">The phone can’t reach your computer.</string>
     <string name="allow_on_phone">Allow on the phone</string>
@@ -63,7 +63,7 @@
     <string name="started">It is opening on the computer.</string>
     <string name="no_folders">No project yet.</string>
     <string name="pick_project">Pick a project</string>
-    <string name="tile_label">Lumo’s agents</string>
+    <string name="tile_label">Nilo’s agents</string>
     <string name="usage_label">Claude plan (5 h)</string>
     <string name="wear_auto">Auto (music)</string>
     <string name="wear_none">Nothing</string>

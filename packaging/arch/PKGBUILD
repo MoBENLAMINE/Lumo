@@ -1,27 +1,27 @@
 # Maintainer: Mohammed Benlamine <mohammedbenlamine61@gmail.com>
-pkgname=lumo-git
+pkgname=nilo-git
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="A tiny friend at the top of your screen for your AI coding agents (KDE Plasma, Wayland)"
 arch=('x86_64')
-url="https://github.com/MoBENLAMINE/Lumo"
+url="https://github.com/MoBENLAMINE/Nilo"
 license=('MIT')
 depends=('qt6-base' 'qt6-declarative' 'qt6-multimedia' 'layer-shell-qt' 'kglobalaccel' 'kwindowsystem' 'wl-clipboard' 'libpulse')
 makedepends=('cmake' 'git' 'curl' 'qt6-shadertools' 'qt6-tools')
 optdepends=('claude-code: Claude chat and agent sessions'
             'ollama: chat with a local model')
-provides=('lumo')
-conflicts=('lumo')
-source=("lumo::git+https://github.com/MoBENLAMINE/Lumo.git")
+provides=('nilo')
+conflicts=('nilo')
+source=("nilo::git+https://github.com/MoBENLAMINE/Nilo.git")
 sha256sums=('SKIP')
 
 pkgver() {
-  cd lumo
+  cd nilo
   printf "0.1.0.r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
 build() {
-  cmake -S lumo -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake -S nilo -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build build
 }
 
@@ -31,5 +31,5 @@ check() {
 
 package() {
   DESTDIR="$pkgdir" cmake --install build
-  install -Dm644 lumo/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 nilo/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

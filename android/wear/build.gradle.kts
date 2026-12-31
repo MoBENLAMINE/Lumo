@@ -4,28 +4,28 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Lumo on a Wear OS watch. Same application id and key as the phone app: that is how
+// Nilo on a Wear OS watch. Same application id and key as the phone app: that is how
 // the two find each other through the Wear OS Data Layer, with nothing to pair.
 android {
-    namespace = "io.github.mobenlamine.lumo.wear"
+    namespace = "io.github.mobenlamine.nilo.wear"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.mobenlamine.lumo.companion"
+        applicationId = "io.github.mobenlamine.nilo.companion"
         minSdk = 30 // Wear OS 3
         targetSdk = 34
         versionCode = if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1
-        versionName = System.getenv("LUMO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
+        versionName = System.getenv("NILO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
     }
 
-    val releaseKeystore = System.getenv("LUMO_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = System.getenv("NILO_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) create("release") {
             storeFile = releaseKeystore
             storeType = "pkcs12"
-            storePassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("LUMO_KEY_ALIAS")?.ifBlank { null } ?: "lumo"
-            keyPassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
+            storePassword = System.getenv("NILO_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("NILO_KEY_ALIAS")?.ifBlank { null } ?: "lumo"
+            keyPassword = System.getenv("NILO_KEYSTORE_PASSWORD")
         }
     }
 

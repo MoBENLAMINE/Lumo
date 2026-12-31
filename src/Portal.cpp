@@ -76,7 +76,7 @@ void request(const QString &iface, const QString &method, QVariantList args, QVa
     registerTypes();
     static int counter = 0;
     QDBusConnection bus = QDBusConnection::sessionBus();
-    const QString token = QStringLiteral("lumo%1").arg(++counter);
+    const QString token = QStringLiteral("nilo%1").arg(++counter);
     options.insert(QStringLiteral("handle_token"), token);
     const QString sender = bus.baseService().mid(1).replace(u'.', u'_');
     const QString path = kPath + QStringLiteral("/request/") + sender + QLatin1Char('/') + token;
@@ -106,7 +106,7 @@ HoldShortcut::HoldShortcut(const QString &id, const QString &description, const 
 void HoldShortcut::start() {
     registerTypes();
     Portal::request(kShortcuts, QStringLiteral("CreateSession"), {},
-                    {{QStringLiteral("session_handle_token"), QStringLiteral("lumodictation")}}, this,
+                    {{QStringLiteral("session_handle_token"), QStringLiteral("nilodictation")}}, this,
                     [this](uint code, const QVariantMap &r) {
                         m_session = r.value(QStringLiteral("session_handle")).toString();
                         if (code != 0 || m_session.isEmpty()) {
@@ -189,7 +189,7 @@ void KeyboardRemote::open(std::function<void()> then) {
         emit failed(why);
     };
     Portal::request(kRemote, QStringLiteral("CreateSession"), {},
-                    {{QStringLiteral("session_handle_token"), QStringLiteral("lumopaste")}}, this,
+                    {{QStringLiteral("session_handle_token"), QStringLiteral("nilopaste")}}, this,
                     [this, fail](uint code, const QVariantMap &r) {
         m_session = r.value(QStringLiteral("session_handle")).toString();
         if (code != 0 || m_session.isEmpty()) return fail(tr("No remote-desktop portal."));

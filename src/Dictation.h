@@ -25,8 +25,8 @@ class KeyboardRemote;
 // you type. Two quick taps: hands-free until the next press.
 class Dictation : public QObject {
     Q_OBJECT
-    // Also on D-Bus (io.github.mobenlamine.lumo /Dictation), so any key or script can drive it.
-    Q_CLASSINFO("D-Bus Interface", "io.github.mobenlamine.lumo.Dictation")
+    // Also on D-Bus (io.github.mobenlamine.nilo /Dictation), so any key or script can drive it.
+    Q_CLASSINFO("D-Bus Interface", "io.github.mobenlamine.nilo.Dictation")
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
     // idle | listening | handsfree | transcribing | done | error
     Q_PROPERTY(QString state READ state NOTIFY stateChanged)

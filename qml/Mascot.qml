@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import "Clothes.js" as Clothes
 
-// Lumo: a small glowing companion, a cousin of Claude's own Clawd. A glossy,
+// Nilo: a small glowing companion, a cousin of Claude's own Clawd. A glossy,
 // blocky body in the agent's colour with little nubs and four stubby legs, and
 // a wide dark screen for a face, where living eyes and a mouth are drawn in
 // light. Each mood changes the shape and the colour of that light, and the same
@@ -15,19 +15,19 @@ Item {
     id: mascot
 
     property real size: 32
-    property color color: Ui.lumo
+    property color color: Ui.nilo
     // idle | working | alert | happy | sad | waiting | dizzy
     property string mood: "idle"
     property bool alive: true
-    // Small, Lumo breathes by less than a pixel: not worth redrawing the screen
+    // Small, Nilo breathes by less than a pixel: not worth redrawing the screen
     // sixty times a second for as long as Claude works.
     property bool tiny: size < 40
     // Blink now and then even when not alive: a few frames every few seconds.
     property bool blinks: false
-    // Where to look, in Lumo's own coordinates; null lets the eyes wander.
+    // Where to look, in Nilo's own coordinates; null lets the eyes wander.
     property var lookAt: null
 
-    // What Lumo wears, on its head and on its body (see Outfit.qml); "" for nothing.
+    // What Nilo wears, on its head and on its body (see Outfit.qml); "" for nothing.
     property string head: ""
     property string outfit: ""
     signal wardrobeRequested()
@@ -47,7 +47,7 @@ Item {
     readonly property var danceMoves: ["bob", "sway", "step", "hop", "arms", "sway", "step", "bob"]
 
     Connections {
-        // Not tied to `alive`: the small Lumo in the resting pill is still but dances.
+        // Not tied to `alive`: the small Nilo in the resting pill is still but dances.
         target: mascot.dancing && !Ui.reduceMotion && typeof beat !== "undefined" ? beat : null
         function onBeat(index, strength, period) { mascot.danceBeat(index, strength, period) }
     }
@@ -93,7 +93,7 @@ Item {
         if (tiny) danceSteps.begin(); else danceAnim.restart()
     }
 
-    // In the small island Lumo dances as long as the music plays: a few poses
+    // In the small island Nilo dances as long as the music plays: a few poses
     // for each beat, where the animation below would redraw at the full rate.
     Timer {
         id: danceSteps
@@ -162,7 +162,7 @@ Item {
     function wink() { express("wink", 900); winked() }
     signal winked()
 
-    // Rest the pointer on Lumo for a moment and it loves it (when `pettable`).
+    // Rest the pointer on Nilo for a moment and it loves it (when `pettable`).
     property bool pettable: false
     signal petted()
     // Poked too often: it's dizzy for a few seconds.
@@ -221,7 +221,7 @@ Item {
     Timer { id: dizzyTimer; interval: 2600 }
 
     // ------------------------------------------------------------ ground shadow
-    // Only where Lumo is big enough to stand on something.
+    // Only where Nilo is big enough to stand on something.
     Rectangle {
         visible: mascot.size >= 34
         width: mascot.size * 0.62
@@ -231,10 +231,10 @@ Item {
         y: mascot.height - height * 0.35
         color: "black"
         opacity: 0.32
-        // smaller while Lumo is up in the air
+        // smaller while Nilo is up in the air
         scale: 1 + hop.y / mascot.size
     }
-    // Lumo's light on that floor
+    // Nilo's light on that floor
     Glow {
         visible: mascot.size >= 34
         width: mascot.size * 0.84; height: width
@@ -301,7 +301,7 @@ Item {
         anchors.fill: parent
         transformOrigin: Item.Bottom
 
-        // aura: Lumo glows in its own colour, brighter when something happens
+        // aura: Nilo glows in its own colour, brighter when something happens
         Item {
             id: aura
             z: -2
@@ -729,7 +729,7 @@ Item {
                     if (mascot.tiny) { blinkScale.yScale = 0.1; lids.restart() } else blink.restart()
                 }
             }
-            // The small Lumo just shuts its eyes and opens them: two frames, not a dozen.
+            // The small Nilo just shuts its eyes and opens them: two frames, not a dozen.
             Timer { id: lids; interval: 120; onTriggered: blinkScale.yScale = 1 }
         }
 
@@ -960,7 +960,7 @@ Item {
         }
     }
 
-    // petting: rest the pointer on Lumo for a moment
+    // petting: rest the pointer on Nilo for a moment
     HoverHandler { id: petHover; enabled: mascot.pettable }
     Timer {
         running: petHover.hovered && mascot.pettable && !dizzyTimer.running && mascot.expression === ""

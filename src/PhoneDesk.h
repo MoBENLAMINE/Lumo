@@ -23,7 +23,7 @@ class SystemStats;
 class Tools;
 
 // What a paired phone can do on this computer besides answering the agents:
-// dress Lumo, start and find sessions, hold the remote (music, sound, screen),
+// dress Nilo, start and find sessions, hold the remote (music, sound, screen),
 // and reach the timers, the notes, the shelf, the recap and the chat.
 //
 // Companion carries it: `extra()` goes in every state, and `run()` answers

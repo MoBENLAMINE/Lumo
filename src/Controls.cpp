@@ -139,8 +139,8 @@ void Controls::readAudio() {
         for (const QJsonValue &v : read->inputs.array()) {
             const QJsonObject s = v.toObject();
             const QJsonObject props = s.value(QStringLiteral("properties")).toObject();
-            // Lumo's own sounds have their own volume (Settings → General): keep them out of the
-            // mixer, so Lumo can't be muted from inside itself and stay silent for good.
+            // Nilo's own sounds have their own volume (Settings → General): keep them out of the
+            // mixer, so Nilo can't be muted from inside itself and stay silent for good.
             if (props.value(QStringLiteral("application.process.id")).toVariant().toLongLong() == QCoreApplication::applicationPid())
                 continue;
             QString name = props.value(QStringLiteral("application.name")).toString();

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""A fake claude.ai session list, to measure how fast Lumo shows a change.
+"""A fake claude.ai session list, to measure how fast Nilo shows a change.
 
     python3 scripts/fake-cloud-sessions.py [port]
 
-Start Lumo against it (the URL must be local; the token is never sent elsewhere):
+Start Nilo against it (the URL must be local; the token is never sent elsewhere):
 
-    LUMO_CLOUD_SESSIONS_URL=http://127.0.0.1:8765/v1/code/sessions lumo
+    NILO_CLOUD_SESSIONS_URL=http://127.0.0.1:8765/v1/code/sessions nilo
 
 The fake session moves running → requires_action → running → idle, and each
 change is printed with its time. Compare that time with the moment the card
@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         with lock:
             status, since = state["status"], state["since"]
-        print(f"{stamp()}  Lumo asked; answering {status}", flush=True)
+        print(f"{stamp()}  Nilo asked; answering {status}", flush=True)
         worker = {"running": "running", "requires_action": "requires_action"}.get(status, "idle")
         body = {
             "data": [{

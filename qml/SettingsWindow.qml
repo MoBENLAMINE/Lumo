@@ -5,7 +5,7 @@ import QtQuick.Window
 import QtQuick.Dialogs
 import "Themes.js" as Themes
 
-// Lumo's settings: a sidebar of pages, each page a stack of grouped cards.
+// Nilo's settings: a sidebar of pages, each page a stack of grouped cards.
 Window {
     id: settings
     width: 880
@@ -50,7 +50,7 @@ Window {
 
     // 24×24 stroke icons, one per page.
     readonly property var pages: [
-        { title: qsTr("General"), subtitle: qsTr("How Lumo looks, sounds and behaves."),
+        { title: qsTr("General"), subtitle: qsTr("How Nilo looks, sounds and behaves."),
           icon: "M4 8h9 M17 8h3 M4 16h3 M11 16h9 M13 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" },
         { title: qsTr("Widgets"), subtitle: qsTr("The resting pill, the weather, notifications and the battery."),
           icon: "M4 5h7v7h-7z M13 5h7v4h-7z M13 11h7v8h-7z M4 14h7v5h-7z" },
@@ -64,7 +64,7 @@ Window {
           icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" },
         // the pages in files of their own
         { title: qsTr("Agents"), subtitle: qsTr("Requests, projects, permission rules, automations and other machines."), icon: Ui.icons.agents },
-        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Lumo on the desktop."), icon: Ui.icons.expand },
+        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Nilo on the desktop."), icon: Ui.icons.expand },
         { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge },
         { title: qsTr("Themes"), subtitle: qsTr("Colors, shapes, fonts and motion, with a preview."), icon: Ui.icons.picker }
     ]
@@ -146,7 +146,7 @@ Window {
 
     // ------------------------------------------------------------ building blocks
 
-    component LumoSlider: Slider {
+    component NiloSlider: Slider {
         id: s
         implicitWidth: 180
         implicitHeight: 24
@@ -171,7 +171,7 @@ Window {
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
 
-    component LumoField: TextField {
+    component NiloField: TextField {
         id: field
         color: Ui.text
         placeholderTextColor: Ui.faint
@@ -191,7 +191,7 @@ Window {
         return last.charAt(0).toUpperCase() + last.slice(1)
     }
 
-    component LumoCombo: ComboBox {
+    component NiloCombo: ComboBox {
         id: c
         implicitWidth: 240
         implicitHeight: 32
@@ -483,7 +483,7 @@ Window {
                     }
                     ColumnLayout {
                         spacing: 0
-                        Text { text: "Lumo"; color: settings.sideInk; font.pixelSize: Ui.px(settings.handheld ? 26 : 18); font.weight: settings.handheld ? Font.Normal : Font.Bold; font.family: Ui.headFont }
+                        Text { text: "Nilo"; color: settings.sideInk; font.pixelSize: Ui.px(settings.handheld ? 26 : 18); font.weight: settings.handheld ? Font.Normal : Font.Bold; font.family: Ui.headFont }
                         Text { text: qsTr("Settings"); color: settings.sideDim; font.pixelSize: Ui.small + 1 }
                     }
                 }
@@ -711,8 +711,8 @@ Window {
                         title: qsTr("Language")
                         SettingRow {
                             title: qsTr("Language")
-                            description: qsTr("Lumo's own words. System follows your desktop.")
-                            LumoCombo {
+                            description: qsTr("Nilo's own words. System follows your desktop.")
+                            NiloCombo {
                                 // Each language in its own words.
                                 readonly property var languages: [
                                     { id: "", name: qsTr("System") }, { id: "en", name: "English" },
@@ -728,12 +728,12 @@ Window {
                     Group {
                         title: qsTr("Island")
                         SettingRow {
-                            title: qsTr("Start Lumo when you log in")
+                            title: qsTr("Start Nilo when you log in")
                             Toggle { on: shell.autostart; onToggled: (v) => shell.autostart = v }
                         }
                         SettingRow {
-                            title: qsTr("Say hello when Lumo starts")
-                            description: qsTr("The island opens, Lumo pops up and waves, then it gets out of your way.")
+                            title: qsTr("Say hello when Nilo starts")
+                            description: qsTr("The island opens, Nilo pops up and waves, then it gets out of your way.")
                             ActionButton { text: qsTr("Play"); onClicked: settings.previewGreeting() }
                             Toggle { on: shell.greeting; onToggled: (v) => shell.greeting = v }
                         }
@@ -745,7 +745,7 @@ Window {
                         SettingRow {
                             title: qsTr("Screen")
                             description: qsTr("Where the island sits. If that screen is unplugged, the primary one takes it until it's back.")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var choices: [{ name: "", label: qsTr("Primary screen") }].concat(shell.screens)
                                 model: choices.map(c => c.label)
                                 currentIndex: Math.max(0, choices.findIndex(c => c.name === shell.screen))
@@ -773,8 +773,8 @@ Window {
                             Toggle { on: shell.showMusic; onToggled: (v) => shell.showMusic = v }
                         }
                         SettingRow {
-                            title: qsTr("Lumo dances while music plays")
-                            description: qsTr("On the beat: Lumo listens to what your computer plays to find it, in memory only. Nothing is recorded.")
+                            title: qsTr("Nilo dances while music plays")
+                            description: qsTr("On the beat: Nilo listens to what your computer plays to find it, in memory only. Nothing is recorded.")
                             Toggle { on: shell.dance; onToggled: (v) => shell.dance = v }
                         }
                         SettingRow {
@@ -796,14 +796,14 @@ Window {
 
                     Group {
                         title: qsTr("Sounds")
-                        footer: qsTr("Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/lumo/sounds/.")
+                        footer: qsTr("Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/nilo/sounds/.")
                         SettingRow {
                             title: qsTr("Play sounds")
                             Toggle { on: !sounds.muted; onToggled: (v) => sounds.muted = !v }
                         }
                         SettingRow {
                             title: qsTr("Volume")
-                            LumoSlider { from: 0; to: 1; value: sounds.volume; onMoved: sounds.volume = value }
+                            NiloSlider { from: 0; to: 1; value: sounds.volume; onMoved: sounds.volume = value }
                             ActionButton { text: qsTr("Test"); onClicked: sounds.play("hello") }
                         }
                         SettingRow {
@@ -816,7 +816,7 @@ Window {
 
                     Group {
                         title: qsTr("Wardrobe")
-                        footer: qsTr("Auto puts Lumo's headphones on while music plays. You can also right-click Lumo in the island.")
+                        footer: qsTr("Auto puts Nilo's headphones on while music plays. You can also right-click Nilo in the island.")
                         Pane {
                             Wardrobe {
                                 Layout.fillWidth: true
@@ -830,7 +830,7 @@ Window {
 
                     Group {
                         title: qsTr("Shortcuts")
-                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Lumo.")
+                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Nilo.")
                         SettingRow {
                             title: qsTr("Open the chat")
                             Keycap { text: shell.metaKey }
@@ -918,7 +918,7 @@ Window {
                         SettingRow {
                             visible: prefs.longPill
                             title: qsTr("Add an item")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var remaining: settings.pillChoices.filter(c => c.id && prefs.longPillItems.indexOf(c.id) < 0)
                                 model: [qsTr("Choose…")].concat(remaining.map(c => c.label))
                                 currentIndex: 0
@@ -936,7 +936,7 @@ Window {
                             SettingRow {
                                 required property int index
                                 title: index === 0 ? qsTr("First item") : qsTr("Second item")
-                                LumoCombo {
+                                NiloCombo {
                                     readonly property var choices: settings.pillChoices
                                     model: choices.map(c => c.label)
                                     currentIndex: Math.max(0, choices.findIndex(c => c.id === (prefs.pillItems[index] || "")))
@@ -953,7 +953,7 @@ Window {
 
                     Group {
                         title: qsTr("Weather")
-                        footer: qsTr("From Open-Meteo, free and without an account, for the city you type: Lumo never looks you up by your address.")
+                        footer: qsTr("From Open-Meteo, free and without an account, for the city you type: Nilo never looks you up by your address.")
                         SettingRow {
                             title: qsTr("Show the weather")
                             Toggle { on: weather.enabled; onToggled: (v) => weather.enabled = v }
@@ -961,7 +961,7 @@ Window {
                         SettingRow {
                             title: qsTr("City")
                             description: weather.city || qsTr("Add the country to pick between places with the same name, like Paris, Texas.")
-                            LumoField {
+                            NiloField {
                                 id: cityField
                                 placeholderText: qsTr("Casablanca")
                                 implicitWidth: 180
@@ -981,7 +981,7 @@ Window {
 
                     Group {
                         title: qsTr("Dashboard")
-                        footer: qsTr("Also in Lumo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.")
+                        footer: qsTr("Also in Nilo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.")
                         SettingRow {
                             title: qsTr("A whole screen of tiles")
                             description: qsTr("The clock, Today, Music, System, Controls and Tools side by side.")
@@ -989,7 +989,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Screen")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var choices: [{ name: "", label: qsTr("The screen in front") }].concat(shell.screens)
                                 model: choices.map(c => c.label)
                                 currentIndex: Math.max(0, choices.findIndex(c => c.name === prefs.dashboardScreen))
@@ -1026,7 +1026,7 @@ Window {
                             readonly property var remaining: ["clock", "today", "media", "system", "controls", "tools"].filter(t => prefs.dashboardTiles.indexOf(t) < 0)
                             visible: remaining.length > 0
                             title: qsTr("Add a tile")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var names: ({ clock: qsTr("Clock"), today: qsTr("Today"), media: qsTr("Music"), system: qsTr("System"),
                                                                 controls: qsTr("Controls"), tools: qsTr("Tools") })
                                 model: [qsTr("Choose…")].concat(addTile.remaining.map(t => names[t]))
@@ -1063,7 +1063,7 @@ Window {
                         SettingRow {
                             title: qsTr("Holidays of")
                             description: qsTr("A two-letter country code, like MA or FR. Empty for none.")
-                            LumoField {
+                            NiloField {
                                 text: calendar.country
                                 implicitWidth: 70
                                 maximumLength: 2
@@ -1076,7 +1076,7 @@ Window {
                         title: qsTr("Notifications")
                         SettingRow {
                             title: qsTr("Show notifications as pills")
-                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
+                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Nilo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Nilo only reads them, on this computer.")
                             Toggle { on: notifications.enabled; onToggled: (v) => notifications.enabled = v }
                         }
                         SettingRow {
@@ -1096,7 +1096,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Low battery at")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var levels: [5, 10, 15, 20, 25, 30, 40, 50]
                                 model: levels.map(l => l + "%")
                                 currentIndex: Math.max(0, levels.indexOf(power.lowThreshold))
@@ -1123,7 +1123,7 @@ Window {
                     Group {
                         title: qsTr("Dictation")
                         footer: dictation.keyMode !== "evdev" && !shell.windows
-                                ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Lumo switches by itself. Note that any app you run can then read the keyboard.")
+                                ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Nilo switches by itself. Note that any app you run can then read the keyboard.")
                                 : ""
                         SettingRow {
                             title: qsTr("Dictate anywhere")
@@ -1140,7 +1140,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Microphone")
-                            LumoCombo {
+                            NiloCombo {
                                 id: micBox
                                 property var mics: [{ id: "", name: qsTr("System default") }].concat(dictation.microphones())
                                 model: mics.map(m => m.name)
@@ -1362,7 +1362,7 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                LumoField { id: newWord; Layout.fillWidth: true; placeholderText: qsTr("A name or a word, e.g. Parakeet"); onAccepted: addWordBtn.clicked() }
+                                NiloField { id: newWord; Layout.fillWidth: true; placeholderText: qsTr("A name or a word, e.g. Parakeet"); onAccepted: addWordBtn.clicked() }
                                 ActionButton { id: addWordBtn; text: qsTr("Add"); onClicked: { dictation.vocabulary.addWord(newWord.text); newWord.text = "" } }
                             }
                         }
@@ -1383,8 +1383,8 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                LumoField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
-                                LumoField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Lumo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
+                                NiloField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
+                                NiloField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Nilo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
                                 ActionButton {
                                     id: addRepBtn
                                     text: qsTr("Add")
@@ -1414,7 +1414,7 @@ Window {
                                     ActionButton { implicitHeight: 26; text: qsTr("Remove"); onClicked: dictation.vocabulary.removeSnippet(modelData.trigger) }
                                 }
                             }
-                            LumoField { id: newTrigger; Layout.fillWidth: true; placeholderText: qsTr("The phrase you say, e.g. sign off") }
+                            NiloField { id: newTrigger; Layout.fillWidth: true; placeholderText: qsTr("The phrase you say, e.g. sign off") }
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 84
@@ -1424,7 +1424,7 @@ Window {
                                 TextArea {
                                     id: snippetText
                                     anchors.fill: parent
-                                    placeholderText: qsTr("The text Lumo pastes, on as many lines as you like")
+                                    placeholderText: qsTr("The text Nilo pastes, on as many lines as you like")
                                     placeholderTextColor: Ui.faint
                                     color: Ui.text
                                     font.pixelSize: Ui.body
@@ -1446,7 +1446,7 @@ Window {
                         SettingRow {
                             title: qsTr("Clean-up")
                             description: qsTr("As said pastes your words as Parakeet heard them. Natural removes the ums and repeats. Polished also smooths the sentences.")
-                            LumoCombo {
+                            NiloCombo {
                                 model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                 currentIndex: Math.max(0, ["said", "natural", "polished", "translate"].indexOf(dictation.style))
                                 onActivated: (i) => dictation.style = ["said", "natural", "polished", "translate"][i]
@@ -1473,7 +1473,7 @@ Window {
                                 visible: modelData.app !== "other"
                                 title: settings.appName(modelData.app)
                                 description: qsTr("In this app only")
-                                LumoCombo {
+                                NiloCombo {
                                     readonly property var ids: ["", "said", "natural", "polished", "translate"]
                                     model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                     currentIndex: Math.max(0, ids.indexOf(dictation.appStyles[modelData.app] || ""))
@@ -1551,9 +1551,9 @@ Window {
 
                     Group {
                         title: qsTr("Connection")
-                        footer: qsTr("Lumo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Lumo isn't running, the hook exits at once and Claude Code carries on as usual.").arg(installer.hookPath)
+                        footer: qsTr("Nilo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Nilo isn't running, the hook exits at once and Claude Code carries on as usual.").arg(installer.hookPath)
                         SettingRow {
-                            title: installer.installed ? qsTr("Claude Code reports to Lumo") : qsTr("Not connected yet")
+                            title: installer.installed ? qsTr("Claude Code reports to Nilo") : qsTr("Not connected yet")
                             description: installer.installed ? qsTr("New sessions show up in the island.")
                                                              : qsTr("Connect once; you'll see every change before it's written.")
                             StatusPill {
@@ -1613,13 +1613,13 @@ Window {
 
                     Group {
                         title: qsTr("Phone")
-                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
+                        footer: qsTr("The Nilo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
                         SettingRow {
                             title: qsTr("Answer from your phone")
-                            description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")
+                            description: !companion.enabled ? qsTr("Off: Nilo listens to nothing on the network.")
                                        : companion.error.length > 0 ? companion.error
                                        : companion.phoneConnected ? qsTr("Your phone is connected.")
-                                       : qsTr("Open Lumo on your phone, tap Pair and scan the code.")
+                                       : qsTr("Open Nilo on your phone, tap Pair and scan the code.")
                             StatusPill {
                                 visible: companion.enabled && companion.error.length === 0
                                 text: companion.phoneConnected ? qsTr("Connected") : qsTr("Waiting")
@@ -1660,7 +1660,7 @@ Window {
                                     Note {
                                         Layout.fillWidth: true
                                         color: Ui.text
-                                        text: qsTr("Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.")
+                                        text: qsTr("Scan it with the Nilo app. The phone finds this computer again by itself if its address changes.")
                                     }
                                     Note {
                                         Layout.fillWidth: true
@@ -1719,7 +1719,7 @@ Window {
                         SettingRow {
                             title: qsTr("Model")
                             description: chat.provider === "ollama" && chat.models.length === 0 ? qsTr("No local model found. Is Ollama running?") : ""
-                            LumoCombo {
+                            NiloCombo {
                                 model: chat.models
                                 currentIndex: chat.models.indexOf(chat.model)
                                 onActivated: (i) => chat.model = chat.models[i]
@@ -1735,7 +1735,7 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Nilo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
                         SettingRow {
                             title: qsTr("Instinct email")
                             TextField {
@@ -1777,7 +1777,7 @@ Window {
                             id: hero
                             anchors.centerIn: parent
                             spacing: 6
-                            // a lit stage: Lumo's light fading out behind it
+                            // a lit stage: Nilo's light fading out behind it
                             Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.bottomMargin: 6
@@ -1801,7 +1801,7 @@ Window {
                                     outfit: Ui.outfitChoice(shell.outfit)
                                 }
                             }
-                            Text { Layout.alignment: Qt.AlignHCenter; text: "Lumo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold; font.family: Ui.headFont }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: "Nilo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold; font.family: Ui.headFont }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: qsTr("Version %1").arg(Qt.application.version || "0.1")
@@ -1825,11 +1825,11 @@ Window {
                         title: qsTr("Privacy")
                         SettingRow {
                             title: qsTr("No telemetry, no account")
-                            description: qsTr("Lumo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.")
+                            description: qsTr("Nilo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.")
                         }
                         SettingRow {
                             title: qsTr("Hook socket")
-                            description: "$XDG_RUNTIME_DIR/lumo.sock"
+                            description: "$XDG_RUNTIME_DIR/nilo.sock"
                         }
                     }
 
@@ -1846,21 +1846,21 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Report a problem")
-                            description: qsTr("Copies a short report: Lumo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.")
+                            description: qsTr("Copies a short report: Nilo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.")
                             ActionButton { text: qsTr("Copy report"); onClicked: { prefs.copyProblemReport(); text = qsTr("Copied") } }
                         }
                         FileDialog {
                             id: exportDialog
                             fileMode: FileDialog.SaveFile
                             defaultSuffix: "ini"
-                            currentFile: "file:///" + "lumo-settings.ini"
-                            nameFilters: [qsTr("Lumo settings (*.ini)")]
+                            currentFile: "file:///" + "nilo-settings.ini"
+                            nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.exportSettings(selectedFile)
                         }
                         FileDialog {
                             id: importDialog
                             fileMode: FileDialog.OpenFile
-                            nameFilters: [qsTr("Lumo settings (*.ini)")]
+                            nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.importSettings(selectedFile)
                         }
                     }
@@ -1870,10 +1870,10 @@ Window {
                         SettingRow {
                             title: qsTr("Source code")
                             description: qsTr("MIT licence. Issues and pull requests welcome.")
-                            ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Lumo") }
+                            ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Nilo") }
                         }
                         SettingRow {
-                            title: qsTr("Quit Lumo")
+                            title: qsTr("Quit Nilo")
                             description: qsTr("The island, dictation and the hook's answers stop until you start it again.")
                             ActionButton { text: qsTr("Quit"); textColor: Ui.bad; onClicked: shell.quit() }
                         }

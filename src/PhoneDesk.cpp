@@ -81,7 +81,7 @@ void PhoneDesk::setTimers(const QVariantMap &timers) {
     emit changed();
 }
 
-// What Lumo wears on its head right now: as Ui.headFor in qml/Ui.qml.
+// What Nilo wears on its head right now: as Ui.headFor in qml/Ui.qml.
 QString PhoneDesk::worn() const {
     const QString head = m.shell->head();
     if (head != QLatin1String("auto")) return head;
@@ -170,7 +170,7 @@ QJsonObject PhoneDesk::desk() {
 }
 
 // The cover of what plays, small. A cover on the web is the phone's to miss:
-// Lumo doesn't fetch for it.
+// Nilo doesn't fetch for it.
 QJsonObject PhoneDesk::cover() const {
     const QUrl url(m.music->artUrl());
     if (!url.isLocalFile()) return {};

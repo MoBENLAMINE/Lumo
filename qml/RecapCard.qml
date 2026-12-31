@@ -10,10 +10,10 @@ Rectangle {
     function time(min) { return min < 60 ? qsTr("%1 min").arg(min) : qsTr("%1 h %2").arg(Math.floor(min / 60)).arg(String(min % 60).padStart(2, "0")) }
     function clock(ms) { return new Date(ms).toLocaleString(Qt.locale(), new Date(ms).toDateString() === new Date().toDateString() ? Ui.timeFormat() : "ddd " + Ui.timeFormat()) }
 
-    // The card as a picture, on the shelf (and in Pictures/Lumo), to share.
+    // The card as a picture, on the shelf (and in Pictures/Nilo), to share.
     function share() {
         picture.grabToImage((shot) => {
-            const file = tools.pictureFile("lumo-recap")
+            const file = tools.pictureFile("nilo-recap")
             if (shot.saveToFile(file)) { tools.addToShelf([(shell.windows ? "file:///" : "file://") + file], ""); shared.restart() }
         }, Qt.size(picture.width * 2, picture.height * 2))
     }

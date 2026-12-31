@@ -19,7 +19,7 @@
 #include <algorithm>
 
 namespace {
-// What an older Lumo's look was made of (look/reduceMotion is still in use).
+// What an older Nilo's look was made of (look/reduceMotion is still in use).
 const QStringList kOld = {QStringLiteral("look/theme"), QStringLiteral("look/customBackground"), QStringLiteral("look/opacity"),
                           QStringLiteral("look/accent"), QStringLiteral("look/customAccent")};
 const QString kMode = QStringLiteral("theme/mode"), kCurrent = QStringLiteral("theme/current"), kMine = QStringLiteral("theme/mine");
@@ -27,7 +27,7 @@ constexpr qint64 kMost = 64 * 1024;
 }
 
 Looks::Looks(const Prefs *prefs, QObject *parent) : QObject(parent), m_prefs(prefs), m_systemFont(QGuiApplication::font().family()), m_family(m_systemFont) {
-    QDirIterator fonts(QStringLiteral(":/lumo/fonts"), {QStringLiteral("*.ttf")});
+    QDirIterator fonts(QStringLiteral(":/nilo/fonts"), {QStringLiteral("*.ttf")});
     while (fonts.hasNext()) QFontDatabase::addApplicationFont(fonts.next());
 
     adopt();
@@ -41,7 +41,7 @@ QString Looks::savedMode() {
     return mode == QLatin1String("light") || mode == QLatin1String("dark") ? mode : QStringLiteral("system");
 }
 
-// What an older Lumo looked like, the first time or in a backup you import. Its
+// What an older Nilo looked like, the first time or in a backup you import. Its
 // settings are then removed: finding them again means an import brought them.
 void Looks::adopt() {
     QSettings s;
@@ -98,7 +98,7 @@ void Looks::updateDark() {
     hints->setColorScheme(wanted);
 #endif
     bool dark = m_mode == QLatin1String("dark");
-    // A desktop that doesn't say keeps Lumo dark, as it always was.
+    // A desktop that doesn't say keeps Nilo dark, as it always was.
     if (m_mode == QLatin1String("system")) dark = hints->colorScheme() != Qt::ColorScheme::Light;
     if (dark == m_dark) return;
     m_dark = dark;

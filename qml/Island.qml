@@ -5,10 +5,10 @@ import QtQuick.Window
 import "Themes.js" as Themes
 
 // The island: a black notch-like shape at the top of the screen.
-//   rest    — nothing going on: the island at its usual size, Lumo dozing; always there
+//   rest    — nothing going on: the island at its usual size, Nilo dozing; always there
 //   hidden  — only when you hid it (the eye button): retracted into the screen
 //             edge; a thin strip at the top still wakes it
-//   compact — a pill with Lumo and what the agents are doing
+//   compact — a pill with Nilo and what the agents are doing
 //   open    — sessions, approvals, questions and chat
 Window {
     id: win
@@ -18,7 +18,7 @@ Window {
     readonly property real maxOpenH: Math.max(Ui.maxOpenHeight, height - 40)
     visible: false
     color: "transparent"
-    title: "Lumo"
+    title: "Nilo"
 
     // A running timer, stopwatch or focus session, counting in the pill;
     // a click opens the Tools page.
@@ -61,7 +61,7 @@ Window {
     readonly property bool resting: shell.alwaysShow
     readonly property bool musicShown: shell.showMusic && music.available && (music.playing || hub.sessions.count === 0)
     readonly property bool dancing: shell.dance && shell.showMusic && music.playing
-    // Listen to the music only while Lumo dances to it or the visualizer shows.
+    // Listen to the music only while Nilo dances to it or the visualizer shows.
     readonly property bool visualizing: prefs.visualizer && music.playing && ((win.mode === "open" && win.tab === "media") || fullscreenPlayer.visible || (dashboard.visible && prefs.dashboardTiles.indexOf("media") >= 0))
     Binding { target: beat; property: "active"; value: (win.dancing || win.visualizing) && win.visible }
     // The theme (Settings → Themes), in its dark or light version.
@@ -94,8 +94,8 @@ Window {
         }
     }
     Binding { target: Ui; property: "reduceMotion"; value: prefs.reduceMotion || Ui.look.motion === "still" }
-    // Lumo's icon wears Lumo's color (but not each album's: that would redraw it every song)
-    Binding { target: shell; property: "accent"; value: Ui.look.lumoColor || win.steadyAccent }
+    // Nilo's icon wears Nilo's color (but not each album's: that would redraw it every song)
+    Binding { target: shell; property: "accent"; value: Ui.look.niloColor || win.steadyAccent }
     // every text wears the theme's font
     readonly property string wornFont: Ui.look.font
     onWornFontChanged: looks.useFont(wornFont)
@@ -172,7 +172,7 @@ Window {
         function onChanged() {
             if (!updates.version.length || win.saidVersion === updates.version) return
             win.saidVersion = updates.version
-            win.showNotice(Ui.icons.down, qsTr("Lumo %1 is out").arg(updates.version), qsTr("click to see it"), Ui.accent, 9000, () => { settings.page = 8; shell.settingsRequested() })
+            win.showNotice(Ui.icons.down, qsTr("Nilo %1 is out").arg(updates.version), qsTr("click to see it"), Ui.accent, 9000, () => { settings.page = 8; shell.settingsRequested() })
         }
     }
     property string saidVersion: ""
@@ -203,7 +203,7 @@ Window {
         const file = hub.sessionTranscript(sessionId)
         askAbout(s.project || qsTr("Session"), (file ? agentSessions.conversation(file) : "") || s.lastMessage || "", "")
     }
-    // The first thing a new Lumo shows (Settings opens it again).
+    // The first thing a new Nilo shows (Settings opens it again).
     Welcome { id: welcome; onConnectRequested: { settings.showReview(); shell.settingsRequested() } }
     Timer { interval: 4000; running: !options.welcomed; onTriggered: welcome.open() }
     ReviewWindow { id: reviewWindow }
@@ -236,7 +236,7 @@ Window {
             win.showNotice(kind === "focus" ? Ui.icons.focus : Ui.icons.timer, message, "", Ui.accent, 7000, null, true)
         }
     }
-    // The phone sees the timers, starts them, and dresses Lumo from the same wardrobe.
+    // The phone sees the timers, starts them, and dresses Nilo from the same wardrobe.
     Binding {
         target: phoneDesk
         property: "timers"
@@ -262,7 +262,7 @@ Window {
             }
         }
     }
-    // what the resting pill shows besides Lumo
+    // what the resting pill shows besides Nilo
     readonly property var restItems: prefs.longPill ? prefs.longPillItems
                                    : (prefs.pillClock ? ["clock"] : []).concat(prefs.pillItems)
     Binding {
@@ -296,7 +296,7 @@ Window {
     }
     // hide while a game or a video is fullscreen (requests still come through)
     readonly property bool fullscreenApp: prefs.hideOnFullscreen && activeWindow.fullscreen && !hasRequests && !dictating
-    // What Lumo wears: your pick, or the season's (headphones while music plays).
+    // What Nilo wears: your pick, or the season's (headphones while music plays).
     readonly property string head: Ui.headFor(shell.head, music.playing && shell.showMusic)
     readonly property string outfit: Ui.outfitChoice(shell.outfit)
     property bool showWardrobe: false
@@ -355,7 +355,7 @@ Window {
     }
     onTabChanged: if (tab === "chat" && mode === "open") focusChat()
     // ------------------------------------------------------------ expressions
-    // A poke never sounds the same twice; too many and Lumo is dizzy, and says so.
+    // A poke never sounds the same twice; too many and Nilo is dizzy, and says so.
     function pokeSound(pokes) {
         if (pokes === 0) return "dizzy"
         return ["poke", "ouch", "giggle"][Math.floor(Math.random() * 3)]
@@ -364,7 +364,7 @@ Window {
     function gotDizzy() { dizzyNotice = true; dizzyNoticeTimer.restart() }
     Timer { id: dizzyNoticeTimer; interval: 2600; onTriggered: win.dizzyNotice = false }
 
-    // Ten quiet minutes in the resting pill and Lumo dozes off; anything wakes it.
+    // Ten quiet minutes in the resting pill and Nilo dozes off; anything wakes it.
     property bool asleep: false
     property double lastActivity: Date.now()
     function stir() {
@@ -389,8 +389,8 @@ Window {
     Component.onCompleted: { Qt.callLater(updateMask); greetAtStart.start() }
 
     // ------------------------------------------------------------ greeting
-    // Lumo says hello when it starts: the island opens, light bursts out of it,
-    // Lumo pops up, smiles and waves, then the island goes back to what it was.
+    // Nilo says hello when it starts: the island opens, light bursts out of it,
+    // Nilo pops up, smiles and waves, then the island goes back to what it was.
     // A request or a dictation comes first; a click skips it.
     property bool greeting: false
     property int greetBurst: 0
@@ -417,8 +417,8 @@ Window {
     }
 
     // ------------------------------------------------------------ farewell
-    // Quitting Lumo for good: the island opens, Lumo waves goodbye, smiles,
-    // then shrinks into the light, the island closes, and Lumo quits.
+    // Quitting Nilo for good: the island opens, Nilo waves goodbye, smiles,
+    // then shrinks into the light, the island closes, and Nilo quits.
     // A click quits at once. The "bye" sound follows it (Sounds.cpp).
     property bool farewell: false
     property bool leaving: false
@@ -513,13 +513,13 @@ Window {
     }
 
     // ------------------------------------------------------------ reactions
-    // Claude finished: green ripple, sparkles, Lumo spins. Claude needs you:
-    // the island shakes, amber ripples, Lumo wears a "!".
+    // Claude finished: green ripple, sparkles, Nilo spins. Claude needs you:
+    // the island shakes, amber ripples, Nilo wears a "!".
     property real shakeX: 0
     property int burst: 0
     Timer { id: callTimer; interval: 8000; onTriggered: win.callingYou = false }
     Timer { id: previewTimer; interval: 4500; onTriggered: win.previewMood = "" }
-    // Let the island reach its new size first, so the effects start from Lumo.
+    // Let the island reach its new size first, so the effects start from Nilo.
     Timer { id: finishLater; interval: 260; onTriggered: { finishFx.restart(); win.burst++; miniMascot.celebrate(); mascot.celebrate() } }
     Timer { id: needsLater; interval: 120; onTriggered: needsFx.restart() }
     function finished() { finishLater.restart() }
@@ -693,7 +693,7 @@ Window {
             rimLit: win.hasRequests || win.callingYou || win.mood === "happy"
             rim: win.hasRequests || win.callingYou ? Ui.soft(Ui.warn, 0.55)
                : win.mood === "happy" ? Ui.soft(Ui.good, 0.55)
-               : Ui.soft(Ui.lumoColor(hub.headlineColor), 0.22)
+               : Ui.soft(Ui.niloColor(hub.headlineColor), 0.22)
             lamp: win.mode === "open" ? Qt.point(openCol.x + 20, openCol.y + 20) : win.mode === "greeting" ? Qt.point(width / 2, height / 2) : Qt.point(28, height / 2)
             head: topNav.active ? openCol.y + topNav.y + topNav.height + 6 : 60
             transform: Translate { x: win.shakeX }
@@ -732,7 +732,7 @@ Window {
                 visible: opacity > 0
                 Behavior on opacity { OpacityAnimator { duration: win.mode === "greeting" ? 200 : 260 } }
 
-                // a field of light bursting out of Lumo, then drifting away
+                // a field of light bursting out of Nilo, then drifting away
                 Repeater {
                     model: 30
                     Rectangle {
@@ -749,7 +749,7 @@ Window {
                         x: cx; y: cy
                         opacity: 0
                         Connections { target: win; function onGreetBurstChanged() { if (!Ui.reduceMotion) starFly.restart() } }
-                        // goodbye: the light gathers back into Lumo
+                        // goodbye: the light gathers back into Nilo
                         Connections { target: win; function onByeBurstChanged() { starFly.stop(); if (!Ui.reduceMotion) starIn.restart() } }
                         SequentialAnimation {
                             id: starIn
@@ -785,7 +785,7 @@ Window {
                     size: 64
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 8
-                    color: Ui.lumo
+                    color: Ui.nilo
                     head: win.head
                     outfit: win.outfit
                     alive: win.mode === "greeting"
@@ -823,7 +823,7 @@ Window {
                         id: miniMascot
                         size: 24
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Ui.lumoColor(hub.headlineColor)
+                        color: Ui.niloColor(hub.headlineColor)
                         mood: win.mood === "idle" ? (win.callingYou ? "waiting" : "idle") : win.mood
                         badge: win.mood === "alert" || win.callingYou
                         head: win.head
@@ -839,7 +839,7 @@ Window {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: hub.headlineAgent || "Lumo"
+                        text: hub.headlineAgent || "Nilo"
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -878,14 +878,14 @@ Window {
                             repeat: true
                             onTriggered: {
                                 dots.lit = (dots.lit + 1) % 5
-                                interval = Ui.untilMark(325)   // in the same frame as Lumo's eyes
+                                interval = Ui.untilMark(325)   // in the same frame as Nilo's eyes
                             }
                         }
                         Repeater {
                             model: 3
                             Rectangle {
                                 required property int index
-                                width: 4; height: 4; radius: 2; color: Ui.lumoColor(hub.headlineColor)
+                                width: 4; height: 4; radius: 2; color: Ui.niloColor(hub.headlineColor)
                                 opacity: Ui.reduceMotion ? 0.7 : [1, 0.55, 0.2][Math.min(2, (dots.lit - index + 5) % 5)]
                             }
                         }
@@ -957,7 +957,7 @@ Window {
                         id: restMascot
                         size: 24
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Ui.lumo
+                        color: Ui.nilo
                         mood: win.asleep ? "sleeping" : win.mood === "waiting" ? "waiting" : "idle"
                         alive: false
                         blinks: win.mode === "rest"
@@ -989,7 +989,7 @@ Window {
                     Text {
                         visible: !win.musicShown && !prefs.longPill
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Lumo"
+                        text: "Nilo"
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -1093,7 +1093,7 @@ Window {
                         Mascot {
                             id: mascot
                             size: 40
-                            color: Ui.lumoColor(hub.headlineColor)
+                            color: Ui.niloColor(hub.headlineColor)
                             mood: win.mood === "idle" && win.tab === "chat" && chat.busy ? "thinking" : win.mood
                             badge: hub.requests.count > 0
                             head: wardrobePanel.tryingHead !== undefined ? Ui.headFor(wardrobePanel.tryingHead, true) : win.head
@@ -1113,7 +1113,7 @@ Window {
                             Layout.fillWidth: true
                             Text {
                                 text: win.dizzyNotice ? qsTr("Too many pokes!")
-                                    : hub.requests.count ? qsTr("Lumo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
+                                    : hub.requests.count ? qsTr("Nilo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
                                 color: hub.requests.count ? Ui.warn : Ui.text
                                 Behavior on color { ColorAnimation { duration: 200 } }
                                 font.pixelSize: Ui.title; font.family: Ui.headFont
@@ -1201,7 +1201,7 @@ Window {
                             pane.visible = show
                         }
 
-                            // the wardrobe (right-click Lumo)
+                            // the wardrobe (right-click Nilo)
                             Rectangle {
                                 visible: win.showWardrobe
                                 Layout.fillWidth: true
@@ -1276,8 +1276,8 @@ Window {
                                         wrapMode: Text.Wrap
                                         color: Ui.text
                                         font.pixelSize: Ui.small
-                                        text: installer.outdated && !installer.needsUpdate ? qsTr("Lumo can do more with Claude Code now. Update the connection (you'll see the change first).")
-                                            : qsTr("Nook is now Lumo. Update the Claude Code connection to the new hook path (you'll see the change first).")
+                                        text: installer.outdated && !installer.needsUpdate ? qsTr("Nilo can do more with Claude Code now. Update the connection (you'll see the change first).")
+                                            : qsTr("The hook path has changed since Nook. Update the Claude Code connection (you'll see the change first).")
                                     }
                                     PillButton {
                                         text: qsTr("Review…")
@@ -1347,7 +1347,7 @@ Window {
                                     wrapMode: Text.Wrap
                                     color: Ui.dim
                                     font.pixelSize: Ui.body
-                                    text: installer.installed ? qsTr("No agent is running. Start Claude Code in a terminal and Lumo will follow it here.")
+                                    text: installer.installed ? qsTr("No agent is running. Start Claude Code in a terminal and Nilo will follow it here.")
                                                               : qsTr("Connect Claude Code to see its sessions, approve its requests and answer its questions from here.")
                                 }
                                 PillButton {
@@ -1423,7 +1423,7 @@ Window {
             }
         }
 
-        // Sparkles bursting out of Lumo when Claude finishes.
+        // Sparkles bursting out of Nilo when Claude finishes.
         Item {
             id: sparkles
             z: 50

@@ -26,7 +26,7 @@ public:
     Q_INVOKABLE void pickColor();
     // Spectacle's region capture, or the portal's own screenshot dialog.
     Q_INVOKABLE void screenshot();
-    // Where to save a picture Lumo makes: Pictures/Lumo/<name> <date>.png.
+    // Where to save a picture Nilo makes: Pictures/Nilo/<name> <date>.png.
     Q_INVOKABLE QString pictureFile(const QString &name) const;
 
     // Adds dropped URLs (files) or text; returns how many were added.

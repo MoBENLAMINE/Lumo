@@ -10,9 +10,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Lumo">
+        android:theme="@style/Theme.Nilo">
 
-        <!-- It needs the Lumo app on the phone, which holds the link to the computers. -->
+        <!-- It needs the Nilo app on the phone, which holds the link to the computers. -->
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="false" />
@@ -33,13 +33,13 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
-                <data android:scheme="wear" android:host="*" android:pathPrefix="/lumo/" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/nilo/" />
             </intent-filter>
         </service>
 
         <!-- "2" on the watch face: how many requests wait. -->
         <service
-            android:name=".LumoComplication"
+            android:name=".NiloComplication"
             android:exported="true"
             android:icon="@drawable/ic_notification"
             android:label="@string/complication_label"
@@ -75,7 +75,7 @@
 
         <!-- One swipe from the watch face. -->
         <service
-            android:name=".LumoTile"
+            android:name=".NiloTile"
             android:exported="true"
             android:icon="@drawable/ic_notification"
             android:label="@string/tile_label"

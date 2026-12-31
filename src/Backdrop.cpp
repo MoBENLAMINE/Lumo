@@ -188,13 +188,13 @@ void Backdrop::restart() {
     m_geometry->start(m_interval);
 
     m_thread = new QThread();
-    m_thread->setObjectName(QStringLiteral("Lumo backdrop"));
+    m_thread->setObjectName(QStringLiteral("Nilo backdrop"));
     m_timer = new QTimer();
     m_timer->setTimerType(Qt::PreciseTimer);
     m_timer->moveToThread(m_thread);
     auto grabber = std::make_shared<Grabber>();
     // Nothing moves behind the island most of the time: a copy like the last one
-    // isn't drawn again, and after a second of those Lumo only looks now and then.
+    // isn't drawn again, and after a second of those Nilo only looks now and then.
     connect(m_timer, &QTimer::timeout, m_timer, [this, grabber, timer = m_timer, last = QImage(), still = 0]() mutable {
         QRect r;
         int interval;

@@ -214,7 +214,7 @@ bool Prefs::importSettings(const QUrl &file) {
 QString Prefs::problemReport() const {
     QString out;
     QTextStream s(&out);
-    s << "Lumo " << QCoreApplication::applicationVersion() << "\n";
+    s << "Nilo " << QCoreApplication::applicationVersion() << "\n";
     s << "Qt " << qVersion() << ", " << QSysInfo::prettyProductName() << ", kernel " << QSysInfo::kernelVersion() << "\n";
     s << "Desktop: " << qEnvironmentVariable("XDG_CURRENT_DESKTOP") << " " << qEnvironmentVariable("KDE_SESSION_VERSION")
       << ", session " << qEnvironmentVariable("XDG_SESSION_TYPE") << "\n";
@@ -230,8 +230,8 @@ QString Prefs::problemReport() const {
         if (v.typeId() == QMetaType::QString && v.toString().size() > 40) continue;
         s << "  " << key << " = " << v.toString() << "\n";
     }
-    // recent warnings Lumo wrote, if any
-    QFile log(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/lumo.log"));
+    // recent warnings Nilo wrote, if any
+    QFile log(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/nilo.log"));
     if (log.open(QIODevice::ReadOnly | QIODevice::Text)) {
         const QStringList lines = QString::fromUtf8(log.readAll()).split(QLatin1Char('\n'));
         s << "\nRecent log:\n" << lines.mid(std::max<qsizetype>(0, lines.size() - 30)).join(QLatin1Char('\n')) << "\n";

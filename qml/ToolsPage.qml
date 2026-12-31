@@ -323,7 +323,7 @@ ColumnLayout {
                 visible: !options.clipboardHistory || clipboard.items.length === 0
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: options.clipboardHistory ? qsTr("The texts you copy will show up here.") : qsTr("Off. When it's on, the last texts you copied stay in memory until Lumo quits; what a password manager copies is left out.")
+                text: options.clipboardHistory ? qsTr("The texts you copy will show up here.") : qsTr("Off. When it's on, the last texts you copied stay in memory until Nilo quits; what a password manager copies is left out.")
                 color: Ui.faint; font.pixelSize: Ui.small
             }
             Repeater {

@@ -1,4 +1,4 @@
-// Makes android/common/…/ui/Clothes.kt from the computer's wardrobe, so Lumo wears the
+// Makes android/common/…/ui/Clothes.kt from the computer's wardrobe, so Nilo wears the
 // same clothes on the phone and the watch. Run it after changing qml/Clothes.js:
 //     node android/tools/clothes.mjs            (add --svg out.html to look at them)
 // The older pieces, which qml/Outfit.qml draws by hand, are written here with the same
@@ -109,13 +109,13 @@ const piece = (id, q) => {
     return [`private fun ${id}() = Piece(`, ...layer("back", q.back), ...layer("body", q.body), ...layer("front", q.front), ...more, ")", ""]
 }
 const upper = s => s[0].toUpperCase() + s.slice(1)
-const kotlin = `package io.github.mobenlamine.lumo.companion.ui
+const kotlin = `package io.github.mobenlamine.nilo.companion.ui
 
 // Made by android/tools/clothes.mjs from the computer's qml/Clothes.js: change it there.
 
 private val made = HashMap<String, Piece?>()
 
-/** What Lumo wears on his head, by the computer's name for it; null for nothing, or for what this app doesn't know yet. */
+/** What Nilo wears on his head, by the computer's name for it; null for nothing, or for what this app doesn't know yet. */
 internal fun headPiece(id: String): Piece? = made.getOrPut("head $id") {
     when (id) {
 ${Object.keys(heads).map(id => `        "${id}" -> head${upper(id)}()`).join("\n")}
@@ -133,7 +133,7 @@ ${Object.keys(outfits).map(id => `        "${id}" -> outfit${upper(id)}()`).join
 
 ${[...Object.entries(heads).map(([id, q]) => piece("head" + upper(id), q)), ...Object.entries(outfits).map(([id, q]) => piece("outfit" + upper(id), q))].flat().join("\n").trimEnd()}
 `
-writeFileSync(at("android/common/src/io/github/mobenlamine/lumo/companion/ui/Clothes.kt"), kotlin)
+writeFileSync(at("android/common/src/io/github/mobenlamine/nilo/companion/ui/Clothes.kt"), kotlin)
 
 // ------------------------------------------------------------ a look at them
 const out = process.argv.indexOf("--svg")
@@ -143,9 +143,9 @@ if (out > 0) {
         const id = "g" + n++, grad = q.f2 ? `<linearGradient id="${id}" ${q.h ? "" : 'x2="0" y2="1"'}><stop stop-color="${q.f}"/><stop offset="1" stop-color="${q.f2}"/></linearGradient>` : ""
         return `${grad}<path d="${q.d}" fill-rule="evenodd" fill="${q.f2 ? `url(#${id})` : q.f === "transparent" ? "none" : q.f}" stroke="${q.s || "none"}" stroke-width="${q.w || 0}" stroke-linecap="${q.dash ? "butt" : "round"}" stroke-linejoin="round" ${q.dash ? `stroke-dasharray="${q.dash}"` : ""} opacity="${q.o || 1}"/>`
     }).join("")
-    const lumo = (h, o) => `<svg width="180" height="200" viewBox="-30 -50 160 155">${draw(o.back)}${draw(h.back)}
+    const nilo = (h, o) => `<svg width="180" height="200" viewBox="-30 -50 160 155">${draw(o.back)}${draw(h.back)}
         <g fill="#C05F45">${[20, 34, 57, 71].map(x => `<rect x="${x}" y="80" width="9" height="17" rx="3"/>`).join("")}<rect y="50" width="14" height="14" rx="5"/><rect x="86" y="50" width="14" height="14" rx="5"/></g>
         <rect x="5.5" y="3.5" width="89" height="82.5" rx="24" fill="#D97757"/>${draw(o.body)}${draw(h.body)}<rect x="13" y="22" width="74" height="48" rx="21.5" fill="#101018"/>
         <rect x="27" y="33" width="14" height="21" rx="6" fill="#EEF8FF"/><rect x="59" y="33" width="14" height="21" rx="6" fill="#EEF8FF"/>${draw(o.front)}${draw(h.front)}</svg>`
-    writeFileSync(process.argv[out + 1], `<body style="background:#334">${Object.values(heads).map(h => lumo(h, {})).join("")}<hr>${Object.values(outfits).map(o => lumo({}, o)).join("")}`)
+    writeFileSync(process.argv[out + 1], `<body style="background:#334">${Object.values(heads).map(h => nilo(h, {})).join("")}<hr>${Object.values(outfits).map(o => nilo({}, o)).join("")}`)
 }

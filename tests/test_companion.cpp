@@ -19,7 +19,7 @@
 
 namespace {
 const QByteArray kSecret = QByteArray(32, 'k');
-const QString kId = QStringLiteral("38f2b928ad62dc25");   // of the phone paired with it
+const QString kId = QStringLiteral("518cc86766d7aa20");   // of the phone paired with it
 
 qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 
@@ -33,9 +33,9 @@ public:
         m_key = Companion::encryptionKey(secret);
         const QByteArray sent = body.isEmpty() ? body : Companion::seal(m_key, body, method + '\n' + target + '\n' + t);
         m_sig = Companion::sign(secret, method, target, t, sent);
-        QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: lumo\r\n";
-        if (!secret.isEmpty()) req += "X-Lumo-Time: " + t + "\r\nX-Lumo-Sig: " + m_sig + "\r\n";
-        if (encrypted) req += "X-Lumo-Enc: 1\r\n";
+        QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: nilo\r\n";
+        if (!secret.isEmpty()) req += "X-Nilo-Time: " + t + "\r\nX-Nilo-Sig: " + m_sig + "\r\n";
+        if (encrypted) req += "X-Nilo-Enc: 1\r\n";
         req += "Content-Length: " + QByteArray::number(sent.size()) + "\r\n\r\n" + sent;
         m_socket.setProxy(QNetworkProxy::NoProxy);
         QObject::connect(&m_socket, &QTcpSocket::readyRead, &m_socket, [this] { m_data += m_socket.readAll(); });
@@ -92,7 +92,7 @@ private slots:
 
     void pairingLinkCarriesTheSecret() {
         const QUrl link(companion->pairingLink());
-        QCOMPARE(link.scheme(), QStringLiteral("lumo"));
+        QCOMPARE(link.scheme(), QStringLiteral("nilo"));
         const QUrlQuery q(link);
         QCOMPARE(q.queryItemValue(QStringLiteral("p")).toInt(), companion->port());
         QCOMPARE(QByteArray::fromBase64(q.queryItemValue(QStringLiteral("k")).toLatin1(), QByteArray::Base64UrlEncoding), kSecret);
@@ -110,11 +110,11 @@ private slots:
     // The same vector as the Android app's CryptoTest (made with Python's cryptography).
     void sealsLikeThePhone() {
         const QByteArray key = Companion::encryptionKey(kSecret);
-        QCOMPARE(key.toHex(), QByteArray("c5a571b3b19e3c35e80d4071f96e9665e5e8aa6f717f63ad9784299b2f116593"));
+        QCOMPARE(key.toHex(), QByteArray("ecf2f6305a491b172de3999e325b48c9c6d00598741b77f9a377a443a33dfbd5"));
         QByteArray nonce;
         for (char i = 0; i < 12; ++i) nonce += i;
         const QByteArray box = Companion::seal(key, R"({"action":"allow"})", "aad", nonce);
-        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b992ea2353e5b7cc159e622726011cb5a170a9663dc962488fc0f0e03cf92880c344f"));
+        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b7f8986a28c30835bc2989426128f9e6ac4081ef158cb890c2db7a7b9073cb5bc6952"));
         QCOMPARE(Companion::open(key, box, "aad").value_or("?"), QByteArray(R"({"action":"allow"})"));
         QVERIFY(!Companion::open(key, box, "other aad"));
         QByteArray tampered = box;
@@ -344,7 +344,7 @@ private slots:
         Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
         QVERIFY(wear.wait());
         QCOMPARE(wear.status(), 200);
-        QVERIFY(poll.wait(3000));   // every phone sees Lumo dressed at once
+        QVERIFY(poll.wait(3000));   // every phone sees Nilo dressed at once
         QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("luffy"));
 
         Call find(*companion, "POST", "/v1/do/find", R"({"words":"tests"})");

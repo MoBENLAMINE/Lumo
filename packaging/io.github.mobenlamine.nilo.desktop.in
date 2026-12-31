@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nilo
+Comment=A tiny companion for your AI coding agents, at the top of your screen
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/nilo
+Icon=io.github.mobenlamine.nilo
+Categories=Development;Utility;
+StartupNotify=false

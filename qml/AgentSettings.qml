@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Settings → Agents: how requests are answered, what Lumo tells you, how each
+// Settings → Agents: how requests are answered, what Nilo tells you, how each
 // project looks, your permission rules, automations, and other machines.
 ColumnLayout {
     id: page
@@ -27,7 +27,7 @@ ColumnLayout {
     }
 
     SetGroup {
-        title: qsTr("What Lumo tells you")
+        title: qsTr("What Nilo tells you")
         SetRow { title: qsTr("When a session finishes"); description: qsTr("The project and the first words of the answer."); Toggle { on: options.doneNotices; onToggled: (v) => options.doneNotices = v } }
         SetRow { title: qsTr("When a plan limit gets close"); description: qsTr("At 80 and 95 %, and when it's back."); Toggle { on: options.quotaAlerts; onToggled: (v) => options.quotaAlerts = v } }
         SetRow { title: qsTr("Pull requests and their checks"); description: qsTr("On each session's card, with GitHub's gh command."); Toggle { on: options.pullRequests; onToggled: (v) => options.pullRequests = v } }
@@ -58,7 +58,7 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Mascot { size: 26; alive: false; color: project.look.color || Ui.lumo; head: Ui.projectHead(project.look); outfit: Ui.outfitChoice(project.look.outfit || "") }
+                    Mascot { size: 26; alive: false; color: project.look.color || Ui.nilo; head: Ui.projectHead(project.look); outfit: Ui.outfitChoice(project.look.outfit || "") }
                     Repeater {
                         model: ["", "#D97757", "#7AA2F7", "#4FD1C5", "#B48CFF", "#FF8FB1", "#F5C451", "#3DD68C"]
                         Rectangle {
@@ -162,7 +162,7 @@ ColumnLayout {
             visible: remoteAgents.enabled
             wide: true
             title: qsTr("Set a machine up")
-            description: qsTr("Its name as ssh knows it. Lumo writes a script; you run it, once.")
+            description: qsTr("Its name as ssh knows it. Nilo writes a script; you run it, once.")
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8

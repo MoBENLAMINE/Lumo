@@ -8,7 +8,7 @@
 // Ctrl+Shift+V in terminals and to note where you dictate.
 class ActiveWindow : public QObject {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.mobenlamine.lumo.ActiveWindow")
+    Q_CLASSINFO("D-Bus Interface", "io.github.mobenlamine.nilo.ActiveWindow")
     Q_PROPERTY(bool fullscreen READ fullscreen NOTIFY changed)
 public:
     explicit ActiveWindow(QObject *parent = nullptr);

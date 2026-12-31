@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QVariantList>
 
-// Wires lumo-hook into ~/.claude/settings.json. Never writes blind: prepare()
+// Wires nilo-hook into ~/.claude/settings.json. Never writes blind: prepare()
 // builds the merged file and its diff, apply() makes a dated backup first and
 // only runs on an explicit click.
 class HookInstaller : public QObject {
@@ -13,7 +13,7 @@ class HookInstaller : public QObject {
     Q_PROPERTY(bool coucouHooks READ coucouHooks NOTIFY changed)
     // Hooks still point at the pre-rename nook-hook path.
     Q_PROPERTY(bool needsUpdate READ needsUpdate NOTIFY changed)
-    // Installed by an older Lumo: some hooks are missing or give up too early.
+    // Installed by an older Nilo: some hooks are missing or give up too early.
     Q_PROPERTY(bool outdated READ outdated NOTIFY changed)
     Q_PROPERTY(QVariantList preview READ preview NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)

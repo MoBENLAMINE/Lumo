@@ -2,12 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 
-// A whole screen for Lumo's pages, as tiles: a big clock, Today, Music,
+// A whole screen for Nilo's pages, as tiles: a big clock, Today, Music,
 // System, Controls and Tools, in the order you pick, on the screen you pick.
 // Esc or the × closes it; everything in it stops when it closes.
 Window {
     id: dash
-    title: qsTr("Lumo — Dashboard")
+    title: qsTr("Nilo — Dashboard")
     color: Ui.islandLow
     flags: Qt.Window | Qt.FramelessWindowHint
     visible: false

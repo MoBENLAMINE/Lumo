@@ -8,7 +8,7 @@
 namespace Vivid {
 
 // The most vivid color of an image, softened to read well as an accent on the
-// dark island: Lumo's accent from the wallpaper, and the music card's tint
+// dark island: Nilo's accent from the wallpaper, and the music card's tint
 // from the album art.
 inline QColor color(const QImage &source) {
     if (source.isNull()) return {};

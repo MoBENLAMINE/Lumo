@@ -219,7 +219,7 @@ void Music::scan() {
                             QByteArray bytes(int(size), Qt::Uninitialized);
                             reader.ReadBytes(winrt::array_view<uint8_t>(reinterpret_cast<uint8_t *>(bytes.data()),
                                                                         reinterpret_cast<uint8_t *>(bytes.data()) + size));
-                            const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/lumo-covers");
+                            const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/nilo-covers");
                             QDir().mkpath(dir);
                             const QString file = dir + QLatin1Char('/')
                                 + QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Md5).toHex()) + QStringLiteral(".img");
