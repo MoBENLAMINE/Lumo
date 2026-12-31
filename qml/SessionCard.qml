@@ -529,7 +529,6 @@ Rectangle {
                             spacing: 8
                             Icon { path: fileRow.shown ? Ui.icons.chevronDown : Ui.icons.chevronRight; tint: Ui.faint; size: 12 }
                             Text {
-                                horizontalAlignment: Text.AlignLeft
                                 Layout.fillWidth: true
                                 text: fileRow.modelData.file
                                 color: Ui.text

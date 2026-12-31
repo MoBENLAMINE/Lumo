@@ -196,16 +196,33 @@ Rectangle {
                 contentHeight: detailText.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar {}
-                Text {
-                    horizontalAlignment: Text.AlignLeft
+                Column {
                     id: detailText
                     width: parent.width
-                    text: card.detail
-                    color: Ui.text
-                    font.family: Ui.mono
-                    font.pixelSize: Ui.px(12)
-                    wrapMode: Text.WrapAnywhere
-                    textFormat: Text.PlainText
+                    spacing: 10
+                    // a shell command always reads left to right, even under an Arabic description
+                    readonly property int split: card.tool === "Bash" ? card.detail.lastIndexOf("\n\n") : -1
+                    Text {
+                        visible: text.length > 0
+                        width: parent.width
+                        text: card.tool === "Bash" ? (parent.split > 0 ? card.detail.substring(0, parent.split) : "") : card.detail
+                        color: Ui.text
+                        font.family: Ui.mono
+                        font.pixelSize: Ui.px(12)
+                        wrapMode: Text.WrapAnywhere
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        visible: text.length > 0
+                        width: parent.width
+                        text: card.tool === "Bash" ? (parent.split > 0 ? card.detail.substring(parent.split + 2) : card.detail) : ""
+                        horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
+                        color: Ui.text
+                        font.family: Ui.mono
+                        font.pixelSize: Ui.px(12)
+                        wrapMode: Text.WrapAnywhere
+                        textFormat: Text.PlainText
+                    }
                 }
             }
         }
