@@ -1328,15 +1328,10 @@ Window {
                                     onReviewRequested: (folder, sessionId) => { win.closeIsland(); reviewWindow.open(folder, sessionId) }
                                     onChatRequested: (sessionId) => win.askAboutSession(sessionId)
                                 }
-                                add: Transition {
-                                    ParallelAnimation {
-                                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 }
-                                        NumberAnimation { property: "x"; from: -20; to: 0; duration: 260; easing.type: Easing.OutCubic }
-                                    }
-                                }
+                                add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 } }
                                 remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 160 } }
-                                displaced: Transition { NumberAnimation { properties: "x,y"; duration: 240; easing.type: Easing.OutCubic } }
-                                move: Transition { NumberAnimation { properties: "y"; duration: 240; easing.type: Easing.OutCubic } }
+                                // positions snap: an animated y could stop short when a card grows mid-flight
+                                displaced: Transition { NumberAnimation { property: "opacity"; to: 1; duration: 120 } }
                             }
 
                             // empty state
