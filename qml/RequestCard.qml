@@ -97,6 +97,7 @@ Rectangle {
     Rectangle {
         width: 3
         height: parent.height - 24
+        x: Ui.rtl ? parent.width - width : 0
         y: 12
         radius: 1.5
         color: card.kindColor
@@ -143,6 +144,7 @@ Rectangle {
                 property real share: 1
                 height: 2; radius: 1
                 width: parent.width * share
+                x: Ui.rtl ? parent.width - width : 0
                 color: share < 0.2 ? Ui.warn : card.kindColor
                 function read() { share = Math.max(0, Math.min(1, (card.expiresAt - Date.now()) / Math.max(1, hub.decisionMs))) }
                 Component.onCompleted: read()

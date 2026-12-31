@@ -145,6 +145,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         text: card.project || card.agentName
+                        horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -153,6 +154,7 @@ Rectangle {
                     }
                     Text {
                         text: [card.name && card.name !== card.project ? card.name : card.agentName, card.host].filter(s => s.length > 0).join("  ·  ")
+                        horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
                         color: Ui.faint
                         font.pixelSize: Ui.px(10)
                         elide: Text.ElideRight
@@ -246,6 +248,7 @@ Rectangle {
                     color: Ui.line
                     Rectangle {
                         width: parent.width * card.tasksDone / Math.max(1, card.tasks.length); height: 4; radius: 2
+                        x: Ui.rtl ? parent.width - width : 0
                         color: Ui.good
                         Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 260 } }
                     }
@@ -372,7 +375,7 @@ Rectangle {
             implicitHeight: askCol.implicitHeight + 16
             radius: Ui.r(10)
             color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.05)
-            Rectangle { width: 3; height: parent.height - 12; y: 6; x: 0; radius: 1.5; color: Ui.accent }
+            Rectangle { width: 3; height: parent.height - 12; y: 6; x: Ui.rtl ? parent.width - width : 0; radius: 1.5; color: Ui.accent }
             ColumnLayout {
                 id: askCol
                 x: 14; y: 8
@@ -399,7 +402,7 @@ Rectangle {
             implicitHeight: ansCol.implicitHeight + 16
             radius: Ui.r(10)
             color: Ui.well
-            Rectangle { width: 3; height: parent.height - 12; y: 6; x: 0; radius: 1.5; color: Ui.good }
+            Rectangle { width: 3; height: parent.height - 12; y: 6; x: Ui.rtl ? parent.width - width : 0; radius: 1.5; color: Ui.good }
             ColumnLayout {
                 id: ansCol
                 x: 14; y: 8

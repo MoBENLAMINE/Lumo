@@ -1124,6 +1124,8 @@ Window {
                                 // widening the header, which pushed the whole island
                                 // past its right edge.
                                 elide: Text.ElideRight
+                                // a line that starts with a Latin word would otherwise align left
+                                horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
                                 Layout.fillWidth: true
                             }
                             Text {
@@ -1131,6 +1133,7 @@ Window {
                                 color: Ui.dim
                                 font.pixelSize: Ui.small
                                 elide: Text.ElideRight
+                                horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
                                 Layout.fillWidth: true
                             }
                         }
