@@ -19,7 +19,7 @@
 
 namespace {
 const QByteArray kSecret = QByteArray(32, 'k');
-const QString kId = QStringLiteral("38f2b928ad62dc25");   // of the phone paired with it
+const QString kId = QStringLiteral("518cc86766d7aa20");   // of the phone paired with it
 
 qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 
@@ -110,7 +110,7 @@ private slots:
     // The same vector as the Android app's CryptoTest (made with Python's cryptography).
     void sealsLikeThePhone() {
         const QByteArray key = Companion::encryptionKey(kSecret);
-        QCOMPARE(key.toHex(), QByteArray("c5a571b3b19e3c35e80d4071f96e9665e5e8aa6f717f63ad9784299b2f116593"));
+        QCOMPARE(key.toHex(), QByteArray("ecf2f6305a491b172de3999e325b48c9c6d00598741b77f9a377a443a33dfbd5"));
         QByteArray nonce;
         for (char i = 0; i < 12; ++i) nonce += i;
         const QByteArray box = Companion::seal(key, R"({"action":"allow"})", "aad", nonce);

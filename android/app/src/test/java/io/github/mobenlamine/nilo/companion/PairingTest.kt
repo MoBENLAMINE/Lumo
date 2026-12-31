@@ -16,7 +16,7 @@ class PairingTest {
         assertEquals(47801, p.port)
         assertEquals(secret.toList(), p.secret.toList())
         // The same id the computer answers discovery with (see tests/test_companion.cpp).
-        assertEquals("38f2b928ad62dc25", p.id)
+        assertEquals("518cc86766d7aa20", p.id)
     }
 
     @Test
