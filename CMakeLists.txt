@@ -279,7 +279,7 @@ if(LUMO_BUILD_TESTS)
     add_test(NAME hub COMMAND test_hub)
 
     # settings.json merging, in a throwaway $HOME. Deploys the lumo-hook built next to it.
-    qt_add_executable(test_installer tests/test_installer.cpp src/HookInstaller.cpp src/Diff.cpp)
+    qt_add_executable(test_installer tests/test_installer.cpp src/HookInstaller.cpp src/Diff.cpp src/Packaged.cpp)
     target_include_directories(test_installer PRIVATE src hook)
     target_link_libraries(test_installer PRIVATE Qt6::Core Qt6::Test)
     add_dependencies(test_installer lumo-hook)
@@ -330,7 +330,7 @@ if(LUMO_BUILD_TESTS)
 
     # What Lumo does around the sessions: their files, git, limits, recap, rules, automations, other machines.
     qt_add_executable(test_agents tests/test_agents.cpp src/Options.cpp src/Terminals.cpp src/Sessions.cpp src/Rules.cpp src/Git.cpp
-        src/Stats.cpp src/UsageWatch.cpp src/Automations.cpp src/RemoteAgents.cpp src/Updates.cpp src/ChatBackend.cpp src/ActiveWindow.cpp
+        src/Stats.cpp src/UsageWatch.cpp src/Automations.cpp src/RemoteAgents.cpp src/Updates.cpp src/Packaged.cpp src/ChatBackend.cpp src/ActiveWindow.cpp
         src/Platform.cpp src/HookServer.cpp src/AgentHub.cpp src/MapListModel.cpp src/Diff.cpp)
     target_include_directories(test_agents PRIVATE src hook)
     target_compile_definitions(test_agents PRIVATE LUMO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")

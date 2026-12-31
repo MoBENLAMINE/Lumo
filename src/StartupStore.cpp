@@ -1,20 +1,27 @@
 #include "StartupStore.h"
 
+#include <winrt/base.h>
+#include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.ApplicationModel.h>
 
-using namespace winrt::Windows::ApplicationModel;
+namespace winrt_app = winrt::Windows::ApplicationModel;
 
 namespace {
 constexpr wchar_t kTaskId[] = L"NiloStartup";
 
-StartupStore::State convert(StartupTaskState s) {
+StartupStore::State convert(winrt_app::StartupTaskState s) {
     switch (s) {
-    case StartupTaskState::Enabled: return StartupStore::State::Enabled;
-    case StartupTaskState::Disabled: return StartupStore::State::Disabled;
-    case StartupTaskState::DisabledByUser:
-    case StartupTaskState::DisabledByPolicy: return StartupStore::State::DisabledByUser;
+    case winrt_app::StartupTaskState::Enabled: return StartupStore::State::Enabled;
+    case winrt_app::StartupTaskState::Disabled: return StartupStore::State::Disabled;
+    case winrt_app::StartupTaskState::DisabledByUser:
+    case winrt_app::StartupTaskState::DisabledByPolicy: return StartupStore::State::DisabledByUser;
     default: return StartupStore::State::Unavailable;
     }
+}
+
+winrt_app::StartupTask task() {
+    winrt::Windows::Foundation::IAsyncOperation<winrt_app::StartupTask> op = winrt_app::StartupTask::GetAsync(kTaskId);
+    return op.get();
 }
 }
 
@@ -22,7 +29,7 @@ namespace StartupStore {
 
 State state() {
     try {
-        return convert(StartupTask::GetAsync(kTaskId).get().State());
+        return convert(task().State());
     } catch (...) {
         return State::Unavailable;
     }
@@ -30,9 +37,12 @@ State state() {
 
 State set(bool on) {
     try {
-        StartupTask task = StartupTask::GetAsync(kTaskId).get();
-        if (on) return convert(task.RequestEnableAsync().get());
-        task.Disable();
+        winrt_app::StartupTask t = task();
+        if (on) {
+            winrt::Windows::Foundation::IAsyncOperation<winrt_app::StartupTaskState> op = t.RequestEnableAsync();
+            return convert(op.get());
+        }
+        t.Disable();
     } catch (...) {
         return State::Unavailable;
     }
