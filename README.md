@@ -1,32 +1,32 @@
 <div align="center">
 
-<img src="packaging/io.github.mobenlamine.lumo.svg" width="112" alt="Lumo">
+<img src="packaging/io.github.mobenlamine.nilo.svg" width="112" alt="Nilo">
 
-# Lumo
+# Nilo
 
 ### Your AI coding agents, at a glance.
 
 **A tiny glowing friend at the top of your screen that watches over Claude Code — and calls you the moment it needs you.**
 
-[![CI](https://github.com/MoBENLAMINE/Lumo/actions/workflows/ci.yml/badge.svg)](https://github.com/MoBENLAMINE/Lumo/actions/workflows/ci.yml)
+[![CI](https://github.com/MoBENLAMINE/Nilo/actions/workflows/ci.yml/badge.svg)](https://github.com/MoBENLAMINE/Nilo/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![KDE Plasma 6 · Wayland](https://img.shields.io/badge/KDE%20Plasma%206-Wayland-1d99f3?logo=kde&logoColor=white)
 ![C++20 · Qt 6](https://img.shields.io/badge/C%2B%2B20-Qt%206-41cd52?logo=qt&logoColor=white)
 
-<img src="docs/media/greeting.gif" width="640" alt="Lumo says hello: the island opens at the top of the screen in a burst of light, Lumo pops up, smiles and waves">
+<img src="docs/media/greeting.gif" width="640" alt="Nilo says hello: the island opens at the top of the screen in a burst of light, Nilo pops up, smiles and waves">
 
-[What it does](#what-it-does) · [Meet Lumo](#meet-lumo) · [Install](#install) · [Set up](#set-up) · [How it works](#how-it-works)
+[What it does](#what-it-does) · [Meet Nilo](#meet-nilo) · [Install](#install) · [Set up](#set-up) · [How it works](#how-it-works)
 
 </div>
 
 ---
 
-## Why Lumo
+## Why Nilo
 
 AI agents work in terminals you're not looking at. They finish while you're reading something else, and they stop
 and wait for an answer you don't know they're asking for.
 
-Lumo lives in a small island at the top centre of your screen, like a notch that comes alive. It shows what every
+Nilo lives in a small island at the top centre of your screen, like a notch that comes alive. It shows what every
 agent is doing, opens the moment one needs you, and lets you answer right there: approve a command, pick an answer,
 read a plan, watch the diff. Then it gets out of your way.
 
@@ -46,7 +46,7 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 - **Start, find, resume**: a new session in any of your projects, and every past one, searched by what was said.
 - **Review the changes** of a session in a window of its own: click a line, leave a note, send them all to Claude.
 - **Approvals and questions**: Allow, Deny or Always (Claude Code's own "don't ask again"), or answer in the terminal.
-  `AskUserQuestion` prompts, single or multiple choice, several at once, or in your own words. Lumo says what a risky
+  `AskUserQuestion` prompts, single or multiple choice, several at once, or in your own words. Nilo says what a risky
   command could do, and its button must be held; you can edit the command, or deny with a note.
 - **Plans**: read Claude's plan in the island, then Approve, Approve + auto-accept edits, or Keep planning with your
   feedback.
@@ -55,20 +55,24 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 
 - **Pull requests**: the branch's PR and its checks on the card (through GitHub's `gh`).
 - **Rules, projects, automations**: see and remove Claude Code's permission rules, give each project a color, an outfit
-  and a sound, and let Lumo tell you, or write to the session, when something happens. None can allow a request.
+  and a sound, and let Nilo tell you, or write to the session, when something happens. None can allow a request.
 - **Recap**: your day or week with Claude, and when your limits run out at this pace.
 - **Other machines**: sessions on a server or a virtual machine, through your own SSH connection.
 
 ### On your phone
 
-- **Lumo for Android** (in `android/`): your sessions, their diffs and steps, and every request, on your phone.
+- **Nilo for Android** (in `android/`): your sessions, their diffs and steps, and every request, on your phone.
   Allow, Deny, Always, approve a plan or answer Claude's questions from the app, or right from the notification.
 - **Pairing by QR code**: Settings → Claude Code → *Answer from your phone*, then scan. Same Wi-Fi, no account, no
   cloud. Each request is signed with the secret in the code; the phone finds the computer again if its address
   changes.
 
 - **Write to a session**, or reply from the notification of a finished one, or by voice from a watch.
-- **Share to Lumo**: a text, a link, a photo or a file (6 MB) lands on the computer's shelf.
+- **The computer in your hand**: choose Nilo's clothes and it changes on the computer at once; start a session or take
+  up an old one; music, sound, brightness, timers, notes, recap, lock and sleep.
+- **On a watch** (Wear OS): your sessions and requests, the wardrobe, a remote, timers, notes and new sessions by voice,
+  a tile, and Claude's plan on the watch face.
+- **Share to Nilo**: a text, a link, a photo or a file (6 MB) lands on the computer's shelf.
 - **Only when it matters**: notifications only while you are away from the computer, quiet hours, muted projects, the
   work in progress as a Live Update on Android 16, and Allow or Deny on the widget for requests with nothing risky.
 - **Away from home**: install Tailscale on both and pair again; each phone has a secret of its own.
@@ -96,7 +100,7 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 
 ### A companion, not a notification
 
-- **Lumo** reacts to everything: it works with your agents, calls you, celebrates, sulks, and gets dizzy if you poke
+- **Nilo** reacts to everything: it works with your agents, calls you, celebrates, sulks, and gets dizzy if you poke
   it too much. Every reaction has its own synthesized sound.
 - **It says hello** when it starts, and dances on the beat of whatever you play.
 - **Your screen**: the island sits on the screen you pick, and goes back there when you plug it in again.
@@ -106,7 +110,7 @@ It's native through and through: C++20 and Qt Quick, no web view. The island ani
 
 ### Your desktop, in the island
 
-Each page works only while it shows, so Lumo stays light.
+Each page works only while it shows, so Nilo stays light.
 
 - **Music**: a bigger player whose cover turns over on a new song, tinted by the album art, with a visualizer that
   swells with the music; a **fullscreen player** with **synced lyrics** (LRCLIB), line by line.
@@ -120,12 +124,15 @@ Each page works only while it shows, so Lumo stays light.
   **shelf** (drop files or text on the island), and lock, sleep, log out, restart and shut down.
 - **Pills** for the battery and, if you want, your desktop's notifications; a **resting pill** with a clock and
   the items you pick, or a **long pill**; a **dashboard** that gives a whole screen to these pages.
-- **Looks**: dark, light, glass (blurred), your own colors or Starfall; the accent from KDE, your wallpaper or the
-  album art; reduce motion; hidden while a game or video is fullscreen.
+- **Themes**: twelve to start from, each in a dark and a light version that can follow the system. Colors, shapes,
+  navigation, fonts, backdrop and motion can all be changed, or taken from another theme, with a preview before you
+  apply. The accent can come from the theme, the desktop, your wallpaper or the album art. Save your own, and share
+  one as a file or a code (Settings → Themes).
+- **Reduce motion**, and an island hidden while a game or video is fullscreen.
 - **Command palette**: everything by name. **Pages** in the order you like, larger text, high contrast, the keyboard
-  everywhere, and Lumo standing on the taskbar (Windows).
+  everywhere, and Nilo standing on the taskbar (Windows).
 - **Reminders** before your calendar's events, with a button to join the call.
-- **Updates**: Lumo tells you when a version is out, checks the download, and installs it on your click (Windows). A
+- **Updates**: Nilo tells you when a version is out, checks the download, and installs it on your click (Windows). A
   diagnostic page says what is missing.
 - **Languages**: English, French and Arabic.
 
@@ -144,32 +151,33 @@ Each page works only while it shows, so Lumo stays light.
 
 <p align="center"><img src="docs/screenshots/compact.png" width="270" alt="The compact island while an agent works"><br><sub>While an agent works, the island stays small</sub></p>
 
-## Meet Lumo
+## Meet Nilo
 
-Lumo is a cousin of Claude's Clawd: a blocky little body in Claude's terracotta, two arms, four stubby legs, and a
+Nilo is a cousin of Claude's Clawd: a blocky little body in Claude's terracotta, two arms, four stubby legs, and a
 glowing screen for a face. The light on that screen tells you how your agents are doing at a glance.
 
-<p align="center"><img src="docs/media/moods.png" width="720" alt="Lumo's moods: idle, working, needs you, done, waiting, sad, dizzy and annoyed"></p>
+<p align="center"><img src="docs/media/moods.png" width="720" alt="Nilo's moods: idle, working, needs you, done, waiting, sad, dizzy and annoyed"></p>
 
-It has a wardrobe, too. Right-click Lumo in the island, or open Settings → General. **Auto** puts the headphones on
-by themselves while music plays.
+It has a wardrobe, too, in two halves: what goes on its head and what goes on its body. Wear a whole costume (Goku,
+Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba) or mix two. Right-click Nilo in the island, or open Settings →
+General. **Auto**, for the head, puts the headphones on by themselves while music plays.
 
-<p align="center"><img src="docs/media/outfits.png" width="720" alt="Lumo's outfits: crown, Moroccan tarbouche, lion, engineering student, engineer, military dress uniform, headphones and sunglasses"></p>
+<p align="center"><img src="docs/media/outfits.png" width="720" alt="Nilo dressed up: Goku, Naruto, Luffy, Zoro, Zoro in Wano, a white jellaba, a crown and a Moroccan tarbouche"></p>
 
 ## Install
 
 ### Windows 11
 
-Download `Lumo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Lumo/releases) and run it: it
+Download `Nilo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Nilo/releases) and run it: it
 installs for you alone, without administrator rights. Until the installer is signed, Windows may warn about an unknown
 publisher (*More info → Run anyway*); `SHA256SUMS` in the release lets you check the file. Every CI run also has the
-installer (`Lumo-windows-setup`) and a folder that runs as it is (`Lumo-windows-x64`).
+installer (`Nilo-windows-setup`) and a folder that runs as it is (`Nilo-windows-x64`).
 
 ### Arch Linux / CachyOS
 
 ```bash
-git clone https://github.com/MoBENLAMINE/Lumo.git
-cd Lumo/packaging/arch && makepkg -si
+git clone https://github.com/MoBENLAMINE/Nilo.git
+cd Nilo/packaging/arch && makepkg -si
 ```
 
 ### From source
@@ -185,21 +193,21 @@ ctest --test-dir build --output-on-failure
 cmake --install build
 ```
 
-Then start **Lumo** from your app menu.
+Then start **Nilo** from your app menu.
 
 ## Set up
 
 1. **Claude Code**: Settings → Claude Code → *Connect…* shows the exact change to `~/.claude/settings.json`, makes a
-   dated backup, and writes only when you click Apply. If Lumo isn't running, its hook exits at once: Claude Code is
+   dated backup, and writes only when you click Apply. If Nilo isn't running, its hook exits at once: Claude Code is
    never held up.
 2. **Dictation**: Settings → Dictation, download Parakeet (≈640 MB) or reuse an existing copy. Wayland lets no app
    see a lone <kbd>Ctrl</kbd>, so add yourself to the `input` group once and log in again:
-   `sudo usermod -aG input $USER`. Without it, Lumo falls back to a desktop shortcut (<kbd>Ctrl+Alt+Space</kbd>).
-3. **Chat**: sign in to the `claude` CLI; Lumo uses that login. For Notion, connect Notion at claude.ai → Settings →
+   `sudo usermod -aG input $USER`. Without it, Nilo falls back to a desktop shortcut (<kbd>Ctrl+Alt+Space</kbd>).
+3. **Chat**: sign in to the `claude` CLI; Nilo uses that login. For Notion, connect Notion at claude.ai → Settings →
    Connectors.
 
-4. **Phone** (optional): install the APK from the latest CI run (`Lumo-android`), then Settings → Claude Code →
-   *Answer from your phone* and scan the code with the app. Lumo listens on TCP 47800 (UDP 47801 to be found
+4. **Phone** (optional): install the APK from the latest CI run (`Nilo-android`), then Settings → Claude Code →
+   *Answer from your phone* and scan the code with the app. Nilo listens on TCP 47800 (UDP 47801 to be found
    again); on Windows, allow it through the firewall on private networks when asked.
 
 | Shortcut | |
@@ -218,7 +226,7 @@ On Windows, <kbd>Meta</kbd> is the <kbd>Win</kbd> key.
 
 ## Privacy
 
-No telemetry, no account. Lumo talks only to what you use: Anthropic (through the Claude Code CLI, its usage
+No telemetry, no account. Nilo talks only to what you use: Anthropic (through the Claude Code CLI, its usage
 endpoint, and the list of your cloud sessions, all with your Claude login; the cloud list can be switched off in
 Settings → Claude Code), your local Ollama, the Notion connector of your Claude account, and GitHub, once to
 download the speech engine and once a day to look for a new version (a switch in Settings → Updates). Speech is recognized on your computer. The phone companion is off until you turn it on; it then speaks
@@ -229,16 +237,16 @@ click.
 ## How it works
 
 ```
-Claude Code ─hook─▶ lumo-hook (C, ~1 ms) ─$XDG_RUNTIME_DIR/lumo.sock─▶ HookServer ─▶ AgentHub ─▶ QML island
+Claude Code ─hook─▶ nilo-hook (C, ~1 ms) ─$XDG_RUNTIME_DIR/nilo.sock─▶ HookServer ─▶ AgentHub ─▶ QML island
                         ▲                                                  │
                         └──────────── decision (Allow / Deny / answers) ◀──┘
 ```
 
 A few rules hold everywhere:
 
-- **Never block an agent.** No Lumo, no answer, or a timeout all mean silence, and Claude Code asks in its terminal
+- **Never block an agent.** No Nilo, no answer, or a timeout all mean silence, and Claude Code asks in its terminal
   as usual.
-- **Nothing without your click.** Lumo never approves, sends or publishes on its own.
+- **Nothing without your click.** Nilo never approves, sends or publishes on its own.
 - **Quiet when idle.** Every looping animation stops while it isn't visible.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the hook protocol, the Wayland layer-shell island, the
@@ -246,10 +254,14 @@ dictation pipeline and more. Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.m
 
 ## Credits
 
-Inspired by [Coucou](https://github.com/Louis-CFM/coucou) by Louis Raillé. Lumo is an independent rewrite: no code,
-character, sounds or icons come from Coucou. Lumo is a cousin of Claude's Clawd in spirit, drawn from scratch. Speech
+Inspired by [Coucou](https://github.com/Louis-CFM/coucou) by Louis Raillé. Nilo is an independent rewrite: no code,
+character, sounds or icons come from Coucou. Nilo is a cousin of Claude's Clawd in spirit, drawn from scratch. Speech
 recognition: NVIDIA Parakeet through k2-fsa's sherpa-onnx. QR codes: Project Nayuki's QR Code generator (MIT). Phone
 scanner: ZXing Android Embedded (Apache 2.0).
+
+The themes' fonts come with Nilo, under the SIL Open Font License 1.1: Archivo, Bricolage Grotesque, Doto, Figtree,
+Hanken Grotesk, Instrument Sans, Inter, Jersey 15, JetBrains Mono, Overpass, Readex Pro, Reem Kufi and Sometype Mono.
+Their authors and the license are in [qml/fonts/OFL.txt](qml/fonts/OFL.txt).
 
 ## License
 

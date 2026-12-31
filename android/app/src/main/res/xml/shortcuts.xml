@@ -7,8 +7,8 @@
         android:shortcutLongLabel="@string/shortcut_scan_long"
         android:shortcutShortLabel="@string/shortcut_scan_short">
         <intent
-            android:action="io.github.mobenlamine.lumo.companion.SCAN"
-            android:targetClass="io.github.mobenlamine.lumo.companion.MainActivity"
-            android:targetPackage="io.github.mobenlamine.lumo.companion" />
+            android:action="io.github.mobenlamine.nilo.companion.SCAN"
+            android:targetClass="io.github.mobenlamine.nilo.companion.MainActivity"
+            android:targetPackage="io.github.mobenlamine.nilo.companion" />
     </shortcut>
 </shortcuts>

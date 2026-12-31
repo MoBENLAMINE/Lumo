@@ -3,8 +3,9 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Dialogs
+import "Themes.js" as Themes
 
-// Lumo's settings: a sidebar of pages, each page a stack of grouped cards.
+// Nilo's settings: a sidebar of pages, each page a stack of grouped cards.
 Window {
     id: settings
     width: 880
@@ -20,8 +21,19 @@ Window {
     signal welcomeRequested()
 
     // ------------------------------------------------------------ palette
-    readonly property color bg: Ui.islandLow
-    readonly property color sidebar: Ui.island
+    readonly property color bg: Ui.look.bg2
+    // The sidebar is the network's sign on the metro line, the plastic around the
+    // screen on the console, a floating pane on the glass, the dock and the orbits.
+    readonly property string kind: Ui.look.nav
+    readonly property bool handheld: Ui.look.frame === "console"
+    readonly property bool shelled: handheld || kind === "line"
+    readonly property bool afloat: !shelled && (Ui.seeThrough || kind === "dock" || kind === "orbit")
+    readonly property color sidebar: shelled ? Ui.shell : afloat ? Ui.card : kind === "words" ? "transparent" : Ui.ground
+    readonly property color sideGround: shelled ? Ui.shell : afloat ? Themes.over(String(Ui.look.card), String(Ui.look.bg)) : Ui.ground
+    readonly property color sideInk: shelled ? Ui.shellInk : Ui.text
+    readonly property color sideDim: shelled ? Ui.mix(Ui.shell, Ui.shellInk, 0.72) : Ui.dim
+    readonly property color sideCard: shelled ? Ui.mix(Ui.shell, Ui.shellInk, 0.1) : afloat ? Ui.control : Ui.card
+    readonly property color sideLine: shelled ? Ui.mix(Ui.shell, Ui.shellInk, 0.22) : groupLine
     readonly property color groupBg: Ui.card
     readonly property color groupLine: Ui.line
     readonly property color track: Ui.track
@@ -38,9 +50,9 @@ Window {
 
     // 24×24 stroke icons, one per page.
     readonly property var pages: [
-        { title: qsTr("General"), subtitle: qsTr("How Lumo looks, sounds and behaves."),
+        { title: qsTr("General"), subtitle: qsTr("How Nilo looks, sounds and behaves."),
           icon: "M4 8h9 M17 8h3 M4 16h3 M11 16h9 M13 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" },
-        { title: qsTr("Widgets"), subtitle: qsTr("Lumo's look, the resting pill, the weather, notifications and the battery."),
+        { title: qsTr("Widgets"), subtitle: qsTr("The resting pill, the weather, notifications and the battery."),
           icon: "M4 5h7v7h-7z M13 5h7v4h-7z M13 11h7v8h-7z M4 14h7v5h-7z" },
         { title: qsTr("Dictation"), subtitle: qsTr("Hold a key, speak, let go — offline, on this computer."),
           icon: "M12 4a3 3 0 0 0 -3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0 -3 -3z M6 11a6 6 0 0 0 12 0 M12 17v3 M9 20h6" },
@@ -52,18 +64,22 @@ Window {
           icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" },
         // the pages in files of their own
         { title: qsTr("Agents"), subtitle: qsTr("Requests, projects, permission rules, automations and other machines."), icon: Ui.icons.agents },
-        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Lumo on the desktop."), icon: Ui.icons.expand },
-        { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge }
+        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Nilo on the desktop."), icon: Ui.icons.expand },
+        { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge },
+        { title: qsTr("Themes"), subtitle: qsTr("Colors, shapes, fonts and motion, with a preview."), icon: Ui.icons.picker }
     ]
+    readonly property int themes: 9      // the one page with a layout of its own
 
     // Their order in the sidebar; one that isn't named here goes before the last.
     readonly property var order: {
-        const known = [0, 1, 7, 3, 6, 4, 2, 8, 5]
+        const known = [0, 9, 1, 7, 3, 6, 4, 2, 8, 5]
         const rest = pages.map((p, i) => i).filter(i => known.indexOf(i) < 0)
         return known.slice(0, -1).concat(rest, known.slice(-1))
     }
 
     onPageChanged: {
+        // the preview likes room beside the choices
+        if (page === themes && visibility === Window.Windowed && width < 1180) width = Math.max(width, Math.min(1180, Screen.desktopAvailableWidth - 60))
         scroller.contentY = 0
         pageFade.restart()
     }
@@ -95,6 +111,7 @@ Window {
             const p = pagesBox.children[i]
             if (p.isPage === true) collectRows(p, rows, p.index, "")
         }
+        if (themesPage.item) collectRows(themesPage.item.rows, rows, themes, "")
         return rows.filter(r => {
             const hay = plain([r.title, r.description, r.group, settings.pages[r.page].title].join(" "))
             return words.every(w => hay.indexOf(w) >= 0)
@@ -119,6 +136,7 @@ Window {
         interval: 60
         onTriggered: {
             if (!target) return
+            if (settings.page === settings.themes) { themesPage.item.reveal(target); return }
             const y = target.mapToItem(pagesBox, 0, 0).y + pagesBox.y
             scroller.contentY = Math.max(0, Math.min(y - 80, scroller.contentHeight - scroller.height))
             if (target.flash) target.flash()
@@ -128,7 +146,7 @@ Window {
 
     // ------------------------------------------------------------ building blocks
 
-    component LumoSlider: Slider {
+    component NiloSlider: Slider {
         id: s
         implicitWidth: 180
         implicitHeight: 24
@@ -153,14 +171,14 @@ Window {
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
 
-    component LumoField: TextField {
+    component NiloField: TextField {
         id: field
         color: Ui.text
         placeholderTextColor: Ui.faint
         font.pixelSize: Ui.body
         background: Rectangle {
             implicitHeight: 34
-            radius: 8
+            radius: Ui.r(8)
             color: settings.bg
             border.color: field.activeFocus ? Ui.accent : settings.groupLine
         }
@@ -173,12 +191,12 @@ Window {
         return last.charAt(0).toUpperCase() + last.slice(1)
     }
 
-    component LumoCombo: ComboBox {
+    component NiloCombo: ComboBox {
         id: c
         implicitWidth: 240
         implicitHeight: 32
         background: Rectangle {
-            radius: 8
+            radius: Ui.r(8)
             color: c.hovered ? Ui.cardHover : Ui.card
             border.color: c.activeFocus || c.popup.visible ? Ui.accent : settings.groupLine
         }
@@ -213,7 +231,7 @@ Window {
                     elide: Text.ElideRight
                 }
                 background: Rectangle {
-                    radius: 6
+                    radius: Ui.r(6)
                     color: c.currentIndex === d.index ? settings.accentSoft : d.hovered ? Ui.cardHover : "transparent"
                 }
             }
@@ -229,7 +247,7 @@ Window {
                 model: c.popup.visible ? c.delegateModel : null
                 currentIndex: c.highlightedIndex
             }
-            background: Rectangle { radius: 10; color: "#1B1B20"; border.color: settings.groupLine }
+            background: Rectangle { radius: Ui.r(10); color: Ui.panel; border.color: settings.groupLine }
         }
     }
 
@@ -238,10 +256,10 @@ Window {
         id: btn
         implicitHeight: 30
         border.width: checked || primary ? (checked ? 1 : 0) : 1
-        border.color: checked ? tint : btnHover.hovered ? "#45454F" : "#34343C"
+        border.color: checked ? tint : btnHover.hovered ? Ui.faint : Ui.line
         color: checked ? Qt.rgba(tint.r, tint.g, tint.b, 0.22)
                        : primary ? tint
-                       : btnHover.hovered ? "#26262D" : "#1E1E24"
+                       : btnHover.hovered ? Ui.controlHover : Ui.control
         HoverHandler { id: btnHover }
     }
 
@@ -252,7 +270,7 @@ Window {
         property color tint: Ui.good
         implicitWidth: pillRow.implicitWidth + 20
         implicitHeight: 24
-        radius: 12
+        radius: Ui.r(12)
         color: Qt.rgba(tint.r, tint.g, tint.b, 0.14)
         Row {
             id: pillRow
@@ -272,20 +290,10 @@ Window {
         visible: settings.page === index
         width: parent ? parent.width : 0
         spacing: 0
-        Text {
-            text: settings.pages[pg.index].title
-            color: Ui.text
-            font.pixelSize: 26
-            font.weight: Font.Bold
-        }
-        Text {
-            text: settings.pages[pg.index].subtitle
-            color: Ui.dim
-            font.pixelSize: Ui.body
-            Layout.topMargin: 4
+        SetHeader {
+            title: settings.pages[pg.index].title
+            subtitle: settings.pages[pg.index].subtitle
             Layout.bottomMargin: 26
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
         }
         ColumnLayout {
             id: pageBody
@@ -303,20 +311,13 @@ Window {
         default property alias rows: groupBody.data
         Layout.fillWidth: true
         spacing: 8
-        Text {
-            visible: g.title.length > 0
-            text: g.title.toUpperCase()
-            color: Ui.dim
-            font.pixelSize: 11
-            font.weight: Font.DemiBold
-            font.letterSpacing: 0.9
-            Layout.leftMargin: 4
-        }
+        SetTitle { visible: g.title.length > 0; text: g.title; Layout.leftMargin: 4 }
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: groupBody.implicitHeight
-            radius: 12
+            radius: Ui.r(12)
             color: settings.groupBg
+            border.width: Math.max(1, Ui.edgeWidth)
             border.color: settings.groupLine
             ColumnLayout {
                 id: groupBody
@@ -353,7 +354,7 @@ Window {
             id: flashRect
             anchors.fill: parent
             anchors.margins: 3
-            radius: 10
+            radius: Ui.r(10)
             color: Ui.accent
             opacity: 0
         }
@@ -424,20 +425,48 @@ Window {
 
     // ------------------------------------------------------------ layout
 
+    TitleBar { ground: settings.shelled ? Ui.shell : Ui.ground; ink: settings.sideInk }
+
+    // what the theme sets behind everything
+    Rectangle {
+        anchors.fill: parent
+        visible: Ui.seeThrough || settings.handheld
+        gradient: Gradient {
+            GradientStop { position: 0; color: settings.handheld ? Ui.shell : Ui.ground }
+            GradientStop { position: 1; color: settings.handheld ? Ui.shell : settings.bg }
+        }
+    }
+    Pattern {
+        anchors.fill: parent
+        visible: kind !== "zellige" && kind !== "screen" && kind !== "none"
+        lamp: Qt.point(42, 42)
+        // quieter than in the island: there is a lot to read here
+        strength: Ui.look.patternStrength * (kind === "light" ? 0.8 : 0.6)
+        paintWidth: settings.width
+        paintHeight: settings.height
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
         // ---------------------------------------------------- sidebar
-        Rectangle {
+        Item {
             Layout.fillHeight: true
             Layout.preferredWidth: 224
-            color: settings.sidebar
-            Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: settings.groupLine }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: settings.afloat ? 8 : 0
+                radius: settings.afloat ? Math.min(22, Ui.look.frameRadius * 0.7) : 0
+                color: settings.sidebar
+                border.width: settings.afloat ? 1 : 0
+                border.color: settings.groupLine
+            }
+            Rectangle { visible: !settings.afloat && !settings.shelled && settings.kind !== "words"; anchors.right: parent.right; width: 1; height: parent.height; color: settings.groupLine }
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 16
+                anchors.margins: settings.afloat ? 20 : 16
                 anchors.topMargin: 20
                 spacing: 2
 
@@ -449,12 +478,13 @@ Window {
                         size: 40
                         alive: settings.active   // one animation anywhere redraws the island too
                         mood: hub.mood
-                        outfit: Ui.outfitFor(shell.outfit, music.playing && shell.showMusic)
+                        head: Ui.headFor(shell.head, music.playing && shell.showMusic)
+                        outfit: Ui.outfitChoice(shell.outfit)
                     }
                     ColumnLayout {
                         spacing: 0
-                        Text { text: "Lumo"; color: Ui.text; font.pixelSize: 18; font.weight: Font.Bold }
-                        Text { text: qsTr("Settings"); color: Ui.dim; font.pixelSize: Ui.small + 1 }
+                        Text { text: "Nilo"; color: settings.sideInk; font.pixelSize: Ui.px(settings.handheld ? 26 : 18); font.weight: settings.handheld ? Font.Normal : Font.Bold; font.family: Ui.headFont }
+                        Text { text: qsTr("Settings"); color: settings.sideDim; font.pixelSize: Ui.small + 1 }
                     }
                 }
 
@@ -463,57 +493,36 @@ Window {
                     Layout.fillWidth: true
                     Layout.bottomMargin: 10
                     placeholderText: qsTr("Search settings")
-                    placeholderTextColor: Ui.faint
-                    color: Ui.text
+                    placeholderTextColor: settings.sideDim
+                    color: settings.sideInk
                     font.pixelSize: Ui.body
                     leftPadding: 34
                     onTextChanged: settings.query = text
                     Keys.onEscapePressed: text = ""
                     background: Rectangle {
                         implicitHeight: 34
-                        radius: 9
-                        color: Ui.card
-                        border.color: searchField.activeFocus ? Ui.accent : settings.groupLine
-                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: Ui.dim; size: 15 }
+                        radius: Ui.r(9)
+                        color: settings.sideCard
+                        border.color: searchField.activeFocus ? Ui.accent : settings.sideLine
+                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: settings.sideDim; size: 15 }
                     }
                 }
 
                 Repeater {
                     model: settings.order.map(i => Object.assign({ at: i }, settings.pages[i]))
-                    Rectangle {
-                        id: nav
+                    SettingsNav {
                         required property var modelData
-                        readonly property bool current: settings.page === modelData.at
+                        required index
                         Layout.fillWidth: true
-                        implicitHeight: 38
-                        radius: 9
-                        color: current ? settings.accentSoft : navHover.hovered ? Ui.card : "transparent"
-                        Behavior on color { ColorAnimation { duration: 120 } }
-                        Rectangle {
-                            visible: nav.current
-                            width: 3; height: 18; radius: 1.5
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Ui.accent
-                        }
-                        Row {
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: 14
-                            spacing: 12
-                            Icon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                path: nav.modelData.icon
-                                tint: nav.current ? Ui.accent : Ui.dim
-                            }
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: nav.modelData.title
-                                color: nav.current ? Ui.text : "#C8C8D0"
-                                font.pixelSize: Ui.body + 1
-                                font.weight: nav.current ? Font.DemiBold : Font.Normal
-                            }
-                        }
-                        HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: settings.page = nav.modelData.at }
+                        title: modelData.title
+                        icon: modelData.icon
+                        count: settings.order.length
+                        at: settings.order.indexOf(settings.page)
+                        ground: settings.sideGround
+                        ink: settings.sideInk
+                        dim: settings.sideDim
+                        card: settings.sideCard
+                        onPicked: settings.page = modelData.at
                     }
                 }
 
@@ -523,9 +532,9 @@ Window {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: footerCol.implicitHeight + 24
-                    radius: 10
-                    color: footerHover.hovered ? Ui.card : "transparent"
-                    border.color: settings.groupLine
+                    radius: Ui.r(10)
+                    color: footerHover.hovered ? settings.sideCard : "transparent"
+                    border.color: settings.sideLine
                     ColumnLayout {
                         id: footerCol
                         x: 12; y: 12
@@ -533,17 +542,18 @@ Window {
                         spacing: 6
                         RowLayout {
                             spacing: 8
-                            Rectangle { width: 8; height: 8; radius: 4; color: installer.installed ? Ui.good : Ui.warn }
+                            Rectangle { width: 8; height: 8; radius: 4; color: Ui.readableOn(installer.installed ? Ui.good : Ui.warn, settings.sideGround) }
                             Text {
                                 text: installer.installed ? qsTr("Claude Code connected") : qsTr("Claude Code not connected")
-                                color: Ui.text
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                color: settings.sideInk
                                 font.pixelSize: Ui.small + 1
                                 font.weight: Font.Medium
                             }
                         }
                         Text {
                             text: qsTr("Version %1").arg(Qt.application.version || "0.1")
-                            color: Ui.faint
+                            color: settings.sideDim
                             font.pixelSize: Ui.small
                         }
                     }
@@ -553,11 +563,36 @@ Window {
             }
         }
 
+        // ---------------------------------------------------- the page
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            // the console's screen
+            Rectangle {
+                visible: settings.handheld
+                anchors.fill: parent
+                anchors.margins: 10
+                anchors.leftMargin: 0
+                radius: 12
+                color: settings.bg
+                border.width: 8
+                border.color: Ui.light ? "#4A4F5B" : "#10141A"
+                Pattern { anchors.fill: parent; anchors.margins: 8; visible: kind === "screen"; strength: Ui.look.patternStrength * 0.6; paintWidth: settings.width; paintHeight: settings.height }
+            }
+            // a band of zellige over the page
+            Pattern { id: band; visible: kind === "zellige"; width: parent.width; height: 34; paintWidth: settings.width }
+
+            Item {
+            id: stage
+            anchors.fill: parent
+            anchors.margins: settings.handheld ? 18 : 0
+            anchors.leftMargin: settings.handheld ? 8 : 0
+            anchors.topMargin: band.visible ? band.height : settings.handheld ? 18 : 0
+
         // ---------------------------------------------------- search results
         Flickable {
             visible: settings.query.trim().length > 0
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.fill: parent
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
@@ -571,8 +606,9 @@ Window {
                 Text {
                     text: qsTr("Search")
                     color: Ui.text
-                    font.pixelSize: 26
+                    font.pixelSize: Ui.px(26)
                     font.weight: Font.Bold
+                    font.family: Ui.headFont
                 }
                 Text {
                     Layout.bottomMargin: 16
@@ -589,7 +625,7 @@ Window {
                         required property var modelData
                         Layout.fillWidth: true
                         implicitHeight: hitCol.implicitHeight + 24
-                        radius: 12
+                        radius: Ui.r(12)
                         color: hitHover.hovered ? Ui.cardHover : settings.groupBg
                         border.color: hitHover.hovered ? Ui.accent : settings.groupLine
                         ColumnLayout {
@@ -630,22 +666,28 @@ Window {
         }
 
         // ---------------------------------------------------- pages
+        Loader {
+            id: themesPage
+            active: settings.visible && (settings.page === settings.themes || settings.query.trim().length > 0) || item !== null
+            visible: settings.query.trim().length === 0 && settings.page === settings.themes
+            anchors.fill: parent
+            source: "ThemesPage.qml"
+        }
         Flickable {
             id: scroller
-            visible: settings.query.trim().length === 0
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            visible: settings.query.trim().length === 0 && settings.page !== settings.themes
+            anchors.fill: parent
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
-            contentHeight: (pagesBox.children[settings.page] ? pagesBox.children[settings.page].implicitHeight : 0) + 80
+            contentHeight: (pagesBox.shown ? pagesBox.shown.implicitHeight : 0) + 80
             ScrollBar.vertical: ScrollBar {
                 id: vbar
                 policy: scroller.contentHeight > scroller.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
                 contentItem: Rectangle {
                     implicitWidth: 6
                     radius: 3
-                    color: vbar.pressed ? "#55555F" : "#3A3A44"
+                    color: vbar.pressed ? Ui.faint : Ui.track
                     opacity: vbar.active ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 200 } }
                 }
@@ -653,6 +695,8 @@ Window {
 
             Item {
                 id: pagesBox
+                // (the pages aren't in the order of their numbers)
+                readonly property var shown: { for (let i = 0; i < children.length; i++) if (children[i].isPage === true && children[i].index === settings.page) return children[i]; return null }
                 width: Math.min(settings.contentMax, scroller.width - 80)
                 x: (scroller.width - width) / 2
                 y: 40
@@ -667,8 +711,8 @@ Window {
                         title: qsTr("Language")
                         SettingRow {
                             title: qsTr("Language")
-                            description: qsTr("Lumo's own words. System follows your desktop.")
-                            LumoCombo {
+                            description: qsTr("Nilo's own words. System follows your desktop.")
+                            NiloCombo {
                                 // Each language in its own words.
                                 readonly property var languages: [
                                     { id: "", name: qsTr("System") }, { id: "en", name: "English" },
@@ -684,12 +728,12 @@ Window {
                     Group {
                         title: qsTr("Island")
                         SettingRow {
-                            title: qsTr("Start Lumo when you log in")
+                            title: qsTr("Start Nilo when you log in")
                             Toggle { on: shell.autostart; onToggled: (v) => shell.autostart = v }
                         }
                         SettingRow {
-                            title: qsTr("Say hello when Lumo starts")
-                            description: qsTr("The island opens, Lumo pops up and waves, then it gets out of your way.")
+                            title: qsTr("Say hello when Nilo starts")
+                            description: qsTr("The island opens, Nilo pops up and waves, then it gets out of your way.")
                             ActionButton { text: qsTr("Play"); onClicked: settings.previewGreeting() }
                             Toggle { on: shell.greeting; onToggled: (v) => shell.greeting = v }
                         }
@@ -701,7 +745,7 @@ Window {
                         SettingRow {
                             title: qsTr("Screen")
                             description: qsTr("Where the island sits. If that screen is unplugged, the primary one takes it until it's back.")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var choices: [{ name: "", label: qsTr("Primary screen") }].concat(shell.screens)
                                 model: choices.map(c => c.label)
                                 currentIndex: Math.max(0, choices.findIndex(c => c.name === shell.screen))
@@ -729,8 +773,8 @@ Window {
                             Toggle { on: shell.showMusic; onToggled: (v) => shell.showMusic = v }
                         }
                         SettingRow {
-                            title: qsTr("Lumo dances while music plays")
-                            description: qsTr("On the beat: Lumo listens to what your computer plays to find it, in memory only. Nothing is recorded.")
+                            title: qsTr("Nilo dances while music plays")
+                            description: qsTr("On the beat: Nilo listens to what your computer plays to find it, in memory only. Nothing is recorded.")
                             Toggle { on: shell.dance; onToggled: (v) => shell.dance = v }
                         }
                         SettingRow {
@@ -752,14 +796,14 @@ Window {
 
                     Group {
                         title: qsTr("Sounds")
-                        footer: qsTr("Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/lumo/sounds/.")
+                        footer: qsTr("Replace a sound by dropping a WAV named hello, greet, bye, finish, needs, error, poke, ouch, giggle, dizzy, snore, yawn, love, wink, pop, send or reply in ~/.config/nilo/sounds/.")
                         SettingRow {
                             title: qsTr("Play sounds")
                             Toggle { on: !sounds.muted; onToggled: (v) => sounds.muted = !v }
                         }
                         SettingRow {
                             title: qsTr("Volume")
-                            LumoSlider { from: 0; to: 1; value: sounds.volume; onMoved: sounds.volume = value }
+                            NiloSlider { from: 0; to: 1; value: sounds.volume; onMoved: sounds.volume = value }
                             ActionButton { text: qsTr("Test"); onClicked: sounds.play("hello") }
                         }
                         SettingRow {
@@ -772,19 +816,21 @@ Window {
 
                     Group {
                         title: qsTr("Wardrobe")
-                        footer: qsTr("Auto puts Lumo's headphones on while music plays. You can also right-click Lumo in the island.")
+                        footer: qsTr("Auto puts Nilo's headphones on while music plays. You can also right-click Nilo in the island.")
                         Pane {
                             Wardrobe {
                                 Layout.fillWidth: true
-                                current: shell.outfit
-                                onPicked: (outfit) => shell.outfit = outfit
+                                head: shell.head
+                                outfit: shell.outfit
+                                onHeadPicked: (id) => shell.head = id
+                                onOutfitPicked: (id) => shell.outfit = id
                             }
                         }
                     }
 
                     Group {
                         title: qsTr("Shortcuts")
-                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Lumo.")
+                        footer: shell.windows ? qsTr("Fixed on Windows. If another app took one first, that shortcut does nothing.") : qsTr("Change them in System Settings → Shortcuts → Nilo.")
                         SettingRow {
                             title: qsTr("Open the chat")
                             Keycap { text: shell.metaKey }
@@ -830,77 +876,6 @@ Window {
                     index: 1
 
                     Group {
-                        title: qsTr("Look")
-                        SettingRow {
-                            title: qsTr("Theme")
-                            description: qsTr("The island and Settings: dark, light, glass (the desktop shows through, blurred), your own background, or Starfall, a night sky.")
-                            LumoCombo {
-                                readonly property var choices: [
-                                    { id: "dark", label: qsTr("Dark") }, { id: "light", label: qsTr("Light") },
-                                    { id: "glass", label: qsTr("Glass") }, { id: "custom", label: qsTr("Custom") },
-                                    { id: "starfall", label: qsTr("Starfall") }
-                                ]
-                                model: choices.map(c => c.label)
-                                currentIndex: Math.max(0, choices.findIndex(c => c.id === prefs.theme))
-                                onActivated: (i) => prefs.theme = choices[i].id
-                                Layout.maximumWidth: 200
-                            }
-                        }
-                        SettingRow {
-                            visible: prefs.theme === "custom"
-                            title: qsTr("Background")
-                            description: qsTr("Any color, as #RRGGBB. Text turns dark on a light one.")
-                            Rectangle { implicitWidth: 24; implicitHeight: 24; radius: 12; color: prefs.customBackground; border.color: Ui.line }
-                            LumoField {
-                                text: prefs.customBackground
-                                implicitWidth: 110
-                                onEditingFinished: if (/^#[0-9a-fA-F]{6}$/.test(text)) prefs.customBackground = text
-                            }
-                        }
-                        SettingRow {
-                            visible: prefs.theme !== "light"
-                            title: prefs.theme === "glass" ? qsTr("Glass") : qsTr("Opacity")
-                            description: qsTr("How much of the desktop shows through.")
-                            LumoSlider {
-                                from: 0.5; to: 1; stepSize: 0.05
-                                value: prefs.opacity
-                                onMoved: prefs.opacity = value
-                            }
-                        }
-                        SettingRow {
-                            title: qsTr("Accent color")
-                            description: shell.windows ? qsTr("Lumo's color: Claude's terracotta, Windows' accent, your wallpaper's, the album art's while music plays, or your own.") : qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
-                            LumoCombo {
-                                readonly property var choices: [
-                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: shell.windows ? qsTr("Windows accent") : qsTr("KDE accent") },
-                                    { id: "wallpaper", label: qsTr("Wallpaper") }, { id: "album", label: qsTr("Album art") },
-                                    { id: "custom", label: qsTr("Custom") }
-                                ]
-                                model: choices.map(c => c.label)
-                                currentIndex: Math.max(0, choices.findIndex(c => c.id === prefs.accentSource))
-                                onActivated: (i) => prefs.accentSource = choices[i].id
-                                Layout.maximumWidth: 200
-                            }
-                        }
-                        SettingRow {
-                            visible: prefs.accentSource === "custom"
-                            title: qsTr("Your color")
-                            description: qsTr("Any color, as #RRGGBB.")
-                            Rectangle { implicitWidth: 24; implicitHeight: 24; radius: 12; color: prefs.customAccent }
-                            LumoField {
-                                text: prefs.customAccent
-                                implicitWidth: 110
-                                onEditingFinished: if (/^#[0-9a-fA-F]{6}$/.test(text)) prefs.customAccent = text
-                            }
-                        }
-                        SettingRow {
-                            title: qsTr("Reduce motion")
-                            description: qsTr("Calms every animation: no dancing, no bursts of light, no flips.")
-                            Toggle { on: prefs.reduceMotion; onToggled: (v) => prefs.reduceMotion = v }
-                        }
-                    }
-
-                    Group {
                         title: qsTr("Resting pill")
                         footer: qsTr("CPU, memory and network are read every 5 seconds only while the pill shows them.")
                         SettingRow {
@@ -943,7 +918,7 @@ Window {
                         SettingRow {
                             visible: prefs.longPill
                             title: qsTr("Add an item")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var remaining: settings.pillChoices.filter(c => c.id && prefs.longPillItems.indexOf(c.id) < 0)
                                 model: [qsTr("Choose…")].concat(remaining.map(c => c.label))
                                 currentIndex: 0
@@ -961,7 +936,7 @@ Window {
                             SettingRow {
                                 required property int index
                                 title: index === 0 ? qsTr("First item") : qsTr("Second item")
-                                LumoCombo {
+                                NiloCombo {
                                     readonly property var choices: settings.pillChoices
                                     model: choices.map(c => c.label)
                                     currentIndex: Math.max(0, choices.findIndex(c => c.id === (prefs.pillItems[index] || "")))
@@ -978,7 +953,7 @@ Window {
 
                     Group {
                         title: qsTr("Weather")
-                        footer: qsTr("From Open-Meteo, free and without an account, for the city you type: Lumo never looks you up by your address.")
+                        footer: qsTr("From Open-Meteo, free and without an account, for the city you type: Nilo never looks you up by your address.")
                         SettingRow {
                             title: qsTr("Show the weather")
                             Toggle { on: weather.enabled; onToggled: (v) => weather.enabled = v }
@@ -986,7 +961,7 @@ Window {
                         SettingRow {
                             title: qsTr("City")
                             description: weather.city || qsTr("Add the country to pick between places with the same name, like Paris, Texas.")
-                            LumoField {
+                            NiloField {
                                 id: cityField
                                 placeholderText: qsTr("Casablanca")
                                 implicitWidth: 180
@@ -1006,7 +981,7 @@ Window {
 
                     Group {
                         title: qsTr("Dashboard")
-                        footer: qsTr("Also in Lumo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.")
+                        footer: qsTr("Also in Nilo's menu in the system tray. Esc closes it; nothing in it runs once it's closed.")
                         SettingRow {
                             title: qsTr("A whole screen of tiles")
                             description: qsTr("The clock, Today, Music, System, Controls and Tools side by side.")
@@ -1014,7 +989,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Screen")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var choices: [{ name: "", label: qsTr("The screen in front") }].concat(shell.screens)
                                 model: choices.map(c => c.label)
                                 currentIndex: Math.max(0, choices.findIndex(c => c.name === prefs.dashboardScreen))
@@ -1051,7 +1026,7 @@ Window {
                             readonly property var remaining: ["clock", "today", "media", "system", "controls", "tools"].filter(t => prefs.dashboardTiles.indexOf(t) < 0)
                             visible: remaining.length > 0
                             title: qsTr("Add a tile")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var names: ({ clock: qsTr("Clock"), today: qsTr("Today"), media: qsTr("Music"), system: qsTr("System"),
                                                                 controls: qsTr("Controls"), tools: qsTr("Tools") })
                                 model: [qsTr("Choose…")].concat(addTile.remaining.map(t => names[t]))
@@ -1081,14 +1056,14 @@ Window {
                                 text: calendar.links.join("\n")
                                 color: Ui.text
                                 font.pixelSize: Ui.small
-                                background: Rectangle { radius: 8; color: Ui.card; border.color: linksArea.activeFocus ? Ui.accent : settings.groupLine }
+                                background: Rectangle { radius: Ui.r(8); color: Ui.card; border.color: linksArea.activeFocus ? Ui.accent : settings.groupLine }
                                 onEditingFinished: calendar.links = text.split("\n")
                             }
                         }
                         SettingRow {
                             title: qsTr("Holidays of")
                             description: qsTr("A two-letter country code, like MA or FR. Empty for none.")
-                            LumoField {
+                            NiloField {
                                 text: calendar.country
                                 implicitWidth: 70
                                 maximumLength: 2
@@ -1101,7 +1076,7 @@ Window {
                         title: qsTr("Notifications")
                         SettingRow {
                             title: qsTr("Show notifications as pills")
-                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
+                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Nilo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Nilo only reads them, on this computer.")
                             Toggle { on: notifications.enabled; onToggled: (v) => notifications.enabled = v }
                         }
                         SettingRow {
@@ -1121,7 +1096,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Low battery at")
-                            LumoCombo {
+                            NiloCombo {
                                 readonly property var levels: [5, 10, 15, 20, 25, 30, 40, 50]
                                 model: levels.map(l => l + "%")
                                 currentIndex: Math.max(0, levels.indexOf(power.lowThreshold))
@@ -1148,7 +1123,7 @@ Window {
                     Group {
                         title: qsTr("Dictation")
                         footer: dictation.keyMode !== "evdev" && !shell.windows
-                                ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Lumo switches by itself. Note that any app you run can then read the keyboard.")
+                                ? qsTr("Wayland lets no app see a lone Ctrl. To hold left Ctrl alone, add yourself to the input group (sudo usermod -aG input $USER), log out and in: Nilo switches by itself. Note that any app you run can then read the keyboard.")
                                 : ""
                         SettingRow {
                             title: qsTr("Dictate anywhere")
@@ -1165,7 +1140,7 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Microphone")
-                            LumoCombo {
+                            NiloCombo {
                                 id: micBox
                                 property var mics: [{ id: "", name: qsTr("System default") }].concat(dictation.microphones())
                                 model: mics.map(m => m.name)
@@ -1243,7 +1218,7 @@ Window {
                                         required property var modelData
                                         Layout.fillWidth: true
                                         implicitHeight: 70
-                                        radius: 10
+                                        radius: Ui.r(10)
                                         color: settings.bg
                                         border.color: settings.groupLine
                                         Column {
@@ -1253,7 +1228,7 @@ Window {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 text: Number(modelData.v).toLocaleString(Qt.locale(), "f", 0)
                                                 color: Ui.text
-                                                font.pixelSize: 22
+                                                font.pixelSize: Ui.px(22)
                                                 font.weight: Font.Bold
                                             }
                                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.l; color: Ui.dim; font.pixelSize: Ui.small }
@@ -1297,7 +1272,7 @@ Window {
                                                 visible: modelData.words > 0 && modelData.words === chart.most
                                                 text: modelData.words
                                                 color: Ui.dim
-                                                font.pixelSize: 10
+                                                font.pixelSize: Ui.px(10)
                                             }
                                             Rectangle {
                                                 width: parent.width
@@ -1309,7 +1284,7 @@ Window {
                                                 anchors.horizontalCenter: parent.horizontalCenter
                                                 text: modelData.day
                                                 color: index === 13 ? Ui.text : Ui.faint
-                                                font.pixelSize: 10
+                                                font.pixelSize: Ui.px(10)
                                             }
                                         }
                                         }
@@ -1370,14 +1345,14 @@ Window {
                                     model: dictation.vocabulary.words
                                     Rectangle {
                                         required property string modelData
-                                        width: chipText.implicitWidth + 36; height: 28; radius: 14
+                                        width: chipText.implicitWidth + 36; height: 28; radius: Ui.rc(28)
                                         color: settings.bg
                                         border.color: settings.groupLine
                                         Text { id: chipText; x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData; color: Ui.text; font.pixelSize: Ui.body }
                                         Text {
                                             anchors.right: parent.right; anchors.rightMargin: 10
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: "✕"; color: chipX.hovered ? Ui.text : Ui.faint; font.pixelSize: 10
+                                            text: "✕"; color: chipX.hovered ? Ui.text : Ui.faint; font.pixelSize: Ui.px(10)
                                             HoverHandler { id: chipX; cursorShape: Qt.PointingHandCursor }
                                             TapHandler { onTapped: dictation.vocabulary.removeWord(modelData) }
                                         }
@@ -1387,7 +1362,7 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                LumoField { id: newWord; Layout.fillWidth: true; placeholderText: qsTr("A name or a word, e.g. Parakeet"); onAccepted: addWordBtn.clicked() }
+                                NiloField { id: newWord; Layout.fillWidth: true; placeholderText: qsTr("A name or a word, e.g. Parakeet"); onAccepted: addWordBtn.clicked() }
                                 ActionButton { id: addWordBtn; text: qsTr("Add"); onClicked: { dictation.vocabulary.addWord(newWord.text); newWord.text = "" } }
                             }
                         }
@@ -1408,8 +1383,8 @@ Window {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                LumoField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
-                                LumoField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Lumo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
+                                NiloField { id: newSpoken; Layout.fillWidth: true; placeholderText: qsTr("You say, e.g. my email") }
+                                NiloField { id: newWritten; Layout.fillWidth: true; placeholderText: qsTr("Nilo writes, e.g. me@example.com"); onAccepted: addRepBtn.clicked() }
                                 ActionButton {
                                     id: addRepBtn
                                     text: qsTr("Add")
@@ -1439,17 +1414,17 @@ Window {
                                     ActionButton { implicitHeight: 26; text: qsTr("Remove"); onClicked: dictation.vocabulary.removeSnippet(modelData.trigger) }
                                 }
                             }
-                            LumoField { id: newTrigger; Layout.fillWidth: true; placeholderText: qsTr("The phrase you say, e.g. sign off") }
+                            NiloField { id: newTrigger; Layout.fillWidth: true; placeholderText: qsTr("The phrase you say, e.g. sign off") }
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 84
-                                radius: 8
+                                radius: Ui.r(8)
                                 color: settings.bg
                                 border.color: snippetText.activeFocus ? Ui.accent : settings.groupLine
                                 TextArea {
                                     id: snippetText
                                     anchors.fill: parent
-                                    placeholderText: qsTr("The text Lumo pastes, on as many lines as you like")
+                                    placeholderText: qsTr("The text Nilo pastes, on as many lines as you like")
                                     placeholderTextColor: Ui.faint
                                     color: Ui.text
                                     font.pixelSize: Ui.body
@@ -1471,7 +1446,7 @@ Window {
                         SettingRow {
                             title: qsTr("Clean-up")
                             description: qsTr("As said pastes your words as Parakeet heard them. Natural removes the ums and repeats. Polished also smooths the sentences.")
-                            LumoCombo {
+                            NiloCombo {
                                 model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                 currentIndex: Math.max(0, ["said", "natural", "polished", "translate"].indexOf(dictation.style))
                                 onActivated: (i) => dictation.style = ["said", "natural", "polished", "translate"][i]
@@ -1498,7 +1473,7 @@ Window {
                                 visible: modelData.app !== "other"
                                 title: settings.appName(modelData.app)
                                 description: qsTr("In this app only")
-                                LumoCombo {
+                                NiloCombo {
                                     readonly property var ids: ["", "said", "natural", "polished", "translate"]
                                     model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                     currentIndex: Math.max(0, ids.indexOf(dictation.appStyles[modelData.app] || ""))
@@ -1527,7 +1502,7 @@ Window {
                                 Rectangle {
                                     anchors.fill: parent
                                     anchors.margins: 4
-                                    radius: 8
+                                    radius: Ui.r(8)
                                     color: histHover.hovered ? Ui.cardHover : "transparent"
                                 }
                                 HoverHandler { id: histHover }
@@ -1576,9 +1551,9 @@ Window {
 
                     Group {
                         title: qsTr("Connection")
-                        footer: qsTr("Lumo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Lumo isn't running, the hook exits at once and Claude Code carries on as usual.").arg(installer.hookPath)
+                        footer: qsTr("Nilo adds its hook (%1) to ~/.claude/settings.json so every session, tool, permission request and question reaches the island. If Nilo isn't running, the hook exits at once and Claude Code carries on as usual.").arg(installer.hookPath)
                         SettingRow {
-                            title: installer.installed ? qsTr("Claude Code reports to Lumo") : qsTr("Not connected yet")
+                            title: installer.installed ? qsTr("Claude Code reports to Nilo") : qsTr("Not connected yet")
                             description: installer.installed ? qsTr("New sessions show up in the island.")
                                                              : qsTr("Connect once; you'll see every change before it's written.")
                             StatusPill {
@@ -1638,13 +1613,13 @@ Window {
 
                     Group {
                         title: qsTr("Phone")
-                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
+                        footer: qsTr("The Nilo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
                         SettingRow {
                             title: qsTr("Answer from your phone")
-                            description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")
+                            description: !companion.enabled ? qsTr("Off: Nilo listens to nothing on the network.")
                                        : companion.error.length > 0 ? companion.error
                                        : companion.phoneConnected ? qsTr("Your phone is connected.")
-                                       : qsTr("Open Lumo on your phone, tap Pair and scan the code.")
+                                       : qsTr("Open Nilo on your phone, tap Pair and scan the code.")
                             StatusPill {
                                 visible: companion.enabled && companion.error.length === 0
                                 text: companion.phoneConnected ? qsTr("Connected") : qsTr("Waiting")
@@ -1661,7 +1636,7 @@ Window {
                                 Rectangle {
                                     implicitWidth: 196
                                     implicitHeight: 196
-                                    radius: 10
+                                    radius: Ui.r(10)
                                     color: "white"
                                     Grid {
                                         id: qrGrid
@@ -1685,7 +1660,7 @@ Window {
                                     Note {
                                         Layout.fillWidth: true
                                         color: Ui.text
-                                        text: qsTr("Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.")
+                                        text: qsTr("Scan it with the Nilo app. The phone finds this computer again by itself if its address changes.")
                                     }
                                     Note {
                                         Layout.fillWidth: true
@@ -1744,7 +1719,7 @@ Window {
                         SettingRow {
                             title: qsTr("Model")
                             description: chat.provider === "ollama" && chat.models.length === 0 ? qsTr("No local model found. Is Ollama running?") : ""
-                            LumoCombo {
+                            NiloCombo {
                                 model: chat.models
                                 currentIndex: chat.models.indexOf(chat.model)
                                 onActivated: (i) => chat.model = chat.models[i]
@@ -1760,7 +1735,7 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Nilo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
                         SettingRow {
                             title: qsTr("Instinct email")
                             TextField {
@@ -1773,7 +1748,7 @@ Window {
                                 color: Ui.text
                                 font.pixelSize: Ui.body
                                 leftPadding: 12
-                                background: Rectangle { radius: 8; color: Ui.card; border.color: instinctField.activeFocus ? Ui.accent : settings.groupLine }
+                                background: Rectangle { radius: Ui.r(8); color: Ui.card; border.color: instinctField.activeFocus ? Ui.accent : settings.groupLine }
                                 onAccepted: shell.instinctEmail = text
                             }
                             ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctEmail = instinctField.text }
@@ -1792,7 +1767,7 @@ Window {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: hero.implicitHeight + 56
-                        radius: 16
+                        radius: Ui.r(16)
                         gradient: Gradient {
                             GradientStop { position: 0; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.20) }
                             GradientStop { position: 1; color: settings.groupBg }
@@ -1802,7 +1777,7 @@ Window {
                             id: hero
                             anchors.centerIn: parent
                             spacing: 6
-                            // a lit stage: Lumo's light fading out behind it
+                            // a lit stage: Nilo's light fading out behind it
                             Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.bottomMargin: 6
@@ -1822,10 +1797,11 @@ Window {
                                     size: 88
                                     alive: settings.active && settings.page === 5
                                     mood: hub.mood
-                                    outfit: Ui.outfitFor(shell.outfit, music.playing && shell.showMusic)
+                                    head: Ui.headFor(shell.head, music.playing && shell.showMusic)
+                                    outfit: Ui.outfitChoice(shell.outfit)
                                 }
                             }
-                            Text { Layout.alignment: Qt.AlignHCenter; text: "Lumo"; color: Ui.text; font.pixelSize: 30; font.weight: Font.Bold }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: "Nilo"; color: Ui.text; font.pixelSize: Ui.px(30); font.weight: Font.Bold; font.family: Ui.headFont }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: qsTr("Version %1").arg(Qt.application.version || "0.1")
@@ -1839,7 +1815,7 @@ Window {
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
                                 text: shell.windows ? qsTr("A native Qt Quick companion for your AI coding agents, on Windows.") : qsTr("A native Qt Quick companion for your AI coding agents, made for KDE Plasma on Wayland.")
-                                color: "#C8C8D0"
+                                color: Ui.dim
                                 font.pixelSize: Ui.body + 1
                             }
                         }
@@ -1849,11 +1825,11 @@ Window {
                         title: qsTr("Privacy")
                         SettingRow {
                             title: qsTr("No telemetry, no account")
-                            description: qsTr("Lumo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.")
+                            description: qsTr("Nilo only talks to what you use: Claude Code, Anthropic's usage endpoint with your Claude login, your local Ollama and your Notion connector. Nothing is sent or approved without your click.")
                         }
                         SettingRow {
                             title: qsTr("Hook socket")
-                            description: "$XDG_RUNTIME_DIR/lumo.sock"
+                            description: "$XDG_RUNTIME_DIR/nilo.sock"
                         }
                     }
 
@@ -1870,21 +1846,21 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Report a problem")
-                            description: qsTr("Copies a short report: Lumo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.")
+                            description: qsTr("Copies a short report: Nilo's version, your system and its plain settings, with your names taken out. Nothing is sent: you read it, then paste it where you choose.")
                             ActionButton { text: qsTr("Copy report"); onClicked: { prefs.copyProblemReport(); text = qsTr("Copied") } }
                         }
                         FileDialog {
                             id: exportDialog
                             fileMode: FileDialog.SaveFile
                             defaultSuffix: "ini"
-                            currentFile: "file:///" + "lumo-settings.ini"
-                            nameFilters: [qsTr("Lumo settings (*.ini)")]
+                            currentFile: "file:///" + "nilo-settings.ini"
+                            nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.exportSettings(selectedFile)
                         }
                         FileDialog {
                             id: importDialog
                             fileMode: FileDialog.OpenFile
-                            nameFilters: [qsTr("Lumo settings (*.ini)")]
+                            nameFilters: [qsTr("Nilo settings (*.ini)")]
                             onAccepted: prefs.importSettings(selectedFile)
                         }
                     }
@@ -1894,15 +1870,17 @@ Window {
                         SettingRow {
                             title: qsTr("Source code")
                             description: qsTr("MIT licence. Issues and pull requests welcome.")
-                            ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Lumo") }
+                            ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Nilo") }
                         }
                         SettingRow {
-                            title: qsTr("Quit Lumo")
+                            title: qsTr("Quit Nilo")
                             description: qsTr("The island, dictation and the hook's answers stop until you start it again.")
                             ActionButton { text: qsTr("Quit"); textColor: Ui.bad; onClicked: shell.quit() }
                         }
                     }
                 }
+            }
+        }
             }
         }
     }

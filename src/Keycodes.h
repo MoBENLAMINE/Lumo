@@ -1,7 +1,7 @@
 #pragma once
 
-// The Linux evdev key codes Lumo names keys by. Windows has no such header,
-// so the few Lumo uses are spelled out (same values as linux/input-event-codes.h).
+// The Linux evdev key codes Nilo names keys by. Windows has no such header,
+// so the few Nilo uses are spelled out (same values as linux/input-event-codes.h).
 #ifdef __linux__
 #include <linux/input-event-codes.h>
 #else

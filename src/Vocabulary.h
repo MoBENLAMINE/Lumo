@@ -4,7 +4,7 @@
 #include <QVariantList>
 
 // Your words for dictation. Two lists, kept in settings:
-//  * words — always spelled your way: "lumo", "LUMO" → "Lumo"; "parakit" → "Parakeet"
+//  * words — always spelled your way: "nilo", "NILO" → "Nilo"; "parakit" → "Parakeet"
 //    (same word in any case, or a near miss for longer words)
 //  * replacements — say a phrase, get a text: "my email" → "me@example.com"
 //  * snippets — say only a short phrase, get a whole text pasted untouched:

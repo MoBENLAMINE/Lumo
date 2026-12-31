@@ -14,7 +14,7 @@ ComboBox {
     implicitWidth: 200
     implicitHeight: 32
     background: Rectangle {
-        radius: 8
+        radius: Ui.r(8)
         color: c.hovered ? Ui.cardHover : Ui.card
         border.width: 1
         border.color: c.activeFocus || c.popup.visible ? Ui.accent : Ui.line
@@ -37,7 +37,7 @@ ComboBox {
             width: c.width - 8
             height: 30
             contentItem: Text { text: d.modelData; color: Ui.text; font.pixelSize: Ui.body; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-            background: Rectangle { radius: 6; color: c.currentIndex === d.index ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.14) : d.hovered ? Ui.cardHover : "transparent" }
+            background: Rectangle { radius: Ui.r(6); color: c.currentIndex === d.index ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.14) : d.hovered ? Ui.cardHover : "transparent" }
         }
     }
     popup: Popup {
@@ -51,6 +51,6 @@ ComboBox {
             model: c.popup.visible ? c.delegateModel : null
             currentIndex: c.highlightedIndex
         }
-        background: Rectangle { radius: 10; color: Ui.light ? Ui.card : "#1B1B20"; border.color: Ui.line }
+        background: Rectangle { radius: Ui.r(10); color: Ui.light ? Ui.card : Ui.panel; border.color: Ui.line }
     }
 }

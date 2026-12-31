@@ -29,7 +29,7 @@ int g_down = -1;
 std::thread g_thread;
 DWORD g_threadId = 0;
 
-// Windows virtual keys to the evdev codes the rest of Lumo speaks.
+// Windows virtual keys to the evdev codes the rest of Nilo speaks.
 int evdevCode(const KBDLLHOOKSTRUCT &k) {
     switch (k.vkCode) {
     case VK_LCONTROL: return KEY_LEFTCTRL;
@@ -72,7 +72,7 @@ LRESULT CALLBACK onMouse(int code, WPARAM wParam, LPARAM lParam) {
 LRESULT CALLBACK onKey(int code, WPARAM wParam, LPARAM lParam) {
     if (code == HC_ACTION) {
         const auto &k = *reinterpret_cast<const KBDLLHOOKSTRUCT *>(lParam);
-        // Keys Lumo types itself (the Ctrl+V of a paste) are not you; nor is
+        // Keys Nilo types itself (the Ctrl+V of a paste) are not you; nor is
         // the Left Ctrl that AltGr fakes on European layouts.
         const bool ours = (k.flags & LLKHF_INJECTED) || (k.vkCode == VK_LCONTROL && (k.scanCode & 0x200));
         if (!ours) {

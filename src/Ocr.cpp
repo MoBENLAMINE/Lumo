@@ -59,7 +59,7 @@ void Ocr::capture() {
     QDesktopServices::openUrl(QUrl(QStringLiteral("ms-screenclip:")));
     m_waiting.start();
 #else
-    auto *file = new QTemporaryFile(QStringLiteral("lumo-XXXXXX.png"), this);
+    auto *file = new QTemporaryFile(QStringLiteral("nilo-XXXXXX.png"), this);
     if (!file->open()) {
         delete file;
         finish({}, tr("Couldn't take the picture."));
@@ -90,7 +90,7 @@ void Ocr::readFile(const QUrl &file) {
     QImageReader reader(file.toLocalFile());
     reader.setAutoTransform(true);
     const QImage image = reader.read();
-    if (image.isNull()) finish({}, tr("This file isn't a picture Lumo can read."));
+    if (image.isNull()) finish({}, tr("This file isn't a picture Nilo can read."));
     else read(image);
 }
 

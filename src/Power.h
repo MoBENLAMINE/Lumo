@@ -5,7 +5,7 @@
 class QDBusMessage;
 
 // The battery (UPower), the session's power actions (KDE's ksmserver, logind)
-// and keep-awake (screensaver and sleep inhibitors). UPower tells Lumo when
+// and keep-awake (screensaver and sleep inhibitors). UPower tells Nilo when
 // anything changes: nothing polls.
 class Power : public QObject {
     Q_OBJECT

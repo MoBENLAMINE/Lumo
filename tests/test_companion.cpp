@@ -19,7 +19,7 @@
 
 namespace {
 const QByteArray kSecret = QByteArray(32, 'k');
-const QString kId = QStringLiteral("38f2b928ad62dc25");   // of the phone paired with it
+const QString kId = QStringLiteral("518cc86766d7aa20");   // of the phone paired with it
 
 qint64 nowMs() { return QDateTime::currentMSecsSinceEpoch(); }
 
@@ -33,9 +33,9 @@ public:
         m_key = Companion::encryptionKey(secret);
         const QByteArray sent = body.isEmpty() ? body : Companion::seal(m_key, body, method + '\n' + target + '\n' + t);
         m_sig = Companion::sign(secret, method, target, t, sent);
-        QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: lumo\r\n";
-        if (!secret.isEmpty()) req += "X-Lumo-Time: " + t + "\r\nX-Lumo-Sig: " + m_sig + "\r\n";
-        if (encrypted) req += "X-Lumo-Enc: 1\r\n";
+        QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: nilo\r\n";
+        if (!secret.isEmpty()) req += "X-Nilo-Time: " + t + "\r\nX-Nilo-Sig: " + m_sig + "\r\n";
+        if (encrypted) req += "X-Nilo-Enc: 1\r\n";
         req += "Content-Length: " + QByteArray::number(sent.size()) + "\r\n\r\n" + sent;
         m_socket.setProxy(QNetworkProxy::NoProxy);
         QObject::connect(&m_socket, &QTcpSocket::readyRead, &m_socket, [this] { m_data += m_socket.readAll(); });
@@ -92,7 +92,7 @@ private slots:
 
     void pairingLinkCarriesTheSecret() {
         const QUrl link(companion->pairingLink());
-        QCOMPARE(link.scheme(), QStringLiteral("lumo"));
+        QCOMPARE(link.scheme(), QStringLiteral("nilo"));
         const QUrlQuery q(link);
         QCOMPARE(q.queryItemValue(QStringLiteral("p")).toInt(), companion->port());
         QCOMPARE(QByteArray::fromBase64(q.queryItemValue(QStringLiteral("k")).toLatin1(), QByteArray::Base64UrlEncoding), kSecret);
@@ -110,11 +110,11 @@ private slots:
     // The same vector as the Android app's CryptoTest (made with Python's cryptography).
     void sealsLikeThePhone() {
         const QByteArray key = Companion::encryptionKey(kSecret);
-        QCOMPARE(key.toHex(), QByteArray("c5a571b3b19e3c35e80d4071f96e9665e5e8aa6f717f63ad9784299b2f116593"));
+        QCOMPARE(key.toHex(), QByteArray("ecf2f6305a491b172de3999e325b48c9c6d00598741b77f9a377a443a33dfbd5"));
         QByteArray nonce;
         for (char i = 0; i < 12; ++i) nonce += i;
         const QByteArray box = Companion::seal(key, R"({"action":"allow"})", "aad", nonce);
-        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b992ea2353e5b7cc159e622726011cb5a170a9663dc962488fc0f0e03cf92880c344f"));
+        QCOMPARE(box.toHex(), QByteArray("000102030405060708090a0b7f8986a28c30835bc2989426128f9e6ac4081ef158cb890c2db7a7b9073cb5bc6952"));
         QCOMPARE(Companion::open(key, box, "aad").value_or("?"), QByteArray(R"({"action":"allow"})"));
         QVERIFY(!Companion::open(key, box, "other aad"));
         QByteArray tampered = box;
@@ -187,6 +187,22 @@ private slots:
         QVERIFY(poll.wait(3000));
         QCOMPARE(poll.status(), 200);
         QVERIFY(poll.json().value(QStringLiteral("v")).toInt() > v);
+    }
+
+    // A phone that follows the computer's theme hears of the new one.
+    void sendsTheLook() {
+        Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
+        QTest::qWait(100);
+        companion->setLook(QStringLiteral("{\"id\": \"zellige\", \"dark\": {\"bg\": \"#0B1222\"}, \"light\": {}}"));
+        QVERIFY(poll.wait(3000));
+        const QJsonObject look = poll.json().value(QStringLiteral("look")).toObject();
+        QCOMPARE(look.value(QStringLiteral("id")).toString(), QStringLiteral("zellige"));
+        QCOMPARE(look.value(QStringLiteral("dark")).toObject().value(QStringLiteral("bg")).toString(), QStringLiteral("#0B1222"));
+        const int v = companion->stateVersion();
+        companion->setLook(QStringLiteral("not json"));
+        companion->setLook(companion->look());
+        QTest::qWait(150);
+        QCOMPARE(companion->stateVersion(), v + 1); // cleared once, not twice
     }
 
     void answersARequest() {
@@ -306,6 +322,54 @@ private slots:
         Call empty(*companion, "POST", "/v1/shelf", R"({"text":"  "})");
         QVERIFY(empty.wait());
         QCOMPARE(empty.status(), 400);
+    }
+
+    // What PhoneDesk adds: something in the state, and commands answered now or later.
+    void doesMoreThanTheAgents() {
+        Call nobody(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        QVERIFY(nobody.wait());
+        QCOMPARE(nobody.status(), 404);
+
+        QString head;
+        Companion::Reply later;
+        companion->setExtra([&] { return QJsonObject{{QStringLiteral("wear"), QJsonObject{{QStringLiteral("head"), head}}}}; });
+        companion->setDoer([&](const QString &what, const QJsonObject &in, const Companion::Reply &reply) {
+            if (what == QLatin1String("find")) { later = reply; return; }
+            head = in.value(QStringLiteral("head")).toString();
+            companion->refresh();
+            reply(200, {{QStringLiteral("ok"), true}});
+        });
+        Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
+        QTest::qWait(100);
+        Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        QVERIFY(wear.wait());
+        QCOMPARE(wear.status(), 200);
+        QVERIFY(poll.wait(3000));   // every phone sees Nilo dressed at once
+        QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("luffy"));
+
+        Call find(*companion, "POST", "/v1/do/find", R"({"words":"tests"})");
+        QTest::qWait(200);
+        QVERIFY(!find.done());
+        later(200, {{QStringLiteral("found"), QJsonArray{1}}});
+        QVERIFY(find.wait());
+        QCOMPARE(find.json().value(QStringLiteral("found")).toArray().size(), 1);
+        later(200, {});   // the phone is gone: nothing happens
+    }
+
+    void allowsAnEditedCommand() {
+        hook(*hub, QString(), {{QStringLiteral("hook_event_name"), QStringLiteral("PermissionRequest")},
+                               {QStringLiteral("session_id"), QStringLiteral("e1")},
+                               {QStringLiteral("tool_name"), QStringLiteral("Bash")},
+                               {QStringLiteral("tool_input"), QJsonObject{{QStringLiteral("command"), QStringLiteral("rm -rf build")}}}});
+        QCOMPARE(hub->requests()->count(), 1);
+        const QByteArray id = hub->requests()->row(0).value(QStringLiteral("requestId")).toString().toLatin1();
+        Call empty(*companion, "POST", "/v1/requests/" + id, R"({"action":"allowEdited","command":" "})");
+        QVERIFY(empty.wait());
+        QCOMPARE(empty.status(), 400);
+        Call edited(*companion, "POST", "/v1/requests/" + id, R"({"action":"allowEdited","command":"ls build"})");
+        QVERIFY(edited.wait());
+        QCOMPARE(edited.status(), 200);
+        QCOMPARE(hub->requests()->count(), 0);
     }
 
     void offMeansClosed() {

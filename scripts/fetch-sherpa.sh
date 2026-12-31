@@ -3,7 +3,7 @@
 # that runs Parakeet for dictation. Apache-2.0, https://github.com/k2-fsa/sherpa-onnx
 #
 # The archive is checked against a pinned SHA-256 before it is unpacked: these
-# libraries end up inside Lumo, so a swapped download must fail the build.
+# libraries end up inside Nilo, so a swapped download must fail the build.
 # Bumping VERSION means updating SHA256 too (sha256sum the new archive).
 set -eu
 VERSION=1.13.8

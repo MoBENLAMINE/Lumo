@@ -12,9 +12,9 @@
 #include "protocol.h"
 
 namespace {
-static_assert(LUMO_APP_MAX_DECISION_MS < LUMO_DECISION_MS, "the app must answer before the hook gives up");
-static_assert(LUMO_APP_DECISION_MS <= LUMO_APP_MAX_DECISION_MS);
-// A notice (an agent Lumo can't answer for) stays up this long, or until dismissed.
+static_assert(NILO_APP_MAX_DECISION_MS < NILO_DECISION_MS, "the app must answer before the hook gives up");
+static_assert(NILO_APP_DECISION_MS <= NILO_APP_MAX_DECISION_MS);
+// A notice (an agent Nilo can't answer for) stays up this long, or until dismissed.
 constexpr int kNoticeMs = 8000;
 constexpr qint64 kForgetAfterMs = 20 * 60 * 1000;
 constexpr qint64 kHappyMs = 6000;
@@ -112,7 +112,7 @@ const QStringList kRequestRoles = {
 
 AgentHub::AgentHub(QObject *parent)
     : QObject(parent), m_sessions(kSessionRoles, QStringLiteral("sessionId")),
-      m_requests(kRequestRoles, QStringLiteral("requestId")), m_decisionMs(LUMO_APP_DECISION_MS) {
+      m_requests(kRequestRoles, QStringLiteral("requestId")), m_decisionMs(NILO_APP_DECISION_MS) {
     m_pruneTimer.setInterval(15'000);
     connect(&m_pruneTimer, &QTimer::timeout, this, &AgentHub::prune);
     m_pruneTimer.start();
@@ -603,8 +603,8 @@ void AgentHub::deny(const QString &requestId, const QString &reason) {
     // A note says why, and Claude reads it: "use the staging database instead".
     const QString r = reason.trimmed().left(2000);
     release(requestId, decisionLine({{QStringLiteral("behavior"), QStringLiteral("deny")},
-                                     {QStringLiteral("message"), r.isEmpty() ? QStringLiteral("Denied from Lumo")
-                                                                             : QStringLiteral("Denied from Lumo. The user says: ") + r}}));
+                                     {QStringLiteral("message"), r.isEmpty() ? QStringLiteral("Denied from Nilo")
+                                                                             : QStringLiteral("Denied from Nilo. The user says: ") + r}}));
 }
 
 void AgentHub::answer(const QString &requestId, const QVariantMap &answers) {
@@ -680,7 +680,7 @@ QVariant AgentHub::sessionValue(const QString &id, const char *role) const {
 }
 
 void AgentHub::setDecisionMs(int ms) {
-    ms = qBound(15'000, ms, LUMO_APP_MAX_DECISION_MS);
+    ms = qBound(15'000, ms, NILO_APP_MAX_DECISION_MS);
     if (ms == m_decisionMs) return;
     m_decisionMs = ms;
     emit decisionMsChanged();
@@ -744,7 +744,7 @@ void AgentHub::hearMessage(const QString &id, const QStringList &messages, QLoca
     const QString text = messages.join(QStringLiteral("\n\n"));
     // Claude Code carries on with a Stop hook's reason, as if you had typed it.
     const QJsonObject out{{QStringLiteral("decision"), QStringLiteral("block")},
-                          {QStringLiteral("reason"), QStringLiteral("The user sent this message from Lumo:\n\n") + text}};
+                          {QStringLiteral("reason"), QStringLiteral("The user sent this message from Nilo:\n\n") + text}};
     socket->write("\n" + QJsonDocument(out).toJson(QJsonDocument::Compact) + '\n');
     socket->flush();
     socket->disconnectFromServer();
@@ -934,7 +934,7 @@ void AgentHub::setCloudSessions(const QList<CloudSession> &cloud) {
 // ---------------------------------------------------------------- usage
 
 void AgentHub::readStatusLine(const QString &id, const QJsonObject &p) {
-    // A session Lumo hasn't met yet shows up with its first event, not here.
+    // A session Nilo hasn't met yet shows up with its first event, not here.
     if (const int i = m_sessions.indexOf(id); i >= 0) {
         const QVariantMap row = m_sessions.row(i);
         const QJsonObject workspace = p.value(QStringLiteral("workspace")).toObject();
