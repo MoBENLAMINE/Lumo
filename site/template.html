@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="theme-color" content="#7FB2EA">
+<meta property="og:title" content="{{title}}"><meta property="og:description" content="{{desc}}"><meta property="og:type" content="website">
+{{alternates}}
+<link rel="icon" href="{{root}}static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}static/site.css">
+</head>
+<body data-tone="dark" data-at="0">
+<canvas id="scene" aria-hidden="true"></canvas>
+<header class="bar"><a class="name" href="#s1">Nilo</a><nav class="langs" aria-label="{{langs}}">{{langlinks}}</nav></header>
+
+<main>
+<section id="s1" data-time="08:30" data-tone="dark"><div class="copy">
+  <h1 tabindex="-1">{{h1}}</h1><p>{{p1}}</p>
+  <div class="row"><a class="btn" href="https://github.com/MoBENLAMINE/Nilo">{{github}}</a><span>{{soon}}</span></div>
+</div></section>
+
+<section id="s2" data-time="10:12" data-tone="dark"><div class="copy"><h2 tabindex="-1">{{h2}}</h2><p>{{p2}}</p></div></section>
+
+<section id="s3" data-time="11:28" data-tone="dark"><div class="copy">
+  <h2 tabindex="-1">{{h3}}</h2><p>{{p3}}</p>
+  <p class="row small keys-row"><span class="keys" dir="ltr"><kbd>Win</kbd><kbd>Alt</kbd><kbd>Y</kbd></span><span>{{k3}}</span></p>
+  <div class="row"><p id="asked" aria-live="polite" style="font-weight:700"></p><button class="btn" id="replay" hidden>{{again}}</button></div>
+</div></section>
+
+<section id="s4" data-time="14:05" data-tone="dark"><div class="copy">
+  <h2 tabindex="-1">{{h4}}</h2><p>{{p4}}</p>
+  <p class="field" aria-live="polite" aria-label="{{field}}"><span id="typed"></span></p>
+  <button class="btn" id="hold">{{hold}}</button><p class="small">{{n4}}</p>
+</div></section>
+
+<section id="s5" data-time="16:00" data-tone="dark"><div class="copy">
+  <h2 tabindex="-1">{{h5}}</h2><p>{{p5}}</p>
+  <div class="picks" id="pages" role="group" aria-label="{{pages}}"><button data-v="music" aria-pressed="true">{{music}}</button><button data-v="today" aria-pressed="false">{{today}}</button><button data-v="controls" aria-pressed="false">{{controls}}</button></div>
+</div></section>
+
+<section id="s6" data-time="17:45" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">{{h6}}</h2><p>{{p6}}</p>
+  <div class="picks" id="themes" role="group" aria-label="{{themes}}">{{themebuttons}}</div>
+  <div class="picks" id="light" role="group" aria-label="{{version}}"><button data-v="d" aria-pressed="true">{{dark}}</button><button data-v="l" aria-pressed="false">{{light}}</button></div>
+</div></section>
+
+<section id="s7" data-time="19:20" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">{{h7}}</h2><p>{{p7}}</p><p class="small" id="phonesay" aria-live="polite">{{n7}}</p>
+</div>
+<div class="stage"><div class="phone"><img data-src="{{img:phone-ask}}" alt="{{altphone}}"><img class="b" data-src="{{img:phone-done}}" alt=""><button id="tap" aria-label="{{allow}}"></button></div><div class="watch"><img data-src="{{img:watch-ask}}" alt="{{altwatch}}"><img class="b" data-src="{{img:watch-home}}" alt=""><button id="wtap" aria-label="{{allow}}"></button></div></div></section>
+
+<section id="s8" data-time="21:40" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">{{h8}}</h2><ul class="facts"><li>{{f1}}</li><li>{{f2}}</li><li>{{f3}}</li></ul>
+  <a class="btn" href="{{privacy}}">{{policy}}</a>
+</div></section>
+
+<section id="s9" data-time="23:55" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">{{h9}}</h2><p>{{p9}}</p>
+  <div class="row"><a class="btn" href="https://github.com/MoBENLAMINE/Nilo">{{github}}</a></div><p class="small">{{soon}}</p>
+</div>
+<footer class="foot"><span>{{indep}}</span><span><a href="{{privacy}}">{{policyshort}}</a></span></footer></section>
+</main>
+
+<button class="poke" aria-label="{{poke}}"></button><p class="sr" id="say" aria-live="polite"></p>
+
+<aside class="island" aria-label="{{island}}"><div class="panels">
+  <div class="pill on" data-panel="calm"><canvas data-mood="idle"></canvas><b>Nilo</b><span class="soft">{{calm}}</span><span class="clock"></span></div>
+  <div class="panel" data-panel="agents">
+    <div class="top"><canvas data-mood="working"></canvas><div><b>{{two}}</b><span class="soft">{{editing}}</span></div><span class="clock"></span></div>
+    <div class="item"><div><b>{{shop}}</b><span class="tag">{{working}}</span></div><span class="soft">{{editing}}</span><div class="prog"><i></i></div></div>
+    <div class="item"><div><b>api</b><span class="tag">{{working}}</span></div><span class="soft">{{testing}}</span></div>
+    <div class="item"><div><b>{{site}}</b><span class="tag ok">{{done}}</span></div><span class="soft">{{online}}</span></div>
+  </div>
+  <div class="panel" data-panel="ask">
+    <div class="top"><canvas data-mood="alert"></canvas><div><b style="color:var(--amber)">{{waits}}</b><span class="soft">{{shop}}</span></div><span class="clock"></span></div>
+    <div class="item" style="gap:.7em"><b>{{run}}</b><pre><code>$ npm run build &amp;&amp; npm test</code></pre><span class="soft">{{what}}</span><div class="acts" style="justify-content:flex-end"><button class="no" id="deny">{{deny}}</button><button class="yes" id="allow">{{allow}}</button></div></div>
+  </div>
+  <div class="pill" data-panel="allowed"><canvas data-mood="happy"></canvas><b>{{shop}}</b><span class="soft">{{testing}}</span><span class="clock"></span></div>
+  <div class="pill" data-panel="denied"><canvas data-mood="idle"></canvas><b>{{shop}}</b><span class="soft">{{denied}}</span><span class="clock"></span></div>
+  <div class="pill" data-panel="dictate"><canvas data-mood="idle"></canvas><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="heard">{{listen}}</span></div>
+  <div class="shot" data-panel="page" data-bare="1"><img data-src="{{img:page-music}}" width="920" height="511" alt="{{music}}"></div>
+  <div class="shot theme" data-panel="theme" data-bare="1"><img data-src="{{img:theme-zellige-d}}" width="920" height="737" alt="Zellige"></div>
+  <div class="pill" data-panel="phone"><canvas data-mood="alert"></canvas><b>{{shop}}</b><span class="soft">{{onphone}}</span><span class="clock"></span></div>
+  <div class="pill" data-panel="night"><canvas data-mood="sleeping"></canvas><b>Nilo</b><span class="soft">{{asleep}}</span><span class="clock"></span></div>
+</div></aside>
+
+<nav class="day" aria-label="{{sectionsnav}}">{{daylinks}}</nav>
+<script type="application/json" id="strings">{{json}}</script>
+<script src="{{root}}static/app.min.js" defer></script>
+</body>
+</html>

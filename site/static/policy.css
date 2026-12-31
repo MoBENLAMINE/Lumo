@@ -1,0 +1,18 @@
+@font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2) format("woff2"); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: Hanken; src: url(fonts/hanken.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Readex; src: url(fonts/readex-Regular.woff2) format("woff2"); font-weight: 400 599; font-display: swap; unicode-range: U+600-6FF, U+200C-200F; }
+@font-face { font-family: Readex; src: url(fonts/readex-Bold.woff2) format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+600-6FF, U+200C-200F; }
+:root { color-scheme: light dark; --bg: light-dark(#F3F0FA, #14112B); --ink: light-dark(#2A1838, #F6EFE6); --soft: light-dark(#65587A, #B9AECB); --line: light-dark(#D9D1E8, #37305A); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.125rem/1.6 Hanken, Readex, "Segoe UI", sans-serif; }
+header, main, footer { width: min(100% - 2.5rem, 44rem); margin-inline: auto; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding: 1.5rem 0; font-weight: 600; font-size: 1rem; }
+.name { font: 800 1.6rem/1 Bricolage, sans-serif; letter-spacing: -.045em; text-decoration: none; }
+.langs { display: flex; gap: 1.1rem; } .langs a { text-decoration: none; padding: .3rem 0; } .langs a:hover, .langs [aria-current] { text-decoration: underline; }
+a { color: inherit; text-underline-offset: .2em; } :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+h1, h2 { font-family: Bricolage, Readex, sans-serif; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; text-wrap: balance; }
+:lang(ar) :is(h1, h2) { letter-spacing: 0; line-height: 1.4; font-weight: 700; }
+h1 { font-size: clamp(2.3rem, 7vw, 3.6rem); margin: 2.5rem 0 .6rem; } h2 { font-size: 1.6rem; margin: 2.8rem 0 .6rem; }
+p { margin: .7rem 0; } .date, footer { color: var(--soft); } ul { padding-inline-start: 1.2rem; } li { margin: .45rem 0; }
+dl { margin: 1.2rem 0; } dt { font-weight: 700; padding-top: 1rem; border-top: 1px solid var(--line); } dd { margin: .2rem 0 1rem; }
+footer { padding: 3.5rem 0 2.5rem; font-size: 1rem; }

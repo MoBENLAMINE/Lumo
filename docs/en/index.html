@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nilo watches over your Claude Code agents</title>
+<meta name="description" content="A small island at the top of your Windows 11 screen. It shows what your Claude Code agents are doing and opens when one needs you.">
+<meta name="theme-color" content="#7FB2EA">
+<meta property="og:title" content="Nilo watches over your Claude Code agents"><meta property="og:description" content="A small island at the top of your Windows 11 screen. It shows what your Claude Code agents are doing and opens when one needs you."><meta property="og:type" content="website">
+<link rel="alternate" hreflang="fr" href="https://mobenlamine.github.io/Nilo/"><link rel="alternate" hreflang="en" href="https://mobenlamine.github.io/Nilo/en/"><link rel="alternate" hreflang="ar" href="https://mobenlamine.github.io/Nilo/ar/"><link rel="canonical" href="https://mobenlamine.github.io/Nilo/en/">
+<link rel="icon" href="../static/icon.svg?v=96f799e5" type="image/svg+xml">
+<link rel="stylesheet" href="../static/site.css?v=f799f260">
+</head>
+<body data-tone="dark" data-at="0">
+<canvas id="scene" aria-hidden="true"></canvas>
+<header class="bar"><a class="name" href="#s1">Nilo</a><nav class="langs" aria-label="Language"><a href="../" lang="fr">Français</a><a href="../en/" lang="en" aria-current="page">English</a><a href="../ar/" lang="ar">العربية</a></nav></header>
+
+<main>
+<section id="s1" data-time="08:30" data-tone="dark"><div class="copy">
+  <h1 tabindex="-1">Nilo watches over your Claude Code agents.</h1><p>A small island at the top of your screen. It shows what each agent is doing and opens when one of them needs you.</p>
+  <div class="row"><a class="btn" href="https://github.com/MoBENLAMINE/Nilo">See the project on GitHub</a><span>Coming soon to the Microsoft Store</span></div>
+</div></section>
+
+<section id="s2" data-time="10:12" data-tone="dark"><div class="copy"><h2 tabindex="-1">Every agent at a glance</h2><p>What it is doing, the files it changes, its tasks, its cost. One click shows the diff, another brings its terminal forward.</p></div></section>
+
+<section id="s3" data-time="11:28" data-tone="dark"><div class="copy">
+  <h2 tabindex="-1">Claude asks, you answer right there</h2><p>The island opens with the exact command. Allow it, deny it with a note, read a plan or answer a question without switching windows. Try it, a request is waiting.</p>
+  <p class="row small keys-row"><span class="keys" dir="ltr"><kbd>Win</kbd><kbd>Alt</kbd><kbd>Y</kbd></span><span>also allows, from the keyboard</span></p>
+  <div class="row"><p id="asked" aria-live="polite" style="font-weight:700"></p><button class="btn" id="replay" hidden>Replay the request</button></div>
+</div></section>
+
+<section id="s4" data-time="14:05" data-tone="dark"><div class="copy">
+  <h2 tabindex="-1">Hold Ctrl and speak</h2><p>Your words are typed where your cursor is, in any app. Speech recognition understands 25 languages and runs on your PC.</p>
+  <p class="field" aria-live="polite" aria-label="Dictated text"><span id="typed"></span></p>
+  <button class="btn" id="hold">Hold to speak</button><p class="small">Demo: the sentence is written in advance, your microphone stays off.</p>
+</div></section>
+
+<section id="s5" data-time="16:00" data-tone="dark"><div class="copy">
+  <h2 tabindex="-1">The rest of your desktop too</h2><p>Music and lyrics, weather, calendar, sound, networks, timers. Each page only works while it is showing.</p>
+  <div class="picks" id="pages" role="group" aria-label="Pages of the island"><button data-v="music" aria-pressed="true">Music</button><button data-v="today" aria-pressed="false">Today</button><button data-v="controls" aria-pressed="false">Controls</button></div>
+</div></section>
+
+<section id="s6" data-time="17:45" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">Twelve themes and a wardrobe</h2><p>Every theme comes in dark and light, and you can mix them. Click Nilo to change his outfit.</p>
+  <div class="picks" id="themes" role="group" aria-label="Themes"><button data-v="classic" aria-pressed="false">Classic</button><button data-v="veilleuse" aria-pressed="false">Night light</button><button data-v="zellige" aria-pressed="true">Zellige</button><button data-v="cartouche" aria-pressed="false">Cartridge</button><button data-v="windows" aria-pressed="false">Windows 11</button><button data-v="tahoe" aria-pressed="false">macOS Tahoe</button><button data-v="depenses" aria-pressed="false">Dépenses Tracker</button><button data-v="ligne" aria-pressed="false">Metro line</button><button data-v="synthe" aria-pressed="false">Synth</button><button data-v="orbite" aria-pressed="false">Orbit</button><button data-v="glass" aria-pressed="false">Clear</button><button data-v="starfall" aria-pressed="false">Starfall</button></div>
+  <div class="picks" id="light" role="group" aria-label="Version"><button data-v="d" aria-pressed="true">Dark</button><button data-v="l" aria-pressed="false">Light</button></div>
+</div></section>
+
+<section id="s7" data-time="19:20" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">Away from the keyboard, still in charge</h2><p>The Android app and the Wear OS watch show your agents and their requests. A QR code links the phone to your PC, with no account.</p><p class="small" id="phonesay" aria-live="polite">Tap “Autoriser” (Allow) on the phone or the watch.</p>
+</div>
+<div class="stage"><div class="phone"><img data-src="../static/app/phone-ask.webp?v=a7c712d7" alt="Nilo’s Android app, in French: a request is waiting for approval"><img class="b" data-src="../static/app/phone-done.webp?v=b7f6657f" alt=""><button id="tap" aria-label="Allow"></button></div><div class="watch"><img data-src="../static/app/watch-ask.webp?v=0238375f" alt="Nilo on a Wear OS watch, with deny and allow buttons"><img class="b" data-src="../static/app/watch-home.webp?v=ba44e9d4" alt=""><button id="wtap" aria-label="Allow"></button></div></div></section>
+
+<section id="s8" data-time="21:40" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">No account, no telemetry</h2><ul class="facts"><li>Nilo has no server. The publisher receives nothing about what you do.</li><li>Your voice is recognized on your PC, the audio never leaves it.</li><li>Between the phone and the PC, everything is encrypted.</li></ul>
+  <a class="btn" href="../privacy/en/">Read the privacy policy</a>
+</div></section>
+
+<section id="s9" data-time="23:55" data-tone="light"><div class="copy">
+  <h2 tabindex="-1">Tomorrow, your agents start again</h2><p>Nilo keeps the light on.</p>
+  <div class="row"><a class="btn" href="https://github.com/MoBENLAMINE/Nilo">See the project on GitHub</a></div><p class="small">Coming soon to the Microsoft Store</p>
+</div>
+<footer class="foot"><span>An independent project under the MIT license, not affiliated with Anthropic.</span><span><a href="../privacy/en/">Privacy policy</a></span></footer></section>
+</main>
+
+<button class="poke" aria-label="Nilo, click to make him react"></button><p class="sr" id="say" aria-live="polite"></p>
+
+<aside class="island" aria-label="Preview of Nilo’s island"><div class="panels">
+  <div class="pill on" data-panel="calm"><canvas data-mood="idle"></canvas><b>Nilo</b><span class="soft">All quiet</span><span class="clock"></span></div>
+  <div class="panel" data-panel="agents">
+    <div class="top"><canvas data-mood="working"></canvas><div><b>2 agents working</b><span class="soft">Editing cart.test.ts</span></div><span class="clock"></span></div>
+    <div class="item"><div><b>shop</b><span class="tag">Working</span></div><span class="soft">Editing cart.test.ts</span><div class="prog"><i></i></div></div>
+    <div class="item"><div><b>api</b><span class="tag">Working</span></div><span class="soft">Running the tests</span></div>
+    <div class="item"><div><b>website</b><span class="tag ok">Done</span></div><span class="soft">The home page is ready</span></div>
+  </div>
+  <div class="panel" data-panel="ask">
+    <div class="top"><canvas data-mood="alert"></canvas><div><b style="color:var(--amber)">Nilo is waiting for you</b><span class="soft">shop</span></div><span class="clock"></span></div>
+    <div class="item" style="gap:.7em"><b>Run a command?</b><pre><code>$ npm run build &amp;&amp; npm test</code></pre><span class="soft">Build, then run the tests</span><div class="acts" style="justify-content:flex-end"><button class="no" id="deny">Deny</button><button class="yes" id="allow">Allow</button></div></div>
+  </div>
+  <div class="pill" data-panel="allowed"><canvas data-mood="happy"></canvas><b>shop</b><span class="soft">Running the tests</span><span class="clock"></span></div>
+  <div class="pill" data-panel="denied"><canvas data-mood="idle"></canvas><b>shop</b><span class="soft">Denied. Claude has been told.</span><span class="clock"></span></div>
+  <div class="pill" data-panel="dictate"><canvas data-mood="idle"></canvas><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="heard">Listening</span></div>
+  <div class="shot" data-panel="page" data-bare="1"><img data-src="../static/app/page-music.webp?v=43a46485" width="920" height="511" alt="Music"></div>
+  <div class="shot theme" data-panel="theme" data-bare="1"><img data-src="../static/app/theme-zellige-d.webp?v=527b9b1d" width="920" height="737" alt="Zellige"></div>
+  <div class="pill" data-panel="phone"><canvas data-mood="alert"></canvas><b>shop</b><span class="soft">Request sent to the phone</span><span class="clock"></span></div>
+  <div class="pill" data-panel="night"><canvas data-mood="sleeping"></canvas><b>Nilo</b><span class="soft">Good night</span><span class="clock"></span></div>
+</div></aside>
+
+<nav class="day" aria-label="Moments of the day"><a href="#s1" aria-label="08:30, Nilo watches over your Claude Code agents."><span dir="ltr">08:30</span></a><a href="#s2" aria-label="10:12, Every agent at a glance"><span dir="ltr">10:12</span></a><a href="#s3" aria-label="11:28, Claude asks, you answer right there"><span dir="ltr">11:28</span></a><a href="#s4" aria-label="14:05, Hold Ctrl and speak"><span dir="ltr">14:05</span></a><a href="#s5" aria-label="16:00, The rest of your desktop too"><span dir="ltr">16:00</span></a><a href="#s6" aria-label="17:45, Twelve themes and a wardrobe"><span dir="ltr">17:45</span></a><a href="#s7" aria-label="19:20, Away from the keyboard, still in charge"><span dir="ltr">19:20</span></a><a href="#s8" aria-label="21:40, No account, no telemetry"><span dir="ltr">21:40</span></a><a href="#s9" aria-label="23:55, Tomorrow, your agents start again"><span dir="ltr">23:55</span></a></nav>
+<script type="application/json" id="strings">{"speech":"Add a dark mode to the settings page, then run the tests.","listen":"Listening","allowed":"Allowed. Claude carries on.","denied":"Denied. Claude has been told.","phoneDone":"Allowed from afar. The agent continues.","clothes":["Tarbouche","White jellaba","Crown","Lion","Engineering student","Engineer","Wizard","Astronaut","Sunglasses","No outfit"],"img":{"page-controls":"../static/app/page-controls.webp?v=50b372f5","page-music":"../static/app/page-music.webp?v=43a46485","page-today":"../static/app/page-today.webp?v=dc3a9531","theme-cartouche-d":"../static/app/theme-cartouche-d.webp?v=a0a7c543","theme-cartouche-l":"../static/app/theme-cartouche-l.webp?v=13ebfade","theme-classic-d":"../static/app/theme-classic-d.webp?v=988966f5","theme-classic-l":"../static/app/theme-classic-l.webp?v=be73dfce","theme-depenses-d":"../static/app/theme-depenses-d.webp?v=8de27710","theme-depenses-l":"../static/app/theme-depenses-l.webp?v=95c893aa","theme-glass-d":"../static/app/theme-glass-d.webp?v=3c8798f4","theme-glass-l":"../static/app/theme-glass-l.webp?v=607168f4","theme-ligne-d":"../static/app/theme-ligne-d.webp?v=6a1384ff","theme-ligne-l":"../static/app/theme-ligne-l.webp?v=61e1c5ad","theme-orbite-d":"../static/app/theme-orbite-d.webp?v=5d99795b","theme-orbite-l":"../static/app/theme-orbite-l.webp?v=f8cb1d9b","theme-starfall-d":"../static/app/theme-starfall-d.webp?v=dec75bfe","theme-starfall-l":"../static/app/theme-starfall-l.webp?v=4fc499af","theme-synthe-d":"../static/app/theme-synthe-d.webp?v=babce26d","theme-synthe-l":"../static/app/theme-synthe-l.webp?v=dc008347","theme-tahoe-d":"../static/app/theme-tahoe-d.webp?v=b8e50c32","theme-tahoe-l":"../static/app/theme-tahoe-l.webp?v=fc7d0b38","theme-veilleuse-d":"../static/app/theme-veilleuse-d.webp?v=a36b7881","theme-veilleuse-l":"../static/app/theme-veilleuse-l.webp?v=674aa18a","theme-windows-d":"../static/app/theme-windows-d.webp?v=5578413c","theme-windows-l":"../static/app/theme-windows-l.webp?v=e7059b01","theme-zellige-d":"../static/app/theme-zellige-d.webp?v=527b9b1d","theme-zellige-l":"../static/app/theme-zellige-l.webp?v=ebd41f4b"}}</script>
+<script src="../static/app.min.js?v=0ec6e0e8" defer></script>
+</body>
+</html>
