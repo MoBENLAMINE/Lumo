@@ -23,7 +23,7 @@ ${dl([
 ['E-mail', '« Envoyer à Instinct » ouvre un brouillon dans votre messagerie. Rien ne part sans que vous l’envoyiez.'],
 ])}
 <h2>Téléphone et montre</h2>
-${ul(['La liaison avec le téléphone est désactivée au départ. Une fois activée, le téléphone parle directement à votre ordinateur, sur votre réseau local ou votre réseau Tailscale. Les échanges sont chiffrés et réservés aux téléphones que vous avez reliés.', 'L’appareil photo sert seulement à lire le code QR.', 'Entre le téléphone et la montre, les données passent par le service Wear OS de Google.', 'Si vous dictez depuis le téléphone ou la montre, c’est le service vocal de l’appareil, souvent celui de Google, qui écoute et transcrit.'])}
+${ul(['La liaison avec le téléphone est désactivée au départ. Une fois activée, le téléphone parle directement à votre ordinateur, sur votre réseau local ou votre réseau Tailscale. Les échanges sont chiffrés et réservés aux téléphones que vous avez reliés.', 'L’appareil photo sert seulement à lire le code QR.', 'Entre le téléphone et la montre, les données passent par le service Wear OS de Google.', 'Si vous dictez depuis le téléphone ou la montre, c’est le service vocal de l’appareil, souvent celui de Google, qui écoute et transcrit.', 'Notifications : Nilo affiche une notification sur votre téléphone quand un agent a besoin de vous. Rien d’autre n’est envoyé.', 'Le déverrouillage par empreinte ou par visage se fait sur votre téléphone. Nilo ne reçoit ni ne conserve ces données.'])}
 <h2>Ce site</h2>
 <p>Ce site ne pose pas de cookie et n’utilise aucun outil de mesure. Il est hébergé par GitHub Pages, et GitHub peut enregistrer l’adresse IP des visiteurs pour des raisons de sécurité.</p>
 <h2>Effacer vos données</h2>
@@ -52,7 +52,7 @@ ${dl([
 ['Email', '“Send to Instinct” opens a draft in your mail app. Nothing leaves unless you send it.'],
 ])}
 <h2>Phone and watch</h2>
-${ul(['The link with the phone is off at first. Once on, the phone talks directly to your computer, over your local network or your Tailscale network. The exchange is encrypted and limited to the phones you have paired.', 'The camera is only used to read the QR code.', 'Between the phone and the watch, data goes through Google’s Wear OS service.', 'If you dictate from the phone or the watch, the device’s own voice service, often Google’s, listens and transcribes.'])}
+${ul(['The link with the phone is off at first. Once on, the phone talks directly to your computer, over your local network or your Tailscale network. The exchange is encrypted and limited to the phones you have paired.', 'The camera is only used to read the QR code.', 'Between the phone and the watch, data goes through Google’s Wear OS service.', 'If you dictate from the phone or the watch, the device’s own voice service, often Google’s, listens and transcribes.', 'Notifications: Nilo shows a notification on your phone when an agent needs you. Nothing else is sent.', 'Unlocking with a fingerprint or face happens on your phone. Nilo never receives or stores these data.'])}
 <h2>This website</h2>
 <p>This website sets no cookies and uses no analytics. It is hosted by GitHub Pages, and GitHub may log visitors’ IP addresses for security.</p>
 <h2>Deleting your data</h2>
@@ -81,7 +81,7 @@ ${dl([
 ['البريد الإلكتروني', 'يفتح «إرسال إلى Instinct» مسودة في تطبيق بريدك. لا يُرسل شيء ما لم ترسله بنفسك.'],
 ])}
 <h2>الهاتف والساعة</h2>
-${ul(['الاتصال بالهاتف متوقف في البداية. عند تفعيله، يتصل الهاتف مباشرة بحاسوبك عبر شبكتك المحلية أو شبكة Tailscale الخاصة بك. التبادل مشفّر ومقصور على الهواتف التي ربطتها.', 'تُستخدم الكاميرا لقراءة رمز QR فقط.', 'بين الهاتف والساعة، تمر البيانات عبر خدمة Wear OS من Google.', 'إذا أمليت من الهاتف أو الساعة، فإن خدمة الصوت في الجهاز، وهي غالبًا خدمة Google، هي التي تستمع وتكتب.'])}
+${ul(['الاتصال بالهاتف متوقف في البداية. عند تفعيله، يتصل الهاتف مباشرة بحاسوبك عبر شبكتك المحلية أو شبكة Tailscale الخاصة بك. التبادل مشفّر ومقصور على الهواتف التي ربطتها.', 'تُستخدم الكاميرا لقراءة رمز QR فقط.', 'بين الهاتف والساعة، تمر البيانات عبر خدمة Wear OS من Google.', 'إذا أمليت من الهاتف أو الساعة، فإن خدمة الصوت في الجهاز، وهي غالبًا خدمة Google، هي التي تستمع وتكتب.', 'الإشعارات: يعرض نيلو إشعارًا على هاتفك عندما يحتاجك أحد الوكلاء. لا يُرسل أي شيء آخر.', 'يتم فتح القفل ببصمة الإصبع أو الوجه على هاتفك. لا يتلقى نيلو هذه البيانات ولا يخزّنها أبدًا.'])}
 <h2>هذا الموقع</h2>
 <p>لا يضع هذا الموقع ملفات تعريف ارتباط ولا يستخدم أدوات قياس. تستضيفه GitHub Pages، وقد تسجّل GitHub عناوين IP للزوار لأسباب أمنية.</p>
 <h2>حذف بياناتك</h2>
