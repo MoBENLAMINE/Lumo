@@ -7,6 +7,8 @@ import QtQuick.Window
 // Esc or the × closes it; everything in it stops when it closes.
 Window {
     id: dash
+    contentItem.LayoutMirroring.enabled: Ui.rtl
+    contentItem.LayoutMirroring.childrenInherit: true
     title: qsTr("Nilo — Dashboard")
     color: Ui.islandLow
     flags: Qt.Window | Qt.FramelessWindowHint

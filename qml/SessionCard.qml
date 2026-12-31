@@ -226,10 +226,10 @@ Rectangle {
                 elide: Text.ElideRight
                 text: {
                     card.tick
-                    const parts = [card.tools === 1 ? qsTr("1 step") : qsTr("%1 steps").arg(card.tools)]
-                    if (card.files.length) parts.push(card.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(card.files.length))
+                    const parts = [card.tools === 1 ? qsTr("1 step") : card.tools === 2 ? qsTr("2 steps") : qsTr("%1 steps").arg(card.tools)]
+                    if (card.files.length) parts.push(card.files.length === 1 ? qsTr("1 file") : card.files.length === 2 ? qsTr("2 files") : qsTr("%1 files").arg(card.files.length))
                     if (card.added + card.removed) parts.push("<font color='" + Ui.hex(Ui.good) + "'>+" + card.added + "</font> <font color='" + Ui.hex(Ui.bad) + "'>−" + card.removed + "</font>")
-                    if (card.helpers) parts.push(card.helpers === 1 ? qsTr("1 sub-agent") : qsTr("%1 sub-agents").arg(card.helpers))
+                    if (card.helpers) parts.push(card.helpers === 1 ? qsTr("1 sub-agent") : card.helpers === 2 ? qsTr("2 sub-agents") : qsTr("%1 sub-agents").arg(card.helpers))
                     parts.push(card.duration())
                     return parts.join("  ·  ")
                 }
@@ -529,7 +529,7 @@ Rectangle {
                             }
                             Text {
                                 visible: fileRow.modelData.edits > 1
-                                text: qsTr("%1 edits").arg(fileRow.modelData.edits)
+                                text: fileRow.modelData.edits === 2 ? qsTr("2 edits") : qsTr("%1 edits").arg(fileRow.modelData.edits)
                                 color: Ui.faint
                                 font.pixelSize: Ui.px(10)
                             }

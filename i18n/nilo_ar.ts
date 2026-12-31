@@ -446,6 +446,10 @@
         <source>Copy the SSH settings</source>
         <translation>نسخ إعدادات SSH</translation>
     </message>
+    <message>
+        <source>2 rules</source>
+        <translation>قاعدتان</translation>
+    </message>
 </context>
 <context>
     <name>Calendar</name>
@@ -958,6 +962,10 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>No app is making sound right now.</source>
         <translation>لا يوجد تطبيق يشغّل صوتًا الآن.</translation>
+    </message>
+    <message>
+        <source>2 apps playing sound</source>
+        <translation>تطبيقان يشغّلان صوتًا</translation>
     </message>
 </context>
 <context>
@@ -1597,6 +1605,18 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <source>Tools</source>
         <translation>الأدوات</translation>
     </message>
+    <message>
+        <source>2 sessions</source>
+        <translation>جلستان</translation>
+    </message>
+    <message>
+        <source>2 agents working</source>
+        <translation>وكيلان يعملان</translation>
+    </message>
+    <message>
+        <source>2 things waited while you focused</source>
+        <translation>شيئان انتظرا أثناء تركيزك</translation>
+    </message>
 </context>
 <context>
     <name>IslandFrame</name>
@@ -2178,6 +2198,10 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <source>Send to the session</source>
         <translation>إرسال إلى الجلسة</translation>
     </message>
+    <message>
+        <source>2 notes</source>
+        <translation>ملاحظتان</translation>
+    </message>
 </context>
 <context>
     <name>Roamer</name>
@@ -2478,6 +2502,22 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>Show all %1</source>
         <translation>عرض الكل (%1)</translation>
+    </message>
+    <message>
+        <source>2 steps</source>
+        <translation>خطوتان</translation>
+    </message>
+    <message>
+        <source>2 files</source>
+        <translation>ملفان</translation>
+    </message>
+    <message>
+        <source>2 sub-agents</source>
+        <translation>وكيلان فرعيان</translation>
+    </message>
+    <message>
+        <source>2 edits</source>
+        <translation>تعديلان</translation>
     </message>
 </context>
 <context>
@@ -5306,6 +5346,10 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>in %1 sessions</source>
         <translation>بعد %1 جلسات</translation>
+    </message>
+    <message>
+        <source>in 2 sessions</source>
+        <translation>بعد جلستين</translation>
     </message>
 </context>
 <context>

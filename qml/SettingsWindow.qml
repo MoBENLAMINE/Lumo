@@ -8,6 +8,8 @@ import "Themes.js" as Themes
 // Nilo's settings: a sidebar of pages, each page a stack of grouped cards.
 Window {
     id: settings
+    contentItem.LayoutMirroring.enabled: Ui.rtl
+    contentItem.LayoutMirroring.childrenInherit: true
     width: 880
     height: 660
     minimumWidth: 700

@@ -236,6 +236,9 @@ int main(int argc, char *argv[]) {
         const QLocale locale = language.isEmpty() ? QLocale::system() : QLocale(language);
         if (translator.load(locale, QStringLiteral("nilo"), QStringLiteral("_"), QStringLiteral(":/i18n")))
             QCoreApplication::installTranslator(&translator);
+        // Arabic reads right to left: mirror the layout (QML follows the application's direction).
+        // Any other language reads left to right, whatever the desktop's language is.
+        QGuiApplication::setLayoutDirection(locale.language() == QLocale::Arabic ? Qt::RightToLeft : Qt::LeftToRight);
     };
     useLanguage();
     ActiveWindow activeWindow;

@@ -12,6 +12,8 @@ import "Themes.js" as Themes
 //   open    — sessions, approvals, questions and chat
 Window {
     id: win
+    contentItem.LayoutMirroring.enabled: Ui.rtl
+    contentItem.LayoutMirroring.childrenInherit: true
     width: 760
     // Room for a tall island: it may grow to nearly the screen's height.
     height: Math.max(680, Math.min(Screen.height - 20, 1100))
@@ -183,7 +185,7 @@ Window {
             if (key !== "focusMode" || options.focusMode || !win.heldBack) return
             const n = win.heldBack
             win.heldBack = 0
-            win.showNotice(Ui.icons.bell, n === 1 ? qsTr("1 thing waited while you focused") : qsTr("%1 things waited while you focused").arg(n), "", Ui.info, 6000, () => win.openIsland("today", true))
+            win.showNotice(Ui.icons.bell, n === 1 ? qsTr("1 thing waited while you focused") : n === 2 ? qsTr("2 things waited while you focused") : qsTr("%1 things waited while you focused").arg(n), "", Ui.info, 6000, () => win.openIsland("today", true))
         }
     }
     // A rest between two rounds isn't focusing.
@@ -853,7 +855,7 @@ Window {
                             : win.mood === "happy" ? qsTr("Done")
                             : win.callingYou && win.mood !== "alert" ? qsTr("Waiting for you")
                             : win.mood === "alert" && !hub.headline ? qsTr("Needs you")
-                            : hub.headline || (hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : qsTr("%1 sessions").arg(hub.sessions.count)) : qsTr("Hi!"))
+                            : hub.headline || (hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : hub.sessions.count === 2 ? qsTr("2 sessions") : qsTr("%1 sessions").arg(hub.sessions.count)) : qsTr("Hi!"))
                         color: win.mood === "happy" ? Ui.good : win.mood === "alert" || win.callingYou ? Ui.warn : Ui.dim
                         Behavior on color { ColorAnimation { duration: 250 } }
                         font.pixelSize: Ui.body
@@ -998,7 +1000,7 @@ Window {
                         visible: !win.musicShown && !prefs.longPill
                         anchors.verticalCenter: parent.verticalCenter
                         text: win.mood === "waiting" ? qsTr("Waiting for you")
-                            : hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : qsTr("%1 sessions").arg(hub.sessions.count))
+                            : hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : hub.sessions.count === 2 ? qsTr("2 sessions") : qsTr("%1 sessions").arg(hub.sessions.count))
                             : qsTr("All quiet")
                         color: win.mood === "waiting" ? Ui.warn : Ui.dim
                         font.pixelSize: Ui.body
@@ -1113,7 +1115,7 @@ Window {
                             Layout.fillWidth: true
                             Text {
                                 text: win.dizzyNotice ? qsTr("Too many pokes!")
-                                    : hub.requests.count ? qsTr("Nilo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
+                                    : hub.requests.count ? qsTr("Nilo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : hub.workingCount === 2 ? qsTr("2 agents working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
                                 color: hub.requests.count ? Ui.warn : Ui.text
                                 Behavior on color { ColorAnimation { duration: 200 } }
                                 font.pixelSize: Ui.title; font.family: Ui.headFont

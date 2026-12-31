@@ -176,7 +176,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 2
                 visible: controls.apps.length > 0
-                Text { text: controls.apps.length === 1 ? qsTr("1 app playing sound") : qsTr("%1 apps playing sound").arg(controls.apps.length); color: Ui.dim; font.pixelSize: Ui.small; Layout.fillWidth: true }
+                Text { text: controls.apps.length === 1 ? qsTr("1 app playing sound") : controls.apps.length === 2 ? qsTr("2 apps playing sound") : qsTr("%1 apps playing sound").arg(controls.apps.length); color: Ui.dim; font.pixelSize: Ui.small; Layout.fillWidth: true }
                 PillButton { text: qsTr("Mixer"); onClicked: page.sheet = "mixer" }
             }
         }

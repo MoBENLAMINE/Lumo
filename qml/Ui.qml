@@ -9,6 +9,9 @@ QtObject {
     // preview in Settings → Themes has a Ui of its own.
     property var look: Themes.resolve({ base: "classic" }, true)
     readonly property bool light: !look.dark
+    // Arabic reads right to left: the windows mirror their layout with it (main.cpp sets the direction).
+    readonly property bool rtl: (typeof shell !== "undefined" && shell.language.substring(0, 2) === "ar")
+                                || (typeof shell !== "undefined" && shell.language === "" && Qt.locale().textDirection === Qt.RightToLeft)
     readonly property bool contrast: typeof options !== "undefined" && options.highContrast === true
     function alpha(c, a) { const k = Qt.lighter(c, 1.0); return Qt.rgba(k.r, k.g, k.b, a) }
     function mix(a, b, k) { const x = Qt.lighter(a, 1.0), y = Qt.lighter(b, 1.0); return Qt.rgba(x.r + (y.r - x.r) * k, x.g + (y.g - x.g) * k, x.b + (y.b - x.b) * k, x.a + (y.a - x.a) * k) }
