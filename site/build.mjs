@@ -1,7 +1,7 @@
 // node site/build.mjs            -> docs/ (GitHub Pages)
 // node site/build.mjs preview X  -> X/*.html, each one complete in itself
 import { build } from 'esbuild';
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import { createHash } from 'node:crypto'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { S, THEMES } from './strings.mjs'; import { P } from './privacy.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), preview = process.argv[2] === 'preview', out = preview ? path.resolve(process.argv[3]) : path.join(here, '../docs');
 const st = f => path.join(here, 'static', f), langs = Object.keys(S);
@@ -14,7 +14,10 @@ const home = l => preview ? `nilo-${l}.html` : l === 'fr' ? '' : `${l}/`, priv =
 const names = fs.readdirSync(st('app')).map(f => f.replace('.webp', ''));
 const inline = h => preview ? h.replace(/<link rel="stylesheet" href="[^"]*?([a-z]+)\.css">/g, (_, n) => `<style>${(n === 'site' ? css : pcss).replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(${data(f)})`)}</style>`)
   .replace(/<script src="[^"]*app\.min\.js" defer><\/script>/, () => `<script>${js}</script>`).replace(/href="[^"]*icon\.svg"/, () => `href="${data('icon.svg')}"`) : h;
-const write = (f, h) => { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.writeFileSync(path.join(out, f), inline(h)); };
+// each file's address changes with its content, so a browser never mixes a new page with an old style sheet
+const tag = f => createHash('sha256').update(f === 'app.min.js' ? js : fs.readFileSync(st(f))).digest('hex').slice(0, 8);
+const fresh = h => preview ? h : h.replace(/static\/([\w\/.-]+\.(?:css|js|webp|svg))(?=")/g, (m, f) => `${m}?v=${tag(f)}`);
+const write = (f, h) => { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.writeFileSync(path.join(out, f), inline(fresh(h))); };
 const alternates = (url, l) => preview ? '' : langs.map(k => `<link rel="alternate" hreflang="${k}" href="https://mobenlamine.github.io/Nilo/${url(k)}">`).join('') + `<link rel="canonical" href="https://mobenlamine.github.io/Nilo/${url(l)}">`;
 const file = u => u === '' || u.endsWith('/') ? u + 'index.html' : u;
 const rel = (from, to) => preview ? to : '../'.repeat(from.split('/').length - 1) + to || './';
