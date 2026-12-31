@@ -108,7 +108,7 @@ void Lyrics::lookUp() {
     if (m_length > 0) q.addQueryItem(QStringLiteral("duration"), QString::number(std::lround(m_length / 1000.0)));
     url.setQuery(q);
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Nilo (https://github.com/MoBENLAMINE/Lumo)"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Nilo (https://github.com/MoBENLAMINE/Nilo)"));
     const QString key = m_key;
     m_reply = m_net->get(request);
     connect(m_reply, &QNetworkReply::finished, this, [this, reply = m_reply, key] {
@@ -127,7 +127,7 @@ void Lyrics::lookUp() {
         sq.addQueryItem(QStringLiteral("q"), m_artist + QLatin1Char(' ') + m_title);
         search.setQuery(sq);
         QNetworkRequest request(search);
-        request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Nilo (https://github.com/MoBENLAMINE/Lumo)"));
+        request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Nilo (https://github.com/MoBENLAMINE/Nilo)"));
         m_reply = m_net->get(request);
         connect(m_reply, &QNetworkReply::finished, this, [this, reply = m_reply, key] {
             reply->deleteLater();

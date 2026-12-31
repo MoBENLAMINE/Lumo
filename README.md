@@ -8,7 +8,7 @@
 
 **A tiny glowing friend at the top of your screen that watches over Claude Code — and calls you the moment it needs you.**
 
-[![CI](https://github.com/MoBENLAMINE/Lumo/actions/workflows/ci.yml/badge.svg)](https://github.com/MoBENLAMINE/Lumo/actions/workflows/ci.yml)
+[![CI](https://github.com/MoBENLAMINE/Nilo/actions/workflows/ci.yml/badge.svg)](https://github.com/MoBENLAMINE/Nilo/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![KDE Plasma 6 · Wayland](https://img.shields.io/badge/KDE%20Plasma%206-Wayland-1d99f3?logo=kde&logoColor=white)
 ![C++20 · Qt 6](https://img.shields.io/badge/C%2B%2B20-Qt%206-41cd52?logo=qt&logoColor=white)
@@ -168,7 +168,7 @@ General. **Auto**, for the head, puts the headphones on by themselves while musi
 
 ### Windows 11
 
-Download `Lumo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Lumo/releases) and run it: it
+Download `Lumo-<version>-setup.exe` from the [releases](https://github.com/MoBENLAMINE/Nilo/releases) and run it: it
 installs for you alone, without administrator rights. Until the installer is signed, Windows may warn about an unknown
 publisher (*More info → Run anyway*); `SHA256SUMS` in the release lets you check the file. Every CI run also has the
 installer (`Nilo-windows-setup`) and a folder that runs as it is (`Nilo-windows-x64`).
@@ -176,7 +176,7 @@ installer (`Nilo-windows-setup`) and a folder that runs as it is (`Nilo-windows-
 ### Arch Linux / CachyOS
 
 ```bash
-git clone https://github.com/MoBENLAMINE/Lumo.git
+git clone https://github.com/MoBENLAMINE/Nilo.git
 cd Nilo/packaging/arch && makepkg -si
 ```
 

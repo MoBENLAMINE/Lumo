@@ -1870,7 +1870,7 @@ Window {
                         SettingRow {
                             title: qsTr("Source code")
                             description: qsTr("MIT licence. Issues and pull requests welcome.")
-                            ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Lumo") }
+                            ActionButton { text: qsTr("Open on GitHub"); onClicked: Qt.openUrlExternally("https://github.com/MoBENLAMINE/Nilo") }
                         }
                         SettingRow {
                             title: qsTr("Quit Nilo")

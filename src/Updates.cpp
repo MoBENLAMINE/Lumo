@@ -18,7 +18,7 @@
 #include "Options.h"
 
 namespace {
-const QUrl kLatest(QStringLiteral("https://api.github.com/repos/MoBENLAMINE/Lumo/releases/latest"));
+const QUrl kLatest(QStringLiteral("https://api.github.com/repos/MoBENLAMINE/Nilo/releases/latest"));
 constexpr int kLookMs = 60 * 60 * 1000;         // every hour: is it a day yet?
 constexpr qint64 kDay = 24 * 3600;
 constexpr qint64 kMaxInstaller = 600LL * 1024 * 1024;
