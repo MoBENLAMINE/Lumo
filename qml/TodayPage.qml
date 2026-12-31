@@ -82,16 +82,16 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
                 Text {
-                    text: page.now.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "dddd")
+                    text: page.now.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "dddd")
                     color: Ui.accent; font.pixelSize: Ui.body; font.weight: Font.DemiBold
                     font.capitalization: Font.Capitalize
                 }
                 Text {
-                    text: page.now.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "d MMMM")
+                    text: page.now.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "d MMMM")
                     color: Ui.text; font.pixelSize: Ui.px(26); font.weight: Font.DemiBold
                 }
                 Text {
-                    text: page.now.toLocaleTimeString(Qt.locale(shell.language || Qt.locale().name), Ui.timeFormat())
+                    text: page.now.toLocaleTimeString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), Ui.timeFormat())
                     color: Ui.dim; font.pixelSize: Ui.body
                 }
             }
@@ -174,7 +174,7 @@ ColumnLayout {
                     width: daysCol.width
                     spacing: 12
                     Text {
-                        text: modelData.date.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "ddd")
+                        text: modelData.date.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "ddd")
                         color: Ui.dim; font.pixelSize: Ui.body
                         font.capitalization: Font.Capitalize
                         Layout.preferredWidth: 50
@@ -205,7 +205,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: calendar.month.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "MMMM yyyy")
+                    text: calendar.month.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "MMMM yyyy")
                     font.capitalization: Font.Capitalize
                     color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold
                 }
@@ -217,7 +217,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 columns: 7
                 readonly property real cell: width / 7
-                readonly property int firstDay: Qt.locale(shell.language || Qt.locale().name).firstDayOfWeek === 0 ? 7 : Qt.locale(shell.language || Qt.locale().name).firstDayOfWeek   // 1 = Monday
+                readonly property int firstDay: Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)).firstDayOfWeek === 0 ? 7 : Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)).firstDayOfWeek   // 1 = Monday
                 readonly property int lead: (calendar.month.getDay() === 0 ? 7 : calendar.month.getDay()) - firstDay
                 // weekday initials
                 Repeater {
@@ -226,7 +226,7 @@ ColumnLayout {
                         required property int index
                         width: grid.cell; height: 20
                         horizontalAlignment: Text.AlignHCenter
-                        text: Ui.rtl ? Qt.locale(shell.language || Qt.locale().name).dayName(((grid.firstDay - 1 + index) % 7 + 1) % 7, Locale.NarrowFormat) : Qt.locale(shell.language || Qt.locale().name).dayName(((grid.firstDay - 1 + index) % 7 + 1) % 7, Locale.ShortFormat).replace(".", "").slice(0, 2)
+                        text: Ui.rtl ? Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)).dayName(((grid.firstDay - 1 + index) % 7 + 1) % 7, Locale.NarrowFormat) : Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)).dayName(((grid.firstDay - 1 + index) % 7 + 1) % 7, Locale.ShortFormat).replace(".", "").slice(0, 2)
                         color: Ui.faint; font.pixelSize: Ui.small
                     }
                 }
@@ -273,7 +273,7 @@ ColumnLayout {
             }
             // the picked day
             Text {
-                text: page.picked.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "dddd d MMMM")
+                text: page.picked.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "dddd d MMMM")
                 font.capitalization: Font.Capitalize
                 color: Ui.dim; font.pixelSize: Ui.small; font.weight: Font.DemiBold
             }

@@ -106,11 +106,11 @@ Window {
         Column {
             spacing: 4
             Text {
-                text: dash.now.toLocaleTimeString(Qt.locale(shell.language || Qt.locale().name), Ui.timeFormat())
+                text: dash.now.toLocaleTimeString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), Ui.timeFormat())
                 color: Ui.text; font.pixelSize: Ui.px(96); font.weight: Font.Bold
             }
             Text {
-                text: dash.now.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "dddd d MMMM yyyy")
+                text: dash.now.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "dddd d MMMM yyyy")
                 font.capitalization: Font.Capitalize
                 color: Ui.accent; font.pixelSize: Ui.px(22); font.weight: Font.DemiBold
             }

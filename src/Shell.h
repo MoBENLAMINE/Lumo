@@ -67,7 +67,14 @@ public:
     void followAutostart();
 #else
     bool windows() const { return false; }
-    QString metaKey() const { return QStringLiteral("Meta"); }
+    // the key that Windows calls Win
+    QString metaKey() const {
+#ifdef Q_OS_WIN
+        return QStringLiteral("Win");
+#else
+        return QStringLiteral("Meta");
+#endif
+    }
     QString denyKey() const { return QStringLiteral("D"); }
 #endif
     QString allowKey() const { return m_allowKey; }

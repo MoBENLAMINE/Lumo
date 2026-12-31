@@ -51,6 +51,6 @@ Item {
         alignRight: true
         gap: 14
         text: qsTr("%1% used · resets %2").arg(Math.round(ring.percent))
-              .arg(new Date(ring.resetsAt * 1000).toLocaleString(Qt.locale(shell.language || Qt.locale().name), "ddd HH:mm"))
+              .arg(new Date(ring.resetsAt * 1000).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "ddd HH:mm"))
     }
 }

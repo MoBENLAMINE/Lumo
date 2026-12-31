@@ -8,7 +8,7 @@ Rectangle {
     property bool live: false
     readonly property var data_: { stats.revision; return live ? stats.recap(days) : ({ prompts: 0, tools: 0, edits: 0, added: 0, removed: 0, minutes: 0, done: 0, projects: [], days: [] }) }
     function time(min) { return min < 60 ? qsTr("%1 min").arg(min) : qsTr("%1 h %2").arg(Math.floor(min / 60)).arg(String(min % 60).padStart(2, "0")) }
-    function clock(ms) { return new Date(ms).toLocaleString(Qt.locale(shell.language || Qt.locale().name), new Date(ms).toDateString() === new Date().toDateString() ? Ui.timeFormat() : "ddd " + Ui.timeFormat()) }
+    function clock(ms) { return new Date(ms).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), new Date(ms).toDateString() === new Date().toDateString() ? Ui.timeFormat() : "ddd " + Ui.timeFormat()) }
 
     // The card as a picture, on the shelf (and in Pictures/Nilo), to share.
     function share() {

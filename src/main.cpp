@@ -237,7 +237,8 @@ int main(int argc, char *argv[]) {
         if (translator.load(locale, QStringLiteral("nilo"), QStringLiteral("_"), QStringLiteral(":/i18n")))
             QCoreApplication::installTranslator(&translator);
         // Dates, weekdays and numbers follow Nilo's language, not the desktop's, when one is picked.
-        if (!language.isEmpty()) QLocale::setDefault(locale);
+        // Arabic with Latin digits, as in Morocco; Nilo's dates and numbers follow it.
+        if (!language.isEmpty()) QLocale::setDefault(locale.language() == QLocale::Arabic ? QLocale(QLocale::Arabic, QLocale::Morocco) : locale);
         // Arabic reads right to left: mirror the layout (QML follows the application's direction).
         // Any other language reads left to right, whatever the desktop's language is.
         QGuiApplication::setLayoutDirection(locale.language() == QLocale::Arabic ? Qt::RightToLeft : Qt::LeftToRight);

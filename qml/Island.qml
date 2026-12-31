@@ -284,8 +284,8 @@ Window {
     // { icon, text } for an item of the resting pill
     function pillItem(name) {
         switch (name) {
-        case "clock": return { icon: "", text: clockNow.toLocaleTimeString(Qt.locale(shell.language || Qt.locale().name), Ui.timeFormat()) }
-        case "date": return { icon: "", text: clockNow.toLocaleDateString(Qt.locale(shell.language || Qt.locale().name), "ddd d MMM") }
+        case "clock": return { icon: "", text: clockNow.toLocaleTimeString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), Ui.timeFormat()) }
+        case "date": return { icon: "", text: clockNow.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "ddd d MMM") }
         case "weather": return weather.ready ? { icon: Ui.icons[weather.icon(weather.code, weather.day)], text: weather.temperature + "°" } : null
         case "battery": return power.hasBattery ? { icon: power.charging ? Ui.icons.bolt : Ui.icons.battery, text: power.percent + "%" } : null
         case "cpu": return { icon: Ui.icons.cpu, text: Math.round(systemStats.cpu) + "%" }
