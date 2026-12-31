@@ -450,6 +450,17 @@
         <source>2 rules</source>
         <translation>قاعدتان</translation>
     </message>
+    <message numerus="yes">
+        <source>%n rules</source>
+        <translation>
+            <numerusform>لا قواعد</numerusform>
+            <numerusform>قاعدة واحدة</numerusform>
+            <numerusform>قاعدتان</numerusform>
+            <numerusform>%n قواعد</numerusform>
+            <numerusform>%n قاعدة</numerusform>
+            <numerusform>%n قاعدة</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>Calendar</name>
@@ -966,6 +977,17 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>2 apps playing sound</source>
         <translation>تطبيقان يشغّلان صوتًا</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n apps playing sound</source>
+        <translation>
+            <numerusform>لا تطبيقات تشغّل صوتًا</numerusform>
+            <numerusform>تطبيق واحد يشغّل صوتًا</numerusform>
+            <numerusform>تطبيقان يشغّلان صوتًا</numerusform>
+            <numerusform>%n تطبيقات تشغّل صوتًا</numerusform>
+            <numerusform>%n تطبيقًا يشغّل صوتًا</numerusform>
+            <numerusform>%n تطبيقًا يشغّل صوتًا</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1617,6 +1639,39 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <source>2 things waited while you focused</source>
         <translation>شيئان انتظرا أثناء تركيزك</translation>
     </message>
+    <message numerus="yes">
+        <source>%n sessions</source>
+        <translation>
+            <numerusform>لا جلسات</numerusform>
+            <numerusform>جلسة واحدة</numerusform>
+            <numerusform>جلستان</numerusform>
+            <numerusform>%n جلسات</numerusform>
+            <numerusform>%n جلسة</numerusform>
+            <numerusform>%n جلسة</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n agents working</source>
+        <translation>
+            <numerusform>لا وكلاء يعملون</numerusform>
+            <numerusform>%n وكيل يعمل</numerusform>
+            <numerusform>وكيلان يعملان</numerusform>
+            <numerusform>%n وكلاء يعملون</numerusform>
+            <numerusform>%n وكيلاً يعملون</numerusform>
+            <numerusform>%n وكيلاً يعملون</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n things waited while you focused</source>
+        <translation>
+            <numerusform>لا أشياء انتظرت أثناء تركيزك</numerusform>
+            <numerusform>شيء واحد انتظر أثناء تركيزك</numerusform>
+            <numerusform>شيئان انتظرا أثناء تركيزك</numerusform>
+            <numerusform>%n أشياء انتظرت أثناء تركيزك</numerusform>
+            <numerusform>%n شيئًا انتظر أثناء تركيزك</numerusform>
+            <numerusform>%n شيئًا انتظر أثناء تركيزك</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>IslandFrame</name>
@@ -2202,6 +2257,17 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <source>2 notes</source>
         <translation>ملاحظتان</translation>
     </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation>
+            <numerusform>لا ملاحظات</numerusform>
+            <numerusform>ملاحظة واحدة</numerusform>
+            <numerusform>ملاحظتان</numerusform>
+            <numerusform>%n ملاحظات</numerusform>
+            <numerusform>%n ملاحظة</numerusform>
+            <numerusform>%n ملاحظة</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>Roamer</name>
@@ -2518,6 +2584,54 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>2 edits</source>
         <translation>تعديلان</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n steps</source>
+        <translation>
+            <numerusform>لا خطوات</numerusform>
+            <numerusform>خطوة واحدة</numerusform>
+            <numerusform>خطوتان</numerusform>
+            <numerusform>%n خطوات</numerusform>
+            <numerusform>%n خطوة</numerusform>
+            <numerusform>%n خطوة</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n files</source>
+        <translation>
+            <numerusform>لا ملفات</numerusform>
+            <numerusform>ملف واحد</numerusform>
+            <numerusform>ملفان</numerusform>
+            <numerusform>%n ملفات</numerusform>
+            <numerusform>%n ملفًا</numerusform>
+            <numerusform>%n ملفًا</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sub-agents</source>
+        <translation>
+            <numerusform>لا وكلاء فرعيين</numerusform>
+            <numerusform>وكيل فرعي واحد</numerusform>
+            <numerusform>وكيلان فرعيان</numerusform>
+            <numerusform>%n وكلاء فرعيين</numerusform>
+            <numerusform>%n وكيلاً فرعيًا</numerusform>
+            <numerusform>%n وكيلاً فرعيًا</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n edits</source>
+        <translation>
+            <numerusform>لا تعديلات</numerusform>
+            <numerusform>تعديل واحد</numerusform>
+            <numerusform>تعديلان</numerusform>
+            <numerusform>%n تعديلات</numerusform>
+            <numerusform>%n تعديلًا</numerusform>
+            <numerusform>%n تعديلًا</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 edit</source>
+        <translation>تعديل واحد</translation>
     </message>
 </context>
 <context>
@@ -5350,6 +5464,17 @@ Drop a file, a picture or a PDF here to ask about it.</source>
     <message>
         <source>in 2 sessions</source>
         <translation>بعد جلستين</translation>
+    </message>
+    <message numerus="yes">
+        <source>in %n sessions</source>
+        <translation>
+            <numerusform>بعد جلسات</numerusform>
+            <numerusform>بعد جلسة واحدة</numerusform>
+            <numerusform>بعد جلستين</numerusform>
+            <numerusform>بعد %n جلسات</numerusform>
+            <numerusform>بعد %n جلسة</numerusform>
+            <numerusform>بعد %n جلسة</numerusform>
+        </translation>
     </message>
 </context>
 <context>

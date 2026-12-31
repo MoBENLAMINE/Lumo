@@ -176,7 +176,7 @@ Window {
                 Text {
                     Layout.fillWidth: true
                     text: win.notes.length === 0 ? qsTr("Click a line to leave a note for Claude.")
-                        : win.notes.length === 1 ? qsTr("1 note") : win.notes.length === 2 ? qsTr("2 notes") : qsTr("%1 notes").arg(win.notes.length)
+                        : win.notes.length === 1 ? qsTr("1 note") : win.notes.length === 2 ? qsTr("2 notes") : qsTr("%n notes", "", win.notes.length)
                     color: Ui.dim; font.pixelSize: Ui.body
                 }
                 PillButton { visible: win.notes.length > 0; text: qsTr("Send to the session"); primary: true; tint: Ui.accent; onClicked: win.send() }

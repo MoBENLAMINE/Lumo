@@ -90,7 +90,7 @@ ColumnLayout {
         footer: qsTr("What Claude Code may do without asking, from its own settings files. Removing a rule makes it ask again.")
         Component.onCompleted: rules.read(options.folders)
         SetRow {
-            title: rules.all.length === 2 ? qsTr("2 rules") : rules.all.length ? qsTr("%1 rules").arg(rules.all.length) : qsTr("No rule yet")
+            title: rules.all.length === 2 ? qsTr("2 rules") : rules.all.length ? qsTr("%n rules", "", rules.all.length) : qsTr("No rule yet")
             description: qsTr("“Always” in a request adds one.")
             PillButton { text: qsTr("Refresh"); onClicked: rules.read(options.folders) }
         }
