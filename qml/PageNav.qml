@@ -22,6 +22,8 @@ Item {
         picked(pages[Math.max(0, Math.min(pages.length - 1, at + n))].id)
     }
     function count(id) { return counts[id] || 0 }
+    // Arabic reads right to left: the first page sits on the right
+    function slotOf(i) { return Ui.rtl ? pages.length - 1 - i : i }
 
     // ------------------------------------------------------------ what lies behind
     Rectangle {
@@ -87,7 +89,7 @@ Item {
             Accessible.selected: on
             Accessible.onPressAction: nav.picked(modelData.id)
 
-            x: nav.side ? 0 : nav.kind === "rail" ? 3 + index * thin + (nav.at >= 0 && index > nav.at ? nav.wide - thin : 0) : index * nav.slot
+            x: nav.side ? 0 : nav.kind === "rail" ? 3 + nav.slotOf(index) * thin + (nav.at >= 0 && nav.slotOf(index) > nav.slotOf(nav.at) ? nav.wide - thin : 0) : nav.slotOf(index) * nav.slot
             y: nav.side ? index * 42 : nav.kind === "rail" ? 3 : 0
             width: nav.side ? nav.width : nav.kind === "rail" ? (on ? nav.wide : thin) : nav.slot
             height: nav.side ? 42 : nav.kind === "rail" ? 28 : nav.height
