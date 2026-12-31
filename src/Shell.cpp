@@ -1,4 +1,5 @@
 #include "Shell.h"
+#include "Wardrobe.h"
 
 #include <QAction>
 #include <algorithm>
@@ -577,7 +578,7 @@ void Shell::setFlag(const QString &key, bool on, void (Shell::*changed)()) {
 
 // Before the wardrobe had two halves, "island/outfit" held the only choice: until
 // you pick a head, it stands for both (qml/Ui.qml keeps what each half knows).
-QString Shell::outfit() const { return QSettings().value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString(); }
+QString Shell::outfit() const { return wardrobeId(QSettings().value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString()); }
 
 void Shell::setOutfit(const QString &outfit) {
     if (outfit == this->outfit()) return;
@@ -590,7 +591,7 @@ void Shell::setOutfit(const QString &outfit) {
 QString Shell::head() const {
     const QSettings settings;
     const QVariant head = settings.value(QStringLiteral("island/head"));
-    return head.isValid() ? head.toString() : settings.value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString();
+    return wardrobeId(head.isValid() ? head.toString() : settings.value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString());
 }
 
 void Shell::setHead(const QString &head) {

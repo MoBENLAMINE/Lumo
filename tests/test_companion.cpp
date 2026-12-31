@@ -326,7 +326,7 @@ private slots:
 
     // What PhoneDesk adds: something in the state, and commands answered now or later.
     void doesMoreThanTheAgents() {
-        Call nobody(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        Call nobody(*companion, "POST", "/v1/do/wear", R"({"head":"pirate"})");
         QVERIFY(nobody.wait());
         QCOMPARE(nobody.status(), 404);
 
@@ -341,11 +341,11 @@ private slots:
         });
         Call poll(*companion, "GET", "/v1/state?since=" + QByteArray::number(companion->stateVersion()));
         QTest::qWait(100);
-        Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
+        Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"pirate"})");
         QVERIFY(wear.wait());
         QCOMPARE(wear.status(), 200);
         QVERIFY(poll.wait(3000));   // every phone sees Nilo dressed at once
-        QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("luffy"));
+        QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("pirate"));
 
         Call find(*companion, "POST", "/v1/do/find", R"({"words":"tests"})");
         QTest::qWait(200);

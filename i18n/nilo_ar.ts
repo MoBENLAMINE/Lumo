@@ -5151,6 +5151,26 @@ Drop a file, a picture or a PDF here to ask about it.</source>
         <translation>لا شيء</translation>
     </message>
     <message>
+        <source>Ninja</source>
+        <translation>نينجا</translation>
+    </message>
+    <message>
+        <source>Pirate</source>
+        <translation>قرصان</translation>
+    </message>
+    <message>
+        <source>Swordsman</source>
+        <translation>سيّاف</translation>
+    </message>
+    <message>
+        <source>Samurai</source>
+        <translation>ساموراي</translation>
+    </message>
+    <message>
+        <source>Fighter</source>
+        <translation>مقاتل</translation>
+    </message>
+    <message>
         <source>Jellaba hood</source>
         <translation>قبّ الجلابة</translation>
     </message>

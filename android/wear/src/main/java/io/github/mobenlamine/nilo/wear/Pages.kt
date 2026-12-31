@@ -468,31 +468,29 @@ private fun Piece(wear: Wear, name: String, on: Boolean, onPick: () -> Unit) = C
 )
 
 @Composable
-internal fun pieceName(id: String): String = when (id) {
-    "goku" -> "Goku"
-    "naruto" -> "Naruto"
-    "luffy" -> "Luffy"
-    "zoro" -> "Zoro"
-    "zorowano" -> "Zoro (Wano)"
-    else -> stringResource(
-        when (id) {
-            Wardrobe.AUTO -> R.string.wear_auto
-            "" -> R.string.wear_none
-            "jellaba" -> R.string.wear_jellaba
-            "tarbouche" -> R.string.wear_tarbouche
-            "crown" -> R.string.wear_crown
-            "lion" -> R.string.wear_lion
-            "student" -> R.string.wear_student
-            "engineer" -> R.string.wear_engineer
-            "military" -> R.string.wear_military
-            "headphones" -> R.string.wear_headphones
-            "sunglasses" -> R.string.wear_sunglasses
-            "wizard" -> R.string.wear_wizard
-            "medal" -> R.string.wear_medal
-            else -> R.string.wear_astronaut
-        }
-    )
-}
+internal fun pieceName(id: String): String = stringResource(
+    when (id) {
+        Wardrobe.AUTO -> R.string.wear_auto
+        "" -> R.string.wear_none
+        "ninja" -> R.string.wear_ninja
+        "pirate" -> R.string.wear_pirate
+        "duelist" -> R.string.wear_duelist
+        "samurai" -> R.string.wear_samurai
+        "boxer" -> R.string.wear_boxer
+        "jellaba" -> R.string.wear_jellaba
+        "tarbouche" -> R.string.wear_tarbouche
+        "crown" -> R.string.wear_crown
+        "lion" -> R.string.wear_lion
+        "student" -> R.string.wear_student
+        "engineer" -> R.string.wear_engineer
+        "military" -> R.string.wear_military
+        "headphones" -> R.string.wear_headphones
+        "sunglasses" -> R.string.wear_sunglasses
+        "wizard" -> R.string.wear_wizard
+        "medal" -> R.string.wear_medal
+        else -> R.string.wear_astronaut
+    }
+)
 
 /** A new session: pick the project, then say what Claude should do. */
 @Composable

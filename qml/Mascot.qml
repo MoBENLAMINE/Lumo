@@ -320,7 +320,7 @@ Item {
             }
         }
 
-        // what is worn behind the body: a pack, swords, hair, a hood
+        // what is worn behind the body: a pack, a sword, a cape, a scarf
         Outfit { z: -1; s: mascot.size; name: mascot.outfit; depth: "back" }
         Outfit { z: -1; s: mascot.size; name: mascot.head; half: "head"; depth: "back" }
 

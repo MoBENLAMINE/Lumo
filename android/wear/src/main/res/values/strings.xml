@@ -67,6 +67,11 @@
     <string name="usage_label">Claude plan (5 h)</string>
     <string name="wear_auto">Auto (music)</string>
     <string name="wear_none">Nothing</string>
+    <string name="wear_ninja">Ninja</string>
+    <string name="wear_pirate">Pirate</string>
+    <string name="wear_duelist">Swordsman</string>
+    <string name="wear_samurai">Samurai</string>
+    <string name="wear_boxer">Fighter</string>
     <string name="wear_jellaba">White jellaba</string>
     <string name="wear_tarbouche">Tarbouche</string>
     <string name="wear_crown">Crown</string>

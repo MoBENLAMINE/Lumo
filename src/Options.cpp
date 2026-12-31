@@ -1,4 +1,5 @@
 #include "Options.h"
+#include "Wardrobe.h"
 
 #include <QJSValue>
 #include <QSettings>
@@ -41,6 +42,16 @@ const QList<Default> &defaults() {
     };
     return all;
 }
+// The clothes of each project's look, by the names they have today.
+QVariantMap currentLooks(QVariantMap looks) {
+    for (QVariant &project : looks) {
+        QVariantMap look = project.toMap();
+        for (const QString &half : {QStringLiteral("head"), QStringLiteral("outfit")})
+            if (look.contains(half)) look[half] = wardrobeId(look.value(half).toString());
+        project = look;
+    }
+    return looks;
+}
 QString path(const QString &key) { return QStringLiteral("options/") + key; }
 }
 
@@ -58,6 +69,7 @@ void Options::reload() {
         QVariant v = s.value(path(key), d.value);
         // An .ini file gives text back: make it the type QML expects again.
         if (v.metaType() != d.value.metaType() && !v.convert(d.value.metaType())) v = d.value;
+        if (key == QLatin1String("projectLooks")) v = currentLooks(v.toMap());
         insert(key, v);
         emit changed(key);
     }

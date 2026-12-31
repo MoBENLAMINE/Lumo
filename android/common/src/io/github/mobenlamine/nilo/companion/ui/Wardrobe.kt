@@ -32,12 +32,12 @@ object Wardrobe {
     const val AUTO = "auto"
 
     val heads = listOf(
-        Item(AUTO), Item(""), Item("goku"), Item("naruto"), Item("luffy"), Item("zoro"), Item("zorowano"), Item("jellaba"),
+        Item(AUTO), Item(""), Item("ninja"), Item("pirate"), Item("duelist"), Item("samurai"), Item("boxer"), Item("jellaba"),
         Item("tarbouche"), Item("crown"), Item("lion"), Item("student"), Item("engineer"), Item("military"),
         Item("headphones"), Item("sunglasses"), Item("wizard", 50), Item("astronaut", 150),
     )
     val outfits = listOf(
-        Item(""), Item("goku"), Item("naruto"), Item("luffy"), Item("zoro"), Item("zorowano"), Item("jellaba"),
+        Item(""), Item("ninja"), Item("pirate"), Item("duelist"), Item("samurai"), Item("boxer"), Item("jellaba"),
         Item("military"), Item("medal", 10), Item("astronaut", 150),
     )
     /** The ones that make a whole costume: a head and an outfit that go together. */

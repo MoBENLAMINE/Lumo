@@ -212,8 +212,8 @@ QtObject {
     // after that many finished sessions.
     readonly property var heads: [
         { id: "auto", label: qsTr("Auto") }, { id: "", label: qsTr("None") },
-        { id: "goku", label: "Goku" }, { id: "naruto", label: "Naruto" }, { id: "luffy", label: "Luffy" },
-        { id: "zoro", label: "Zoro" }, { id: "zorowano", label: "Zoro (Wano)" }, { id: "jellaba", label: qsTr("Jellaba hood") },
+        { id: "ninja", label: qsTr("Ninja") }, { id: "pirate", label: qsTr("Pirate") }, { id: "duelist", label: qsTr("Swordsman") },
+        { id: "samurai", label: qsTr("Samurai") }, { id: "boxer", label: qsTr("Fighter") }, { id: "jellaba", label: qsTr("Jellaba hood") },
         { id: "tarbouche", label: qsTr("Tarbouche") }, { id: "crown", label: qsTr("Crown") },
         { id: "lion", label: qsTr("Lion") }, { id: "student", label: qsTr("Eng. student") },
         { id: "engineer", label: qsTr("Engineer") }, { id: "military", label: qsTr("Officer's cap") },
@@ -222,8 +222,8 @@ QtObject {
     ]
     readonly property var outfits: [
         { id: "", label: qsTr("None") },
-        { id: "goku", label: "Goku" }, { id: "naruto", label: "Naruto" }, { id: "luffy", label: "Luffy" },
-        { id: "zoro", label: "Zoro" }, { id: "zorowano", label: "Zoro (Wano)" }, { id: "jellaba", label: qsTr("White jellaba") },
+        { id: "ninja", label: qsTr("Ninja") }, { id: "pirate", label: qsTr("Pirate") }, { id: "duelist", label: qsTr("Swordsman") },
+        { id: "samurai", label: qsTr("Samurai") }, { id: "boxer", label: qsTr("Fighter") }, { id: "jellaba", label: qsTr("White jellaba") },
         { id: "military", label: qsTr("Dress uniform") },
         { id: "medal", label: qsTr("Medal"), needs: 10 }, { id: "astronaut", label: qsTr("Space pack"), needs: 150 }
     ]

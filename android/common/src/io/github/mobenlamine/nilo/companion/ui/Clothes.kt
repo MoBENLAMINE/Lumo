@@ -7,11 +7,11 @@ private val made = HashMap<String, Piece?>()
 /** What Nilo wears on his head, by the computer's name for it; null for nothing, or for what this app doesn't know yet. */
 internal fun headPiece(id: String): Piece? = made.getOrPut("head $id") {
     when (id) {
-        "goku" -> headGoku()
-        "naruto" -> headNaruto()
-        "luffy" -> headLuffy()
-        "zoro" -> headZoro()
-        "zorowano" -> headZorowano()
+        "ninja" -> headNinja()
+        "pirate" -> headPirate()
+        "duelist" -> headDuelist()
+        "samurai" -> headSamurai()
+        "boxer" -> headBoxer()
         "jellaba" -> headJellaba()
         "crown" -> headCrown()
         "tarbouche" -> headTarbouche()
@@ -30,11 +30,11 @@ internal fun headPiece(id: String): Piece? = made.getOrPut("head $id") {
 /** What he wears on his body. */
 internal fun outfitPiece(id: String): Piece? = made.getOrPut("outfit $id") {
     when (id) {
-        "goku" -> outfitGoku()
-        "naruto" -> outfitNaruto()
-        "luffy" -> outfitLuffy()
-        "zoro" -> outfitZoro()
-        "zorowano" -> outfitZorowano()
+        "ninja" -> outfitNinja()
+        "pirate" -> outfitPirate()
+        "duelist" -> outfitDuelist()
+        "samurai" -> outfitSamurai()
+        "boxer" -> outfitBoxer()
         "jellaba" -> outfitJellaba()
         "military" -> outfitMilitary()
         "medal" -> outfitMedal()
@@ -43,68 +43,90 @@ internal fun outfitPiece(id: String): Piece? = made.getOrPut("outfit $id") {
     }
 }
 
-private fun headGoku() = Piece(
+private fun headNinja() = Piece(
     back = listOf(
-        Cloth("M14 30Q-2.02 24.04 -19 26Q-9.56 16.86 3 13Q-9.48 -1.10 -27 -8Q-7.38 -12.18 12 -7Q14.56 -26.48 8 -45Q26.72 -33.10 38 -14Q54.56 -30.12 62 -52Q68.44 -33.98 66 -15Q88.88 -22.20 106 -39Q101.20 -19.34 88 -4Q107.36 -0.94 126 -7Q113.90 6.48 97 13Q104.34 24.28 116 31Q100.88 34.10 86 30Z", 0xFF1B1B25, stroke = 0xFF3E3E52, width = 1.5f),
-        Cloth("M17 -14Q15 -26 14 -33M62 -20Q63 -34 62 -41M84 -12Q92 -23 97 -28", 0, stroke = 0xFF4C4C66, width = 2f, alpha = 0.75f),
+        Cloth("M92 30C106 22 114 27 127 14C126 27 118 37 98 38Z", 0xFF5FDCC0, to = 0xFF2FA88F, stroke = 0xFF1C6F60, width = 1.1f),
+        Cloth("M93 33C106 36 110 45 124 45C116 54 102 52 92 40Z", 0xFF4CC9AD, to = 0xFF25917B, stroke = 0xFF1C6F60, width = 1.1f),
+        Cloth("M101 32Q112 29 119 22M102 40Q109 46 116 47.5", 0, stroke = 0xFFB8F7E7, width = 1.2f, alpha = 0.7f),
     ),
     front = listOf(
-        Cloth("M4 29V28A25 25 0 0 1 29 2.6H71A25 25 0 0 1 96 28V29L96 29Q93.12 20.44 88 13Q85.05 21.06 80 28Q76.69 18.87 71 11Q66.98 18.70 61 25Q58.55 17.01 54 10Q50.40 20.70 44 30Q42.33 20.08 38 11Q33.98 18.70 28 25Q25.41 18.01 21 12Q17.55 20.13 12 27Q11.06 22.79 9 19Q7.20 24.35 4 29ZZ", 0xFF1B1B25),
-        Cloth("M30 4.5Q38 1.5 46 1.5M58 1.5Q66 1.6 72 4.5", 0, stroke = 0xFF4C4C66, width = 2f, alpha = 0.75f),
+        Cloth("M50 -3C80 -3 98 5 98 30V58C98 75 84 82 50 82S2 75 2 58V30C2 5 20 -3 50 -3ZM30 24A16 16 0 0 0 14 40V44Q14 57.5 28 56.5Q50 53 72 56.5Q86 57.5 86 44V40A16 16 0 0 0 70 24Z", 0xFF5A55A6, to = 0xFF363267, stroke = 0xFF8E89DC, width = 1.3f),
+        Cloth("M30 24A16 16 0 0 0 14 40V44Q14 57.5 28 56.5Q50 53 72 56.5Q86 57.5 86 44V40A16 16 0 0 0 70 24Z", 0, stroke = 0xFF2A2654, width = 1.8f),
+        Cloth("M10 62Q30 70 50 66M90 62Q74 73 44 74.5M16 71Q26 76 38 77.5", 0, stroke = 0xFF2A2654, width = 1.5f, alpha = 0.75f),
+        Cloth("M14 14Q24 4 40 2.6M20 60.6Q34 64.4 48 61.6", 0, stroke = 0xFFA7A3EC, width = 1.5f, alpha = 0.7f),
+        Cloth("M2.4 25Q50 8 97.6 25V32Q50 14.6 2.4 32Z", 0xFF5FDCC0, to = 0xFF34AF96, stroke = 0xFF1C6F60, width = 0.9f),
+        Cloth("M95 24H96.5a4 4 0 0 1 4 4V32a4 4 0 0 1 -4 4H95a4 4 0 0 1 -4 -4V28a4 4 0 0 1 4 -4Z", 0xFF7CEBD2, to = 0xFF34AF96, stroke = 0xFF1C6F60, width = 1f),
+        Cloth("M53.6 1.4A5.4 5.4 0 1 0 55.4 9.8A4.6 4.6 0 0 1 53.6 1.4Z", 0xFFF3EFC9),
     ),
 )
 
-private fun headNaruto() = Piece(
+private fun headPirate() = Piece(
     back = listOf(
-        Cloth("M10 34Q-1.23 30.43 -13 31Q-6.49 24.15 2 20Q-7.33 11.61 -19 7Q-6.86 2.75 6 3Q1.07 -9.76 -8 -20Q7.40 -17.61 21 -10Q25.43 -23.14 25 -37Q35.89 -28.12 43 -16Q51.34 -27.92 55 -42Q61.43 -29.22 63 -15Q75.12 -22.11 84 -33Q85.75 -20.41 83 -8Q97.54 -8.48 111 -14Q105.30 -2.65 96 6Q106.87 11.57 119 13Q109.22 18.89 98 21Q103.92 28.26 112 33Q101.09 35.48 90 34Z", 0xFFFFD23A, to = 0xFFF6B21C, stroke = 0xFFC98607, width = 1.5f),
-        Cloth("M23 -14Q24 -24 25 -29M56 -20Q56 -29 56 -34M79 -14Q82 -22 83 -26", 0, stroke = 0xFFFFF0A8, width = 2.2f, alpha = 0.9f),
+        Cloth("M6 20C-6 22 -9 31 -19 32C-14 39 -3 37 8 28Z", 0xFFD9553F, to = 0xFFA93529, stroke = 0xFF74211A, width = 1f),
+        Cloth("M6 23C-2 30 -2 40 -10 45C-1 47 7 39 10 28Z", 0xFFC8452F, to = 0xFF972C22, stroke = 0xFF74211A, width = 1f),
     ),
     front = listOf(
-        Cloth("M4.4 25C5 12 16 2.4 29 2.4H71C84 2.4 95 12 95.6 25Q50 -4 4.4 25Z", 0xFFFFCB2E),
-        Cloth("M31 4.5Q38 2.6 45 2.6", 0, stroke = 0xFFFFF0A8, width = 2.2f, alpha = 0.9f),
-        Cloth("M4.2 29V27.5C4.6 21 7.4 15.6 11.5 11.4Q50 1.5 88.5 11.4C92.6 15.6 95.4 21 95.8 27.5V29Q50 14 4.2 29Z", 0xFF24479A, to = 0xFF1A3778),
-        Cloth("M31 5.4H69a3 3 0 0 1 3 3V16.6a3 3 0 0 1 -3 3H31a3 3 0 0 1 -3 -3V8.4a3 3 0 0 1 3 -3Z", 0xFFDDE3EA, to = 0xFFA9B3C0, stroke = 0xFF69748A, width = 1.1f),
-        Cloth("M49.4 13.1a1.9 1.9 0 1 1 1.9 -2.5a4.3 4.3 0 1 1 -7.4 3.1c-1.3 1.2 -2.7 2 -4.4 2.3c2.6 0.9 5.4 0.9 7.6 0M53.9 8.9L58.6 7.2L55.2 12", 0, stroke = 0xFF3A465C, width = 1.35f),
-        Cloth("M30.3 12.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z", 0xFF69748A),
-        Cloth("M67.89999999999999 12.5a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z", 0xFF69748A),
-        Cloth("M17.6 50.5L25 52M17.4 55L25 55.6M18.8 59.4L25.6 58.8M82.4 50.5L75 52M82.6 55L75 55.6M81.2 59.4L74.4 58.8", 0, stroke = 0xFFFFB48F, width = 1.5f, alpha = 0.85f),
+        Cloth("M4 27V25Q6 14 14 9H86Q94 14 96 25V27Q50 14 4 27Z", 0xFFE2614A, to = 0xFFB63E30, stroke = 0xFF74211A, width = 0.9f),
+        Cloth("M12.3 18.6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z", 0xFFFBEBD0),
+        Cloth("M25.3 15.2a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z", 0xFFFBEBD0),
+        Cloth("M71.3 15.2a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z", 0xFFFBEBD0),
+        Cloth("M84.3 18.6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z", 0xFFFBEBD0),
+        Cloth("M-17 11C-4 6 6 -8 16 -21C27 -37 73 -37 84 -21C94 -8 104 6 117 11C104 19 82 16.5 50 16.5S-4 19 -17 11Z", 0xFF46506E, to = 0xFF232A40, stroke = 0xFFE4B54A, width = 2.6f),
+        Cloth("M-3 10.4C10 4 18 -8 26 -17M103 10.4C90 4 82 -8 74 -17", 0, stroke = 0xFF6D79A0, width = 1.5f, alpha = 0.75f),
+        Cloth("M36 -14L64 3M64 -14L36 3", 0, stroke = 0xFFF6F0DF, width = 3.4f),
+        Cloth("M33.3 -15.6a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z", 0xFFF6F0DF),
+        Cloth("M62.49999999999999 -15.6a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z", 0xFFF6F0DF),
+        Cloth("M33.3 4.6a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z", 0xFFF6F0DF),
+        Cloth("M62.49999999999999 4.6a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z", 0xFFF6F0DF),
+        Cloth("M50 -19.5C58 -19.5 61.4 -14 60.4 -8.4Q60 -5 56 -4V-0.6Q50 2 44 -0.6V-4Q40 -5 39.6 -8.4C38.6 -14 42 -19.5 50 -19.5Z", 0xFFFFFAEC, to = 0xFFE2D8BF, stroke = 0xFF232A40, width = 1.3f),
+        Cloth("M43.7 -9.6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0Z", 0xFF232A40),
+        Cloth("M51.7 -9.6a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0Z", 0xFF232A40),
+        Cloth("M48 -3V-0.6M52 -3V-0.6", 0, stroke = 0xFF232A40, width = 1f),
     ),
 )
 
-private fun headLuffy() = Piece(
+private fun headDuelist() = Piece(
     back = listOf(
-        Cloth("M-18 9Q50 34 118 9Q50 -14 -18 9Z", 0xFFC98F33),
+        Cloth("M70 -10C82 -36 108 -44 124 -28C134 -16 128 -2 116 4C119 -6 114 -12 106 -11C96 -10 88 -2 78 4Z", 0xFFFFFFFF, to = 0xFFD9DEEA, stroke = 0xFF9BA4B8, width = 1.2f),
+        Cloth("M78 -3C88 -20 104 -29 120 -20M92 -17L90 -26M102 -22L103 -31M112 -22.6L117 -29M117 -18L125 -17", 0, stroke = 0xFFA9B2C6, width = 1.2f),
     ),
     front = listOf(
-        Cloth("M4 31V28A25 25 0 0 1 29 2.6H71A25 25 0 0 1 96 28V31Q92 25 90 18L82 26.5L75 17L66 25L57 17L49 27L42 17L33 25L26 17L17 26.5L10 18Q8 25 4 31Z", 0xFF17171F),
-        Cloth("M-18 9C-18 2 14 -3 50 -3S118 2 118 9S86 19.5 50 19.5S-18 16 -18 9Z", 0xFFFFD873, to = 0xFFE8AE42, stroke = 0xFFB07A24, width = 1.4f),
-        Cloth("M13 6.5C10 -36 90 -36 87 6.5Q50 17 13 6.5Z", 0xFFFFE08A, to = 0xFFEDB94F, stroke = 0xFFB07A24, width = 1.4f),
-        Cloth("M13 6.5Q12.4 -1 14.4 -7.6Q50 2.6 85.6 -7.6Q87.6 -1 87 6.5Q50 17 13 6.5Z", 0xFFDB3434, to = 0xFFB81F24),
-        Cloth("M23 -14Q50 -6.5 77 -14M31 -20.6Q50 -15.4 69 -20.6M-8 10Q6 14.6 17 15.6M83 15.6Q97 14.4 108 10M38 -22.5V-3.5M50 -24V-2.6M62 -22.5V-3.5", 0, stroke = 0xFFB07A24, width = 1f, alpha = 0.5f),
-        Cloth("M26 59.6H36.6M28.8 57.4V61.8M33.6 57.4V61.8", 0, stroke = 0xFFFFB48F, width = 1.5f),
+        Cloth("M20 4C18 -20 28 -27 41 -24Q50 -19.5 59 -24C72 -27 82 -20 80 4Z", 0xFFA23A5E, to = 0xFF762543, stroke = 0xFF4C1429, width = 1.3f),
+        Cloth("M41 -20Q45 -12 44 -4M31 -18Q28 -11 28 -5", 0, stroke = 0xFFD26C8E, width = 1.5f, alpha = 0.65f),
+        Cloth("M19.6 -3Q50 6 80.4 -3V6H19.6Z", 0xFFF1E4C6, to = 0xFFCDB98C, stroke = 0xFF4C1429, width = 0.8f),
+        Cloth("M-20 4C-8 8 4 1 20 1.5Q50 6 80 1.5C96 1 108 6 120 -4C116 14 92 19 50 19S-14 18 -20 4Z", 0xFFB4446B, to = 0xFF7F2A4A, stroke = 0xFF4C1429, width = 1.3f),
+        Cloth("M-13 8.6C8 15 28 15.6 50 15.6S96 15 113 4", 0, stroke = 0xFFDD7C9C, width = 1.3f, alpha = 0.7f),
+        Cloth("M68 -4.4H74a2 2 0 0 1 2 2V2.5999999999999996a2 2 0 0 1 -2 2H68a2 2 0 0 1 -2 -2V-2.4000000000000004a2 2 0 0 1 2 -2Z", 0, stroke = 0xFFE8BC52, width = 2.2f),
     ),
 )
 
-private fun headZoro() = Piece(
+private fun headSamurai() = Piece(
+    back = listOf(
+        Cloth("M10 6C-4 14 -12 26 -17 42Q-6 47 8 46V20ZM90 6C104 14 112 26 117 42Q106 47 92 46V20Z", 0xFFB53343, to = 0xFF7C1D2B, stroke = 0xFF470D17, width = 1.3f),
+        Cloth("M-6 24.6Q2 27.6 8 27.4M-12 33.6Q-1 37.4 8 37M106 24.6Q98 27.6 92 27.4M112 33.6Q101 37.4 92 37", 0, stroke = 0xFFF0C05A, width = 1.5f),
+    ),
     front = listOf(
-        Cloth("M4 30V28C1 20 1 14 3 9L-1 5L8 2L6 -5L17 -4L19 -12L30 -7L37 -15L45 -8L55 -15L62 -7.5L73 -12L77 -4L88 -5.5L89 2L99 5L96 11C98.6 17 98 23 96 30Q93 21 87 16L79 20.5L72 14.5L62 20L52 14.5L41 20L31 14.5L21 20.5L13 16Q7 21 4 30Z", 0xFF6DBB55, to = 0xFF4A9440, stroke = 0xFF2C6A2C, width = 1.4f),
-        Cloth("M24 -2L22 5M37 -8L36 0M50 -7V1M63 -5L65 2M77 0L80 6", 0, stroke = 0xFFA6E08B, width = 1.8f, alpha = 0.8f),
-        Cloth("M96.5 34q3.2 4 0 8q-3.2 -4 0 -8ZM96.5 42.5q3.2 4 0 8q-3.2 -4 0 -8ZM96.5 51q3.2 4 0 8q-3.2 -4 0 -8Z", 0xFFFFD24A, stroke = 0xFFA87814, width = 0.8f),
+        Cloth("M5 20C5 -12 24 -25 50 -25S95 -12 95 20Q50 7 5 20Z", 0xFF3A4058, to = 0xFF1E2233, stroke = 0xFF10131F, width = 1.3f),
+        Cloth("M50 -24V8M33 -21.6Q26 -8 26 10M67 -21.6Q74 -8 74 10M18 -12Q12 0 13 14M82 -12Q88 0 87 14", 0, stroke = 0xFF636B8C, width = 1.4f, alpha = 0.8f),
+        Cloth("M-3 27Q0 15 12 11Q50 -1 88 11Q100 15 103 27Q50 7 -3 27Z", 0xFFC63C4D, to = 0xFF8A2231, stroke = 0xFF470D17, width = 1.2f),
+        Cloth("M3 21.6Q50 4.6 97 21.6", 0, stroke = 0xFFF0C05A, width = 1.4f),
+        Cloth("M46 2C30 -4 20 -20 24 -45C29 -27 38 -16 50 -13C62 -16 71 -27 76 -45C80 -20 70 -4 54 2Z", 0xFFFFDC7A, to = 0xFFD79A2B, stroke = 0xFF80560F, width = 1.2f),
+        Cloth("M44.4 -3.4a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z", 0xFFC63C4D, to = 0xFF8A2231, stroke = 0xFF80560F, width = 1.3f),
+        Cloth("M46.9 -5.2a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z", 0xFFF0A0AA),
     ),
 )
 
-private fun headZorowano() = Piece(
-    back = listOf(
-        Cloth("M44 2Q39.45 -8.05 33 -17Q35.40 -18.25 38 -19Q36.45 -28.75 33 -38Q39.45 -34.10 45 -29Q49.35 -37.15 52 -46Q55.35 -37.75 57 -29Q63.85 -31.85 70 -36Q67.35 -27.15 63 -19Q65.35 -17.25 68 -16Q63.40 -6.45 57 2Z", 0xFF5DAA48, stroke = 0xFF2C6A2C, width = 1.4f),
-        Cloth("M45 -22L42 -30M52 -22L52 -36M59 -22L64 -30", 0, stroke = 0xFFA6E08B, width = 1.6f, alpha = 0.8f),
-    ),
+private fun headBoxer() = Piece(
     front = listOf(
-        Cloth("M46 -12H55a2.5 2.5 0 0 1 2.5 2.5V-8a2.5 2.5 0 0 1 -2.5 2.5H46a2.5 2.5 0 0 1 -2.5 -2.5V-9.5a2.5 2.5 0 0 1 2.5 -2.5Z", 0xFFF6F3EA, stroke = 0xFFB9B3A2, width = 0.9f),
-        Cloth("M4 33V28A25 25 0 0 1 24 3.2Q36 -7.5 50 -7.5T76 3.2A25 25 0 0 1 96 28V33Q93 22 85 17L80 26L72 15.5L58 20L50 14L42 20L28 15.5L20 26L15 17Q7 22 4 33Z", 0xFF6DBB55, to = 0xFF4A9440, stroke = 0xFF2C6A2C, width = 1.4f),
-        Cloth("M33 1Q41 -4 47 -5M53 -5Q60 -4 67 1M24 8Q32 1 36 0M76 8Q68 1 64 0", 0, stroke = 0xFFA6E08B, width = 1.6f, alpha = 0.7f),
-        Cloth("M96.5 36q3.2 4 0 8q-3.2 -4 0 -8ZM96.5 44.5q3.2 4 0 8q-3.2 -4 0 -8ZM96.5 53q3.2 4 0 8q-3.2 -4 0 -8Z", 0xFFFFD24A, stroke = 0xFFA87814, width = 0.8f),
-        Cloth("M68.5 28Q65 44 63.5 60", 0, stroke = 0xFF0D0D13, width = 4.4f),
-        Cloth("M68.5 28Q65 44 63.5 60", 0, stroke = 0xFFFFB48F, width = 2f),
+        Cloth("M7 58Q12 77 34 77.6H66Q88 77 93 58", 0, stroke = 0xFF12583A, width = 3.6f),
+        Cloth("M45.4 74.6H54.6a2.4 2.4 0 0 1 2.4 2.4V78.39999999999999a2.4 2.4 0 0 1 -2.4 2.4H45.4a2.4 2.4 0 0 1 -2.4 -2.4V77a2.4 2.4 0 0 1 2.4 -2.4Z", 0xFFFFFFFF, to = 0xFFD5DEEE, stroke = 0xFF0C4227, width = 1f),
+        Cloth("M50 -8C80 -8 101 3 101 30V53Q101 64 92.6 64Q86.6 64 86.6 56V44A22 22 0 0 0 65 20.4H35A22 22 0 0 0 13.4 44V56Q13.4 64 7.4 64Q-1 64 -1 53V30C-1 3 20 -8 50 -8Z", 0xFF3DBB78, to = 0xFF177044, stroke = 0xFF0C4227, width = 1.4f),
+        Cloth("M31 -5.4Q24 4 24 20.6M69 -5.4Q76 4 76 20.6", 0, stroke = 0xFF0C4227, width = 1.3f, alpha = 0.7f),
+        Cloth("M27 2.6Q50 -4 73 2.6Q76.6 10 73 17.6Q50 13.6 27 17.6Q23.4 10 27 2.6Z", 0xFFFFFFFF, to = 0xFFD5DEEE, stroke = 0xFF0C4227, width = 1.1f),
+        Cloth("M50 1.6L52.3 6L57.2 6.7L53.7 10.1L54.5 15L50 12.7L45.5 15L46.3 10.1L42.8 6.7L47.7 6Z", 0xFFF2B632),
+        Cloth("M5.4 33H6.4a4 4 0 0 1 4 4V52a4 4 0 0 1 -4 4H5.4a4 4 0 0 1 -4 -4V37a4 4 0 0 1 4 -4Z", 0xFFFFFFFF, to = 0xFFD5DEEE, stroke = 0xFF0C4227, width = 1f),
+        Cloth("M93.6 33H94.6a4 4 0 0 1 4 4V52a4 4 0 0 1 -4 4H93.6a4 4 0 0 1 -4 -4V37a4 4 0 0 1 4 -4Z", 0xFFFFFFFF, to = 0xFFD5DEEE, stroke = 0xFF0C4227, width = 1f),
+        Cloth("M8 21Q12 9 20 3", 0, stroke = 0xFFB4F0CF, width = 2.2f, alpha = 0.85f),
     ),
 )
 
@@ -261,112 +283,107 @@ private fun headAstronaut() = Piece(
     ),
 )
 
-private fun outfitGoku() = Piece(
+private fun outfitNinja() = Piece(
     body = listOf(
-        Cloth("M4.7 47V62.2A24.6 24.6 0 0 0 29.3 86.8H70.7A24.6 24.6 0 0 0 95.3 62.2V47Q50 67 4.7 47Z", 0xFFFF8A24, to = 0xFFEE6410),
-        Cloth("M4.7 47Q50 67 95.3 47", 0, stroke = 0xFF23439F, width = 3.4f),
-        Cloth("M31 66H69L50 81.5Z", 0xFF23439F),
-        Cloth("M29.5 68L50 84L70.5 68", 0, stroke = 0xFFC44E0A, width = 1.8f),
-        Cloth("M13.6 80.6Q50 85 86.4 80.6Q82 84.6 76 86.9H24Q18 84.6 13.6 80.6Z", 0xFF23439F),
-        Cloth("M72.4 73.6a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0Z", 0xFFFFFFFF, stroke = 0xFF1B1B22, width = 0.9f),
-        Cloth("M75.4 71.2H79.7M77.5 69.9V77M75 73.4H80M75.8 75.5H79.3", 0, stroke = 0xFF1B1B22, width = 0.95f),
+        Cloth("M4.7 44V62.2A24.6 24.6 0 0 0 29.3 86.8H70.7A24.6 24.6 0 0 0 95.3 62.2V44Q50 64 4.7 44Z", 0xFF524D9C, to = 0xFF332F63),
+        Cloth("M22 66L56 87M78 66L44 87", 0, stroke = 0xFF8E89DC, width = 1.7f),
+        Cloth("M25.6 66L59 86M74.4 66L41 86", 0, stroke = 0xFF24214A, width = 1.1f),
+        Cloth("M9 77Q50 85.4 91 77Q87 83 81 85.4Q50 91 19 85.4Q13 83 9 77Z", 0xFF5FDCC0, to = 0xFF2FA88F, stroke = 0xFF1C6F60, width = 0.9f),
+        Cloth("M15 81Q50 88 85 81", 0, stroke = 0xFF1C6F60, width = 0.9f, alpha = 0.7f),
     ),
     front = listOf(
-        Cloth("M46 81.5h8v5h-8z", 0xFF1B3581),
-        Cloth("M47 85L43.4 93.4h4L50 87ZM53 85L55 94.6l3.8 -1L55.4 85Z", 0xFF23439F),
+        Cloth("M66 86L62 96.5L68.4 95L70 87ZM70 86L75 95.6L79.6 92.4L74 85Z", 0xFF4CC9AD, to = 0xFF25917B, stroke = 0xFF1C6F60, width = 0.8f),
+        Cloth("M68.4 81.4H71.4a3 3 0 0 1 3 3V85.80000000000001a3 3 0 0 1 -3 3H68.4a3 3 0 0 1 -3 -3V84.4a3 3 0 0 1 3 -3Z", 0xFF7CEBD2, to = 0xFF34AF96, stroke = 0xFF1C6F60, width = 0.9f),
     ),
-    arm = Arm(0, 0xFF23439F, 0),
-    leg = Leg(0xFFF36F16, 0.55f, 0, 0xFF23439F, 0xFFF2C84B, false),
+    arm = Arm(0xFF4A4590, 0xFF5FDCC0, 0),
+    leg = Leg(0xFF403B80, 0.8f, 0xFF5FDCC0, 0xFF24214A, 0xFF15132E, true),
 )
 
-private fun outfitNaruto() = Piece(
+private fun outfitPirate() = Piece(
     body = listOf(
-        Cloth("M4.7 44V62.2A24.6 24.6 0 0 0 29.3 86.8H70.7A24.6 24.6 0 0 0 95.3 62.2V44Q50 64 4.7 44Z", 0xFFFF9327, to = 0xFFF0730F),
-        Cloth("M4.7 44V60Q17 71 29 74Q50 78 71 74Q83 71 95.3 60V44Q50 64 4.7 44Z", 0xFF24479A),
-        Cloth("M27 67Q50 71 73 67L67 76.5Q50 82 33 76.5Z", 0xFFFBF9F2, stroke = 0xFFCFC9BA, width = 0.9f),
-        Cloth("M50 73V86.5", 0, stroke = 0xFFFBF9F2, width = 2.6f),
-        Cloth("M50 74V86.5", 0, stroke = 0xFF8E98AA, width = 1.1f),
-        Cloth("M15.6 82.2Q50 86 84.4 82.2Q78 86.8 70.7 86.8H29.3Q22 86.8 15.6 82.2Z", 0xFF24479A),
-        Cloth("M27.6 80.2a1.5 1.5 0 1 1 1.4 -2.1a3.3 3.3 0 1 1 -5.7 2", 0, stroke = 0xFFFBF9F2, width = 1.3f),
+        Cloth("M25 60H75V86.8H25Z", 0xFFFBF6E8, to = 0xFFE2D9C3),
+        Cloth("M25 73.4Q50 75.4 75 73.4M25 78Q50 80 75 78M25 82.6Q50 84.6 75 82.6", 0, stroke = 0xFF33507F, width = 2f),
+        Cloth("M4.6 44V62.2C4.4 74 3 84 1 91.6Q14 95 28 92Q34 82 33 66Q14 58 4.6 44ZM95.4 44V62.2C95.6 74 97 84 99 91.6Q86 95 72 92Q66 82 67 66Q86 58 95.4 44Z", 0xFF268592, to = 0xFF15525C, stroke = 0xFF0C333A, width = 1.1f),
+        Cloth("M33 68Q33.6 82 28 91M67 68Q66.4 82 72 91", 0, stroke = 0xFFE4B54A, width = 2f),
+        Cloth("M23 76a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", 0xFFF6D070),
+        Cloth("M21.799999999999997 82.4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", 0xFFF6D070),
+        Cloth("M73.80000000000001 76a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", 0xFFF6D070),
+        Cloth("M75 82.4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", 0xFFF6D070),
+        Cloth("M7.6 80.6Q13 82.6 18 82M92.4 80.6Q87 82.6 82 82", 0, stroke = 0xFF0C333A, width = 1.2f),
+        Cloth("M32 82.6Q50 85.4 68 82.6L70 89.4Q50 92 30 89.4Z", 0xFF4A2E1B, stroke = 0xFF26160B, width = 0.8f),
+        Cloth("M45.6 81.8H54.400000000000006a2 2 0 0 1 2 2V89.2a2 2 0 0 1 -2 2H45.6a2 2 0 0 1 -2 -2V83.8a2 2 0 0 1 2 -2Z", 0xFF4A2E1B, stroke = 0xFFF2C552, width = 2.2f),
     ),
-    arm = Arm(0xFFF9861E, 0xFF234899, 0),
-    leg = Leg(0xFFF9861E, 0.72f, 0, 0xFF20418C, 0xFF141B33, true),
+    arm = Arm(0xFF1F7480, 0xFFE4B54A, 0),
+    leg = Leg(0xFFE9DFC8, 0.5f, 0, 0xFF5B3A22, 0xFF2E1B0E, false),
 )
 
-private fun outfitLuffy() = Piece(
-    body = listOf(
-        Cloth("M4.7 45V62.2A24.6 24.6 0 0 0 29.3 86.8H43Q38.5 78 42 66ZM95.3 45V62.2A24.6 24.6 0 0 1 70.7 86.8H57Q61.5 78 58 66Z", 0xFFE63B3B, to = 0xFFC22228),
-        Cloth("M43 86.8Q38.5 78 42 66M57 86.8Q61.5 78 58 66", 0, stroke = 0xFF8F141B, width = 1.3f),
-        Cloth("M61.1 74a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z", 0xFFFFD24A),
-        Cloth("M61.7 79.4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z", 0xFFFFD24A),
-        Cloth("M20 83.3Q50 86 80 83.3Q75.5 86.8 70.7 87.6H29.3Q24.5 86.8 20 83.3Z", 0xFF3570C8),
-    ),
-    leg = Leg(0xFF3570C8, 0.45f, 0xFFF4F1E8, 0xFFC9954A, 0xFF8A5E25, true),
-)
-
-private fun outfitZoro() = Piece(
+private fun outfitDuelist() = Piece(
     back = listOf(
-        Cloth("M2.06 59.94L113.86 90.88", 0, stroke = 0xFFBDB7A6, width = 6.4f),
-        Cloth("M2.06 59.94L113.86 90.88", 0, stroke = 0xFFF7F4EC, width = 4.4f),
-        Cloth("M-23.00 53.00L-1.80 58.87", 0, stroke = 0xFFF7F4EC, width = 5.4f),
-        Cloth("M-20.11 53.80L-18.18 54.33M-14.33 55.40L-12.40 55.93M-8.54 57.00L-6.62 57.53", 0, stroke = 0xFFBDB7A6, width = 3.2f),
-        Cloth("M-1.31 64.61L1.57 54.20", 0, stroke = 0xFFE0B040, width = 3.2f),
-        Cloth("M-1.52 70.17L112.17 93.21", 0, stroke = 0xFF7A141C, width = 6.4f),
-        Cloth("M-1.52 70.17L112.17 93.21", 0, stroke = 0xFFC22D36, width = 4.4f),
-        Cloth("M-27.00 65.00L-5.44 69.37", 0, stroke = 0xFF8E1F28, width = 5.4f),
-        Cloth("M-24.06 65.60L-22.10 65.99M-18.18 66.79L-16.22 67.19M-12.30 67.98L-10.34 68.38", 0, stroke = 0xFFE8A0A4, width = 3.2f),
-        Cloth("M-4.55 75.06L-2.41 64.48", 0, stroke = 0xFFE0B040, width = 3.2f),
-        Cloth("M0.81 80.11L115.98 94.00", 0, stroke = 0xFF101016, width = 6.4f),
-        Cloth("M0.81 80.11L115.98 94.00", 0, stroke = 0xFF33333F, width = 4.4f),
-        Cloth("M-25.00 77.00L-3.16 79.63", 0, stroke = 0xFF33333F, width = 5.4f),
-        Cloth("M-22.02 77.36L-20.04 77.60M-16.06 78.08L-14.08 78.32M-10.11 78.80L-8.12 79.04", 0, stroke = 0xFF8C8CA0, width = 3.2f),
-        Cloth("M-1.82 85.23L-0.53 74.51", 0, stroke = 0xFFE0B040, width = 3.2f),
+        Cloth("M100 60L-18 94", 0, stroke = 0xFF5E3B24, width = 5.4f),
+        Cloth("M100 60L-18 94", 0, stroke = 0xFF8A5A38, width = 3f),
+        Cloth("M-11 92L-18 94", 0, stroke = 0xFFE8BC52, width = 5.4f),
+        Cloth("M103 59L117 55", 0, stroke = 0xFF4B3A33, width = 4.4f),
+        Cloth("M116.6 54.2a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z", 0xFFFFD978, stroke = 0xFF8F6518, width = 1f),
+        Cloth("M99 50Q109 52 107.4 67Q100 65 99 50Z", 0xFFF0C75E, to = 0xFFB98526, stroke = 0xFF7D5814, width = 1f),
+        Cloth("M106 62Q117 65 119 56", 0, stroke = 0xFFE8BC52, width = 1.9f),
+        Cloth("M8 44C-6 56 -10 74 -9 88Q6 94 24 88V50Z", 0xFFA23A5E, to = 0xFF6B213D, stroke = 0xFF4C1429, width = 1.2f),
+        Cloth("M-1 62Q-4 76 -2 88M6 66V89", 0, stroke = 0xFFD26C8E, width = 1.3f, alpha = 0.6f),
     ),
     body = listOf(
-        Cloth("M4.7 47V62.2A24.6 24.6 0 0 0 29.3 86.8H70.7A24.6 24.6 0 0 0 95.3 62.2V47Q50 67 4.7 47Z", 0xFFFFFFFF, to = 0xFFE7E4DA),
-        Cloth("M38 68H62L50 78Z", 0xFFD97757),
-        Cloth("M37 68L50 79L63 68", 0, stroke = 0xFFC9C5B7, width = 1.4f),
-        Cloth("M9.5 74.5Q50 81.5 90.5 74.5Q84 83 76 86H24Q16 83 9.5 74.5Z", 0xFF4C9A43),
-        Cloth("M12.5 78Q50 84.5 87.5 78M17.5 81.5Q50 87 82.5 81.5", 0, stroke = 0xFF2F6E2D, width = 1.1f),
-        Cloth("M22 85.2Q50 87 78 85.2L70.7 88H29.3Z", 0xFF20302A),
+        Cloth("M4.7 46V62.2A24.6 24.6 0 0 0 29.3 86.8H70.7A24.6 24.6 0 0 0 95.3 62.2V46Q50 66 4.7 46Z", 0xFF5A5178, to = 0xFF383150),
+        Cloth("M50 76V86.6", 0, stroke = 0xFF8C83AE, width = 1.2f),
+        Cloth("M48.9 81a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z", 0xFFF0C75E),
+        Cloth("M48.9 85a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z", 0xFFF0C75E),
+        Cloth("M80 66L21 86", 0, stroke = 0xFF8A5A38, width = 5f),
+        Cloth("M81 63.6L20 84M79 68.4L24 87", 0, stroke = 0xFFE8BC52, width = 0.9f),
+        Cloth("M20 66Q22 75 29 73.6Q33 80 39 75.6Q45 81 50 76Q55 81 61 75.6Q67 80 71 73.6Q78 75 80 66Z", 0xFFFFFFFF, to = 0xFFE4E0D4, stroke = 0xFFB9B3A2, width = 1f),
     ),
-    arm = Arm(0, 0, 0xFF1F4030),
-    leg = Leg(0xFF20302A, 1f, 0, 0xFF101215, 0xFF34373D, false),
+    arm = Arm(0xFFF6F1E4, 0xFFA23A5E, 0),
+    leg = Leg(0xFF3C3550, 0.45f, 0, 0xFF6B4227, 0xFF352012, false),
 )
 
-private fun outfitZorowano() = Piece(
+private fun outfitSamurai() = Piece(
     back = listOf(
-        Cloth("M2.06 59.94L113.86 90.88", 0, stroke = 0xFFBDB7A6, width = 6.4f),
-        Cloth("M2.06 59.94L113.86 90.88", 0, stroke = 0xFFF7F4EC, width = 4.4f),
-        Cloth("M-23.00 53.00L-1.80 58.87", 0, stroke = 0xFFF7F4EC, width = 5.4f),
-        Cloth("M-20.11 53.80L-18.18 54.33M-14.33 55.40L-12.40 55.93M-8.54 57.00L-6.62 57.53", 0, stroke = 0xFFBDB7A6, width = 3.2f),
-        Cloth("M-1.31 64.61L1.57 54.20", 0, stroke = 0xFFE0B040, width = 3.2f),
-        Cloth("M-1.52 70.17L112.17 93.21", 0, stroke = 0xFF7A141C, width = 6.4f),
-        Cloth("M-1.52 70.17L112.17 93.21", 0, stroke = 0xFFC22D36, width = 4.4f),
-        Cloth("M-27.00 65.00L-5.44 69.37", 0, stroke = 0xFF8E1F28, width = 5.4f),
-        Cloth("M-24.06 65.60L-22.10 65.99M-18.18 66.79L-16.22 67.19M-12.30 67.98L-10.34 68.38", 0, stroke = 0xFFE8A0A4, width = 3.2f),
-        Cloth("M-4.55 75.06L-2.41 64.48", 0, stroke = 0xFFE0B040, width = 3.2f),
-        Cloth("M0.81 80.11L115.98 94.00", 0, stroke = 0xFF101016, width = 6.4f),
-        Cloth("M0.81 80.11L115.98 94.00", 0, stroke = 0xFF33333F, width = 4.4f),
-        Cloth("M-25.00 77.00L-3.16 79.63", 0, stroke = 0xFF33333F, width = 5.4f),
-        Cloth("M-22.02 77.36L-20.04 77.60M-16.06 78.08L-14.08 78.32M-10.11 78.80L-8.12 79.04", 0, stroke = 0xFF8C8CA0, width = 3.2f),
-        Cloth("M-1.82 85.23L-0.53 74.51", 0, stroke = 0xFFE0B040, width = 3.2f),
+        Cloth("M-2 62L112 93", 0, stroke = 0xFF10131F, width = 6.4f),
+        Cloth("M-2 62L112 93", 0, stroke = 0xFF434B69, width = 4f),
+        Cloth("M106 91.4L112 93", 0, stroke = 0xFFF0C05A, width = 5.4f),
+        Cloth("M-24 56L-8 60.4", 0, stroke = 0xFFD9C9A2, width = 5.6f),
+        Cloth("M-21.6 54.8L-19.6 59.2M-16.4 56.2L-14.4 60.6M-11.2 57.6L-9.2 62", 0, stroke = 0xFF2B3046, width = 1.4f),
+        Cloth("M-3.4 56.4L-6 66.2", 0, stroke = 0xFFF0C05A, width = 3.2f),
     ),
     body = listOf(
-        Cloth("M12 60H88L86 92.5Q50 95.5 14 92.5Z", 0xFFFFFFFF, to = 0xFFE9E5DA),
-        Cloth("M39 66H61L51 77Z", 0xFFD97757),
-        Cloth("M37 66L55 82M63 66L45 82", 0, stroke = 0xFFCFC9BA, width = 1.6f),
-        Cloth("M52 87L47 94", 0, stroke = 0xFFCFC9BA, width = 1.5f),
-        Cloth("M20 79.5Q50 84 80 79.5V85.5Q50 90 20 85.5Z", 0xFF3560B4),
-        Cloth("M20 82.5Q50 87 80 82.5", 0, stroke = 0xFF24478E, width = 1f),
-        Cloth("M4.5 43V62Q4 78 1.5 91.5Q12 95.5 27 94Q32 82 27 66Q12 58 4.5 43ZM95.5 43V62Q96 78 98.5 91.5Q88 95.5 73 94Q68 82 73 66Q88 58 95.5 43Z", 0xFF276B50, to = 0xFF184534, stroke = 0xFF0F2E22, width = 1f),
-        Cloth("M11.144 82a2.3560000000000003 2.3560000000000003 0 1 0 4.712000000000001 0a2.3560000000000003 2.3560000000000003 0 1 0 -4.712000000000001 0Z", 0xFFE5BE5C),
-        Cloth("M17.34 82.00L19.70 82.00M16.61 84.26L18.52 85.64M14.69 85.66L15.42 87.90M12.31 85.66L11.58 87.90M10.39 84.26L8.48 85.64M9.66 82.00L7.30 82.00M10.39 79.74L8.48 78.36M12.31 78.34L11.58 76.10M14.69 78.34L15.42 76.10M16.61 79.74L18.52 78.36", 0, stroke = 0xFFE5BE5C, width = 1.1f),
-        Cloth("M84.144 82a2.3560000000000003 2.3560000000000003 0 1 0 4.712000000000001 0a2.3560000000000003 2.3560000000000003 0 1 0 -4.712000000000001 0Z", 0xFFE5BE5C),
-        Cloth("M90.34 82.00L92.70 82.00M89.61 84.26L91.52 85.64M87.69 85.66L88.42 87.90M85.31 85.66L84.58 87.90M83.39 84.26L81.48 85.64M82.66 82.00L80.30 82.00M83.39 79.74L81.48 78.36M85.31 78.34L84.58 76.10M87.69 78.34L88.42 76.10M89.61 79.74L91.52 78.36", 0, stroke = 0xFFE5BE5C, width = 1.1f),
+        Cloth("M4.7 44V62.2A24.6 24.6 0 0 0 29.3 86.8H70.7A24.6 24.6 0 0 0 95.3 62.2V44Q50 64 4.7 44Z", 0xFF3A4058, to = 0xFF1E2233),
+        Cloth("M12 72.4Q50 80 88 72.4M16 78.4Q50 85.4 84 78.4", 0, stroke = 0xFFC63C4D, width = 2.6f),
+        Cloth("M26 72V84M38 74V86M50 75V87M62 74V86M74 72V84", 0, stroke = 0xFFF0C05A, width = 1.1f, alpha = 0.85f),
+        Cloth("M14 82Q24 85 33 85.6L32 94Q21 93.4 11 90.6ZM35 85.8Q50 87 65 85.8L66 94.4Q50 95.6 34 94.4ZM67 85.6Q76 85 86 82L89 90.6Q79 93.4 68 94Z", 0xFFC63C4D, to = 0xFF8A2231, stroke = 0xFF470D17, width = 1f),
+        Cloth("M13 88.4Q22 91 31.6 91.6M35 92Q50 93 65 92M68.4 91.6Q78 91 87 88.4", 0, stroke = 0xFFF0C05A, width = 1.1f),
     ),
-    arm = Arm(0xFF1F5A43, 0xFF17442F, 0),
-    leg = Leg(0, 1f, 0, 0xFFC9954A, 0xFF6E4A1E, true),
+    front = listOf(
+        Cloth("M-7 45Q3 40 11 42V67Q2 70 -9 68Z M107 45Q97 40 89 42V67Q98 70 109 68Z", 0xFFC63C4D, to = 0xFF8A2231, stroke = 0xFF470D17, width = 1.2f),
+        Cloth("M-7.4 52Q2 49 11 50M-8 60Q2 57.6 11 58.6M107.4 52Q98 49 89 50M108 60Q98 57.6 89 58.6", 0, stroke = 0xFFF0C05A, width = 1.3f),
+    ),
+    arm = Arm(0xFF2B3046, 0xFFF0C05A, 0),
+    leg = Leg(0xFF2B3046, 0.7f, 0xFFC63C4D, 0xFFD8C08A, 0xFF7C6231, true),
+)
+
+private fun outfitBoxer() = Piece(
+    body = listOf(
+        Cloth("M6.6 71Q50 82 93.4 71Q89 86.8 70.7 88.4H29.3Q11 86.8 6.6 71Z", 0xFF33AD6C, to = 0xFF177044),
+        Cloth("M6 69Q50 82 94 69L91.6 78Q50 89.6 8.4 78Z", 0xFF33283F, stroke = 0xFF150F1D, width = 1f),
+        Cloth("M19 73.6H26a2 2 0 0 1 2 2V80a2 2 0 0 1 -2 2H19a2 2 0 0 1 -2 -2V75.6a2 2 0 0 1 2 -2Z", 0xFFF7CE62, to = 0xFFCB8D22, stroke = 0xFF7D5410, width = 1f),
+        Cloth("M74 73.6H81a2 2 0 0 1 2 2V80a2 2 0 0 1 -2 2H74a2 2 0 0 1 -2 -2V75.6a2 2 0 0 1 2 -2Z", 0xFFF7CE62, to = 0xFFCB8D22, stroke = 0xFF7D5410, width = 1f),
+    ),
+    front = listOf(
+        Cloth("M50 73.4L62.4 75.4L66 83.4L61 91L50 94.6L39 91L34 83.4L37.6 75.4Z", 0xFFFFDF80, to = 0xFFD49526, stroke = 0xFF7D5410, width = 1.3f),
+        Cloth("M44.6 84.6a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0Z", 0xFFE5394B, stroke = 0xFF7D5410, width = 1f),
+        Cloth("M47 82.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z", 0xFFFFB3BA),
+        Cloth("M7 57Q11 62 8 68L1 70L-3 56Z M93 57Q89 62 92 68L99 70L103 56Z", 0xFFFFFFFF, stroke = 0xFFA9B2C6, width = 1f),
+        Cloth("M2 54C6 60 6 68 1 73C-6 80 -20 78 -22 66C-24 53 -10 45 2 54ZM98 54C94 60 94 68 99 73C106 80 120 78 122 66C124 53 110 45 98 54Z", 0xFFF2505F, to = 0xFFB51F33, stroke = 0xFF6C0F1D, width = 1.3f),
+        Cloth("M-3 60Q-9 57.6 -11 63Q-11 67.6 -5 68M103 60Q109 57.6 111 63Q111 67.6 105 68", 0, stroke = 0xFF6C0F1D, width = 1.3f),
+        Cloth("M-18 62Q-16 56 -10.6 54.4M118 62Q116 56 110.6 54.4", 0, stroke = 0xFFFFB3BA, width = 1.8f, alpha = 0.85f),
+    ),
+    arm = Arm(0xFFE5394B, 0, 0),
+    leg = Leg(0xFF33AD6C, 0.5f, 0xFFFFFFFF, 0xFFF4F6FB, 0xFFE5394B, false),
 )
 
 private fun outfitJellaba() = Piece(
