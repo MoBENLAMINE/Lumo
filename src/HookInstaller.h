@@ -13,7 +13,7 @@ class HookInstaller : public QObject {
     Q_PROPERTY(bool coucouHooks READ coucouHooks NOTIFY changed)
     // Hooks still point at the pre-rename nook-hook path.
     Q_PROPERTY(bool needsUpdate READ needsUpdate NOTIFY changed)
-    // Installed by an older Lumo: some hooks are missing or give up too early.
+    // Installed by an older Nilo: some hooks are missing or give up too early.
     Q_PROPERTY(bool outdated READ outdated NOTIFY changed)
     Q_PROPERTY(QVariantList preview READ preview NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)

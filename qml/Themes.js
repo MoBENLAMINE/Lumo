@@ -1,5 +1,5 @@
 .pragma library
-// Lumo's themes. A theme is a flat list of choices (a "spec"): its colors, its
+// Nilo's themes. A theme is a flat list of choices (a "spec"): its colors, its
 // shapes, its fonts, its backdrop, how the island moves… Every theme comes in
 // dark and in light: `colors` below hold what the two don't share.
 //

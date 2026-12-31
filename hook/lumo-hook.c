@@ -4,8 +4,8 @@
  *   lumo-hook [--agent NAME] EVENT      a hook event, JSON on stdin
  *   lumo-hook --statusline              Claude Code's status line command
  *
- * Wire format to the app ($XDG_RUNTIME_DIR/lumo.sock on Linux, the named pipe
- * \\.\pipe\lumo-<user> on Windows):
+ * Wire format to the app ($XDG_RUNTIME_DIR/nilo.sock on Linux, the named pipe
+ * \\.\pipe\nilo-<user> on Windows):
  *   line 1: {"agent":"…","event":"…","ppid":N,"pids":[…],"term":"…","tab":{…},"host":"…","token":"…","len":N}
  *           tab: what finds the session's own terminal tab again (tmux, Konsole, kitty, WezTerm)
  *           host, token: only for a session on another machine (see src/RemoteAgents.h)
@@ -45,8 +45,8 @@
 
 #define CONNECT_MS 300
 #define SEND_MS 2000
-#define DECISION_MS LUMO_DECISION_MS
-#define MAX_PAYLOAD LUMO_MAX_PAYLOAD
+#define DECISION_MS NILO_DECISION_MS
+#define MAX_PAYLOAD NILO_MAX_PAYLOAD
 #define MAX_REPLY (1024 * 1024)
 
 /* Grows `buf` (of `*cap` bytes) to hold at least one more byte past `n`. */
@@ -90,7 +90,7 @@ static char *read_stream(FILE *f, size_t *len) {
 }
 
 /* Whether process `pid` runs as the same user as us: the pipe could have been
- * created by someone else first, and only our own Lumo may answer. */
+ * created by someone else first, and only our own Nilo may answer. */
 static int same_user(DWORD pid) {
     int same = 0;
     HANDLE self = NULL, other = NULL, proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
@@ -105,14 +105,14 @@ static int same_user(DWORD pid) {
     return same;
 }
 
-/* \\.\pipe\lumo-<user>, as HookServer::socketPath() names it ($LUMO_PIPE in tests). */
+/* \\.\pipe\nilo-<user>, as HookServer::socketPath() names it ($NILO_PIPE in tests). */
 static int pipe_path(wchar_t *out, size_t cap) {
-    const wchar_t *forced = _wgetenv(L"LUMO_PIPE");
+    const wchar_t *forced = _wgetenv(L"NILO_PIPE");
     wchar_t user[257];
     DWORD n = 257;
     if (forced && *forced) return _snwprintf_s(out, cap, _TRUNCATE, L"\\\\.\\pipe\\%ls", forced) > 0 ? 0 : -1;
     if (!GetUserNameW(user, &n)) return -1;
-    return _snwprintf_s(out, cap, _TRUNCATE, L"\\\\.\\pipe\\lumo-%ls", user) > 0 ? 0 : -1;
+    return _snwprintf_s(out, cap, _TRUNCATE, L"\\\\.\\pipe\\nilo-%ls", user) > 0 ? 0 : -1;
 }
 
 static conn_t connect_app(void) {
@@ -268,7 +268,7 @@ static int socket_path(char *out, size_t cap) {
     struct stat st;
     if (lstat(dir, &st) != 0 || !S_ISDIR(st.st_mode) || st.st_uid != getuid() || (st.st_mode & 077))
         return -1;
-    int n = snprintf(out, cap, "%s/lumo.sock", dir);
+    int n = snprintf(out, cap, "%s/nilo.sock", dir);
     return (n > 0 && (size_t)n < cap) ? 0 : -1;
 }
 
@@ -424,7 +424,7 @@ static void remote_token(char *out, size_t cap) {
 static char *talk(const char *agent, const char *event, const char *payload, size_t len, long wait_ms) {
     conn_t fd = connect_app();
     if (fd == NO_CONN) return NULL;
-    char a[64], e[64], term[64], pids[256], tab[2560], host[128] = "", token[128], header[LUMO_MAX_HEADER];
+    char a[64], e[64], term[64], pids[256], tab[2560], host[128] = "", token[128], header[NILO_MAX_HEADER];
     sanitize(a, sizeof a, agent);
     sanitize(e, sizeof e, event);
     sanitize(term, sizeof term, getenv("TERM_PROGRAM") ? getenv("TERM_PROGRAM") : getenv("TERM"));
@@ -447,7 +447,7 @@ static char *talk(const char *agent, const char *event, const char *payload, siz
     if (send_all(fd, header, (size_t)hn, deadline) == 0 && send_all(fd, payload, len, deadline) == 0) {
         if (wait_ms > 0) {
             /* Until the app shows a sign of life, only a short wait. */
-            long until = now_ms() + (wait_ms < LUMO_ACK_MS ? wait_ms : LUMO_ACK_MS);
+            long until = now_ms() + (wait_ms < NILO_ACK_MS ? wait_ms : NILO_ACK_MS);
             const long last = now_ms() + wait_ms;
             size_t cap = 4096, n = 0;
             reply = malloc(cap);

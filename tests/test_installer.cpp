@@ -90,13 +90,13 @@ private slots:
         const QJsonObject permission =
             hooks.value(QStringLiteral("PermissionRequest")).toArray().first().toObject().value(QStringLiteral("hooks")).toArray().first().toObject();
         QVERIFY(permission.value(QStringLiteral("command")).toString().contains(QStringLiteral("lumo-hook")));
-        QCOMPARE(permission.value(QStringLiteral("timeout")).toInt(), LUMO_PERMISSION_HOOK_TIMEOUT_S);
+        QCOMPARE(permission.value(QStringLiteral("timeout")).toInt(), NILO_PERMISSION_HOOK_TIMEOUT_S);
         QVERIFY(installer.installed());
         QVERIFY(!installer.outdated());
-        QCOMPARE(installer.permissionTimeout(), LUMO_PERMISSION_HOOK_TIMEOUT_S);
+        QCOMPARE(installer.permissionTimeout(), NILO_PERMISSION_HOOK_TIMEOUT_S);
 
         // A dated backup of what was there, and the hook deployed and executable.
-        QCOMPARE(QDir(QFileInfo(settings()).absolutePath()).entryList({QStringLiteral("settings.json.lumo-backup-*")}).size(), 1);
+        QCOMPARE(QDir(QFileInfo(settings()).absolutePath()).entryList({QStringLiteral("settings.json.nilo-backup-*")}).size(), 1);
         const QFileInfo hook(installer.hookPath());
         QVERIFY(hook.isFile());
         QVERIFY(hook.isExecutable());
@@ -112,7 +112,7 @@ private slots:
         QVERIFY(!installer.installed());
     }
 
-    // Hooks from an older Lumo give up sooner: Lumo says so, and updating keeps one of each.
+    // Hooks from an older Nilo give up sooner: Nilo says so, and updating keeps one of each.
     void olderHooksAreUpdated() {
         write(R"json({"hooks":{"PermissionRequest":[{"hooks":[{"type":"command","command":"/x/lumo-hook PermissionRequest","timeout":120}]}]}})json");
         HookInstaller installer;

@@ -1,4 +1,4 @@
-# Starts the packaged Lumo the way a person would, sends it a session and a
+# Starts the packaged Nilo the way a person would, sends it a session and a
 # request through lumo-hook, and fails if it exits or its interface has errors.
 param([Parameter(Mandatory)][string]$Source, [switch]$Pictures)
 $ErrorActionPreference = 'Stop'
@@ -34,7 +34,7 @@ function Send-Event([hashtable]$fields, [switch]$NoWait) {
 }
 
 if ($Pictures) {
-    # Lumo on the taskbar, in French.
+    # Nilo on the taskbar, in French.
     New-Item -Path 'HKCU:\Software\lumo\lumo\options' -Force | Out-Null
     Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\options' -Name roam -Value 'true'
     New-Item -Path 'HKCU:\Software\lumo\lumo\general' -Force | Out-Null
@@ -43,11 +43,11 @@ if ($Pictures) {
 # The tour stays closed: it would animate.
 if (-not (Test-Path 'HKCU:\Software\lumo\lumo\options')) { New-Item -Path 'HKCU:\Software\lumo\lumo\options' -Force | Out-Null }
 Set-ItemProperty -Path 'HKCU:\Software\lumo\lumo\options' -Name welcomed -Value 'true'
-$log = Join-Path $env:RUNNER_TEMP 'lumo.log'
+$log = Join-Path $env:RUNNER_TEMP 'nilo.log'
 $env:QT_FORCE_STDERR_LOGGING = '1'
 $env:QT_LOGGING_RULES = 'qt.scenegraph.time.renderloop.debug=true'   # a line for each frame drawn
 function Get-Frames { @(Select-String -Path $log -Pattern 'syncAndRender: frame rendered').Count }
-$lumo = Start-Process -FilePath "$Source\bin\lumo.exe" -RedirectStandardError $log -PassThru
+$nilo = Start-Process -FilePath "$Source\bin\lumo.exe" -RedirectStandardError $log -PassThru
 Start-Sleep -Seconds 12
 Show-Screen 'start'
 $common = @{ session_id = 'smoke'; cwd = "$env:RUNNER_TEMP" }
@@ -74,12 +74,12 @@ if ($Pictures) {
     Click 771 33; Start-Sleep -Seconds 3
     Click 90 460; Start-Sleep -Seconds 6; Show-Screen 'updates'
 }
-$gone = $lumo.HasExited
-if (-not $gone) { Stop-Process -Id $lumo.Id }
+$gone = $nilo.HasExited
+if (-not $gone) { Stop-Process -Id $nilo.Id }
 Start-Sleep -Seconds 1
 $lines = @(Get-Content $log -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch 'qt.scenegraph' })
 $lines | Write-Host
-if ($gone) { throw "lumo.exe exited after start with code $($lumo.ExitCode)" }
+if ($gone) { throw "lumo.exe exited after start with code $($nilo.ExitCode)" }
 $bad = $lines | Where-Object { $_ -match 'ReferenceError|TypeError|is not a type|is not installed|Unable to assign|Binding loop' }
 if ($rate -gt 25) { throw "The island redraws $rate times a second while a session works" }
 if ($waiting -gt 35) { throw "The island redraws $waiting times a second while a request waits" }

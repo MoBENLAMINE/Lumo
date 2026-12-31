@@ -48,7 +48,7 @@ public:
     bool hasShuffle() const { return m_hasShuffle; }
     bool shuffle() const { return m_shuffle; }
     // Players that offer no repeat (YouTube in a Firefox-based browser) still
-    // get "repeat this track": Lumo seeks back to the start as it ends.
+    // get "repeat this track": Nilo seeks back to the start as it ends.
     bool hasLoop() const { return m_hasLoop || m_canSeek; }
     QString loop() const { return m_hasLoop ? m_loop : (m_fakeLoop ? QStringLiteral("Track") : QStringLiteral("None")); }
     QColor color() const { return m_color; }

@@ -7,7 +7,7 @@
 
 class Options;
 
-// New versions of Lumo, from its GitHub releases: looked for once a day (or when
+// New versions of Nilo, from its GitHub releases: looked for once a day (or when
 // you ask), shown with what's new. On Windows a click downloads the installer,
 // checks it against the SHA-256 GitHub gives, and runs it; elsewhere the click
 // opens the release. Nothing is ever downloaded or installed by itself.

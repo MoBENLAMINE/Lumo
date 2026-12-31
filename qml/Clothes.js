@@ -1,6 +1,6 @@
 .pragma library
-// Lumo's wardrobe, in two halves: what goes on the head and what goes on the
-// body. Drawn as plain shapes in a 100 × 100 square, the one Lumo's body fills:
+// Nilo's wardrobe, in two halves: what goes on the head and what goes on the
+// body. Drawn as plain shapes in a 100 × 100 square, the one Nilo's body fills:
 // the body spans 5…95 × 4…86, its screen 13…87 × 22…70, the four legs end at 97.
 // Outfit.qml draws them, at any size, in three layers:
 //   back   behind the body         (hair, a hood, swords)

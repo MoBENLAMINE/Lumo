@@ -71,10 +71,10 @@ void RemoteAgents::accept() {
                 (*near)->write(far->readAll());
                 return;
             }
-            const QByteArray head = far->peek(LUMO_MAX_HEADER);
+            const QByteArray head = far->peek(NILO_MAX_HEADER);
             const qsizetype nl = head.indexOf('\n');
             if (nl < 0) {
-                if (head.size() >= LUMO_MAX_HEADER) far->abort();
+                if (head.size() >= NILO_MAX_HEADER) far->abort();
                 return;
             }
             const QJsonObject header = QJsonDocument::fromJson(head.left(nl)).object();
@@ -114,16 +114,16 @@ bool RemoteAgents::validHost(const QString &host) {
 
 QString RemoteAgents::sshConfig(const QString &host) const {
     if (!validHost(host)) return {};
-    return QStringLiteral("Host %1\n    RemoteForward /run/user/1000/lumo.sock 127.0.0.1:%2\n").arg(host.section(u'@', -1)).arg(kPort);
+    return QStringLiteral("Host %1\n    RemoteForward /run/user/1000/nilo.sock 127.0.0.1:%2\n").arg(host.section(u'@', -1)).arg(kPort);
 }
 
 QString RemoteAgents::writeSetup(const QString &host) {
     if (!validHost(host) || m_token.isEmpty()) return {};
-    QFile in(QStringLiteral(":/lumo/remote/scripts/setup-remote.sh")), hook(QStringLiteral(":/lumo/remote/hook/lumo-hook.c")), protocol(QStringLiteral(":/lumo/remote/hook/protocol.h"));
+    QFile in(QStringLiteral(":/nilo/remote/scripts/setup-remote.sh")), hook(QStringLiteral(":/nilo/remote/hook/lumo-hook.c")), protocol(QStringLiteral(":/nilo/remote/hook/protocol.h"));
     if (!in.open(QIODevice::ReadOnly) || !hook.open(QIODevice::ReadOnly) || !protocol.open(QIODevice::ReadOnly)) return {};
     QByteArray script = in.readAll();
     script.replace("@HOST@", host.toLatin1()).replace("@TOKEN@", m_token).replace("@PORT@", QByteArray::number(kPort));
-    script.replace("@TIMEOUT@", QByteArray::number(LUMO_PERMISSION_HOOK_TIMEOUT_S));
+    script.replace("@TIMEOUT@", QByteArray::number(NILO_PERMISSION_HOOK_TIMEOUT_S));
     script.replace("@HOOK@", hook.readAll().toBase64()).replace("@PROTOCOL@", protocol.readAll().toBase64());
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dir);

@@ -17,7 +17,7 @@ class LookPreview : public QQuickItem {
     // agents | request | music | controls | pill | settings
     Q_PROPERTY(QString scene MEMBER m_scene WRITE setScene NOTIFY sceneChanged)
     Q_PROPERTY(QUrl picture MEMBER m_picture WRITE setPicture NOTIFY pictureChanged)
-    // What Lumo wears in it: "head,outfit".
+    // What Nilo wears in it: "head,outfit".
     Q_PROPERTY(QString clothes MEMBER m_clothes WRITE setClothes NOTIFY clothesChanged)
 public:
     explicit LookPreview(QQuickItem *parent = nullptr) : QQuickItem(parent) {}

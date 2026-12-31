@@ -9,7 +9,7 @@ Item {
     property string kind: Ui.look.pattern
     property real strength: Ui.look.patternStrength
     property bool live: false
-    // where the light comes from: Lumo
+    // where the light comes from: Nilo
     property point lamp: Qt.point(36, 32)
     // the zellige covers only this much, above the page
     property real head: height
@@ -41,7 +41,7 @@ Item {
     readonly property bool painted: ["zellige", "screen", "dots", "grid", "network", "orbits", "waves"].indexOf(kind) >= 0
     clip: true
 
-    // ---- a lamp: Lumo lights the page around it
+    // ---- a lamp: Nilo lights the page around it
     Shape {
         anchors.fill: parent
         visible: pattern.kind === "light"
@@ -52,10 +52,10 @@ Item {
             fillGradient: RadialGradient {
                 centerX: pattern.lamp.x; centerY: pattern.lamp.y; focalX: centerX; focalY: centerY
                 centerRadius: 300; focalRadius: 0
-                GradientStop { position: 0; color: Ui.lumo }
-                GradientStop { position: 0.35; color: Ui.alpha(Ui.lumo, 0.42) }
-                GradientStop { position: 0.7; color: Ui.alpha(Ui.lumo, 0.1) }
-                GradientStop { position: 1; color: Ui.alpha(Ui.lumo, 0) }
+                GradientStop { position: 0; color: Ui.nilo }
+                GradientStop { position: 0.35; color: Ui.alpha(Ui.nilo, 0.42) }
+                GradientStop { position: 0.7; color: Ui.alpha(Ui.nilo, 0.1) }
+                GradientStop { position: 1; color: Ui.alpha(Ui.nilo, 0) }
             }
             PathPolyline { path: pattern.outline(pattern.width, pattern.height, pattern.topRadius, pattern.bottomRadius, pattern.cut) }
         }

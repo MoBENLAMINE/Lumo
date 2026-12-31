@@ -6,13 +6,13 @@
 class QProcess;
 
 // Your desktop's notifications, shown as pills in the island. Plasma keeps its
-// own popups; Lumo only watches the Notify calls on your session bus (with
+// own popups; Nilo only watches the Notify calls on your session bus (with
 // dbus-monitor, while this is on) and never answers them. Nothing leaves the PC.
 class Notifications : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY settingsChanged)
     // The last ones, newest first: [{app, summary, body, at}]. Kept in memory
-    // only, so they go when Lumo quits; what comes while you don't want to be
+    // only, so they go when Nilo quits; what comes while you don't want to be
     // disturbed is kept here too.
     Q_PROPERTY(QVariantList history READ history NOTIFY historyChanged)
     Q_PROPERTY(bool doNotDisturb READ doNotDisturb WRITE setDoNotDisturb NOTIFY settingsChanged)

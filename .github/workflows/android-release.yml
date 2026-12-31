@@ -33,13 +33,13 @@ jobs:
             echo "::error::A release needs the ANDROID_KEYSTORE_BASE64 secret."
             exit 1
           fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/lumo-release.p12"
-          echo "LUMO_KEYSTORE=$RUNNER_TEMP/lumo-release.p12" >> "$GITHUB_ENV"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/nilo-release.p12"
+          echo "NILO_KEYSTORE=$RUNNER_TEMP/nilo-release.p12" >> "$GITHUB_ENV"
       - name: Build
         env:
-          LUMO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          LUMO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          LUMO_VERSION_NAME: ${{ inputs.version }}
+          NILO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NILO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          NILO_VERSION_NAME: ${{ inputs.version }}
         run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
       - name: Publish
         env:

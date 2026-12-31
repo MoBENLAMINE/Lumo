@@ -7,29 +7,29 @@ plugins {
 }
 
 android {
-    namespace = "io.github.mobenlamine.lumo.companion"
+    namespace = "io.github.mobenlamine.nilo.companion"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.mobenlamine.lumo.companion"
+        applicationId = "io.github.mobenlamine.nilo.companion"
         minSdk = 28 // ChaCha20-Poly1305 in the platform
         targetSdk = 35
         // On CI, minutes since 2026: every build installs over the one before. Locally, 1.
         versionCode = if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1
-        versionName = System.getenv("LUMO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
+        versionName = System.getenv("NILO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
     }
 
     // The release key lives outside the repository: CI writes it from the
     // ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS secrets and
     // passes its path here. Without it (a local build, a fork), the debug key signs the APK.
-    val releaseKeystore = System.getenv("LUMO_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = System.getenv("NILO_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) create("release") {
             storeFile = releaseKeystore
             storeType = "pkcs12"
-            storePassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("LUMO_KEY_ALIAS")?.ifBlank { null } ?: "lumo"
-            keyPassword = System.getenv("LUMO_KEYSTORE_PASSWORD")
+            storePassword = System.getenv("NILO_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("NILO_KEY_ALIAS")?.ifBlank { null } ?: "lumo"
+            keyPassword = System.getenv("NILO_KEYSTORE_PASSWORD")
         }
     }
 
@@ -73,7 +73,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     // Fingerprint, face or screen lock before a risky Allow.
     implementation("androidx.biometric:biometric:1.1.0")
-    // The Wear OS Data Layer, to reach the Lumo app on a watch.
+    // The Wear OS Data Layer, to reach the Nilo app on a watch.
     implementation("com.google.android.gms:play-services-wearable:18.2.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

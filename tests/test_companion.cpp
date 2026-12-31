@@ -33,9 +33,9 @@ public:
         m_key = Companion::encryptionKey(secret);
         const QByteArray sent = body.isEmpty() ? body : Companion::seal(m_key, body, method + '\n' + target + '\n' + t);
         m_sig = Companion::sign(secret, method, target, t, sent);
-        QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: lumo\r\n";
-        if (!secret.isEmpty()) req += "X-Lumo-Time: " + t + "\r\nX-Lumo-Sig: " + m_sig + "\r\n";
-        if (encrypted) req += "X-Lumo-Enc: 1\r\n";
+        QByteArray req = method + ' ' + target + " HTTP/1.1\r\nHost: nilo\r\n";
+        if (!secret.isEmpty()) req += "X-Nilo-Time: " + t + "\r\nX-Nilo-Sig: " + m_sig + "\r\n";
+        if (encrypted) req += "X-Nilo-Enc: 1\r\n";
         req += "Content-Length: " + QByteArray::number(sent.size()) + "\r\n\r\n" + sent;
         m_socket.setProxy(QNetworkProxy::NoProxy);
         QObject::connect(&m_socket, &QTcpSocket::readyRead, &m_socket, [this] { m_data += m_socket.readAll(); });
@@ -92,7 +92,7 @@ private slots:
 
     void pairingLinkCarriesTheSecret() {
         const QUrl link(companion->pairingLink());
-        QCOMPARE(link.scheme(), QStringLiteral("lumo"));
+        QCOMPARE(link.scheme(), QStringLiteral("nilo"));
         const QUrlQuery q(link);
         QCOMPARE(q.queryItemValue(QStringLiteral("p")).toInt(), companion->port());
         QCOMPARE(QByteArray::fromBase64(q.queryItemValue(QStringLiteral("k")).toLatin1(), QByteArray::Base64UrlEncoding), kSecret);
@@ -344,7 +344,7 @@ private slots:
         Call wear(*companion, "POST", "/v1/do/wear", R"({"head":"luffy"})");
         QVERIFY(wear.wait());
         QCOMPARE(wear.status(), 200);
-        QVERIFY(poll.wait(3000));   // every phone sees Lumo dressed at once
+        QVERIFY(poll.wait(3000));   // every phone sees Nilo dressed at once
         QCOMPARE(poll.json().value(QStringLiteral("wear")).toObject().value(QStringLiteral("head")).toString(), QStringLiteral("luffy"));
 
         Call find(*companion, "POST", "/v1/do/find", R"({"words":"tests"})");

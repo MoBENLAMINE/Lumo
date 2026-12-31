@@ -31,7 +31,7 @@
 #include <KGlobalAccel>
 #include <LayerShellQt/Window>
 #endif
-#ifdef LUMO_HAVE_KWINDOWSYSTEM
+#ifdef NILO_HAVE_KWINDOWSYSTEM
 #include <KWindowEffects>
 #endif
 
@@ -40,7 +40,7 @@ namespace {
 // Launch at login: a value under HKCU\...\Run, as Windows' own Startup apps list shows it.
 const QString kRunKey = QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 
-// Global shortcuts: RegisterHotKey, answered with WM_HOTKEY on Lumo's thread.
+// Global shortcuts: RegisterHotKey, answered with WM_HOTKEY on Nilo's thread.
 class HotKeys : public QAbstractNativeEventFilter {
 public:
     ~HotKeys() override {
@@ -68,12 +68,12 @@ private:
 };
 #endif
 
-QString autostartFile() { return QDir::homePath() + QStringLiteral("/.config/autostart/io.github.mobenlamine.lumo.desktop"); }
+QString autostartFile() { return QDir::homePath() + QStringLiteral("/.config/autostart/io.github.mobenlamine.nilo.desktop"); }
 
-// Lumo, drawn small for the tray: the blocky terracotta body with its arms and
+// Nilo, drawn small for the tray: the blocky terracotta body with its arms and
 // four legs, and the dark face screen with two eyes of light.
-// Lumo's icon in a color (the accent): the tray, the windows, the launcher.
-QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
+// Nilo's icon in a color (the accent): the tray, the windows, the launcher.
+QIcon niloIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
     QIcon icon;
     for (int size : {16, 22, 24, 32, 48, 64}) {
         QPixmap pm(size, size);
@@ -108,9 +108,9 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
 }
 }
 
-// The launcher's icon, the same drawing as packaging/io.github.mobenlamine.lumo.svg,
+// The launcher's icon, the same drawing as packaging/io.github.mobenlamine.nilo.svg,
 // in your accent color.
-QByteArray lumoSvg(const QColor &c) {
+QByteArray niloSvg(const QColor &c) {
     QByteArray svg = R"svg(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
@@ -162,14 +162,14 @@ Shell::Shell(QObject *parent) : QObject(parent) {
 void Shell::setAccent(const QColor &color) {
     if (!color.isValid() || color == m_accent) return;
     m_accent = color;
-    const QIcon icon = lumoIcon(color);
+    const QIcon icon = niloIcon(color);
     QApplication::setWindowIcon(icon);
     if (m_tray) m_tray->setIcon(icon);
     m_iconSoon.start();   // the launcher's icon, once the color settles
     emit accentChanged();
 }
 
-// Writes Lumo's icon, in the accent, where the launcher and the task manager
+// Writes Nilo's icon, in the accent, where the launcher and the task manager
 // look first (~/.local/share/icons), and tells KDE its icons changed.
 void Shell::writeLauncherIcon() {
 #ifdef Q_OS_WIN
@@ -177,8 +177,8 @@ void Shell::writeLauncherIcon() {
 #endif
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/icons/hicolor/scalable/apps");
     QDir().mkpath(dir);
-    QFile f(dir + QStringLiteral("/io.github.mobenlamine.lumo.svg"));
-    const QByteArray svg = lumoSvg(m_accent);
+    QFile f(dir + QStringLiteral("/io.github.mobenlamine.nilo.svg"));
+    const QByteArray svg = niloSvg(m_accent);
     if (f.open(QIODevice::ReadOnly) && f.readAll() == svg) return;
     f.close();
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
@@ -196,7 +196,7 @@ void Shell::attach(QQuickWindow *island) {
 #ifndef Q_OS_WIN
     if (m_layerShell) {
         auto *ls = LayerShellQt::Window::get(island);
-        ls->setScope(QStringLiteral("lumo-island"));
+        ls->setScope(QStringLiteral("nilo-island"));
         ls->setLayer(LayerShellQt::Window::LayerOverlay);
         ls->setAnchors(LayerShellQt::Window::AnchorTop);
         ls->setExclusiveZone(-1); // sit on the very edge, over any top panel
@@ -264,7 +264,7 @@ void Shell::setBlur(bool on) {
 
 // Only the island's own shape is blurred, not the window around it.
 void Shell::applyBlur() {
-#ifdef LUMO_HAVE_KWINDOWSYSTEM
+#ifdef NILO_HAVE_KWINDOWSYSTEM
     if (!m_island) return;
     KWindowEffects::enableBlurBehind(m_island, m_blur, QRegion(m_lastMask, QRegion::Rectangle));
 #elif defined(Q_OS_WIN)
@@ -325,7 +325,7 @@ void Shell::setKeyboard(bool on) {
 }
 
 void Shell::setupTray() {
-    m_tray = new QSystemTrayIcon(lumoIcon(m_accent), this);
+    m_tray = new QSystemTrayIcon(niloIcon(m_accent), this);
     m_tray->setToolTip(QStringLiteral("Nilo"));
     auto *menu = new QMenu();
     QAction *open = menu->addAction(QString(), this, &Shell::toggleRequested);
@@ -356,7 +356,7 @@ void Shell::setupTray() {
         if (r == QSystemTrayIcon::Trigger) emit toggleRequested();
     });
     m_tray->show();
-    QApplication::setWindowIcon(lumoIcon(m_accent));
+    QApplication::setWindowIcon(niloIcon(m_accent));
 }
 
 void Shell::setupShortcuts() {
@@ -390,14 +390,14 @@ void Shell::setupShortcuts() {
 #else
     auto *chat = new QAction(tr("Open Nilo chat"), this);
     chat->setObjectName(QStringLiteral("open-chat"));
-    chat->setProperty("componentName", QStringLiteral("lumo"));
+    chat->setProperty("componentName", QStringLiteral("nilo"));
     chat->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(chat, QKeySequence(Qt::META | Qt::ALT | Qt::Key_N));
     connect(chat, &QAction::triggered, this, &Shell::chatRequested);
 
     auto *toggle = new QAction(tr("Show or hide the Nilo island"), this);
     toggle->setObjectName(QStringLiteral("toggle-island"));
-    toggle->setProperty("componentName", QStringLiteral("lumo"));
+    toggle->setProperty("componentName", QStringLiteral("nilo"));
     toggle->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(toggle, QKeySequence(Qt::META | Qt::ALT | Qt::Key_I));
     connect(toggle, &QAction::triggered, this, &Shell::toggleRequested);
@@ -405,14 +405,14 @@ void Shell::setupShortcuts() {
     // Answer the top request without reaching for the mouse.
     auto *allow = new QAction(tr("Allow Nilo's top request"), this);
     allow->setObjectName(QStringLiteral("allow-request"));
-    allow->setProperty("componentName", QStringLiteral("lumo"));
+    allow->setProperty("componentName", QStringLiteral("nilo"));
     allow->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(allow, QKeySequence(Qt::META | Qt::ALT | Qt::Key_Y));
     connect(allow, &QAction::triggered, this, &Shell::allowTopRequested);
 
     auto *deny = new QAction(tr("Deny Nilo's top request"), this);
     deny->setObjectName(QStringLiteral("deny-request"));
-    deny->setProperty("componentName", QStringLiteral("lumo"));
+    deny->setProperty("componentName", QStringLiteral("nilo"));
     deny->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(deny, QKeySequence(Qt::META | Qt::ALT | Qt::Key_D));
     connect(deny, &QAction::triggered, this, &Shell::denyTopRequested);
@@ -420,7 +420,7 @@ void Shell::setupShortcuts() {
     auto more = [this](const QString &text, const char *name, Qt::Key key, void (Shell::*signal)()) {
         auto *action = new QAction(text, this);
         action->setObjectName(QLatin1String(name));
-        action->setProperty("componentName", QStringLiteral("lumo"));
+        action->setProperty("componentName", QStringLiteral("nilo"));
         action->setProperty("componentDisplayName", QStringLiteral("Nilo"));
         KGlobalAccel::setGlobalShortcut(action, QKeySequence(Qt::META | Qt::ALT | key));
         connect(action, &QAction::triggered, this, signal);
@@ -444,7 +444,7 @@ void Shell::setAutostart(bool on) {
     emit autostartChanged();
 }
 
-// Launch at login follows Lumo to where it is installed: an entry left by a copy
+// Launch at login follows Nilo to where it is installed: an entry left by a copy
 // in another folder would start that older one. A copy that wasn't installed (a
 // build being tried) takes over only an entry whose program is gone.
 void Shell::followAutostart() {
@@ -467,7 +467,7 @@ void Shell::setAutostart(bool on) {
         QDir().mkpath(QDir::homePath() + QStringLiteral("/.config/autostart"));
         QFile f(autostartFile());
         if (f.open(QIODevice::WriteOnly))
-            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Nilo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
+            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Nilo\nExec=%1\nIcon=io.github.mobenlamine.nilo\n"
                                    "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n")
                         .arg(QCoreApplication::applicationFilePath())
                         .toUtf8());

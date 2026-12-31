@@ -116,7 +116,7 @@ signals:
     void riskyTop();
     void tellWanted(const QString &sessionId, const QString &text);
     // For the automations: how a session stands now ("finished", "failed" or
-    // "needs"), and the message it just got, from its terminal or from Lumo.
+    // "needs"), and the message it just got, from its terminal or from Nilo.
     void settled(const QString &sessionId, const QString &how);
     void prompted(const QString &sessionId, const QString &text);
     // What happened, for the recap: "prompt", "tool", "edit", "turn" or "done".

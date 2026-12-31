@@ -150,7 +150,7 @@ struct KsProp {
     ULONG Flags;
 };
 MIDL_INTERFACE("28F54685-06FD-11D2-B27A-00A0C9223196")
-IKsControlLumo : public IUnknown {
+IKsControlNilo : public IUnknown {
     virtual HRESULT STDMETHODCALLTYPE KsProperty(KsProp *, ULONG, void *, ULONG, ULONG *) = 0;
     virtual HRESULT STDMETHODCALLTYPE KsMethod(KsProp *, ULONG, void *, ULONG, ULONG *) = 0;
     virtual HRESULT STDMETHODCALLTYPE KsEvent(KsProp *, ULONG, void *, ULONG, ULONG *) = 0;
@@ -184,9 +184,9 @@ bool btAudio(const QString &address, bool connect) {
         if (!filter.toLower().contains(address) || done.contains(filter)) { CoTaskMemFree(fid); continue; }
         done.insert(filter);
         ComPtr<IMMDevice> filterDev;
-        ComPtr<IKsControlLumo> ks;
+        ComPtr<IKsControlNilo> ks;
         if (SUCCEEDED(en->GetDevice(fid, &filterDev))
-            && SUCCEEDED(filterDev->Activate(__uuidof(IKsControlLumo), CLSCTX_ALL, nullptr, &ks))) {
+            && SUCCEEDED(filterDev->Activate(__uuidof(IKsControlNilo), CLSCTX_ALL, nullptr, &ks))) {
             KsProp p{kBtAudio, connect ? 0ul : 1ul, 1ul /* KSPROPERTY_TYPE_GET */};
             ULONG got = 0;
             ks->KsProperty(&p, sizeof p, nullptr, 0, &got);

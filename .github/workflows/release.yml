@@ -1,4 +1,4 @@
-# Publishes Lumo for Windows when a version tag (v0.2.0) is pushed: the
+# Publishes Nilo for Windows when a version tag (v0.2.0) is pushed: the
 # installer, its checksum, and a statement signed by GitHub that says which
 # commit and workflow made it (check it with `gh attestation verify`).
 name: Release
@@ -44,10 +44,10 @@ jobs:
         shell: pwsh
         run: |
           [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\sign.pfx", [Convert]::FromBase64String($env:CERTIFICATE))
-          signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f "$env:RUNNER_TEMP\sign.pfx" /p $env:CERTIFICATE_PASSWORD Lumo\bin\lumo.exe Lumo\bin\lumo-hook.exe
+          signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f "$env:RUNNER_TEMP\sign.pfx" /p $env:CERTIFICATE_PASSWORD Nilo\bin\lumo.exe Nilo\bin\lumo-hook.exe
       - name: Installer
         shell: pwsh
-        run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version "$($env:GITHUB_REF_NAME.TrimStart('v'))"
+        run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Nilo" -Version "$($env:GITHUB_REF_NAME.TrimStart('v'))"
       - name: Sign the installer
         if: env.CERTIFICATE != ''
         shell: pwsh

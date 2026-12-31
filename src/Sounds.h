@@ -6,11 +6,11 @@
 class QMediaDevices;
 class QSoundEffect;
 
-// Lumo's little voice. Every sound is synthesized at start-up into the cache
+// Nilo's little voice. Every sound is synthesized at start-up into the cache
 // directory (no audio files ship with the app). Drop a WAV with the same name
 // in ~/.config/lumo/sounds/ to replace one.
 //
-// The sounds follow the system's default output: at login Lumo may start
+// The sounds follow the system's default output: at login Nilo may start
 // before the sound server has picked one, and a sound tied to that first
 // device stays silent until the output changes.
 class Sounds : public QObject {
@@ -38,7 +38,7 @@ signals:
 private:
     // Points every sound at the current default output.
     void followDefaultOutput();
-    // The sound server remembers each app's stream volume. If Lumo's was left at
+    // The sound server remembers each app's stream volume. If Nilo's was left at
     // zero or muted (a mixer, a slip), every sound plays into silence: once per
     // run, after the first sound, put it back to full.
     void healStream();

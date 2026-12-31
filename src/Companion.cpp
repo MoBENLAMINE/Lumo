@@ -216,7 +216,7 @@ void Companion::setLook(const QString &json) {
 }
 
 QString Companion::idOf(const QByteArray &secret) {
-    return QString::fromLatin1(QCryptographicHash::hash("lumo-id:" + secret, QCryptographicHash::Sha256).toHex().left(16));
+    return QString::fromLatin1(QCryptographicHash::hash("nilo-id:" + secret, QCryptographicHash::Sha256).toHex().left(16));
 }
 
 QStringList Companion::addresses() const {
@@ -244,7 +244,7 @@ QString Companion::pairingLink() const {
     q.addQueryItem(QStringLiteral("h"), addresses().join(u','));
     q.addQueryItem(QStringLiteral("p"), QString::number(port()));
     q.addQueryItem(QStringLiteral("k"), QString::fromLatin1(m_secret.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)));
-    return QStringLiteral("lumo://pair?") + q.toString(QUrl::FullyEncoded);
+    return QStringLiteral("nilo://pair?") + q.toString(QUrl::FullyEncoded);
 }
 
 void Companion::rebuildQr() {
@@ -311,11 +311,11 @@ void Companion::discovery() {
     while (m_udp.hasPendingDatagrams()) {
         const QNetworkDatagram d = m_udp.receiveDatagram(512);
         const QByteArray asked = d.data().trimmed();
-        QString id = asked == "lumo-discover " + pairingId().toLatin1() ? pairingId() : QString();
+        QString id = asked == "nilo-discover " + pairingId().toLatin1() ? pairingId() : QString();
         for (const Phone &p : std::as_const(m_phones))
-            if (asked == "lumo-discover " + idOf(p.secret).toLatin1()) id = idOf(p.secret);
+            if (asked == "nilo-discover " + idOf(p.secret).toLatin1()) id = idOf(p.secret);
         if (id.isEmpty()) continue;
-        const QJsonObject o{{QStringLiteral("lumo"), 1}, {QStringLiteral("id"), id},
+        const QJsonObject o{{QStringLiteral("nilo"), 1}, {QStringLiteral("id"), id},
                             {QStringLiteral("port"), port()}, {QStringLiteral("name"), QSysInfo::machineHostName()}};
         m_udp.writeDatagram(QJsonDocument(o).toJson(QJsonDocument::Compact), d.senderAddress(), d.senderPort());
     }
@@ -384,8 +384,8 @@ void Companion::read(QTcpSocket *socket) {
 }
 
 int Companion::authorized(const Request &req) {
-    const QByteArray time = req.headers.value("x-lumo-time");
-    const QByteArray sig = req.headers.value("x-lumo-sig").toLower();
+    const QByteArray time = req.headers.value("x-nilo-time");
+    const QByteArray sig = req.headers.value("x-nilo-sig").toLower();
     bool ok = false;
     const qint64 t = time.toLongLong(&ok);
     if (!ok || sig.isEmpty() || std::abs(now() - t) > kClockWindowMs) return -1;
@@ -420,7 +420,7 @@ QByteArray Companion::sign(const QByteArray &secret, const QByteArray &method, c
 }
 
 QByteArray Companion::encryptionKey(const QByteArray &secret) {
-    return QMessageAuthenticationCode::hash("lumo-enc-v1", secret, QCryptographicHash::Sha256);
+    return QMessageAuthenticationCode::hash("nilo-enc-v1", secret, QCryptographicHash::Sha256);
 }
 
 QByteArray Companion::seal(const QByteArray &key, const QByteArray &plain, const QByteArray &aad, const QByteArray &nonce) {
@@ -464,7 +464,7 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
     seen(phone);
     const QByteArray key = m_phones[phone].key;
     // Everything past this point travels encrypted: an older app is told to update.
-    if (req.headers.value("x-lumo-enc") != "1") {
+    if (req.headers.value("x-nilo-enc") != "1") {
         reply(socket, 426, errorJson("update the Nilo app"));
         return;
     }
@@ -472,11 +472,11 @@ void Companion::handle(QTcpSocket *socket, const Request &req) {
         Conn &c = m_conns[socket];
         c.sealed = true;
         c.key = key;
-        c.sealAad = req.headers.value("x-lumo-sig").toLower();
+        c.sealAad = req.headers.value("x-nilo-sig").toLower();
     }
     QByteArray body;
     if (!req.body.isEmpty()) {
-        const auto plain = open(key, req.body, req.method + '\n' + req.target + '\n' + req.headers.value("x-lumo-time"));
+        const auto plain = open(key, req.body, req.method + '\n' + req.target + '\n' + req.headers.value("x-nilo-time"));
         if (!plain) {
             reply(socket, 400, errorJson("bad box"));
             return;

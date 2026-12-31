@@ -57,8 +57,8 @@ Item {
                 opacity: 0.35 * t.spec.patternStrength + 0.1
             }
         }
-        // Lumo and its title
-        Rectangle { id: lumo; x: 8; y: 6; width: 13; height: 12; radius: 4; color: t.spec.lumoColor || t.spec.accent
+        // Nilo and its title
+        Rectangle { id: nilo; x: 8; y: 6; width: 13; height: 12; radius: 4; color: t.spec.lumoColor || t.spec.accent
             Rectangle { x: 2; y: 3; width: 9; height: 6; radius: 2.5; color: "#0C0C12"
                 Rectangle { x: 2; y: 1.5; width: 1.6; height: 3; radius: 0.8; color: "white" }
                 Rectangle { x: 5.4; y: 1.5; width: 1.6; height: 3; radius: 0.8; color: "white" } } }

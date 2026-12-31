@@ -3,9 +3,9 @@
 
     python3 scripts/fake-cloud-sessions.py [port]
 
-Start Lumo against it (the URL must be local; the token is never sent elsewhere):
+Start Nilo against it (the URL must be local; the token is never sent elsewhere):
 
-    LUMO_CLOUD_SESSIONS_URL=http://127.0.0.1:8765/v1/code/sessions lumo
+    NILO_CLOUD_SESSIONS_URL=http://127.0.0.1:8765/v1/code/sessions nilo
 
 The fake session moves running → requires_action → running → idle, and each
 change is printed with its time. Compare that time with the moment the card

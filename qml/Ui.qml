@@ -40,7 +40,7 @@ QtObject {
     readonly property color accentInk: Themes.onColor(hex(accent))
     // Reduce motion: loops calm down, flourishes are skipped (Prefs, or a still theme).
     property bool reduceMotion: false
-    // the light Lumo's face is drawn with
+    // the light Nilo's face is drawn with
     readonly property color glow: "#8FE3FF"
     readonly property color good: look.good
     readonly property color bad: look.bad
@@ -101,7 +101,7 @@ QtObject {
     readonly property int body: px(13)
     readonly property int title: px(15)
 
-    // Lumo's icons: 24×24 stroke paths for Icon.qml, so every button speaks the
+    // Nilo's icons: 24×24 stroke paths for Icon.qml, so every button speaks the
     // same visual language whatever emoji font the desktop has.
     readonly property var icons: ({
         eye: "M2 12s3.5 -7 10 -7s10 7 10 7s-3.5 7 -10 7s-10 -7 -10 -7z M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
@@ -207,7 +207,7 @@ QtObject {
     readonly property int openWidth: look.islandWidth
     readonly property int maxOpenHeight: 560
 
-    // Lumo's wardrobe, in two halves. "auto" puts the headphones on while music
+    // Nilo's wardrobe, in two halves. "auto" puts the headphones on while music
     // plays. The same id in both lists makes a whole costume. `needs`: earned,
     // after that many finished sessions.
     readonly property var heads: [
@@ -228,12 +228,12 @@ QtObject {
         { id: "medal", label: qsTr("Medal"), needs: 10 }, { id: "astronaut", label: qsTr("Space pack"), needs: 150 }
     ]
 
-    // A choice as it stands today: one from an older Lumo (a witch hat, a
+    // A choice as it stands today: one from an older Nilo (a witch hat, a
     // beanie…) is no longer in the wardrobe and acts as "auto", or as nothing.
     function headChoice(choice) { return heads.some(o => o.id === choice) ? choice : "auto" }
     function outfitChoice(choice) { return outfits.some(o => o.id === choice) ? choice : "" }
 
-    // What Lumo actually wears for a choice ("" for nothing).
+    // What Nilo actually wears for a choice ("" for nothing).
     function headFor(choice, musicPlaying) {
         const c = headChoice(choice)
         return c === "auto" ? (musicPlaying ? "headphones" : "") : c
@@ -256,11 +256,11 @@ QtObject {
         }
     }
 
-    // Lumo's color for an agent's: Claude's own terracotta becomes the theme's
-    // Lumo color, or your accent; the other agents keep theirs.
-    readonly property color lumo: look.lumoColor || accent
+    // Nilo's color for an agent's: Claude's own terracotta becomes the theme's
+    // Nilo color, or your accent; the other agents keep theirs.
+    readonly property color nilo: look.lumoColor || accent
     function lumoColor(agentColor) {
-        return Qt.colorEqual(agentColor, "#D97757") ? lumo : agentColor
+        return Qt.colorEqual(agentColor, "#D97757") ? nilo : agentColor
     }
 
     // The locale's short time, never with seconds ("14:05", "2:05 PM").

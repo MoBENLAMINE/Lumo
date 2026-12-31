@@ -15,14 +15,14 @@
 #endif
 
 namespace {
-const QString kService = QStringLiteral("io.github.mobenlamine.lumo");
-const QString kScriptName = QStringLiteral("lumo-active-window");
+const QString kService = QStringLiteral("io.github.mobenlamine.nilo");
+const QString kScriptName = QStringLiteral("nilo-active-window");
 
 const char *kScript = R"JS(
 const watched = [];
 function report() {
     const w = workspace.activeWindow;
-    callDBus("io.github.mobenlamine.lumo", "/ActiveWindow", "io.github.mobenlamine.lumo.ActiveWindow", "report",
+    callDBus("io.github.mobenlamine.nilo", "/ActiveWindow", "io.github.mobenlamine.nilo.ActiveWindow", "report",
              w ? String(w.resourceClass || "") : "", w ? !!w.fullScreen : false);
 }
 function track(w) {
@@ -161,7 +161,7 @@ if (best) {
     if (!f.open(QIODevice::WriteOnly)) return;
     f.write(script.toUtf8());
     f.close();
-    const QString name = QStringLiteral("lumo-focus-window");
+    const QString name = QStringLiteral("nilo-focus-window");
     kwin(QStringLiteral("unloadScript"), {name});
     kwin(QStringLiteral("loadScript"), {path, name});
     kwin(QStringLiteral("start"), {});

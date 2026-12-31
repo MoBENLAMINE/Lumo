@@ -27,7 +27,7 @@ const QStringList kEvents = {
     QStringLiteral("StopFailure"),       QStringLiteral("SubagentStart"),     QStringLiteral("SubagentStop"),
 };
 
-// "nook-hook" is this app's hook from before it was renamed Lumo.
+// "nook-hook" is this app's hook from before it was renamed Nilo.
 bool isLegacy(const QString &command) { return command.contains(QLatin1String("nook-hook")); }
 bool isOurs(const QString &command) { return command.contains(QLatin1String("lumo-hook")) || isLegacy(command); }
 bool isCoucou(const QString &command) { return command.contains(QLatin1String("coucou-hook")); }
@@ -110,7 +110,7 @@ HookInstaller::HookInstaller(QObject *parent) : QObject(parent) {
 QString HookInstaller::settingsPath() { return home() + QStringLiteral("/.claude/settings.json"); }
 
 QString HookInstaller::hookPath() const {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/bin/") + hookFile();
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/nilo/bin/") + hookFile();
 }
 
 QJsonObject HookInstaller::read(bool *ok) const {
@@ -146,7 +146,7 @@ void HookInstaller::refresh() {
                 if (isOurs(c) && it.key() == QLatin1String("PermissionRequest"))
                     m_permissionTimeout = h.toObject().value(QStringLiteral("timeout")).toInt(600);
             }
-    m_outdated = m_installed && !m_legacy && m_permissionTimeout < LUMO_PERMISSION_HOOK_TIMEOUT_S;
+    m_outdated = m_installed && !m_legacy && m_permissionTimeout < NILO_PERMISSION_HOOK_TIMEOUT_S;
     emit changed();
 }
 
@@ -172,9 +172,9 @@ void HookInstaller::prepare(bool install, bool replaceCoucou, bool statusLine) {
             return isOurs(c) || (install && replaceCoucou && isCoucou(c));
         });
         if (install) {
-            // These two may wait for you; the others only tell Lumo something.
+            // These two may wait for you; the others only tell Nilo something.
             const bool waits = event == QLatin1String("PermissionRequest") || event == QLatin1String("Stop");
-            const int timeout = waits ? LUMO_PERMISSION_HOOK_TIMEOUT_S : 10;
+            const int timeout = waits ? NILO_PERMISSION_HOOK_TIMEOUT_S : 10;
             groups.append(QJsonObject{{QStringLiteral("hooks"),
                                        QJsonArray{QJsonObject{{QStringLiteral("type"), QStringLiteral("command")},
                                                               {QStringLiteral("command"), hook + QLatin1Char(' ') + event},
@@ -258,7 +258,7 @@ bool HookInstaller::apply() {
     }
     const QString path = settingsPath();
     if (QFile::exists(path)) {
-        const QString stamp = path + QStringLiteral(".lumo-backup-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+        const QString stamp = path + QStringLiteral(".nilo-backup-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
         // Two applies in the same second get their own backups.
         QString backup = stamp;
         for (int n = 2; QFile::exists(backup); ++n) backup = stamp + QLatin1Char('-') + QString::number(n);

@@ -15,7 +15,7 @@
 #include "protocol.h"
 
 namespace {
-constexpr qint64 kMaxPayload = LUMO_MAX_PAYLOAD;
+constexpr qint64 kMaxPayload = NILO_MAX_PAYLOAD;
 constexpr int kReadTimeoutMs = 5000;
 }
 
@@ -25,17 +25,17 @@ HookServer::HookServer(QObject *parent) : QObject(parent) {
 
 QString HookServer::socketPath() {
 #ifdef Q_OS_WIN
-    // A named pipe, \\.\pipe\lumo-<user>: QLocalServer adds the prefix.
-    // lumo-hook names it the same way ($LUMO_PIPE overrides both, for tests).
-    const QString forced = qEnvironmentVariable("LUMO_PIPE");
+    // A named pipe, \\.\pipe\nilo-<user>: QLocalServer adds the prefix.
+    // lumo-hook names it the same way ($NILO_PIPE overrides both, for tests).
+    const QString forced = qEnvironmentVariable("NILO_PIPE");
     if (!forced.isEmpty()) return forced;
     wchar_t user[257];
     DWORD n = 257;
-    return QStringLiteral("lumo-") + (GetUserNameW(user, &n) ? QString::fromWCharArray(user) : qEnvironmentVariable("USERNAME"));
+    return QStringLiteral("nilo-") + (GetUserNameW(user, &n) ? QString::fromWCharArray(user) : qEnvironmentVariable("USERNAME"));
 #else
     QString dir = qEnvironmentVariable("XDG_RUNTIME_DIR");
     if (dir.isEmpty() || !QDir::isAbsolutePath(dir)) dir = QStringLiteral("/run/user/%1").arg(getuid());
-    return dir + QStringLiteral("/lumo.sock");
+    return dir + QStringLiteral("/nilo.sock");
 #endif
 }
 
@@ -75,7 +75,7 @@ void HookServer::accept() {
         connect(socket, &QLocalSocket::readyRead, this, [this, socket, timeout] {
             if (socket->property("done").toBool()) return;
             const qint64 avail = socket->bytesAvailable();
-            if (avail > kMaxPayload + LUMO_MAX_HEADER) {
+            if (avail > kMaxPayload + NILO_MAX_HEADER) {
                 socket->abort();
                 return;
             }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Connects Claude Code on @HOST@ to Lumo on this computer. Written by Lumo
+# Connects Claude Code on @HOST@ to Nilo on this computer. Written by Nilo
 # (Settings → Claude Code → Other machines); read it, then run it here:
 #     sh connect-@HOST@.sh
 # On @HOST@ it builds lumo-hook from its source (a C compiler is needed), keeps
@@ -10,7 +10,7 @@ set -eu
 ssh -- '@HOST@' 'sh -s' <<'REMOTE'
 set -eu
 umask 077
-dir="$HOME/.local/share/lumo/bin"
+dir="$HOME/.local/share/nilo/bin"
 src=$(mktemp -d)
 trap 'rm -rf "$src"' EXIT
 mkdir -p "$dir" "$HOME/.config/lumo" "$HOME/.claude"
@@ -27,7 +27,7 @@ settings = {}
 if os.path.exists(path):
     with open(path) as f:
         settings = json.load(f)  # not valid JSON: stop here, touch nothing
-    shutil.copy2(path, path + time.strftime(".lumo-backup-%Y%m%d-%H%M%S"))
+    shutil.copy2(path, path + time.strftime(".nilo-backup-%Y%m%d-%H%M%S"))
 hooks = settings.setdefault("hooks", {})
 waits = ("PermissionRequest", "Stop")
 for event in ("SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
@@ -42,7 +42,7 @@ PYTHON
 echo "@HOST@ is ready. Add this to ~/.ssh/config on your computer, then connect again:"
 echo
 echo "Host @HOST@"
-echo "    RemoteForward ${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/lumo.sock 127.0.0.1:@PORT@"
+echo "    RemoteForward ${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nilo.sock 127.0.0.1:@PORT@"
 echo
 echo "If a dropped connection leaves the old socket behind, delete it on @HOST@"
 echo "(or set StreamLocalBindUnlink yes in its /etc/ssh/sshd_config)."

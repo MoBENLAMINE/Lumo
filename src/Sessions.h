@@ -7,7 +7,7 @@ class ActiveWindow;
 class AgentHub;
 class Options;
 
-// What Lumo does with sessions beyond watching them: bring the right terminal
+// What Nilo does with sessions beyond watching them: bring the right terminal
 // tab forward, start one, pick one up again, get your message to one that
 // isn't listening, and find old ones in Claude Code's own files (only read).
 class Sessions : public QObject {

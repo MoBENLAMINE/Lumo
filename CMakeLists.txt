@@ -68,7 +68,7 @@ endif()
 qt_standard_project_setup(REQUIRES 6.5)
 include(GNUInstallDirs)
 
-option(LUMO_BUILD_TESTS "Build the tests (needs Qt6 Test)" ON)
+option(NILO_BUILD_TESTS "Build the tests (needs Qt6 Test)" ON)
 
 # The relay Claude Code runs on every hook: plain C, starts in about a millisecond.
 # hook/protocol.h holds what it and the app must agree on.
@@ -85,9 +85,9 @@ endif()
 
 # Left Ctrl alone: /dev/input on Linux, a low-level keyboard hook on Windows.
 if(WIN32)
-    set(LUMO_EVDEV src/EvdevKeyWin.cpp)
+    set(NILO_EVDEV src/EvdevKeyWin.cpp)
 else()
-    set(LUMO_EVDEV src/EvdevKey.cpp)
+    set(NILO_EVDEV src/EvdevKey.cpp)
 endif()
 qt_add_executable(lumo
     src/main.cpp
@@ -101,7 +101,7 @@ qt_add_executable(lumo
     src/Sounds.cpp src/Sounds.h
     src/ActiveWindow.cpp src/ActiveWindow.h
     src/Dictation.cpp src/Dictation.h
-    ${LUMO_EVDEV} src/EvdevKey.h src/Keycodes.h
+    ${NILO_EVDEV} src/EvdevKey.h src/Keycodes.h
     src/Platform.cpp src/Platform.h
     src/Portal.cpp src/Portal.h
     src/Speech.cpp src/Speech.h
@@ -154,42 +154,42 @@ set_target_properties(lumo PROPERTIES
     BUILD_RPATH ${SHERPA_DIR}/lib
     INSTALL_RPATH "$ORIGIN/../lib/lumo")
 
-target_compile_definitions(lumo PRIVATE LUMO_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(lumo PRIVATE NILO_VERSION="${PROJECT_VERSION}")
 if(KF6WindowSystem_FOUND)
     target_link_libraries(lumo PRIVATE KF6::WindowSystem)
-    target_compile_definitions(lumo PRIVATE LUMO_HAVE_KWINDOWSYSTEM)
+    target_compile_definitions(lumo PRIVATE NILO_HAVE_KWINDOWSYSTEM)
 endif()
 
-# Translations (i18n/lumo_<language>.ts), built into the app when Qt's
-# Linguist tools are installed; without them Lumo is in English only.
+# Translations (i18n/nilo_<language>.ts), built into the app when Qt's
+# Linguist tools are installed; without them Nilo is in English only.
 find_package(Qt6 QUIET COMPONENTS LinguistTools)
-file(GLOB LUMO_TS ${CMAKE_CURRENT_SOURCE_DIR}/i18n/lumo_*.ts)
-if(Qt6LinguistTools_FOUND AND LUMO_TS)
-    qt_add_translations(lumo TS_FILES ${LUMO_TS} RESOURCE_PREFIX "/i18n")
-elseif(LUMO_TS)
+file(GLOB NILO_TS ${CMAKE_CURRENT_SOURCE_DIR}/i18n/nilo_*.ts)
+if(Qt6LinguistTools_FOUND AND NILO_TS)
+    qt_add_translations(lumo TS_FILES ${NILO_TS} RESOURCE_PREFIX "/i18n")
+elseif(NILO_TS)
     message(WARNING "Qt Linguist tools not found: Nilo is built in English only (install qt6-tools).")
 endif()
-set(LUMO_QML Island Mascot Ui Pulse SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
+set(NILO_QML Island Mascot Ui Pulse SessionCard RequestCard ChatPane DiffView UsageRing PillButton SettingsWindow DictationBar MusicCard Outfit Wardrobe InstinctButton Icon IconButton Keycap
     Tip Toggle Tile Level Sparkline Timers MediaPage TodayPage ControlsPage SystemPage ToolsPage FullscreenPlayer Dashboard
     LiquidGlass Field Pick HoldButton NewSession ReviewWindow RecapCard CommandPalette Roamer Welcome
     SetGroup SetHeader SettingsNav SetTitle TitleBar SetRow AgentSettings IslandSettings HealthSettings
     IslandFrame PageNav Pattern ThemesPage ThemePreview LookThumb)
-set(LUMO_QML_FILES)
-foreach(name IN LISTS LUMO_QML)
+set(NILO_QML_FILES)
+foreach(name IN LISTS NILO_QML)
     # Served from the module root so they all see the module's own qmldir (and the Ui singleton).
     set_source_files_properties(qml/${name}.qml PROPERTIES QT_RESOURCE_ALIAS ${name}.qml)
-    list(APPEND LUMO_QML_FILES qml/${name}.qml)
+    list(APPEND NILO_QML_FILES qml/${name}.qml)
 endforeach()
 foreach(name IN ITEMS Themes Clothes)
     set_source_files_properties(qml/${name}.js PROPERTIES QT_RESOURCE_ALIAS ${name}.js)
-    list(APPEND LUMO_QML_FILES qml/${name}.js)
+    list(APPEND NILO_QML_FILES qml/${name}.js)
 endforeach()
 set_source_files_properties(qml/Ui.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(lumo
-    URI Lumo
+    URI Nilo
     VERSION 1.0
-    QML_FILES ${LUMO_QML_FILES}
+    QML_FILES ${NILO_QML_FILES}
 )
 
 # The liquid glass theme's shader (qml/LiquidGlass.qml), as qrc:/lumo/shaders/*.qsb
@@ -200,24 +200,24 @@ qt_add_shaders(lumo "lumo_shaders"
 )
 
 # The themes' fonts (src/Looks.cpp), all under the SIL Open Font License.
-file(GLOB LUMO_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/fonts/*.ttf)
+file(GLOB NILO_FONTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/fonts/*.ttf)
 qt_add_resources(lumo "lumo_fonts"
     PREFIX "/lumo"
     BASE qml
-    FILES ${LUMO_FONTS} qml/fonts/OFL.txt
+    FILES ${NILO_FONTS} qml/fonts/OFL.txt
 )
 
 # What it takes to build the hook on another machine (src/RemoteAgents.cpp).
 # Copies: a source file that is also a resource is no longer compiled.
-set(LUMO_REMOTE)
+set(NILO_REMOTE)
 foreach(file IN ITEMS scripts/setup-remote.sh hook/lumo-hook.c hook/protocol.h)
     configure_file(${file} ${CMAKE_CURRENT_BINARY_DIR}/remote/${file} COPYONLY)
-    list(APPEND LUMO_REMOTE ${CMAKE_CURRENT_BINARY_DIR}/remote/${file})
+    list(APPEND NILO_REMOTE ${CMAKE_CURRENT_BINARY_DIR}/remote/${file})
 endforeach()
 qt_add_resources(lumo "lumo_remote"
     PREFIX "/lumo"
     BASE ${CMAKE_CURRENT_BINARY_DIR}
-    FILES ${LUMO_REMOTE}
+    FILES ${NILO_REMOTE}
 )
 
 target_link_libraries(lumo PRIVATE
@@ -227,10 +227,10 @@ add_dependencies(lumo lumo-hook)
 if(WIN32)
     # A GUI app: no console window behind the island.
     set_target_properties(lumo PROPERTIES WIN32_EXECUTABLE TRUE)
-    # lumo.exe's icon (packaging/lumo.ico, rendered from the same SVG as the Linux one)
+    # lumo.exe's icon (packaging/nilo.ico, rendered from the same SVG as the Linux one)
     # and its version, in the file's properties
-    configure_file(packaging/lumo.rc.in ${CMAKE_CURRENT_BINARY_DIR}/lumo.rc @ONLY)
-    target_sources(lumo PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/lumo.rc)
+    configure_file(packaging/nilo.rc.in ${CMAKE_CURRENT_BINARY_DIR}/nilo.rc @ONLY)
+    target_sources(lumo PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/nilo.rc)
     target_link_libraries(lumo PRIVATE user32 advapi32 ole32 iphlpapi psapi powrprof setupapi
         windowsapp wlanapi wbemuuid dxva2 version dwmapi)
     target_compile_options(lumo PRIVATE /bigobj)
@@ -255,13 +255,13 @@ else()
     install(TARGETS lumo lumo-hook RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES ${SHERPA_DIR}/lib/libsherpa-onnx-c-api.so ${SHERPA_DIR}/lib/libonnxruntime.so
             DESTINATION ${CMAKE_INSTALL_LIBDIR}/lumo)
-    configure_file(packaging/io.github.mobenlamine.lumo.desktop.in io.github.mobenlamine.lumo.desktop @ONLY)
-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.mobenlamine.lumo.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    configure_file(packaging/io.github.mobenlamine.nilo.desktop.in io.github.mobenlamine.nilo.desktop @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/io.github.mobenlamine.nilo.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 
-    install(FILES packaging/io.github.mobenlamine.lumo.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    install(FILES packaging/io.github.mobenlamine.nilo.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endif()
 
-if(LUMO_BUILD_TESTS)
+if(NILO_BUILD_TESTS)
     enable_testing()
     find_package(Qt6 REQUIRED COMPONENTS Test)
 
@@ -269,7 +269,7 @@ if(LUMO_BUILD_TESTS)
     qt_add_executable(test_hub tests/test_hub.cpp
         src/AgentHub.cpp src/HookServer.cpp src/MapListModel.cpp src/Diff.cpp)
     target_include_directories(test_hub PRIVATE src hook)
-    target_compile_definitions(test_hub PRIVATE LUMO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
+    target_compile_definitions(test_hub PRIVATE NILO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
     target_link_libraries(test_hub PRIVATE Qt6::Core Qt6::Network Qt6::Test)
     add_dependencies(test_hub lumo-hook)
     add_test(NAME hub COMMAND test_hub)
@@ -324,12 +324,12 @@ if(LUMO_BUILD_TESTS)
     target_link_libraries(test_companion PRIVATE Qt6::Core Qt6::Network Qt6::Test)
     add_test(NAME companion COMMAND test_companion)
 
-    # What Lumo does around the sessions: their files, git, limits, recap, rules, automations, other machines.
+    # What Nilo does around the sessions: their files, git, limits, recap, rules, automations, other machines.
     qt_add_executable(test_agents tests/test_agents.cpp src/Options.cpp src/Terminals.cpp src/Sessions.cpp src/Rules.cpp src/Git.cpp
         src/Stats.cpp src/UsageWatch.cpp src/Automations.cpp src/RemoteAgents.cpp src/Updates.cpp src/ChatBackend.cpp src/ActiveWindow.cpp
         src/Platform.cpp src/HookServer.cpp src/AgentHub.cpp src/MapListModel.cpp src/Diff.cpp)
     target_include_directories(test_agents PRIVATE src hook)
-    target_compile_definitions(test_agents PRIVATE LUMO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
+    target_compile_definitions(test_agents PRIVATE NILO_HOOK_PATH="$<TARGET_FILE:lumo-hook>")
     target_link_libraries(test_agents PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::DBus Qt6::Test)
     if(WIN32)
         target_link_libraries(test_agents PRIVATE user32 dwmapi ole32 windowsapp psapi)
@@ -340,7 +340,7 @@ if(LUMO_BUILD_TESTS)
     # The themes: older settings, what is kept, and qml/Themes.js in a bare JavaScript engine.
     qt_add_executable(test_looks tests/test_looks.cpp src/Looks.cpp src/Prefs.cpp)
     target_include_directories(test_looks PRIVATE src)
-    target_compile_definitions(test_looks PRIVATE LUMO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_definitions(test_looks PRIVATE NILO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(test_looks PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Test)
     if(WIN32)
         target_link_libraries(test_looks PRIVATE dwmapi advapi32)
@@ -364,7 +364,7 @@ if(LUMO_BUILD_TESTS)
     target_link_libraries(test_vocabulary PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME vocabulary COMMAND test_vocabulary)
 
-    # Needs an MPRIS player named org.mpris.MediaPlayer2.lumotest (skipped otherwise).
+    # Needs an MPRIS player named org.mpris.MediaPlayer2.nilotest (skipped otherwise).
     if(NOT WIN32)
         qt_add_executable(test_music tests/test_music.cpp src/Music.cpp)
         target_include_directories(test_music PRIVATE src)

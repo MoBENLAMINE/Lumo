@@ -47,7 +47,7 @@ constexpr int kMaxSelection = 30'000;
 const QString kShortcutId = QStringLiteral("dictate");
 
 QString historyPath() {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/dictations.json");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/nilo/dictations.json");
 }
 
 QString notesPath() { return QFileInfo(historyPath()).absolutePath() + QStringLiteral("/notes.json"); }
@@ -117,8 +117,8 @@ Dictation::Dictation(ActiveWindow *window, QObject *parent)
 
     loadHistory();
     if (QFile f(notesPath()); f.open(QIODevice::ReadOnly)) m_notes = QJsonDocument::fromJson(f.readAll()).array().toVariantList();
-    // Lumo quit (or crashed) while it had silenced the speakers: give the sound back.
-    if (QSettings().value(QStringLiteral("dictation/outputMutedByLumo")).toBool()) restoreSpeakers();
+    // Nilo quit (or crashed) while it had silenced the speakers: give the sound back.
+    if (QSettings().value(QStringLiteral("dictation/outputMutedByNilo")).toBool()) restoreSpeakers();
     if (m_enabled) setupKey();
 }
 
@@ -133,7 +133,7 @@ void Dictation::silenceSpeakers() {
     if (Platform::speakersMuted(&ok) || !ok) return;
     Platform::setSpeakersMuted(true);
     m_outputMuted = true;
-    QSettings().setValue(QStringLiteral("dictation/outputMutedByLumo"), true);
+    QSettings().setValue(QStringLiteral("dictation/outputMutedByNilo"), true);
     return;
 #endif
     // Only if it isn't muted already: we give back exactly what was there.
@@ -148,7 +148,7 @@ void Dictation::silenceSpeakers() {
         if (!m_active || m_outputMuted) return; // you stopped talking meanwhile
         QProcess::startDetached(QStringLiteral("pactl"), {QStringLiteral("set-sink-mute"), QStringLiteral("@DEFAULT_SINK@"), QStringLiteral("1")});
         m_outputMuted = true;
-        QSettings().setValue(QStringLiteral("dictation/outputMutedByLumo"), true);
+        QSettings().setValue(QStringLiteral("dictation/outputMutedByNilo"), true);
     });
     connect(query, &QProcess::errorOccurred, query, [query](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) query->deleteLater();
@@ -157,14 +157,14 @@ void Dictation::silenceSpeakers() {
 }
 
 void Dictation::restoreSpeakers() {
-    if (!m_outputMuted && !QSettings().value(QStringLiteral("dictation/outputMutedByLumo")).toBool()) return;
+    if (!m_outputMuted && !QSettings().value(QStringLiteral("dictation/outputMutedByNilo")).toBool()) return;
 #ifdef Q_OS_WIN
     Platform::setSpeakersMuted(false);
 #else
     QProcess::startDetached(QStringLiteral("pactl"), {QStringLiteral("set-sink-mute"), QStringLiteral("@DEFAULT_SINK@"), QStringLiteral("0")});
 #endif
     m_outputMuted = false;
-    QSettings().remove(QStringLiteral("dictation/outputMutedByLumo"));
+    QSettings().remove(QStringLiteral("dictation/outputMutedByNilo"));
 }
 
 void Dictation::setMuteOutput(bool on) {
@@ -697,7 +697,7 @@ void Dictation::record(const QString &text, double) {
     QSettings s;
     const QString day = QStringLiteral("dictation/daily/") + QDate::currentDate().toString(Qt::ISODate);
     s.setValue(day, s.value(day, 0).toInt() + words);
-    // Only the recent days count for anything; don't let lumo.conf grow forever.
+    // Only the recent days count for anything; don't let nilo.conf grow forever.
     s.beginGroup(QStringLiteral("dictation/daily"));
     const QDate oldest = QDate::currentDate().addDays(-kKeepDailyDays);
     for (const QString &key : s.childKeys())

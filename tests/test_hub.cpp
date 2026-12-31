@@ -20,7 +20,7 @@ class TestHub : public QObject {
     HookServer *m_server = nullptr;
     AgentHub *m_hub = nullptr;
 
-    QString hookPath() const { return QStringLiteral(LUMO_HOOK_PATH); }
+    QString hookPath() const { return QStringLiteral(NILO_HOOK_PATH); }
 
     // Waits for the hook while the server keeps reading: a Windows pipe hands
     // the hook's bytes over only as the app reads them, so a blocking wait
@@ -73,7 +73,7 @@ private slots:
         QFile::setPermissions(m_runtime.path(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
         qputenv("XDG_RUNTIME_DIR", m_runtime.path().toUtf8());
 #ifdef Q_OS_WIN
-        qputenv("LUMO_PIPE", QByteArray("lumo-test-") + QByteArray::number(QCoreApplication::applicationPid()));
+        qputenv("NILO_PIPE", QByteArray("nilo-test-") + QByteArray::number(QCoreApplication::applicationPid()));
 #endif
     }
 
@@ -172,7 +172,7 @@ private slots:
         QVERIFY(QTest::qWaitFor([&] { return m_hub->requests()->count() == 0; }, 3000));
     }
 
-    // Agents that can't take a decision from Lumo (Gemini…) only notify: the
+    // Agents that can't take a decision from Nilo (Gemini…) only notify: the
     // hook is gone at once, and the card must still stay up for a while.
     void noticeOutlivesTheHook() {
         QProcess hook;
