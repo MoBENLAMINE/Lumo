@@ -245,7 +245,7 @@ choose('#themes', (v, n) => { theme = v; themeName = n; dress(); }); choose('#li
 $$('.island img').forEach(im => im.addEventListener('load', fit));
 
 // 19:20, the phone
-$('#tap').addEventListener('click', () => { const ph = $('.phone'); ph.classList.add('done'); $('#tap').hidden = true; $('#phonesay').textContent = T.phoneDone; feel('happy', 1500); });
+for (const b of document.querySelectorAll('#tap, #wtap')) b.addEventListener('click', () => { $('.stage').classList.add('done'); $('#tap').hidden = $('#wtap').hidden = true; $('#phonesay').textContent = T.phoneDone; feel('happy', 1500); });
 
 /* ----------------------------------------------------------------- start - */
 addEventListener('resize', () => { const i = now(); animating = 0; root.classList.remove('moving'); measure(); if (paged()) scrollTo({ top: tops[i], behavior: 'instant' }); size(); follow(); });
