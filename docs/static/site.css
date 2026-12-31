@@ -90,15 +90,14 @@ code { font: 500 .95em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; d
 .field:has(#typed:empty)::after { content: ""; display: inline-block; width: 2px; height: 1.2em; vertical-align: -.2em; background: var(--plum); }
 #hold { user-select: none; -webkit-user-select: none; touch-action: none; } #hold.on { background: #B23A2B; }
 
-/* phone and watch */
-.stage { position: absolute; inset-inline-end: 19%; bottom: 9vh; height: 66vh; display: flex; align-items: flex-end; gap: 1.6vh; }
-.phone { position: relative; height: 100%; aspect-ratio: 640 / 1170; border-radius: 3.4vh; background: #0B0A10; padding: 1.2vh; box-shadow: 0 0 0 .35vh #6d6078, 0 3vh 6vh rgba(10,4,25,.5); }
-.phone img { position: absolute; inset: 1.2vh; width: calc(100% - 2.4vh); height: calc(100% - 2.4vh); object-fit: cover; object-position: top; border-radius: 2.2vh; transition: opacity .4s; }
-.phone .b { opacity: 0; } .phone.done .b { opacity: 1; }
-#tap { position: absolute; left: 59.5%; top: 55.2%; width: 25.5%; height: 5.6%; border-radius: 2vh; outline-color: var(--amber); }
-.watch { width: 21vh; aspect-ratio: 1; border-radius: 50%; background: #0B0A10; padding: 1vh; box-shadow: 0 0 0 .4vh #6d6078, 0 2vh 4vh rgba(10,4,25,.5); margin-bottom: 9vh; position: relative; }
-.watch::before, .watch::after { content: ""; position: absolute; left: 24%; width: 52%; height: 30%; background: #191521; z-index: -1; } .watch::before { bottom: 93%; border-radius: 1.4vh 1.4vh 0 0; } .watch::after { top: 93%; border-radius: 0 0 1.4vh 1.4vh; }
-.watch img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+/* phone and watch: pictures of the 3D models, two of each in the same pose */
+.stage { position: absolute; inset-inline-end: 17%; bottom: 8vh; height: 70vh; display: flex; align-items: flex-end; gap: 1vh; } [dir=rtl] .stage { flex-direction: row-reverse; }
+.phone, .watch { position: relative; flex: none; filter: drop-shadow(0 2.4vh 2.6vh rgba(10,4,25,.45)); }
+.phone { height: 100%; aspect-ratio: 653 / 1434; } .watch { height: 52%; aspect-ratio: 757 / 964; margin-bottom: 3vh; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .4s; }
+.stage .b { opacity: 0; } .stage.done .b { opacity: 1; }
+.stage button { position: absolute; border-radius: 2vh; outline-color: var(--amber); }
+#tap { left: 67%; top: 65.8%; width: 23.5%; height: 6.3%; transform: rotate(-2deg); } #wtap { left: 35.9%; top: 54.6%; width: 12.7%; height: 10.9%; border-radius: 50%; }
 
 /* the night */
 #s9 { text-align: center; padding-bottom: 38vh; } #s9 .copy { width: auto; justify-items: center; margin: auto; max-width: 46rem; } #s9 .row { justify-content: center; }
@@ -131,7 +130,7 @@ code { font: 500 .95em/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; d
   #s6 .copy { gap: .6rem; } #s6 { padding-top: 36svh; }
   .field { min-height: 3.4rem; padding: .7rem 1rem; }
   .keys-row { display: none; } #s7 .copy p { font-size: 1rem; }
-  .stage { inset: 9svh 0 auto; height: 45svh; justify-content: center; } #s7 { padding-top: 58svh; } .watch { width: 15svh; margin-bottom: 0; }
+  .stage { inset: 9svh 0 auto; height: 45svh; justify-content: center; } #s7 { padding-top: 58svh; } .watch { margin-bottom: 0; }
   .foot { justify-content: center; text-align: center; font-size: .875rem; }
 }
 /* phones on their side and very low windows */
