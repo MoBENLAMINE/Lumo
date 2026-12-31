@@ -49,7 +49,7 @@ bool Rules::remove(const QString &file, const QString &kind, const QString &rule
         read(m_folders);   // it changed under us: show what it says now
         return false;
     }
-    if (!QFile::copy(file, file + QStringLiteral(".lumo-backup-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz")))) {
+    if (!QFile::copy(file, file + QStringLiteral(".nilo-backup-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz")))) {
         emit notice(tr("Couldn't make a backup, so nothing was changed."), false);
         return false;
     }

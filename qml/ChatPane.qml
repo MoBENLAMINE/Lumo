@@ -74,13 +74,13 @@ Item {
                     x: modelButton.width - width
                     width: 200
                     padding: 4
-                    background: Rectangle { color: "#1B1B20"; radius: 10; border.color: Ui.line }
+                    background: Rectangle { color: Ui.panel; radius: Ui.r(10); border.color: Ui.line }
                     contentItem: Column {
                         Repeater {
                             model: chat.models
                             Rectangle {
                                 required property string modelData
-                                width: 192; height: 28; radius: 6
+                                width: 192; height: 28; radius: Ui.r(6)
                                 color: chat.model === modelData ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.14) : mh.hovered ? Ui.cardHover : "transparent"
                                 HoverHandler { id: mh; cursorShape: Qt.PointingHandCursor }
                                 Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData; color: chat.model === modelData ? Ui.accent : Ui.text; font.pixelSize: Ui.body }
@@ -100,7 +100,9 @@ Item {
             visible: pane.listing
             Layout.fillWidth: true
             implicitHeight: Math.min(220, talks.contentHeight + 52)
-            radius: 12
+            radius: Ui.r(12)
+            border.width: Ui.edgeWidth
+            border.color: Ui.edge
             color: Ui.card
             ListView {
                 id: talks
@@ -116,7 +118,7 @@ Item {
                     required property var modelData
                     width: ListView.view.width
                     height: 32
-                    radius: 8
+                    radius: Ui.r(8)
                     color: chat.conversation === modelData.id ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.14) : talkHover.hovered ? Ui.cardHover : "transparent"
                     HoverHandler { id: talkHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { chat.openConversation(talk.modelData.id); pane.listing = false } }
@@ -125,7 +127,7 @@ Item {
                         anchors.leftMargin: 10; anchors.rightMargin: 4
                         spacing: 8
                         Text { Layout.fillWidth: true; text: talk.modelData.title; color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; textFormat: Text.PlainText }
-                        Text { text: Ui.ago(talk.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                        Text { text: Ui.ago(talk.modelData.at); color: Ui.faint; font.pixelSize: Ui.px(10) }
                         IconButton { size: 24; iconSize: 12; filled: false; icon: Ui.icons.trash; tint: Ui.faint; tip: qsTr("Delete"); onClicked: chat.removeConversation(talk.modelData.id) }
                     }
                 }
@@ -190,8 +192,10 @@ Item {
                     anchors.right: msg.mine ? parent.right : undefined
                     width: Math.min(msg.width * 0.86, Math.max(40, body.implicitWidth + 24))
                     height: body.implicitHeight + 16
-                    radius: 14
-                    color: msg.mine ? Ui.accent : msg.error ? "#3A1618" : Ui.card
+                    radius: Ui.r(14)
+                    border.width: Ui.edgeWidth
+                    border.color: Ui.edge
+                    color: msg.mine ? Ui.accent : msg.error ? Ui.removed : Ui.card
 
                     TextEdit {
                         id: body
@@ -202,7 +206,7 @@ Item {
                         wrapMode: TextEdit.Wrap
                         textFormat: msg.mine ? TextEdit.PlainText : TextEdit.MarkdownText
                         text: msg.text.length ? msg.text : (msg.streaming ? "…" : "")
-                        color: msg.mine ? "#0A0A0C" : msg.error ? "#FF9A9A" : Ui.text
+                        color: msg.mine ? Ui.accentInk : msg.error ? Ui.bad : Ui.text
                         selectionColor: Ui.info
                         font.pixelSize: Ui.body
                         onLinkActivated: (link) => Qt.openUrlExternally(link)
@@ -259,7 +263,7 @@ Item {
                     required property int index
                     implicitWidth: chipRow.implicitWidth + 18
                     implicitHeight: 24
-                    radius: 12
+                    radius: Ui.r(12)
                     color: chipHover.hovered ? Ui.cardHover : Ui.card
                     border.color: Ui.line
                     Row {
@@ -280,7 +284,7 @@ Item {
             id: bar
             Layout.fillWidth: true
             implicitHeight: Math.min(120, field.implicitHeight + 16)
-            radius: 18
+            radius: Ui.rc(36)
             color: Ui.card
             border.color: field.activeFocus ? Ui.accent : Ui.line
             Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -310,7 +314,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
-                width: 30; height: 30; radius: 15
+                width: 30; height: 30; radius: Ui.rc(30)
                 color: chat.busy ? Ui.line : field.text.trim().length ? Ui.accent : Ui.line
                 scale: sendTap.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: 80 } }
@@ -318,7 +322,7 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     path: chat.busy ? Ui.icons.stop : Ui.icons.send
-                    tint: chat.busy ? Ui.text : "#0A0A0C"
+                    tint: chat.busy ? Ui.text : Ui.accentInk
                     size: chat.busy ? 13 : 16
                     stroke: 2.2
                 }

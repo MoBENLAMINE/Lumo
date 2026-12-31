@@ -16,6 +16,9 @@
 #include <QRegion>
 #include <QScreen>
 #include <QSettings>
+
+#include "Packaged.h"
+#include "StartupStore.h"
 #include <QSystemTrayIcon>
 #include <QTimer>
 #include <QFileInfo>
@@ -31,7 +34,7 @@
 #include <KGlobalAccel>
 #include <LayerShellQt/Window>
 #endif
-#ifdef LUMO_HAVE_KWINDOWSYSTEM
+#ifdef NILO_HAVE_KWINDOWSYSTEM
 #include <KWindowEffects>
 #endif
 
@@ -40,7 +43,7 @@ namespace {
 // Launch at login: a value under HKCU\...\Run, as Windows' own Startup apps list shows it.
 const QString kRunKey = QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 
-// Global shortcuts: RegisterHotKey, answered with WM_HOTKEY on Lumo's thread.
+// Global shortcuts: RegisterHotKey, answered with WM_HOTKEY on Nilo's thread.
 class HotKeys : public QAbstractNativeEventFilter {
 public:
     ~HotKeys() override {
@@ -50,7 +53,7 @@ public:
     bool add(UINT modifiers, UINT key, std::function<void()> action) {
         m_actions.push_back(std::move(action));
         if (RegisterHotKey(nullptr, int(m_actions.size()), modifiers | MOD_NOREPEAT, key)) return true;
-        qWarning("Lumo: the shortcut Win+Alt+%c is taken by another app", char(key));
+        qWarning("Nilo: the shortcut Win+Alt+%c is taken by another app", char(key));
         return false;
     }
     bool nativeEventFilter(const QByteArray &type, void *message, qintptr *) override {
@@ -68,12 +71,12 @@ private:
 };
 #endif
 
-QString autostartFile() { return QDir::homePath() + QStringLiteral("/.config/autostart/io.github.mobenlamine.lumo.desktop"); }
+QString autostartFile() { return QDir::homePath() + QStringLiteral("/.config/autostart/io.github.mobenlamine.nilo.desktop"); }
 
-// Lumo, drawn small for the tray: the blocky terracotta body with its arms and
+// Nilo, drawn small for the tray: the blocky terracotta body with its arms and
 // four legs, and the dark face screen with two eyes of light.
-// Lumo's icon in a color (the accent): the tray, the windows, the launcher.
-QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
+// Nilo's icon in a color (the accent): the tray, the windows, the launcher.
+QIcon niloIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
     QIcon icon;
     for (int size : {16, 22, 24, 32, 48, 64}) {
         QPixmap pm(size, size);
@@ -85,7 +88,7 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
         const QColor body = color, shade = color.darker(122);
         // legs and arms, behind the body
         p.setBrush(shade);
-        for (qreal x : {0.22, 0.36, 0.55, 0.69}) p.drawRoundedRect(QRectF(s * x, s * 0.72, s * 0.09, s * 0.2), s * 0.03, s * 0.03);
+        for (qreal x : {0.21, 0.345, 0.565, 0.7}) p.drawRoundedRect(QRectF(s * x, s * 0.74, s * 0.09, s * 0.21), s * 0.03, s * 0.03);
         p.drawRoundedRect(QRectF(0, s * 0.45, s * 0.16, s * 0.15), s * 0.04, s * 0.04);
         p.drawRoundedRect(QRectF(s * 0.84, s * 0.45, s * 0.16, s * 0.15), s * 0.04, s * 0.04);
         // the body
@@ -93,24 +96,24 @@ QIcon lumoIcon(const QColor &color = QColor(0xD9, 0x77, 0x57)) {
         g.setColorAt(0, color.lighter(112));
         g.setColorAt(1, body);
         p.setBrush(g);
-        p.drawRoundedRect(QRectF(s * 0.07, s * 0.04, s * 0.86, s * 0.76), s * 0.22, s * 0.22);
+        p.drawRoundedRect(QRectF(s * 0.07, s * 0.05, s * 0.86, s * 0.79), s * 0.25, s * 0.25);
         // the face screen
         p.setBrush(QColor(0x14, 0x14, 0x1C));
-        p.drawRoundedRect(QRectF(s * 0.16, s * 0.24, s * 0.68, s * 0.4), s * 0.17, s * 0.17);
+        p.drawRoundedRect(QRectF(s * 0.145, s * 0.23, s * 0.71, s * 0.47), s * 0.2, s * 0.2);
         // two eyes of light
         p.setBrush(QColor(0xEE, 0xF8, 0xFF));
-        const qreal ew = std::max(1.5, s * 0.12), eh = std::max(2.5, s * 0.2);
-        p.drawRoundedRect(QRectF(s * 0.35 - ew / 2, s * 0.44 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
-        p.drawRoundedRect(QRectF(s * 0.65 - ew / 2, s * 0.44 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
+        const qreal ew = std::max(1.5, s * 0.14), eh = std::max(2.5, s * 0.21);
+        p.drawRoundedRect(QRectF(s * 0.35 - ew / 2, s * 0.45 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
+        p.drawRoundedRect(QRectF(s * 0.65 - ew / 2, s * 0.45 - eh / 2, ew, eh), ew * 0.35, ew * 0.35);
         icon.addPixmap(pm);
     }
     return icon;
 }
 }
 
-// The launcher's icon, the same drawing as packaging/io.github.mobenlamine.lumo.svg,
+// The launcher's icon, the same drawing as packaging/io.github.mobenlamine.nilo.svg,
 // in your accent color.
-QByteArray lumoSvg(const QColor &c) {
+QByteArray niloSvg(const QColor &c) {
     QByteArray svg = R"svg(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
@@ -119,30 +122,30 @@ QByteArray lumoSvg(const QColor &c) {
       <stop offset="1" stop-color="SHADE"/>
     </linearGradient>
     <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1D1D27"/>
-      <stop offset="1" stop-color="#0B0B10"/>
+      <stop offset="0" stop-color="#1B1B26"/>
+      <stop offset="1" stop-color="#0A0A10"/>
     </linearGradient>
   </defs>
+  <!-- four stubby legs and two little arms -->
   <g fill="SHADE">
-    <rect x="27" y="96" width="11" height="22" rx="4"/>
-    <rect x="44" y="96" width="11" height="22" rx="4"/>
-    <rect x="73" y="96" width="11" height="22" rx="4"/>
-    <rect x="90" y="96" width="11" height="22" rx="4"/>
+    <rect x="26.5" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="44" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="73" y="98" width="11" height="24.5" rx="4"/>
+    <rect x="90.5" y="98" width="11" height="24.5" rx="4"/>
   </g>
   <g fill="ARM">
-    <rect x="2" y="62" width="18" height="18" rx="5"/>
-    <rect x="108" y="62" width="18" height="18" rx="5"/>
+    <rect x="2" y="64" width="18" height="17.5" rx="6"/>
+    <rect x="108" y="64" width="18" height="17.5" rx="6"/>
   </g>
-  <rect x="9" y="7" width="110" height="98" rx="28" fill="url(#body)" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/>
-  <ellipse cx="37" cy="17" rx="17" ry="5" fill="#fff" opacity=".32" transform="rotate(-12 37 17)"/>
-  <rect x="20" y="33" width="88" height="52" rx="24" fill="url(#screen)"/>
-  <rect x="34" y="38" width="44" height="3.5" rx="1.75" fill="#fff" opacity=".08"/>
+  <!-- the body -->
+  <rect x="9.75" y="7.75" width="108.5" height="100.5" rx="31" fill="url(#body)" stroke="#fff" stroke-opacity=".22" stroke-width="1.8"/>
+  <rect x="26" y="12.5" width="32" height="8" rx="4" fill="#fff" opacity=".36" transform="rotate(-8 42 16.5)"/>
+  <!-- the face screen, its lit rim and the eyes -->
+  <rect x="18.5" y="30" width="91" height="60" rx="26" fill="url(#screen)" stroke="#fff" stroke-opacity=".42" stroke-width="1.6"/>
   <g fill="#EEF8FF">
-    <ellipse cx="45" cy="58" rx="15" ry="18" opacity=".16"/>
-    <ellipse cx="83" cy="58" rx="15" ry="18" opacity=".16"/>
-    <rect x="38" y="46" width="14" height="24" rx="5"/>
-    <rect x="76" y="46" width="14" height="24" rx="5"/>
-    <rect x="58" y="74" width="12" height="3.5" rx="1.75" opacity=".85"/>
+    <rect x="35.5" y="44" width="17.5" height="26.5" rx="6.5"/>
+    <rect x="75" y="44" width="17.5" height="26.5" rx="6.5"/>
+    <rect x="58.5" y="75.5" width="11" height="3.5" rx="1.75" opacity=".9"/>
   </g>
 </svg>
 )svg";
@@ -162,14 +165,14 @@ Shell::Shell(QObject *parent) : QObject(parent) {
 void Shell::setAccent(const QColor &color) {
     if (!color.isValid() || color == m_accent) return;
     m_accent = color;
-    const QIcon icon = lumoIcon(color);
+    const QIcon icon = niloIcon(color);
     QApplication::setWindowIcon(icon);
     if (m_tray) m_tray->setIcon(icon);
     m_iconSoon.start();   // the launcher's icon, once the color settles
     emit accentChanged();
 }
 
-// Writes Lumo's icon, in the accent, where the launcher and the task manager
+// Writes Nilo's icon, in the accent, where the launcher and the task manager
 // look first (~/.local/share/icons), and tells KDE its icons changed.
 void Shell::writeLauncherIcon() {
 #ifdef Q_OS_WIN
@@ -177,8 +180,8 @@ void Shell::writeLauncherIcon() {
 #endif
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/icons/hicolor/scalable/apps");
     QDir().mkpath(dir);
-    QFile f(dir + QStringLiteral("/io.github.mobenlamine.lumo.svg"));
-    const QByteArray svg = lumoSvg(m_accent);
+    QFile f(dir + QStringLiteral("/io.github.mobenlamine.nilo.svg"));
+    const QByteArray svg = niloSvg(m_accent);
     if (f.open(QIODevice::ReadOnly) && f.readAll() == svg) return;
     f.close();
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
@@ -196,7 +199,7 @@ void Shell::attach(QQuickWindow *island) {
 #ifndef Q_OS_WIN
     if (m_layerShell) {
         auto *ls = LayerShellQt::Window::get(island);
-        ls->setScope(QStringLiteral("lumo-island"));
+        ls->setScope(QStringLiteral("nilo-island"));
         ls->setLayer(LayerShellQt::Window::LayerOverlay);
         ls->setAnchors(LayerShellQt::Window::AnchorTop);
         ls->setExclusiveZone(-1); // sit on the very edge, over any top panel
@@ -264,7 +267,7 @@ void Shell::setBlur(bool on) {
 
 // Only the island's own shape is blurred, not the window around it.
 void Shell::applyBlur() {
-#ifdef LUMO_HAVE_KWINDOWSYSTEM
+#ifdef NILO_HAVE_KWINDOWSYSTEM
     if (!m_island) return;
     KWindowEffects::enableBlurBehind(m_island, m_blur, QRegion(m_lastMask, QRegion::Rectangle));
 #elif defined(Q_OS_WIN)
@@ -274,18 +277,40 @@ void Shell::applyBlur() {
     // glass theme, which shows as a blurred panel over the desktop and
     // Settings. Give DWM the island's own rectangle only (in device pixels),
     // and switch the blur off when the theme doesn't ask for it.
-    // An empty region would mean the whole window: no blur until the island has a shape.
+    // Off, or until the island has a shape, DWM gets back what Qt gave the window:
+    // on, over an empty region. Switched off outright, the window's see-through
+    // part darkens what lies behind it, a faint rectangle around the island.
     const bool on = m_blur && !m_lastMask.isEmpty();
     const HWND hwnd = reinterpret_cast<HWND>(m_island->winId());
     const qreal dpr = m_island->devicePixelRatio();
     const QRectF r(QPointF(m_lastMask.topLeft()) * dpr, QSizeF(m_lastMask.size()) * dpr);
-    HRGN region = CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()));
+    HRGN region = on ? CreateRectRgn(qRound(r.left()), qRound(r.top()), qRound(r.right()), qRound(r.bottom()))
+                     : CreateRectRgn(0, 0, -1, -1);
     DWM_BLURBEHIND blur = {};
     blur.dwFlags = DWM_BB_ENABLE | DWM_BB_BLURREGION;
-    blur.fEnable = on;
+    blur.fEnable = TRUE;
     blur.hRgnBlur = region;
     DwmEnableBlurBehindWindow(hwnd, &blur);
     DeleteObject(region);
+#endif
+}
+
+void Shell::paintTitleBar(QObject *window, const QColor &ground, const QColor &ink) {
+#ifdef Q_OS_WIN
+    auto *w = qobject_cast<QWindow *>(window);
+    if (!w || !w->handle() || !ground.isValid() || !ink.isValid()) return;
+    const HWND hwnd = reinterpret_cast<HWND>(w->winId());
+    // Numbers, as older SDKs don't name them. The colours are Windows 11's (22000);
+    // Windows 10 refuses them and only takes the dark or light bar.
+    constexpr DWORD darkMode = 20, borderColor = 34, captionColor = 35, textColor = 36;
+    const BOOL dark = ground.lightnessF() < 0.5;
+    const COLORREF back = RGB(ground.red(), ground.green(), ground.blue()), text = RGB(ink.red(), ink.green(), ink.blue());
+    DwmSetWindowAttribute(hwnd, darkMode, &dark, sizeof dark);
+    DwmSetWindowAttribute(hwnd, captionColor, &back, sizeof back);
+    DwmSetWindowAttribute(hwnd, borderColor, &back, sizeof back);
+    DwmSetWindowAttribute(hwnd, textColor, &text, sizeof text);
+#else
+    Q_UNUSED(window) Q_UNUSED(ground) Q_UNUSED(ink)
 #endif
 }
 
@@ -303,8 +328,8 @@ void Shell::setKeyboard(bool on) {
 }
 
 void Shell::setupTray() {
-    m_tray = new QSystemTrayIcon(lumoIcon(m_accent), this);
-    m_tray->setToolTip(QStringLiteral("Lumo"));
+    m_tray = new QSystemTrayIcon(niloIcon(m_accent), this);
+    m_tray->setToolTip(QStringLiteral("Nilo"));
     auto *menu = new QMenu();
     QAction *open = menu->addAction(QString(), this, &Shell::toggleRequested);
     // The way back when the island was hidden with its eye button.
@@ -324,7 +349,7 @@ void Shell::setupTray() {
         chat->setText(tr("Chat"));
         dashboard->setText(tr("Dashboard"));
         prefs->setText(tr("Settings…"));
-        quit->setText(tr("Quit Lumo"));
+        quit->setText(tr("Quit Nilo"));
     };
     label();
     // Queued, so the new translation is loaded first.
@@ -334,7 +359,7 @@ void Shell::setupTray() {
         if (r == QSystemTrayIcon::Trigger) emit toggleRequested();
     });
     m_tray->show();
-    QApplication::setWindowIcon(lumoIcon(m_accent));
+    QApplication::setWindowIcon(niloIcon(m_accent));
 }
 
 void Shell::setupShortcuts() {
@@ -366,68 +391,76 @@ void Shell::setupShortcuts() {
     });
     return;
 #else
-    auto *chat = new QAction(tr("Open Lumo chat"), this);
+    auto *chat = new QAction(tr("Open Nilo chat"), this);
     chat->setObjectName(QStringLiteral("open-chat"));
-    chat->setProperty("componentName", QStringLiteral("lumo"));
-    chat->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    chat->setProperty("componentName", QStringLiteral("nilo"));
+    chat->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(chat, QKeySequence(Qt::META | Qt::ALT | Qt::Key_N));
     connect(chat, &QAction::triggered, this, &Shell::chatRequested);
 
-    auto *toggle = new QAction(tr("Show or hide the Lumo island"), this);
+    auto *toggle = new QAction(tr("Show or hide the Nilo island"), this);
     toggle->setObjectName(QStringLiteral("toggle-island"));
-    toggle->setProperty("componentName", QStringLiteral("lumo"));
-    toggle->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    toggle->setProperty("componentName", QStringLiteral("nilo"));
+    toggle->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(toggle, QKeySequence(Qt::META | Qt::ALT | Qt::Key_I));
     connect(toggle, &QAction::triggered, this, &Shell::toggleRequested);
 
     // Answer the top request without reaching for the mouse.
-    auto *allow = new QAction(tr("Allow Lumo's top request"), this);
+    auto *allow = new QAction(tr("Allow Nilo's top request"), this);
     allow->setObjectName(QStringLiteral("allow-request"));
-    allow->setProperty("componentName", QStringLiteral("lumo"));
-    allow->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    allow->setProperty("componentName", QStringLiteral("nilo"));
+    allow->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(allow, QKeySequence(Qt::META | Qt::ALT | Qt::Key_Y));
     connect(allow, &QAction::triggered, this, &Shell::allowTopRequested);
 
-    auto *deny = new QAction(tr("Deny Lumo's top request"), this);
+    auto *deny = new QAction(tr("Deny Nilo's top request"), this);
     deny->setObjectName(QStringLiteral("deny-request"));
-    deny->setProperty("componentName", QStringLiteral("lumo"));
-    deny->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+    deny->setProperty("componentName", QStringLiteral("nilo"));
+    deny->setProperty("componentDisplayName", QStringLiteral("Nilo"));
     KGlobalAccel::setGlobalShortcut(deny, QKeySequence(Qt::META | Qt::ALT | Qt::Key_D));
     connect(deny, &QAction::triggered, this, &Shell::denyTopRequested);
 
     auto more = [this](const QString &text, const char *name, Qt::Key key, void (Shell::*signal)()) {
         auto *action = new QAction(text, this);
         action->setObjectName(QLatin1String(name));
-        action->setProperty("componentName", QStringLiteral("lumo"));
-        action->setProperty("componentDisplayName", QStringLiteral("Lumo"));
+        action->setProperty("componentName", QStringLiteral("nilo"));
+        action->setProperty("componentDisplayName", QStringLiteral("Nilo"));
         KGlobalAccel::setGlobalShortcut(action, QKeySequence(Qt::META | Qt::ALT | key));
         connect(action, &QAction::triggered, this, signal);
     };
     more(tr("Ask Claude about the selected text"), "ask-selection", Qt::Key_A, &Shell::askRequested);
     more(tr("Change the selected text by voice"), "edit-selection", Qt::Key_E, &Shell::editRequested);
     more(tr("Keep a voice note"), "voice-note", Qt::Key_V, &Shell::noteRequested);
-    more(tr("Open Lumo's command palette"), "command-palette", Qt::Key_P, &Shell::paletteRequested);
+    more(tr("Open Nilo's command palette"), "command-palette", Qt::Key_P, &Shell::paletteRequested);
 #endif
 }
 
 
 #ifdef Q_OS_WIN
-bool Shell::autostart() const { return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Lumo")); }
+bool Shell::autostart() const {
+    if (Packaged::isPackaged()) return StartupStore::state() == StartupStore::State::Enabled;
+    return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Nilo"));
+}
 
 void Shell::setAutostart(bool on) {
     if (on == autostart()) return;
+    if (Packaged::isPackaged()) {
+        StartupStore::set(on);
+        emit autostartChanged();
+        return;
+    }
     QSettings run(kRunKey, QSettings::NativeFormat);
-    if (on) run.setValue(QStringLiteral("Lumo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
-    else run.remove(QStringLiteral("Lumo"));
+    if (on) run.setValue(QStringLiteral("Nilo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
+    else run.remove(QStringLiteral("Nilo"));
     emit autostartChanged();
 }
 
-// Launch at login follows Lumo to where it is installed: an entry left by a copy
+// Launch at login follows Nilo to where it is installed: an entry left by a copy
 // in another folder would start that older one. A copy that wasn't installed (a
 // build being tried) takes over only an entry whose program is gone.
 void Shell::followAutostart() {
-    if (!autostart()) return;
-    QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Lumo")).toString().trimmed();
+    if (Packaged::isPackaged() || !autostart()) return;   // the Store keeps its own copy
+    QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Nilo")).toString().trimmed();
     if (command.startsWith(QLatin1Char('"'))) command = command.section(QLatin1Char('"'), 1, 1);
     const QString here = QCoreApplication::applicationFilePath();
     if (QDir::fromNativeSeparators(command).compare(here, Qt::CaseInsensitive) == 0) return;
@@ -445,7 +478,7 @@ void Shell::setAutostart(bool on) {
         QDir().mkpath(QDir::homePath() + QStringLiteral("/.config/autostart"));
         QFile f(autostartFile());
         if (f.open(QIODevice::WriteOnly))
-            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Lumo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
+            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Nilo\nExec=%1\nIcon=io.github.mobenlamine.nilo\n"
                                    "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n")
                         .arg(QCoreApplication::applicationFilePath())
                         .toUtf8());
@@ -542,11 +575,27 @@ void Shell::setFlag(const QString &key, bool on, void (Shell::*changed)()) {
     emit (this->*changed)();
 }
 
+// Before the wardrobe had two halves, "island/outfit" held the only choice: until
+// you pick a head, it stands for both (qml/Ui.qml keeps what each half knows).
 QString Shell::outfit() const { return QSettings().value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString(); }
 
 void Shell::setOutfit(const QString &outfit) {
     if (outfit == this->outfit()) return;
-    QSettings().setValue(QStringLiteral("island/outfit"), outfit);
+    QSettings settings;
+    if (!settings.contains(QStringLiteral("island/head"))) settings.setValue(QStringLiteral("island/head"), head());
+    settings.setValue(QStringLiteral("island/outfit"), outfit);
+    emit outfitChanged();
+}
+
+QString Shell::head() const {
+    const QSettings settings;
+    const QVariant head = settings.value(QStringLiteral("island/head"));
+    return head.isValid() ? head.toString() : settings.value(QStringLiteral("island/outfit"), QStringLiteral("auto")).toString();
+}
+
+void Shell::setHead(const QString &head) {
+    if (head == this->head() && QSettings().contains(QStringLiteral("island/head"))) return;
+    QSettings().setValue(QStringLiteral("island/head"), head);
     emit outfitChanged();
 }
 
@@ -575,13 +624,13 @@ void Shell::setInstinctEmail(const QString &address) {
 }
 
 QString Shell::sendToInstinct(const QString &text) {
-    const QString message = tr("From Claude, via Lumo:") + QStringLiteral("\n\n") + text.trimmed();
+    const QString message = tr("From Claude, via Nilo:") + QStringLiteral("\n\n") + text.trimmed();
     copyText(message);   // also on the clipboard, in case the mail app cuts a long body
     const QString email = instinctEmail();
     if (email.isEmpty()) return tr("Copied — paste it to Instinct.");
     // mailto: with subject and body percent-encoded, so the mail app opens a draft.
     const QByteArray link = "mailto:" + email.toUtf8()
-        + "?subject=" + QUrl::toPercentEncoding(tr("From Lumo"))
+        + "?subject=" + QUrl::toPercentEncoding(tr("From Nilo"))
         + "&body=" + QUrl::toPercentEncoding(message);
     QDesktopServices::openUrl(QUrl::fromEncoded(link));
     return tr("Your mail app is open with the text — review it and press Send.");

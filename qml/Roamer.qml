@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Window
 
-// Lumo out of its island: standing at the bottom of the screen, above the
+// Nilo out of its island: standing at the bottom of the screen, above the
 // taskbar. Drag it along, click it to open the island. Now and then it takes a
 // few steps. Off until you turn it on; Wayland lets no window place itself, so
 // only Windows has it.
 Window {
     id: win
     property string mood: "idle"
+    property string head: ""
     property string outfit: ""
     transientParent: null
     signal opened()
@@ -22,11 +23,11 @@ Window {
     x: Screen.virtualX + Math.round(room * place)
     y: Screen.virtualY + Screen.desktopAvailableHeight - height + 4
     visible: shell.windows && options.roam && !(prefs.hideOnFullscreen && activeWindow.fullscreen)
-    title: qsTr("Lumo on the desktop")
+    title: qsTr("Nilo on the desktop")
 
     NumberAnimation { id: walk; target: win; property: "place"; easing.type: Easing.InOutSine }
     Timer {
-        // a few steps, once in a while, when nothing needs Lumo
+        // a few steps, once in a while, when nothing needs Nilo
         running: win.visible && !Ui.reduceMotion && win.mood === "idle" && !drag.active
         interval: 45000
         repeat: true
@@ -39,14 +40,15 @@ Window {
     }
 
     Mascot {
-        id: lumo
+        id: nilo
         size: 56
         tiny: true   // still while Claude works: it stands there for hours
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 6
-        color: Ui.accent
+        color: Ui.nilo
         mood: win.mood
+        head: win.head
         outfit: win.outfit
         badge: win.mood === "alert" || win.mood === "waiting"
         // It moves only while something happens; at rest it just blinks.

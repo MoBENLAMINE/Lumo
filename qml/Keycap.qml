@@ -7,7 +7,7 @@ Rectangle {
     property bool small: false
     implicitWidth: Math.max(small ? 20 : 28, keyLabel.implicitWidth + (small ? 10 : 16))
     implicitHeight: small ? 18 : 26
-    radius: small ? 4 : 6
+    radius: Ui.r(small ? 4 : 6)
     color: Ui.card
     border.color: Ui.line
     Rectangle {
@@ -16,7 +16,7 @@ Rectangle {
         width: parent.width - 2
         height: 2
         radius: 1
-        color: "#0A0A0C"
+        color: Ui.track
     }
     Text {
         id: keyLabel
@@ -24,7 +24,7 @@ Rectangle {
         anchors.verticalCenterOffset: -1
         text: key.text
         color: key.small ? Ui.dim : Ui.text
-        font.pixelSize: key.small ? 10 : Ui.small + 1
+        font.pixelSize: key.small ? Ui.px(10) : Ui.small + 1
         font.weight: Font.DemiBold
     }
 }

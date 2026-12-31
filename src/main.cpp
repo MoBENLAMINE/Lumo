@@ -3,6 +3,8 @@
 #include <QFileInfo>
 #include <QUrl>
 #include <QDir>
+#include <QDirIterator>
+#include <QSettings>
 #include <QFile>
 #include <QLocale>
 #include <QStandardPaths>
@@ -28,6 +30,7 @@
 #include "Sessions.h"
 #include "Stats.h"
 #include "Updates.h"
+#include "Packaged.h"
 #include "UsageWatch.h"
 #include "protocol.h"
 #include "CloudSessions.h"
@@ -40,6 +43,7 @@
 #include "Beat.h"
 #include "Calendar.h"
 #include "Controls.h"
+#include "Looks.h"
 #include "Lyrics.h"
 #include "Notifications.h"
 #include "Platform.h"
@@ -49,6 +53,7 @@
 #include "SystemStats.h"
 #include "Tools.h"
 #include "Weather.h"
+#include "PhoneDesk.h"
 #include "PlanUsage.h"
 #include "Shell.h"
 #include "Sounds.h"
@@ -59,28 +64,70 @@ namespace {
 void migrateFromNook() {
     const QString config = QDir::homePath() + QStringLiteral("/.config/");
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/');
-    if (!QDir(config + QStringLiteral("nook")).exists() || QFile::exists(config + QStringLiteral("lumo/lumo.conf"))) return;
-    QDir().mkpath(config + QStringLiteral("lumo"));
-    QFile::copy(config + QStringLiteral("nook/nook.conf"), config + QStringLiteral("lumo/lumo.conf"));
-    QFile::copy(config + QStringLiteral("nook/statusline-previous"), config + QStringLiteral("lumo/statusline-previous"));
-    QDir().rename(config + QStringLiteral("nook/sounds"), config + QStringLiteral("lumo/sounds"));
-    QDir().mkpath(data + QStringLiteral("lumo"));
-    QFile::copy(data + QStringLiteral("nook/dictations.json"), data + QStringLiteral("lumo/dictations.json"));
-    QDir().rename(data + QStringLiteral("nook/models"), data + QStringLiteral("lumo/models"));
+    if (!QDir(config + QStringLiteral("nook")).exists() || QFile::exists(config + QStringLiteral("nilo/nilo.conf"))) return;
+    QDir().mkpath(config + QStringLiteral("nilo"));
+    QFile::copy(config + QStringLiteral("nook/nook.conf"), config + QStringLiteral("nilo/nilo.conf"));
+    QFile::copy(config + QStringLiteral("nook/statusline-previous"), config + QStringLiteral("nilo/statusline-previous"));
+    QDir().rename(config + QStringLiteral("nook/sounds"), config + QStringLiteral("nilo/sounds"));
+    QDir().mkpath(data + QStringLiteral("nilo"));
+    QFile::copy(data + QStringLiteral("nook/dictations.json"), data + QStringLiteral("nilo/dictations.json"));
+    QDir().rename(data + QStringLiteral("nook/models"), data + QStringLiteral("nilo/models"));
     // Launch at login follows.
     const QString oldAutostart = config + QStringLiteral("autostart/io.github.mobenlamine.nook.desktop");
     if (QFile::exists(oldAutostart)) {
         QFile::remove(oldAutostart);
-        QFile f(config + QStringLiteral("autostart/io.github.mobenlamine.lumo.desktop"));
+        QFile f(config + QStringLiteral("autostart/io.github.mobenlamine.nilo.desktop"));
         if (f.open(QIODevice::WriteOnly))
-            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Lumo\nExec=%1\nIcon=io.github.mobenlamine.lumo\n"
+            f.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Nilo\nExec=%1\nIcon=io.github.mobenlamine.nilo\n"
                                    "X-GNOME-Autostart-enabled=true\nNoDisplay=true\n").arg(QCoreApplication::applicationFilePath()).toUtf8());
     }
 }
 }
 
+// The app was called Lumo before. Its settings, sounds and downloaded models are copied
+// once to the new folders, and launch at login follows the new name. The old copies stay.
 namespace {
-// The diagnostic page (Settings → Updates): what Lumo needs, and what to do about it.
+void copyTree(const QString &from, const QString &to) {
+    QDirIterator it(from, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        const QString target = to + QLatin1Char('/') + QDir(from).relativeFilePath(it.filePath());
+        if (it.fileInfo().isDir()) { QDir().mkpath(target); continue; }
+        if (QFile::exists(target)) continue;
+        QDir().mkpath(QFileInfo(target).path());
+        QFile::copy(it.filePath(), target);
+    }
+}
+
+void migrateFromLumo() {
+    const QString config = QDir::homePath() + QStringLiteral("/.config/");
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1Char('/');
+    if (QDir(config + QStringLiteral("lumo")).exists() && !QFile::exists(config + QStringLiteral("nilo/.from-lumo")))
+        copyTree(config + QStringLiteral("lumo"), config + QStringLiteral("nilo"));
+    if (QDir(data + QStringLiteral("lumo")).exists() && !QFile::exists(data + QStringLiteral("nilo/.from-lumo")))
+        copyTree(data + QStringLiteral("lumo"), data + QStringLiteral("nilo"));
+    if (QDir(config + QStringLiteral("nilo")).exists()) {
+        QFile mark(config + QStringLiteral("nilo/.from-lumo"));
+        if (mark.open(QIODevice::WriteOnly)) mark.write("1");
+    }
+    // The settings store: the registry on Windows, nilo.conf on Linux.
+    QSettings oldSettings(QStringLiteral("lumo"), QStringLiteral("lumo"));
+    QSettings newSettings(QStringLiteral("nilo"), QStringLiteral("nilo"));
+    if (newSettings.allKeys().isEmpty())
+        for (const QString &key : oldSettings.allKeys()) newSettings.setValue(key, oldSettings.value(key));
+#ifdef Q_OS_WIN
+    // Launch at login: the entry is named after the app.
+    QSettings run(QStringLiteral("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"), QSettings::NativeFormat);
+    if (run.contains(QStringLiteral("Lumo"))) {
+        run.setValue(QStringLiteral("Nilo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
+        run.remove(QStringLiteral("Lumo"));
+    }
+#endif
+}
+}
+
+namespace {
+// The diagnostic page (Settings → Updates): what Nilo needs, and what to do about it.
 struct Checks {
     Q_DECLARE_TR_FUNCTIONS(Health)
 public:
@@ -90,17 +137,17 @@ public:
     };
     health.add({QStringLiteral("claude"), [=] {
         const bool ok = !QStandardPaths::findExecutable(Platform::claudeProgram()).isEmpty() || QFileInfo(Platform::claudeProgram()).isExecutable();
-        return row(tr("Claude Code"), ok, ok ? tr("Installed") : tr("Lumo can't find the claude command. Install Claude Code, then sign in."), ok ? QString() : tr("Open the guide"));
+        return row(tr("Claude Code"), ok, ok ? tr("Installed") : tr("Nilo can't find the claude command. Install Claude Code, then sign in."), ok ? QString() : tr("Open the guide"));
     }, [] { QDesktopServices::openUrl(QUrl(QStringLiteral("https://code.claude.com/docs/en/setup"))); }});
     health.add({QStringLiteral("socket"), [=] {
-        return row(tr("Link with the hooks"), listening, listening ? tr("Listening") : tr("Another program holds Lumo's socket. Restart Lumo."));
+        return row(tr("Link with the hooks"), listening, listening ? tr("Listening") : tr("Another program holds Nilo's socket. Restart Nilo."));
     }, {}});
     health.add({QStringLiteral("hooks"), [=, &installer] {
         installer.refresh();
         const QString hook = installer.hookPath();
-        if (!installer.installed()) return row(tr("Claude Code hooks"), false, tr("Not connected: Lumo can't see your sessions."), tr("Connect…"));
+        if (!installer.installed()) return row(tr("Claude Code hooks"), false, tr("Not connected: Nilo can't see your sessions."), tr("Connect…"));
         if (!QFileInfo(hook).isExecutable()) return row(tr("Claude Code hooks"), false, tr("The relay program is missing."), tr("Put it back"));
-        if (installer.needsUpdate() || installer.outdated()) return row(tr("Claude Code hooks"), false, tr("Installed by an older Lumo: some features need the new ones."), tr("Update…"));
+        if (installer.needsUpdate() || installer.outdated()) return row(tr("Claude Code hooks"), false, tr("Installed by an older Nilo: some features need the new ones."), tr("Update…"));
         return row(tr("Claude Code hooks"), true, tr("Connected"));
     }, [&installer] {
         // Settings change only after you have seen how: this shows the preview.
@@ -152,18 +199,19 @@ public:
 }
 
 int main(int argc, char *argv[]) {
-    QApplication::setOrganizationName(QStringLiteral("lumo"));
-    QApplication::setApplicationName(QStringLiteral("lumo"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Lumo"));
-    QApplication::setDesktopFileName(QStringLiteral("io.github.mobenlamine.lumo"));
-    QApplication::setApplicationVersion(QStringLiteral(LUMO_VERSION));
+    QApplication::setOrganizationName(QStringLiteral("nilo"));
+    QApplication::setApplicationName(QStringLiteral("nilo"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Nilo"));
+    QApplication::setDesktopFileName(QStringLiteral("io.github.mobenlamine.nilo"));
+    QApplication::setApplicationVersion(QStringLiteral(NILO_VERSION));
     QApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
 
     migrateFromNook();
+    migrateFromLumo();
 
     if (HookServer::otherInstanceRunning()) {
-        qWarning("Lumo is already running.");
+        qWarning("Nilo is already running.");
         return 0;
     }
 
@@ -173,18 +221,20 @@ int main(int argc, char *argv[]) {
     AgentHub hub;
     ChatBackend chat;
     HookInstaller installer;
+    // A Store update changes the program folder: refresh the hook binary the settings point to.
+    if (Packaged::isPackaged() && installer.installed()) installer.deployHook();
     Sounds sounds;
     Shell shell;
     QObject::connect(&shell, &Shell::allowTopRequested, &hub, &AgentHub::allowTop);
     QObject::connect(&shell, &Shell::denyTopRequested, &hub, &AgentHub::denyTop);
-    // Lumo's language: the one picked in Settings, or the desktop's. English
+    // Nilo's language: the one picked in Settings, or the desktop's. English
     // needs nothing: it is what the code is written in.
     QTranslator translator;
     auto useLanguage = [&] {
         QCoreApplication::removeTranslator(&translator);
         const QString language = shell.language();
         const QLocale locale = language.isEmpty() ? QLocale::system() : QLocale(language);
-        if (translator.load(locale, QStringLiteral("lumo"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        if (translator.load(locale, QStringLiteral("nilo"), QStringLiteral("_"), QStringLiteral(":/i18n")))
             QCoreApplication::installTranslator(&translator);
     };
     useLanguage();
@@ -201,6 +251,7 @@ int main(int argc, char *argv[]) {
     Weather weather;
     Notifications notifications;
     Prefs prefs;
+    Looks looks(&prefs);
     Lyrics lyrics;
     Calendar calendar;
     Companion companion(&hub);
@@ -253,9 +304,9 @@ int main(int argc, char *argv[]) {
         else if (key == QLatin1String("livePreview")) dictation.setLivePreview(v.toBool());
         else if (key == QLatin1String("answerSeconds")) {
             // Never longer than Claude Code lets the hook wait: hooks installed by an
-            // older Lumo stop sooner, until you update them in Settings.
+            // older Nilo stop sooner, until you update them in Settings.
             const int most = installer.permissionTimeout() > 0 ? installer.permissionTimeout() - 15 : v.toInt();
-            hub.setDecisionMs(qBound(15, qMin(v.toInt(), most), LUMO_APP_MAX_DECISION_MS / 1000) * 1000);
+            hub.setDecisionMs(qBound(15, qMin(v.toInt(), most), NILO_APP_MAX_DECISION_MS / 1000) * 1000);
         }
     };
     const QStringList applied = {QStringLiteral("holdRisky"), QStringLiteral("listenMinutes"), QStringLiteral("translateTo"), QStringLiteral("livePreview"), QStringLiteral("answerSeconds")};
@@ -263,6 +314,7 @@ int main(int argc, char *argv[]) {
     QObject::connect(&options, &Options::changed, &app, apply);
     QObject::connect(&installer, &HookInstaller::changed, &app, [&] { apply(QStringLiteral("answerSeconds")); });
     QObject::connect(&prefs, &Prefs::imported, &options, &Options::reload);
+    QObject::connect(&prefs, &Prefs::imported, &looks, &Looks::reload);
 
     auto remind = [&] { calendar.setRemindMinutes(options.value(QStringLiteral("remindMinutes")).toInt()); };
     remind();
@@ -277,6 +329,11 @@ int main(int argc, char *argv[]) {
         tools.addToShelf(file.isEmpty() ? QVariantList() : QVariantList{QUrl::fromLocalFile(file)}, text);
     });
 
+    PhoneDesk phoneDesk({&hub, &chat, &controls, &dictation, &git, &music, &options, &power, &agentSessions, &shell, &stats, &systemStats, &tools});
+    companion.setExtra([&] { return phoneDesk.extra(); });
+    companion.setDoer([&](const QString &what, const QJsonObject &in, const Companion::Reply &reply) { phoneDesk.run(what, in, reply); });
+    QObject::connect(&phoneDesk, &PhoneDesk::changed, &companion, &Companion::refresh);
+
     // The selection is read before the island takes the keyboard.
     QObject::connect(&shell, &Shell::askRequested, &selection, [&] { selection.grab([&](const QString &text) { emit selection.asked(text); }); });
     QObject::connect(&shell, &Shell::editRequested, &dictation, [&] {
@@ -289,7 +346,7 @@ int main(int argc, char *argv[]) {
     QObject::connect(&chat, &ChatBackend::replied, &sounds, [&] { sounds.play(QStringLiteral("reply")); });
 
     const bool listening = server.listen();
-    if (!listening) qWarning("Lumo couldn't listen on %s", qPrintable(HookServer::socketPath()));
+    if (!listening) qWarning("Nilo couldn't listen on %s", qPrintable(HookServer::socketPath()));
     Checks::add(health, listening, installer, dictation, ocr, companion, shell);
 
     QQmlApplicationEngine engine;
@@ -314,10 +371,12 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("weather"), &weather);
     engine.rootContext()->setContextProperty(QStringLiteral("notifications"), &notifications);
     engine.rootContext()->setContextProperty(QStringLiteral("prefs"), &prefs);
+    engine.rootContext()->setContextProperty(QStringLiteral("looks"), &looks);
     engine.rootContext()->setContextProperty(QStringLiteral("lyrics"), &lyrics);
     engine.rootContext()->setContextProperty(QStringLiteral("calendar"), &calendar);
     engine.rootContext()->setContextProperty(QStringLiteral("cloud"), &cloud);
     engine.rootContext()->setContextProperty(QStringLiteral("companion"), &companion);
+    engine.rootContext()->setContextProperty(QStringLiteral("phoneDesk"), &phoneDesk);
     engine.rootContext()->setContextProperty(QStringLiteral("options"), &options);
     engine.rootContext()->setContextProperty(QStringLiteral("agentSessions"), &agentSessions);
     engine.rootContext()->setContextProperty(QStringLiteral("rules"), &rules);
@@ -331,7 +390,7 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("automations"), &automations);
     engine.rootContext()->setContextProperty(QStringLiteral("updates"), &updates);
     engine.rootContext()->setContextProperty(QStringLiteral("health"), &health);
-    engine.loadFromModule("Lumo", "Island");
+    engine.loadFromModule("Nilo", "Island");
     if (engine.rootObjects().isEmpty()) return 1;
 
     auto *island = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());

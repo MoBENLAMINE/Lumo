@@ -30,7 +30,7 @@ bool complete(const QString &dir) {
 }
 
 int threads() {
-    const int forced = qEnvironmentVariableIntValue("LUMO_SPEECH_THREADS");
+    const int forced = qEnvironmentVariableIntValue("NILO_SPEECH_THREADS");
     // 4 measured fastest on a 2P+8E i5-1345U; more threads spill onto E-cores and slow down.
     return forced > 0 ? forced : std::clamp(QThread::idealThreadCount(), 1, 4);
 }
@@ -51,9 +51,9 @@ Speech::~Speech() {
 }
 
 void Speech::refreshModel() {
-    // Lumo's own copy first, then the one Coucou may already have downloaded.
+    // Nilo's own copy first, then the one Coucou may already have downloaded.
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-    const QStringList candidates = {data + QStringLiteral("/lumo/models/") + kModel,
+    const QStringList candidates = {data + QStringLiteral("/nilo/models/") + kModel,
                                     data + QStringLiteral("/coucou/Models/") + kModel};
     QString found = candidates.first();
     for (const auto &c : candidates)
@@ -158,7 +158,7 @@ void Speech::unload() {
 
 void Speech::download() {
     if (m_downloading) return;
-    const QString root = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/models");
+    const QString root = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/nilo/models");
     QDir().mkpath(root);
     const QString archive = root + QStringLiteral("/parakeet.tar.bz2.part");
     auto *file = new QFile(archive, this);

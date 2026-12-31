@@ -87,7 +87,7 @@ ColumnLayout {
             required property int index
             Layout.fillWidth: true
             implicitHeight: 36
-            radius: 10
+            radius: Ui.r(10)
             color: pane.current === index ? Ui.cardHover : "transparent"
             Accessible.role: Accessible.ListItem
             Accessible.name: modelData.label

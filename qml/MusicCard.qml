@@ -18,7 +18,7 @@ Rectangle {
         scale: btnTap.pressed ? 0.9 : 1
         Behavior on scale { NumberAnimation { duration: 80 } }
         property bool on: false
-        Icon { anchors.centerIn: parent; path: btn.glyph; tint: btn.big ? "#0A0A0C" : btn.on ? Ui.accent : Ui.text; size: btn.big ? 18 : 15; stroke: btn.big ? 2.2 : 1.8 }
+        Icon { anchors.centerIn: parent; path: btn.glyph; tint: btn.big ? Ui.accentInk : btn.on ? Ui.accent : Ui.text; size: btn.big ? 18 : 15; stroke: btn.big ? 2.2 : 1.8 }
         HoverHandler { id: btnHover; cursorShape: Qt.PointingHandCursor }
         TapHandler { id: btnTap; onTapped: btn.activated() }
     }
@@ -26,7 +26,9 @@ Rectangle {
     property real pos: 0
 
     implicitHeight: row.implicitHeight + 20
-    radius: 14
+    radius: Ui.r(14)
+    border.width: Ui.edgeWidth
+    border.color: Ui.edge
     color: Ui.card
 
     Timer {
@@ -45,7 +47,7 @@ Rectangle {
         spacing: 12
 
         Rectangle {
-            implicitWidth: 52; implicitHeight: 52; radius: 9
+            implicitWidth: 52; implicitHeight: 52; radius: Ui.r(9)
             color: Ui.line
             clip: true
             Image {
@@ -122,7 +124,7 @@ Rectangle {
                     Text {
                         visible: music.loop === "Track"
                         anchors.right: parent.right; anchors.top: parent.top
-                        text: "1"; color: Ui.accent; font.pixelSize: 9; font.weight: Font.Bold
+                        text: "1"; color: Ui.accent; font.pixelSize: Ui.px(9); font.weight: Font.Bold
                     }
                 }
                 Item { Layout.fillWidth: true }

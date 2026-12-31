@@ -233,7 +233,7 @@ void Tools::pickColor() {
 }
 
 QString Tools::pictureFile(const QString &name) const {
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Lumo");
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Nilo");
     QDir().mkpath(dir);
     return dir + QLatin1Char('/') + name + QDateTime::currentDateTime().toString(QStringLiteral(" yyyy-MM-dd HHmmss")) + QStringLiteral(".png");
 }

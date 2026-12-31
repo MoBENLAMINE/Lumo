@@ -1,4 +1,4 @@
-// Music against a running test player (org.mpris.MediaPlayer2.lumotest).
+// Music against a running test player (org.mpris.MediaPlayer2.nilotest).
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QSignalSpy>
@@ -13,7 +13,7 @@ private slots:
         // No session bus at all (CI containers): nothing to follow.
         QDBusConnectionInterface *bus = QDBusConnection::sessionBus().interface();
         if (!bus) QSKIP("no session D-Bus");
-        if (!bus->isServiceRegistered(QStringLiteral("org.mpris.MediaPlayer2.lumotest")))
+        if (!bus->isServiceRegistered(QStringLiteral("org.mpris.MediaPlayer2.nilotest")))
             QSKIP("no test player running");
         Music music;
         QVERIFY(music.available());

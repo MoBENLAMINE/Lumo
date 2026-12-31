@@ -94,15 +94,16 @@ Rectangle {
             WebSearch: [qsTr("Web"), "#7DD3FC"], Task: [qsTr("Agent"), "#FF8FB1"], Agent: [qsTr("Agent"), "#FF8FB1"],
             TodoWrite: [qsTr("Plan"), "#C9CDD4"]
         }[icon] || [icon && icon.startsWith("mcp__") ? qsTr("Tool") : (icon || qsTr("Step")), "#9A9AA5"]
-        return { t: m[0], c: kind === "fail" ? Ui.bad : m[1] }
+        return { t: m[0], c: kind === "fail" ? Ui.bad : Ui.readable(m[1]) }
     }
 
     width: ListView.view ? ListView.view.width : 400
     implicitHeight: col.implicitHeight + 24
-    radius: 14
-    color: hover.hovered && !open ? Ui.cardHover : Ui.card
-    border.width: 1
-    border.color: status === "waiting" ? Qt.rgba(Ui.warn.r, Ui.warn.g, Ui.warn.b, 0.5) : open ? Ui.line : "transparent"
+    radius: Ui.r(14)
+    readonly property color own: Ui.tone(status)
+    color: hover.hovered && !open ? (Ui.look.toned ? Ui.mix(own, Ui.text, 0.07) : Ui.cardHover) : own
+    border.width: Math.max(1, Ui.edgeWidth)
+    border.color: status === "waiting" ? Ui.soft(Ui.warn, 0.5) : open ? Ui.line : Ui.edge
     Behavior on color { ColorAnimation { duration: 120 } }
     Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     clip: true
@@ -132,7 +133,9 @@ Rectangle {
                 Mascot {
                     size: 24
                     color: card.tint
-                    outfit: card.look.outfit || ""
+                    // a look from before the wardrobe had two halves has only `outfit`
+                    head: Ui.projectHead(card.look)
+                    outfit: Ui.outfitChoice(card.look.outfit || "")
                     mood: card.status === "working" ? "working" : card.status === "error" ? "sad" : card.status === "waiting" ? "alert" : "idle"
                     alive: card.live && card.busy
                     badge: card.status === "waiting"
@@ -151,7 +154,7 @@ Rectangle {
                     Text {
                         text: [card.name && card.name !== card.project ? card.name : card.agentName, card.host].filter(s => s.length > 0).join("  ·  ")
                         color: Ui.faint
-                        font.pixelSize: 10
+                        font.pixelSize: Ui.px(10)
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
@@ -159,13 +162,13 @@ Rectangle {
                 Rectangle {
                     implicitWidth: statusText.implicitWidth + 16
                     implicitHeight: 20
-                    radius: 10
+                    radius: Ui.r(10)
                     color: Qt.rgba(Ui.statusColor(card.status).r, Ui.statusColor(card.status).g, Ui.statusColor(card.status).b, 0.16)
                     Text {
                         id: statusText
                         anchors.centerIn: parent
                         color: Ui.statusColor(card.status)
-                        font.pixelSize: 10
+                        font.pixelSize: Ui.px(10)
                         font.weight: Font.DemiBold
                         text: ({ working: qsTr("Working"), waiting: qsTr("Needs you"), done: qsTr("Done"), error: qsTr("Error"), idle: qsTr("Waiting for you") })[card.status] || card.status
                     }
@@ -197,12 +200,8 @@ Rectangle {
                 Rectangle {
                     width: 7; height: 7; radius: 3.5
                     color: Ui.statusColor(card.status)
-                    SequentialAnimation on opacity {
-                        running: card.live && card.status === "working"
-                        loops: Animation.Infinite
-                        OpacityAnimator { from: 1; to: 0.25; duration: 700; easing.type: Easing.InOutSine }
-                        OpacityAnimator { from: 0.25; to: 1; duration: 700; easing.type: Easing.InOutSine }
-                    }
+                    opacity: 1 - 0.75 * beating.value
+                    Pulse { id: beating; running: card.live && card.status === "working"; period: 1400 }
                 }
                 Text {
                     Layout.fillWidth: true
@@ -229,7 +228,7 @@ Rectangle {
                     card.tick
                     const parts = [card.tools === 1 ? qsTr("1 step") : qsTr("%1 steps").arg(card.tools)]
                     if (card.files.length) parts.push(card.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(card.files.length))
-                    if (card.added + card.removed) parts.push("<font color='#7EE2A8'>+" + card.added + "</font> <font color='#FF9A9A'>−" + card.removed + "</font>")
+                    if (card.added + card.removed) parts.push("<font color='" + Ui.hex(Ui.good) + "'>+" + card.added + "</font> <font color='" + Ui.hex(Ui.bad) + "'>−" + card.removed + "</font>")
                     if (card.helpers) parts.push(card.helpers === 1 ? qsTr("1 sub-agent") : qsTr("%1 sub-agents").arg(card.helpers))
                     parts.push(card.duration())
                     return parts.join("  ·  ")
@@ -251,7 +250,7 @@ Rectangle {
                         Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 260 } }
                     }
                 }
-                Text { text: qsTr("%1 of %2").arg(card.tasksDone).arg(card.tasks.length); color: Ui.dim; font.pixelSize: 10 }
+                Text { text: qsTr("%1 of %2").arg(card.tasksDone).arg(card.tasks.length); color: Ui.dim; font.pixelSize: Ui.px(10) }
             }
         }
 
@@ -269,14 +268,14 @@ Rectangle {
                 property bool link: false
                 signal clicked()
                 visible: text.length > 0
-                width: chipRow.implicitWidth + 16; height: 22; radius: 11
+                width: chipRow.implicitWidth + 16; height: 22; radius: Ui.rc(22)
                 color: chipHover.hovered && link ? Ui.cardHover : Qt.rgba(tint.r, tint.g, tint.b, 0.12)
                 Row {
                     id: chipRow
                     anchors.centerIn: parent
                     spacing: 5
                     Icon { visible: chip.icon.length > 0; anchors.verticalCenter: parent.verticalCenter; path: chip.icon; size: 12; tint: chip.tint }
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: chip.text; color: chip.tint; font.pixelSize: 10; font.weight: Font.Medium }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: chip.text; color: chip.tint; font.pixelSize: Ui.px(10); font.weight: Font.Medium }
                 }
                 HoverHandler { id: chipHover; cursorShape: chip.link ? Qt.PointingHandCursor : Qt.ArrowCursor }
                 TapHandler { enabled: chip.link; onTapped: chip.clicked() }
@@ -312,7 +311,7 @@ Rectangle {
             visible: card.open && card.tasks.length > 0
             Layout.fillWidth: true
             spacing: 3
-            Text { text: qsTr("Tasks"); color: Ui.dim; font.pixelSize: 10; font.weight: Font.DemiBold }
+            Text { text: qsTr("Tasks"); color: Ui.dim; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
             Repeater {
                 model: card.open ? card.tasks : []
                 RowLayout {
@@ -325,7 +324,7 @@ Rectangle {
                         color: task.modelData.status === "completed" ? Ui.good : "transparent"
                         border.width: task.modelData.status === "completed" ? 0 : 1.5
                         border.color: task.modelData.status === "in_progress" ? Ui.info : Ui.faint
-                        Icon { visible: task.modelData.status === "completed"; anchors.centerIn: parent; path: Ui.icons.check; size: 10; stroke: 2.6; tint: "#0A0A0C" }
+                        Icon { visible: task.modelData.status === "completed"; anchors.centerIn: parent; path: Ui.icons.check; size: 10; stroke: 2.6; tint: Ui.accentInk }
                     }
                     Text {
                         Layout.fillWidth: true
@@ -345,7 +344,7 @@ Rectangle {
             visible: card.open && card.subagents.length > 0
             Layout.fillWidth: true
             spacing: 3
-            Text { text: qsTr("Sub-agents"); color: Ui.dim; font.pixelSize: 10; font.weight: Font.DemiBold }
+            Text { text: qsTr("Sub-agents"); color: Ui.dim; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
             Repeater {
                 model: card.open ? card.subagents : []
                 RowLayout {
@@ -360,7 +359,7 @@ Rectangle {
                         text: helper.modelData.text || ""
                         color: Ui.dim; font.pixelSize: Ui.small; elide: Text.ElideRight; textFormat: Text.PlainText
                     }
-                    Text { text: helper.modelData.running ? qsTr("working") : qsTr("done"); color: Ui.faint; font.pixelSize: 10 }
+                    Text { text: helper.modelData.running ? qsTr("working") : qsTr("done"); color: Ui.faint; font.pixelSize: Ui.px(10) }
                 }
             }
         }
@@ -371,7 +370,7 @@ Rectangle {
             visible: card.open && card.prompt.length > 0
             Layout.fillWidth: true
             implicitHeight: askCol.implicitHeight + 16
-            radius: 10
+            radius: Ui.r(10)
             color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.05)
             Rectangle { width: 3; height: parent.height - 12; y: 6; x: 0; radius: 1.5; color: Ui.accent }
             ColumnLayout {
@@ -379,7 +378,7 @@ Rectangle {
                 x: 14; y: 8
                 width: parent.width - 24
                 spacing: 3
-                Text { text: qsTr("You asked"); color: Ui.accent; font.pixelSize: 10; font.weight: Font.DemiBold }
+                Text { text: qsTr("You asked"); color: Ui.accent; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
                 Text {
                     Layout.fillWidth: true
                     text: card.prompt
@@ -398,8 +397,8 @@ Rectangle {
             visible: card.open && card.lastMessage.length > 0
             Layout.fillWidth: true
             implicitHeight: ansCol.implicitHeight + 16
-            radius: 10
-            color: "#121216"
+            radius: Ui.r(10)
+            color: Ui.well
             Rectangle { width: 3; height: parent.height - 12; y: 6; x: 0; radius: 1.5; color: Ui.good }
             ColumnLayout {
                 id: ansCol
@@ -408,7 +407,7 @@ Rectangle {
                 spacing: 3
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { text: qsTr("%1 answered").arg(card.agentName); color: Ui.good; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                    Text { text: qsTr("%1 answered").arg(card.agentName); color: Ui.good; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold; Layout.fillWidth: true }
                     InstinctButton {
                         payload: (card.project ? card.project + " — " : "") + qsTr("I asked: ") + card.prompt + "\n\n" + card.lastMessage
                                  + (card.files.length ? "\n\n" + qsTr("Files changed: ") + card.files.map(f => f.file).join(", ") : "")
@@ -438,7 +437,7 @@ Rectangle {
                     visible: answer.implicitHeight > 150
                     text: card.wholeAnswer ? qsTr("Show less") : qsTr("Show the whole answer")
                     color: wholeHover.hovered ? Ui.text : Ui.info
-                    font.pixelSize: 10
+                    font.pixelSize: Ui.px(10)
                     HoverHandler { id: wholeHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: card.wholeAnswer = !card.wholeAnswer }
                 }
@@ -481,7 +480,7 @@ Rectangle {
                     Layout.fillWidth: true
                     text: card.told || qsTr("It listens to you here; its terminal waits.")
                     color: card.told ? Ui.good : Ui.faint
-                    font.pixelSize: 10; elide: Text.ElideRight
+                    font.pixelSize: Ui.px(10); elide: Text.ElideRight
                 }
                 PillButton { visible: card.listening; implicitHeight: 22; text: qsTr("Give the terminal back"); textColor: Ui.dim; onClicked: hub.stopListening(card.sessionId) }
             }
@@ -498,7 +497,7 @@ Rectangle {
             visible: card.open && card.files.length > 0
             Layout.fillWidth: true
             spacing: 4
-            Text { text: qsTr("Files changed"); color: Ui.dim; font.pixelSize: 10; font.weight: Font.DemiBold }
+            Text { text: qsTr("Files changed"); color: Ui.dim; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
             Repeater {
                 model: card.open ? card.files : []
                 delegate: ColumnLayout {
@@ -510,8 +509,8 @@ Rectangle {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 28
-                        radius: 7
-                        color: fileHover.hovered || fileRow.shown ? Ui.cardHover : "#121216"
+                        radius: Ui.r(7)
+                        color: fileHover.hovered || fileRow.shown ? Ui.cardHover : Ui.well
                         HoverHandler { id: fileHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: card.openFile = fileRow.shown ? "" : fileRow.modelData.path }
                         RowLayout {
@@ -532,11 +531,11 @@ Rectangle {
                                 visible: fileRow.modelData.edits > 1
                                 text: qsTr("%1 edits").arg(fileRow.modelData.edits)
                                 color: Ui.faint
-                                font.pixelSize: 10
+                                font.pixelSize: Ui.px(10)
                             }
                             Text {
                                 textFormat: Text.StyledText
-                                text: "<font color='#7EE2A8'>+" + fileRow.modelData.added + "</font>  <font color='#FF9A9A'>−" + fileRow.modelData.removed + "</font>"
+                                text: "<font color='" + Ui.hex(Ui.good) + "'>+" + fileRow.modelData.added + "</font>  <font color='" + Ui.hex(Ui.bad) + "'>−" + fileRow.modelData.removed + "</font>"
                                 font.pixelSize: Ui.small
                                 font.family: Ui.mono
                             }
@@ -558,12 +557,12 @@ Rectangle {
             spacing: 2
             RowLayout {
                 Layout.fillWidth: true
-                Text { text: qsTr("Steps"); color: Ui.dim; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                Text { text: qsTr("Steps"); color: Ui.dim; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold; Layout.fillWidth: true }
                 Text {
                     visible: card.steps.length > 6
                     text: card.allSteps ? qsTr("Show fewer") : qsTr("Show all %1").arg(card.steps.length)
                     color: moreHover.hovered ? Ui.text : Ui.info
-                    font.pixelSize: 10
+                    font.pixelSize: Ui.px(10)
                     HoverHandler { id: moreHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: card.allSteps = !card.allSteps }
                 }
@@ -587,9 +586,9 @@ Rectangle {
                     Rectangle {
                         implicitWidth: Math.max(44, tagText.implicitWidth + 12)
                         implicitHeight: 18
-                        radius: 5
+                        radius: Ui.r(5)
                         color: Qt.rgba(Qt.color(stepRow.t.c).r, Qt.color(stepRow.t.c).g, Qt.color(stepRow.t.c).b, 0.16)
-                        Text { id: tagText; anchors.centerIn: parent; text: stepRow.t.t; color: stepRow.t.c; font.pixelSize: 10; font.weight: Font.DemiBold }
+                        Text { id: tagText; anchors.centerIn: parent; text: stepRow.t.t; color: stepRow.t.c; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
                     }
                     Text {
                         Layout.fillWidth: true
@@ -599,7 +598,7 @@ Rectangle {
                         elide: Text.ElideRight
                         textFormat: Text.PlainText
                     }
-                    Text { text: Ui.ago(stepRow.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                    Text { text: Ui.ago(stepRow.modelData.at); color: Ui.faint; font.pixelSize: Ui.px(10) }
                 }
             }
         }

@@ -25,7 +25,7 @@ int distance(const QString &a, const QString &b) {
 }
 
 // How far a heard word may be from yours and still be taken for it.
-// Short words only match exactly (in any case), or "lump" would become "Lumo".
+// Short words only match exactly (in any case), or "lump" would become "Nilo".
 int tolerance(const QString &word) { return word.size() >= 8 ? 2 : word.size() >= 6 ? 1 : 0; }
 
 // What a trigger is compared as: lower case, no punctuation, single spaces.

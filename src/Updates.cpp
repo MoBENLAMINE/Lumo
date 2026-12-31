@@ -16,16 +16,17 @@
 #include <QVersionNumber>
 
 #include "Options.h"
+#include "Packaged.h"
 
 namespace {
-const QUrl kLatest(QStringLiteral("https://api.github.com/repos/MoBENLAMINE/Lumo/releases/latest"));
+const QUrl kLatest(QStringLiteral("https://api.github.com/repos/MoBENLAMINE/Nilo/releases/latest"));
 constexpr int kLookMs = 60 * 60 * 1000;         // every hour: is it a day yet?
 constexpr qint64 kDay = 24 * 3600;
 constexpr qint64 kMaxInstaller = 600LL * 1024 * 1024;
 
 QNetworkRequest request(const QUrl &url) {
     QNetworkRequest r(url);
-    r.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Lumo"));
+    r.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Nilo"));
     r.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     r.setTransferTimeout(30'000);
     return r;
@@ -33,6 +34,7 @@ QNetworkRequest request(const QUrl &url) {
 }
 
 Updates::Updates(Options *options, QObject *parent) : QObject(parent), m_options(options) {
+    if (Packaged::isPackaged()) return;   // the Microsoft Store updates Nilo
     m_daily.setInterval(kLookMs);
     auto due = [this] {
         const qint64 last = QSettings().value(QStringLiteral("updates/checked")).toLongLong();
@@ -54,6 +56,7 @@ void Updates::say(const QString &status) {
 }
 
 void Updates::check() {
+    if (Packaged::isPackaged()) return say(tr("The Microsoft Store keeps Nilo up to date."));
     say(tr("Looking for a new version…"));
     QNetworkReply *reply = m_net.get(request(kLatest));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
@@ -68,7 +71,7 @@ void Updates::check() {
         const QString tag = o.value(QStringLiteral("tag_name")).toString();
         if (code == 404 || !newer(tag, QCoreApplication::applicationVersion())) {
             m_version.clear();
-            say(tr("Lumo is up to date."));
+            say(tr("Nilo is up to date."));
             return;
         }
         m_version = tag.startsWith(u'v') ? tag.mid(1) : tag;
@@ -98,7 +101,7 @@ void Updates::install() {
     }
     if (m_progress >= 0) return;
     m_progress = 0;
-    say(tr("Downloading Lumo %1…").arg(m_version));
+    say(tr("Downloading Nilo %1…").arg(m_version));
     QNetworkRequest r = request(m_installer);
     r.setTransferTimeout(120'000);
     QNetworkReply *reply = m_net.get(r);
@@ -119,7 +122,7 @@ void Updates::install() {
             say(tr("The download isn't the file GitHub describes, so it was thrown away."));
             return;
         }
-        QFile f(QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/Lumo-%1-setup.exe").arg(m_version));
+        QFile f(QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/Nilo-%1-setup.exe").arg(m_version));
         if (!f.open(QIODevice::WriteOnly) || f.write(data) != data.size()) {
             say(tr("Couldn't save the installer."));
             return;

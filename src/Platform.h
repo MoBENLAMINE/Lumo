@@ -3,8 +3,8 @@
 #include <QList>
 #include <QString>
 
-// The few things Lumo asks of the operating system that differ between Linux
-// and Windows and that more than one part of Lumo needs.
+// The few things Nilo asks of the operating system that differ between Linux
+// and Windows and that more than one part of Nilo needs.
 namespace Platform {
 
 // The Claude Code CLI to start: "claude" on Linux (found on $PATH). On

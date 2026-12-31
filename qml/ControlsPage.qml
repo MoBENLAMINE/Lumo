@@ -101,7 +101,9 @@ ColumnLayout {
         visible: page.sheet === ""
         Layout.fillWidth: true
         implicitHeight: levels.implicitHeight + 20
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: levels
@@ -146,7 +148,7 @@ ColumnLayout {
                     model: controls.outputs
                     Rectangle {
                         required property var modelData
-                        height: 26; radius: 13
+                        height: 26; radius: Ui.rc(26)
                         width: Math.min(outLabel.implicitWidth + 42, levels.width)
                         color: modelData.current ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.22) : outHover.hovered ? Ui.cardHover : Ui.line
                         Icon { x: 9; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.output; size: 13; tint: parent.modelData.current ? Ui.accent : Ui.dim }
@@ -185,7 +187,9 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: power.hasBattery && page.sheet === ""
         implicitHeight: 56
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         RowLayout {
             anchors.fill: parent
@@ -228,7 +232,9 @@ ColumnLayout {
         visible: page.sheet !== ""
         Layout.fillWidth: true
         implicitHeight: sheetCol.implicitHeight + 24
-        radius: 14
+        radius: Ui.r(14)
+        border.width: Ui.edgeWidth
+        border.color: Ui.edge
         color: Ui.card
         ColumnLayout {
             id: sheetCol
@@ -242,7 +248,7 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true
                     text: page.sheet === "wifi" ? qsTr("Wi-Fi networks") : page.sheet === "bluetooth" ? qsTr("Bluetooth devices") : qsTr("Mixer")
-                    color: Ui.text; font.pixelSize: Ui.title; font.weight: Font.DemiBold
+                    color: Ui.text; font.pixelSize: Ui.title; font.family: Ui.headFont; font.weight: Font.DemiBold
                 }
                 Toggle {
                     visible: page.sheet === "wifi" || page.sheet === "bluetooth"
@@ -273,7 +279,7 @@ ColumnLayout {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 40
-                        radius: 10
+                        radius: Ui.r(10)
                         color: netHover.hovered ? Ui.cardHover : Ui.line
                         RowLayout {
                             anchors.fill: parent
@@ -324,7 +330,7 @@ ColumnLayout {
                             placeholderText: qsTr("Password")
                             color: Ui.text
                             font.pixelSize: Ui.body
-                            background: Rectangle { radius: 8; color: Ui.island; border.color: pass.activeFocus ? Ui.accent : Ui.line }
+                            background: Rectangle { radius: Ui.r(8); color: Ui.island; border.color: pass.activeFocus ? Ui.accent : Ui.line }
                             onAccepted: { controls.joinNetwork(net.modelData.ssid, text); net.asking = false; text = "" }
                             onVisibleChanged: if (visible) { shell.setKeyboard(true); forceActiveFocus() }
                         }
@@ -357,18 +363,18 @@ ColumnLayout {
                     required property var modelData
                     Layout.fillWidth: true
                     implicitHeight: 44
-                    radius: 10
+                    radius: Ui.r(10)
                     color: devHover.hovered ? Ui.cardHover : Ui.line
                     RowLayout {
                         anchors.fill: parent
                         anchors.leftMargin: 10; anchors.rightMargin: 8
                         spacing: 10
                         Rectangle {
-                            implicitWidth: 28; implicitHeight: 28; radius: 14
+                            implicitWidth: 28; implicitHeight: 28; radius: Ui.rc(28)
                             color: dev.modelData.connected ? Ui.accent : Ui.card
                             Icon {
                                 anchors.centerIn: parent; size: 15
-                                tint: dev.modelData.connected ? "#0A0A0C" : Ui.text
+                                tint: dev.modelData.connected ? Ui.accentInk : Ui.text
                                 path: dev.modelData.icon.indexOf("audio") >= 0 ? Ui.icons.volume
                                     : dev.modelData.icon.indexOf("input") >= 0 ? Ui.icons.tools
                                     : dev.modelData.icon.indexOf("phone") >= 0 ? Ui.icons.chat : Ui.icons.bluetooth

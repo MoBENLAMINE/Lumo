@@ -5,7 +5,7 @@
 #include <functional>
 
 // The diagnostic page: what works, what doesn't, and a button to put it right
-// where Lumo can.
+// where Nilo can.
 class Health : public QObject {
     Q_OBJECT
     // [{id, title, ok, detail, fix}]: fix is the button's text, or ""

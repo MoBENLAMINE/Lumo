@@ -14,10 +14,10 @@ private slots:
     }
     void words() {
         Vocabulary v;
-        v.addWord(QStringLiteral("Lumo"));
+        v.addWord(QStringLiteral("Nilo"));
         v.addWord(QStringLiteral("Parakeet"));
         v.addWord(QStringLiteral("Claude Code"));
-        QCOMPARE(v.apply(QStringLiteral("hey lumo, open LUMO.")), QStringLiteral("hey Lumo, open Lumo."));
+        QCOMPARE(v.apply(QStringLiteral("hey nilo, open NILO.")), QStringLiteral("hey Nilo, open Nilo."));
         QCOMPARE(v.apply(QStringLiteral("parakit runs offline")), QStringLiteral("Parakeet runs offline"));
         QCOMPARE(v.apply(QStringLiteral("ask claude code to fix it")), QStringLiteral("ask Claude Code to fix it"));
         // Unrelated words stay as they are.

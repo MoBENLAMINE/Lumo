@@ -21,7 +21,7 @@ const QStringList kKnownStatuses = {QStringLiteral("running"), QStringLiteral("p
 // For testing with a local fake server (scripts/fake-cloud-sessions.py). Only a
 // local address is accepted: the login token goes with every request.
 QUrl sessionsUrl() {
-    const QString override = qEnvironmentVariable("LUMO_CLOUD_SESSIONS_URL");
+    const QString override = qEnvironmentVariable("NILO_CLOUD_SESSIONS_URL");
     if (override.startsWith(QLatin1String("http://127.0.0.1:")) || override.startsWith(QLatin1String("http://localhost:")))
         return QUrl(override);
     return kSessionsUrl;

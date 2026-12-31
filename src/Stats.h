@@ -8,7 +8,7 @@
 class AgentHub;
 
 // What your agents did, day by day, for the recap: counts only, no text, kept
-// on this computer (stats.json next to Lumo's other data).
+// on this computer (stats.json next to Nilo's other data).
 class Stats : public QObject {
     Q_OBJECT
     Q_PROPERTY(int revision READ revision NOTIFY changed)
@@ -22,7 +22,7 @@ public:
     // `days` days ending today: {prompts, tools, edits, added, removed, minutes, done,
     // projects: [{name, minutes}], days: [{day, minutes, prompts}]}.
     Q_INVOKABLE QVariantMap recap(int days) const;
-    // Sessions finished since Lumo counts, for the wardrobe.
+    // Sessions finished since Nilo counts, for the wardrobe.
     Q_INVOKABLE int finished() const;
 
 signals:

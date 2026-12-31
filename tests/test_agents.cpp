@@ -1,4 +1,4 @@
-// What Lumo does around the sessions: finding them again in Claude Code's own
+// What Nilo does around the sessions: finding them again in Claude Code's own
 // files, reading git and GitHub, the plan's limits, the recap, the rules, the
 // automations, and sessions on other machines. No network, no real settings.
 #include <QDir>
@@ -49,13 +49,13 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         QStandardPaths::setTestModeEnabled(true);
-        QCoreApplication::setOrganizationName(QStringLiteral("lumo-test"));
+        QCoreApplication::setOrganizationName(QStringLiteral("nilo-test"));
         QCoreApplication::setApplicationName(QStringLiteral("agents"));
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, m_dir.path() + QStringLiteral("/config"));
         qputenv("CLAUDE_CONFIG_DIR", (m_dir.path() + QStringLiteral("/claude")).toUtf8());
 #ifdef Q_OS_WIN
-        qputenv("LUMO_PIPE", "lumo-test-agents");
+        qputenv("NILO_PIPE", "nilo-test-agents");
 #else
         qputenv("XDG_RUNTIME_DIR", m_dir.path().toUtf8());
         QFile::setPermissions(m_dir.path(), QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
@@ -173,7 +173,7 @@ private slots:
         const QJsonObject left = QJsonDocument::fromJson(f.readAll()).object();
         QCOMPARE(left.value(QStringLiteral("model")).toString(), QStringLiteral("opus"));
         QCOMPARE(Rules::fromFile(file, QStringLiteral("p")).size(), 2);
-        QCOMPARE(QDir(QFileInfo(file).absolutePath()).entryList({QStringLiteral("settings.json.lumo-backup-*")}).size(), 1);
+        QCOMPARE(QDir(QFileInfo(file).absolutePath()).entryList({QStringLiteral("settings.json.nilo-backup-*")}).size(), 1);
         QVERIFY(!rules.remove(file, QStringLiteral("allow"), QStringLiteral("Bash(rm:*)")));   // already gone
     }
 
