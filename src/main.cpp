@@ -28,6 +28,7 @@
 #include "Sessions.h"
 #include "Stats.h"
 #include "Updates.h"
+#include "Packaged.h"
 #include "UsageWatch.h"
 #include "protocol.h"
 #include "CloudSessions.h"
@@ -175,6 +176,8 @@ int main(int argc, char *argv[]) {
     AgentHub hub;
     ChatBackend chat;
     HookInstaller installer;
+    // A Store update changes the program folder: refresh the hook binary the settings point to.
+    if (Packaged::isPackaged() && installer.installed()) installer.deployHook();
     Sounds sounds;
     Shell shell;
     QObject::connect(&shell, &Shell::allowTopRequested, &hub, &AgentHub::allowTop);

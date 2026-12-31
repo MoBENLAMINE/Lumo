@@ -16,6 +16,7 @@
 #include <QVersionNumber>
 
 #include "Options.h"
+#include "Packaged.h"
 
 namespace {
 const QUrl kLatest(QStringLiteral("https://api.github.com/repos/MoBENLAMINE/Nilo/releases/latest"));
@@ -33,6 +34,7 @@ QNetworkRequest request(const QUrl &url) {
 }
 
 Updates::Updates(Options *options, QObject *parent) : QObject(parent), m_options(options) {
+    if (Packaged::isPackaged()) return;   // the Microsoft Store updates Nilo
     m_daily.setInterval(kLookMs);
     auto due = [this] {
         const qint64 last = QSettings().value(QStringLiteral("updates/checked")).toLongLong();
@@ -54,6 +56,7 @@ void Updates::say(const QString &status) {
 }
 
 void Updates::check() {
+    if (Packaged::isPackaged()) return say(tr("The Microsoft Store keeps Nilo up to date."));
     say(tr("Looking for a new version…"));
     QNetworkReply *reply = m_net.get(request(kLatest));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {

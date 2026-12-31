@@ -98,6 +98,7 @@ qt_add_executable(lumo
     src/HookServer.cpp src/HookServer.h
     src/MapListModel.cpp src/MapListModel.h
     src/Shell.cpp src/Shell.h
+    src/Packaged.cpp src/Packaged.h
     src/Sounds.cpp src/Sounds.h
     src/ActiveWindow.cpp src/ActiveWindow.h
     src/Dictation.cpp src/Dictation.h
@@ -148,6 +149,9 @@ target_include_directories(lumo PRIVATE src hook)
 if(WIN32)
     # DwmEnableBlurBehindWindow: the glass island's blur, limited to its shape (src/Shell.cpp).
     target_link_libraries(lumo PRIVATE dwmapi)
+    # Launch at login for the Store build (src/StartupStore.cpp).
+    target_sources(lumo PRIVATE src/StartupStore.cpp src/StartupStore.h)
+    target_link_libraries(lumo PRIVATE WindowsApp)
 endif()
 # Finds sherpa's libraries next to the build, and in lib/lumo once installed.
 set_target_properties(lumo PROPERTIES

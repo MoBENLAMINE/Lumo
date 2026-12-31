@@ -17,6 +17,7 @@
 #endif
 
 #include "Diff.h"
+#include "Packaged.h"
 #include "protocol.h"
 
 namespace {
@@ -110,6 +111,12 @@ HookInstaller::HookInstaller(QObject *parent) : QObject(parent) {
 QString HookInstaller::settingsPath() { return home() + QStringLiteral("/.claude/settings.json"); }
 
 QString HookInstaller::hookPath() const {
+#ifdef Q_OS_WIN
+    // A Store package runs from a folder that changes with each version, and its AppData
+    // writes are redirected to a private copy that Claude Code never reads: the hook goes
+    // under the profile, next to settings.json.
+    if (Packaged::isPackaged()) return home() + QStringLiteral("/.claude/nilo/") + hookFile();
+#endif
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/lumo/bin/") + hookFile();
 }
 

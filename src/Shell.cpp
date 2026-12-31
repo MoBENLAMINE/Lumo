@@ -16,6 +16,9 @@
 #include <QRegion>
 #include <QScreen>
 #include <QSettings>
+
+#include "Packaged.h"
+#include "StartupStore.h"
 #include <QSystemTrayIcon>
 #include <QTimer>
 #include <QFileInfo>
@@ -434,10 +437,18 @@ void Shell::setupShortcuts() {
 
 
 #ifdef Q_OS_WIN
-bool Shell::autostart() const { return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Lumo")); }
+bool Shell::autostart() const {
+    if (Packaged::isPackaged()) return StartupStore::state() == StartupStore::State::Enabled;
+    return QSettings(kRunKey, QSettings::NativeFormat).contains(QStringLiteral("Lumo"));
+}
 
 void Shell::setAutostart(bool on) {
     if (on == autostart()) return;
+    if (Packaged::isPackaged()) {
+        StartupStore::set(on);
+        emit autostartChanged();
+        return;
+    }
     QSettings run(kRunKey, QSettings::NativeFormat);
     if (on) run.setValue(QStringLiteral("Lumo"), QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) + QLatin1Char('"'));
     else run.remove(QStringLiteral("Lumo"));
@@ -448,7 +459,7 @@ void Shell::setAutostart(bool on) {
 // in another folder would start that older one. A copy that wasn't installed (a
 // build being tried) takes over only an entry whose program is gone.
 void Shell::followAutostart() {
-    if (!autostart()) return;
+    if (Packaged::isPackaged() || !autostart()) return;   // the Store keeps its own copy
     QString command = QSettings(kRunKey, QSettings::NativeFormat).value(QStringLiteral("Lumo")).toString().trimmed();
     if (command.startsWith(QLatin1Char('"'))) command = command.section(QLatin1Char('"'), 1, 1);
     const QString here = QCoreApplication::applicationFilePath();
