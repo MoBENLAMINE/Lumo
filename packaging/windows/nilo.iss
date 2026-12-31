@@ -72,8 +72,7 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Code: Integer;
-  Old: String;
-  Command: String;
+  Old, Command: String;
 begin
   StopNilo();
   Old := ExpandConstant('{localappdata}\Programs\Lumo\unins000.exe');
