@@ -78,6 +78,10 @@ begin
   Old := ExpandConstant('{localappdata}\Programs\Lumo\unins000.exe');
   if FileExists(Old) then
     Exec(Old, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  // Launch at login followed Lumo: the same entry moves to Nilo (the old uninstaller
+  // would remove it first, so it is moved here, before that).
+  if RegQueryStringValue(HKCU, RunKey, 'Lumo', Command) then
+    RegWriteStringValue(HKCU, RunKey, 'Nilo', '"' + ExpandConstant('{localappdata}\Programs\Nilo\bin\nilo.exe') + '"');
   RegDeleteValue(HKCU, RunKey, 'Lumo');
   Result := '';
 end;
