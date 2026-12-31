@@ -105,4 +105,11 @@ private:
     void watchLoop();
     double m_volume = 1;
     QElapsedTimer m_since, m_seekedAt;
+#ifdef Q_OS_WIN
+    // Windows' media sessions (MusicWin.cpp)
+    struct Win;
+    Win *m_win = nullptr;
+public:
+    ~Music() override;
+#endif
 };

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumo's silhouette, with his two eyes: white, as Android tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M8,2.5h8a5,5 0,0 1,5 5v5.5a5,5 0,0 1,-5 5h-8a5,5 0,0 1,-5 -5v-5.5a5,5 0,0 1,5 -5z M7.5,10.2a1.6,2.1 0,1 0,3.2 0a1.6,2.1 0,1 0,-3.2 0z M13.3,10.2a1.6,2.1 0,1 0,3.2 0a1.6,2.1 0,1 0,-3.2 0z M6,18.5h2.6v3h-2.6z M15.4,18.5h2.6v3h-2.6z M0.8,9.5h2.4v3.4h-2.4z M20.8,9.5h2.4v3.4h-2.4z" />
+</vector>

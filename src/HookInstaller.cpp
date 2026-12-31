@@ -134,7 +134,8 @@ QJsonObject HookInstaller::read(bool *ok) const {
 
 void HookInstaller::refresh() {
     const QJsonObject hooks = read().value(QStringLiteral("hooks")).toObject();
-    m_installed = m_coucou = m_legacy = false;
+    m_installed = m_coucou = m_legacy = m_outdated = false;
+    m_permissionTimeout = 0;
     for (auto it = hooks.begin(); it != hooks.end(); ++it)
         for (const auto &g : it.value().toArray())
             for (const auto &h : g.toObject().value(QStringLiteral("hooks")).toArray()) {
@@ -142,7 +143,10 @@ void HookInstaller::refresh() {
                 m_installed |= isOurs(c);
                 m_legacy |= isLegacy(c);
                 m_coucou |= isCoucou(c);
+                if (isOurs(c) && it.key() == QLatin1String("PermissionRequest"))
+                    m_permissionTimeout = h.toObject().value(QStringLiteral("timeout")).toInt(600);
             }
+    m_outdated = m_installed && !m_legacy && m_permissionTimeout < LUMO_PERMISSION_HOOK_TIMEOUT_S;
     emit changed();
 }
 
@@ -168,7 +172,9 @@ void HookInstaller::prepare(bool install, bool replaceCoucou, bool statusLine) {
             return isOurs(c) || (install && replaceCoucou && isCoucou(c));
         });
         if (install) {
-            const int timeout = event == QLatin1String("PermissionRequest") ? LUMO_PERMISSION_HOOK_TIMEOUT_S : 10;
+            // These two may wait for you; the others only tell Lumo something.
+            const bool waits = event == QLatin1String("PermissionRequest") || event == QLatin1String("Stop");
+            const int timeout = waits ? LUMO_PERMISSION_HOOK_TIMEOUT_S : 10;
             groups.append(QJsonObject{{QStringLiteral("hooks"),
                                        QJsonArray{QJsonObject{{QStringLiteral("type"), QStringLiteral("command")},
                                                               {QStringLiteral("command"), hook + QLatin1Char(' ') + event},

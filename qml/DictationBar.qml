@@ -71,8 +71,26 @@ Item {
                 font.pixelSize: Ui.small
                 font.family: Ui.mono
             }
+            // the words so far
             Text {
-                visible: bar.st === "handsfree"
+                visible: dictation.partial.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, 260)
+                text: dictation.partial
+                color: Ui.text
+                font.pixelSize: Ui.body
+                elide: Text.ElideLeft
+                textFormat: Text.PlainText
+            }
+            Text {
+                visible: dictation.purpose !== "paste" && dictation.partial.length === 0
+                anchors.verticalCenter: parent.verticalCenter
+                text: dictation.purpose === "edit" ? qsTr("say what to change") : qsTr("voice note")
+                color: Ui.info
+                font.pixelSize: Ui.small
+            }
+            Text {
+                visible: bar.st === "handsfree" && dictation.purpose === "paste" && dictation.partial.length === 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("hands-free")
                 color: Ui.warn
@@ -99,7 +117,7 @@ Item {
         Text {
             visible: bar.st === "transcribing"
             anchors.verticalCenter: parent.verticalCenter
-            text: qsTr("Writing it down…")
+            text: dictation.purpose === "edit" ? qsTr("Rewriting…") : qsTr("Writing it down…")
             color: Ui.dim
             font.pixelSize: Ui.body
         }

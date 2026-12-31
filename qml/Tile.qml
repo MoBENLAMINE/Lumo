@@ -13,14 +13,21 @@ Rectangle {
     signal toggled()
     signal moreRequested()
 
+    // By keyboard and for screen readers.
+    activeFocusOnTab: available
+    Accessible.role: Accessible.Button
+    Accessible.name: label + (detail ? ", " + detail : "")
+    Accessible.onPressAction: if (available) toggled()
+    Keys.onPressed: (e) => { if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { e.accepted = true; if (available) toggled() } }
+
     implicitWidth: 120
     implicitHeight: 56
     radius: 14
     opacity: available ? 1 : 0.4
     color: on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, hover.hovered ? 0.3 : 0.22)
               : hover.hovered ? Ui.cardHover : Ui.card
-    border.width: 1
-    border.color: on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.45) : "transparent"
+    border.width: activeFocus ? 2 : 1
+    border.color: activeFocus ? Ui.info : on ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.45) : "transparent"
     scale: tap.pressed ? 0.97 : 1
     Behavior on color { ColorAnimation { duration: 140 } }
     Behavior on scale { NumberAnimation { duration: 80 } }

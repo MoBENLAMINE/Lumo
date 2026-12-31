@@ -7,6 +7,7 @@
 #include <QPointer>
 #include <QTimer>
 #include <QVariantList>
+#include <functional>
 #include <vector>
 
 #include "Speech.h"
@@ -55,6 +56,12 @@ class Dictation : public QObject {
     Q_PROPERTY(Vocabulary *vocabulary READ vocabulary CONSTANT)
     // Silence the computer's sound while listening, so only your voice is heard.
     Q_PROPERTY(bool muteOutput READ muteOutput WRITE setMuteOutput NOTIFY muteOutputChanged)
+    // What you said so far, while you still speak (the end of it, when it's long).
+    Q_PROPERTY(QString partial READ partial NOTIFY partialChanged)
+    // What this recording is for: "paste", "edit" (the selected text) or "note".
+    Q_PROPERTY(QString purpose READ purpose NOTIFY stateChanged)
+    // Voice notes: [{text, at}], newest first.
+    Q_PROPERTY(QVariantList notes READ notes NOTIFY notesChanged)
     // "" follows the system default input.
     Q_PROPERTY(QString microphoneId READ microphoneId WRITE setMicrophoneId NOTIFY microphoneChanged)
 
@@ -91,8 +98,20 @@ public:
     Vocabulary *vocabulary() const { return m_vocabulary; }
     bool muteOutput() const { return m_muteOutput; }
     void setMuteOutput(bool on);
+    QString partial() const { return m_partial; }
+    QString purpose() const { return m_purpose; }
+    QVariantList notes() const { return m_notes; }
+    // The language the "translate" style writes in, and the live preview.
+    void setTranslateTo(const QString &language) { m_translateTo = language; }
+    void setLivePreview(bool on) { m_live = on; }
+    // Speak what to change in `selection`; the result is pasted over it.
+    void editSelection(const QString &selection);
+    Q_INVOKABLE void addNote(const QString &text);
+    Q_INVOKABLE void removeNote(int index);
 
 public slots:
+    // Hands-free like toggle(), but the words are kept as a note.
+    Q_SCRIPTABLE void note();
     Q_SCRIPTABLE void toggle(); // start hands-free, or finish
     Q_SCRIPTABLE void cancel();
     Q_SCRIPTABLE void pasteLast();
@@ -115,8 +134,11 @@ signals:
     void microphoneChanged();
     void muteOutputChanged();
     void styleChanged();
+    void partialChanged();
+    void notesChanged();
 
 private:
+    void listenTo();
     void setupKey();
     void silenceSpeakers();
     void restoreSpeakers();
@@ -132,6 +154,11 @@ private:
     void finish(const QString &text);
     // Asks Claude to clean the words up in `style`, then finishes; as said if it can't.
     void polish(const QString &text, const QString &style);
+    void applyEdit(const QString &instruction);
+    // One question to Claude, no tools, on your plan: `then` gets "" if it can't.
+    void askClaude(const QString &system, const QString &input, const std::function<void(const QString &)> &then);
+    void setPartial(const QString &text);
+    void saveNotes();
     void setState(const QString &s, const QString &message = {});
     void record(const QString &text, double seconds);
     void loadHistory();
@@ -157,7 +184,12 @@ private:
     bool m_active = false, m_handsFree = false, m_heard = false;
     QElapsedTimer m_clock, m_keyDownAt, m_lastTap;
     QVariantList m_levels;
-    QTimer m_levelTimer, m_doneTimer, m_maxTimer, m_armTimer;
+    QTimer m_levelTimer, m_doneTimer, m_maxTimer, m_armTimer, m_partialTimer;
+    QString m_partial, m_purpose = QStringLiteral("paste"), m_selection, m_translateTo = QStringLiteral("English");
+    QVariantList m_notes;
+    bool m_live = true;
+    quint64 m_partialTicket = 0;     // the preview being worked out, 0 for none
+    QElapsedTimer m_partialClock;
     bool m_interrupted = false;
     bool m_muteOutput = true, m_outputMuted = false;
     quint64 m_ticket = 0;

@@ -92,6 +92,8 @@ private slots:
         QVERIFY(permission.value(QStringLiteral("command")).toString().contains(QStringLiteral("lumo-hook")));
         QCOMPARE(permission.value(QStringLiteral("timeout")).toInt(), LUMO_PERMISSION_HOOK_TIMEOUT_S);
         QVERIFY(installer.installed());
+        QVERIFY(!installer.outdated());
+        QCOMPARE(installer.permissionTimeout(), LUMO_PERMISSION_HOOK_TIMEOUT_S);
 
         // A dated backup of what was there, and the hook deployed and executable.
         QCOMPARE(QDir(QFileInfo(settings()).absolutePath()).entryList({QStringLiteral("settings.json.lumo-backup-*")}).size(), 1);
@@ -108,6 +110,19 @@ private slots:
         const QJsonObject left = after.value(QStringLiteral("hooks")).toObject();
         QCOMPARE(left.keys(), QStringList{QStringLiteral("Stop")});
         QVERIFY(!installer.installed());
+    }
+
+    // Hooks from an older Lumo give up sooner: Lumo says so, and updating keeps one of each.
+    void olderHooksAreUpdated() {
+        write(R"json({"hooks":{"PermissionRequest":[{"hooks":[{"type":"command","command":"/x/lumo-hook PermissionRequest","timeout":120}]}]}})json");
+        HookInstaller installer;
+        QVERIFY(installer.installed());
+        QVERIFY(installer.outdated());
+        QCOMPARE(installer.permissionTimeout(), 120);
+        installer.prepare(true, false, false);
+        QVERIFY(installer.apply());
+        QVERIFY(!installer.outdated());
+        QCOMPARE(json().value(QStringLiteral("hooks")).toObject().value(QStringLiteral("PermissionRequest")).toArray().size(), 1);
     }
 
     void noSettingsYetIsFine() {

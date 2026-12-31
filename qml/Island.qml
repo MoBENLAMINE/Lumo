@@ -75,26 +75,123 @@ Window {
     Binding { target: Ui; property: "theme"; value: prefs.theme }
     Binding { target: Ui; property: "customBackground"; value: prefs.customBackground }
     Binding { target: Ui; property: "surfaceOpacity"; value: prefs.opacity }
-    // glass: the desktop shows through the island, blurred by KWin
-    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" }
+    // glass: the desktop shows through the island, blurred by KWin (or DWM);
+    // on Windows the island draws liquid glass itself instead
+    Binding { target: shell; property: "blur"; value: prefs.theme === "glass" && !liquidGlass.running }
+    Binding { target: Ui; property: "liquid"; value: liquidGlass.running }
 
     // ------------------------------------------------------------ notices
     // A short pill for what happens around you: the battery, a timer, a
     // desktop notification, a copied color. It steps aside for agents.
-    property var notice: null      // { icon, title, text, tint }
-    function showNotice(icon, title, text, tint, ms) {
+    property var notice: null      // { icon, title, text, tint, act }
+    // `act`: what a click does. While you focus, nothing but `always` shows:
+    // the rest waits in the notification history.
+    property int heldBack: 0
+    function showNotice(icon, title, text, tint, ms, act, always) {
+        if (options.focusMode && !always) { heldBack += 1; return }
+        noticeAct = act || null
         notice = { icon: icon, title: title, text: text || "", tint: tint || Ui.accent }
         noticeTimer.interval = ms || 4500
         noticeTimer.restart()
     }
     Timer { id: noticeTimer; onTriggered: win.notice = null }
+    property var noticeAct: null
+
+    // ---- what your agents, your plan and your calendar have to say
+    Connections {
+        target: hub
+        function onSettled(sessionId, how) {
+            if (!options.doneNotices || how !== "finished" || win.mode === "open") return
+            const s = hub.sessions.row(hub.sessions.indexOf(sessionId))
+            win.showNotice(Ui.icons.check, s.project || s.agentName || "Claude", (s.lastMessage || qsTr("Finished")).replace(/[*_`#>\[\]]/g, "").replace(/\s+/g, " ").slice(0, 160), Ui.good, 6000,
+                           () => win.openIsland("agents", true))
+        }
+    }
+    Connections {
+        target: usageWatch
+        function onClose(fiveHour, level) {
+            win.showNotice(Ui.icons.gauge, fiveHour ? qsTr("5-hour limit at %1%").arg(level) : qsTr("Weekly limit at %1%").arg(level), "", level >= 95 ? Ui.bad : Ui.warn, 7000, null, true)
+        }
+        function onBack(fiveHour) { win.showNotice(Ui.icons.gauge, qsTr("Your limit is back"), fiveHour ? qsTr("5 hours") : qsTr("The week"), Ui.good, 6000) }
+    }
+    Connections {
+        target: git
+        function onChecksDone(title, passed, url) {
+            win.showNotice(passed ? Ui.icons.check : Ui.icons.warning, passed ? qsTr("Checks passed") : qsTr("Checks failed"), title, passed ? Ui.good : Ui.bad, 8000, () => Qt.openUrlExternally(url))
+        }
+    }
+    Connections {
+        target: calendar
+        function onReminder(title, time, minutes, link) {
+            sounds.play("needs")
+            win.showNotice(Ui.icons.today, title, (minutes > 0 ? qsTr("in %1 min").arg(minutes) : qsTr("now")) + (link ? "  ·  " + qsTr("click to join") : ""), Ui.info, 20000,
+                           link ? () => Qt.openUrlExternally(link) : () => win.openIsland("today", true), true)
+        }
+    }
+    Connections { target: agentSessions; function onNotice(text, ok) { win.showNotice(ok ? Ui.icons.check : Ui.icons.warning, text, "", ok ? Ui.good : Ui.warn, 5000, null, true) } }
+    Connections { target: automations; function onNotice(title, text) { win.showNotice(Ui.icons.spark, title, text, Ui.accent, 6000) } }
+    Connections {
+        target: ocr
+        function onDone(text, error) {
+            if (error.length) { win.showNotice(Ui.icons.warning, error, "", Ui.warn, 6000, null, true); return }
+            if (!text.length) return
+            shell.copyText(text)
+            win.showNotice(Ui.icons.scan, qsTr("Text copied"), text.replace(/\s+/g, " ").slice(0, 120), Ui.good, 5000, null, true)
+        }
+    }
+    Connections {
+        target: companion
+        function onShared(text, file) { win.showNotice(Ui.icons.shelf, qsTr("From your phone"), text || file.split(/[\/\\]/).pop(), Ui.info, 6000, () => win.openIsland("tools", true)) }
+    }
+    Connections {
+        target: updates
+        function onChanged() {
+            if (!updates.version.length || win.saidVersion === updates.version) return
+            win.saidVersion = updates.version
+            win.showNotice(Ui.icons.down, qsTr("Lumo %1 is out").arg(updates.version), qsTr("click to see it"), Ui.accent, 9000, () => { settings.page = 8; shell.settingsRequested() })
+        }
+    }
+    property string saidVersion: ""
+    // Focusing is over: say how much waited.
+    Connections {
+        target: options
+        function onChanged(key) {
+            if (key !== "focusMode" || options.focusMode || !win.heldBack) return
+            const n = win.heldBack
+            win.heldBack = 0
+            win.showNotice(Ui.icons.bell, n === 1 ? qsTr("1 thing waited while you focused") : qsTr("%1 things waited while you focused").arg(n), "", Ui.info, 6000, () => win.openIsland("today", true))
+        }
+    }
+    // A rest between two rounds isn't focusing.
+    readonly property bool focusing: timers.focusRunning && !timers.onBreak
+    onFocusingChanged: options.focusMode = focusing
+    Connections { target: selection; function onAsked(text) { win.askAbout(qsTr("Selection"), text, "") } }
+    Connections { target: shell; function onPaletteRequested() { win.mode === "open" && win.tab === "palette" ? win.closeIsland() : win.openIsland("palette", true) } }
+
+    // Puts a text in the chat as an attachment, ready for your question.
+    function askAbout(name, text, question) {
+        if (text.length) chat.attachText(name, text)
+        openIsland("chat", true)
+        chatPane.input.text = question
+    }
+    function askAboutSession(sessionId) {
+        const s = hub.sessions.row(hub.sessions.indexOf(sessionId))
+        const file = hub.sessionTranscript(sessionId)
+        askAbout(s.project || qsTr("Session"), (file ? agentSessions.conversation(file) : "") || s.lastMessage || "", "")
+    }
+    // The first thing a new Lumo shows (Settings opens it again).
+    Welcome { id: welcome; onConnectRequested: { settings.showReview(); shell.settingsRequested() } }
+    Timer { interval: 4000; running: !options.welcomed; onTriggered: welcome.open() }
+    ReviewWindow { id: reviewWindow }
+    Roamer { id: roamer; mood: win.mood; outfit: win.outfit; onOpened: win.openIsland(win.autoTab(), true) }
     Connections {
         target: power
-        function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good) }
+        function onPlugged(percent) { win.showNotice(Ui.icons.bolt, qsTr("Charging"), percent + "%", Ui.good); sounds.play("plug") }
         function onUnplugged(percent, minutesLeft) {
+            sounds.play("unplug")
             win.showNotice(Ui.icons.battery, qsTr("On battery"), percent + "%" + (minutesLeft > 0 ? "  ·  " + qsTr("%1 left").arg(Math.floor(minutesLeft / 60) + ":" + String(minutesLeft % 60).padStart(2, "0")) : ""), Ui.dim)
         }
-        function onLow(percent) { win.showNotice(Ui.icons.battery, qsTr("Battery low"), percent + "%", Ui.bad, 8000); sounds.play("needs") }
+        function onLow(percent) { win.showNotice(Ui.icons.battery, qsTr("Battery low"), percent + "%", Ui.bad, 8000, null, true); sounds.play("needs") }
     }
     Connections {
         target: notifications
@@ -112,7 +209,7 @@ Window {
         id: timers
         onFinished: (kind, message) => {
             sounds.play(kind === "timer" ? "finish" : "done")
-            win.showNotice(kind === "focus" ? Ui.icons.focus : Ui.icons.timer, message, "", Ui.accent, 7000)
+            win.showNotice(kind === "focus" ? Ui.icons.focus : Ui.icons.timer, message, "", Ui.accent, 7000, null, true)
         }
     }
     // what the resting pill shows besides Lumo
@@ -324,7 +421,7 @@ Window {
     function autoTab() {
         if (agentsBusy) return "agents"
         if (musicPlaying) return "media"
-        return tab === "media" ? "agents" : tab
+        return tab === "media" || tab === "palette" ? "agents" : tab
     }
     // A song starts while the island is open and your agents are quiet: go to it,
     // unless you're typing in the chat.
@@ -339,7 +436,9 @@ Window {
         id: closeTimer
         interval: 600
         onTriggered: {
-            // Typing in the chat keeps it open; so does an explicit pin.
+            // Typing in the chat keeps it open; so does an explicit pin, or a field with something in it.
+            const field = win.activeFocusItem
+            if (field && field.keepsOpen && field.text.length > 0) return
             if (win.pinned || (win.tab === "chat" && chatPane.input.activeFocus && chatPane.input.text.length > 0)) return
             win.hoverOpen = false
             win.peek = false
@@ -472,6 +571,23 @@ Window {
             }
         }
 
+        // Liquid glass under the shape: the island's visible part (its top
+        // is the screen edge), following the body as it springs.
+        LiquidGlass {
+            id: liquidGlass
+            x: body.x
+            y: 0
+            width: body.width
+            height: Math.max(0, win.bodyH)
+            radius: body.r
+            opacity: body.opacity
+            active: prefs.theme === "glass" && win.visible && win.mode !== "hidden" && win.bodyH > 2
+            interval: win.mode === "open" ? 33 : 50
+            pointerIn: rootHover.hovered
+            pointer: rootHover.hovered ? mapFromItem(root, rootHover.point.position.x, rootHover.point.position.y) : Qt.point(0, 0)
+            transform: Translate { x: win.shakeX }
+        }
+
         // The ripple behind the shape (tinted by the reaction playing).
         Rectangle {
             id: ripple
@@ -513,6 +629,52 @@ Window {
             Behavior on border.color { ColorAnimation { duration: 300 } }
             transform: Translate { x: win.shakeX }
             clip: Ui.theme === "starfall"
+
+            // Glass: the look of liquid glass made from what Qt can draw on its
+            // own. The desktop behind is blurred by Windows (Shell::applyBlur);
+            // on top come a soft tint, a sheen that falls off down the shape, a
+            // bright lip along the top edge and a faint inner rim. Nothing here
+            // bends the desktop behind (that needs a screen capture).
+            Rectangle {
+                anchors.fill: parent
+                visible: Ui.theme === "glass"
+                radius: parent.radius
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.13) }
+                    GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.03) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                visible: Ui.theme === "glass"
+                radius: Math.max(0, parent.radius - 1)
+                color: "transparent"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.16)
+            }
+            Rectangle {
+                visible: Ui.theme === "glass"
+                x: parent.radius; y: 1
+                width: parent.width - 2 * parent.radius; height: 1.5
+                radius: 1
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 0.5; color: Qt.rgba(1, 1, 1, 0.55) }
+                    GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 0.0) }
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                visible: Ui.theme === "glass"
+                radius: parent.radius
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.08) }
+                    GradientStop { position: 1; color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.0) }
+                }
+            }
 
             // Starfall: fine star dust and a violet glow drifting slowly
             // around the open island (nothing moves while it is closed)
@@ -716,22 +878,25 @@ Window {
                     }
                     // working dots
                     Row {
+                        id: dots
+                        // Stepped, not animated: they run for hours, and an animation
+                        // redraws the island at the screen's full rate.
+                        property int lit: 0
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 3
                         visible: win.mood === "working"
+                        Timer {
+                            running: win.mode === "compact" && win.mood === "working" && !Ui.reduceMotion
+                            interval: 160
+                            repeat: true
+                            onTriggered: dots.lit = (dots.lit + 1) % 5
+                        }
                         Repeater {
                             model: 3
                             Rectangle {
                                 required property int index
                                 width: 4; height: 4; radius: 2; color: Ui.lumoColor(hub.headlineColor)
-                                SequentialAnimation on opacity {
-                                    running: win.mode === "compact" && win.mood === "working"
-                                    loops: Animation.Infinite
-                                    PauseAnimation { duration: index * 140 }
-                                    OpacityAnimator { from: 0.2; to: 1; duration: 280 }
-                                    OpacityAnimator { from: 1; to: 0.2; duration: 280 }
-                                    PauseAnimation { duration: (2 - index) * 140 }
-                                }
+                                opacity: Ui.reduceMotion ? 0.7 : [1, 0.55, 0.2][Math.min(2, (dots.lit - index + 5) % 5)]
                             }
                         }
                     }
@@ -784,7 +949,7 @@ Window {
                         maximumLineCount: 1
                     }
                 }
-                TapHandler { onTapped: win.notice = null }
+                TapHandler { onTapped: { const act = win.noticeAct; win.notice = null; if (act) act() } }
             }
 
             // ---------------- rest
@@ -1004,7 +1169,12 @@ Window {
                         implicitHeight: 34
                         radius: 17
                         color: Ui.card
-                        readonly property var pages: [
+                        // in your order, without those you hid
+                        readonly property var pages: {
+                            const known = options.pages.map(id => all.find(p => p.id === id)).filter(p => p)
+                            return known.concat(all.filter(p => known.indexOf(p) < 0)).filter(p => p.id === "agents" || options.hiddenPages.indexOf(p.id) < 0)
+                        }
+                        readonly property var all: [
                             { id: "agents", icon: Ui.icons.agents, label: qsTr("Agents") },
                             { id: "chat", icon: Ui.icons.chat, label: qsTr("Chat") },
                             { id: "media", icon: Ui.icons.music, label: qsTr("Music") },
@@ -1014,7 +1184,7 @@ Window {
                             { id: "tools", icon: Ui.icons.tools, label: qsTr("Tools") }
                         ]
                         // the one you're on is wide enough for its name; the others share the rest
-                        readonly property real slot: (width - 6 - currentWidth) / (pages.length - 1)
+                        readonly property real slot: (width - 6 - currentWidth) / Math.max(1, pages.length - (pages.some(p => p.id === win.tab) ? 1 : 0))
                         readonly property real currentWidth: Math.min(width * 0.36, currentLabel.implicitWidth + 58)
                         Text { id: currentLabel; visible: false; font.pixelSize: Ui.body; font.weight: Font.DemiBold; text: (rail.pages.find(p => p.id === win.tab) || {}).label || "" }
                         Row {
@@ -1055,15 +1225,13 @@ Window {
                                     HoverHandler { id: railHover; cursorShape: Qt.PointingHandCursor }
                                     TapHandler { onTapped: win.tab = railItem.modelData.id }
                                     // the name, for the pages showing only an icon
-                                    Rectangle {
-                                        visible: railHover.hovered && !railItem.current
-                                        z: 10
-                                        anchors.bottom: parent.top; anchors.bottomMargin: 6
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        width: railTip.implicitWidth + 14; height: railTip.implicitHeight + 8
-                                        radius: 6
-                                        color: "#1E1E26"
-                                        Text { id: railTip; anchors.centerIn: parent; text: railItem.modelData.label; color: Ui.text; font.pixelSize: 11 }
+                                    Tip {
+                                        target: railItem
+                                        shown: railHover.hovered && !railItem.current
+                                        above: true
+                                        fill: "#1E1E26"
+                                        fontSize: 11
+                                        text: railItem.modelData.label
                                     }
                                 }
                             }
@@ -1093,6 +1261,13 @@ Window {
                         id: agentsCol
                         width: agentsScroll.width
                         spacing: 8
+                        // One of these panes at a time; the same button closes it.
+                        function toggle(pane, side) {
+                            const show = !pane.visible || (side && pane.side !== side)
+                            newSession.visible = false; recap.visible = false
+                            if (side) pane.side = side
+                            pane.visible = show
+                        }
 
                             // the wardrobe (right-click Lumo)
                             Rectangle {
@@ -1132,9 +1307,25 @@ Window {
                                 live: win.mode === "open" && win.tab === "agents"
                             }
 
+                            // start or find a session, and what they did
+                            Row {
+                                spacing: 6
+                                PillButton { text: qsTr("New session"); implicitHeight: 26; checked: newSession.visible && newSession.side === "new"; tint: Ui.accent; onClicked: agentsCol.toggle(newSession, "new") }
+                                PillButton { text: qsTr("Past sessions"); implicitHeight: 26; checked: newSession.visible && newSession.side === "old"; tint: Ui.accent; onClicked: agentsCol.toggle(newSession, "old") }
+                                PillButton { text: qsTr("Recap"); implicitHeight: 26; checked: recap.visible; tint: Ui.accent; onClicked: agentsCol.toggle(recap, "") }
+                            }
+                            NewSession {
+                                id: newSession
+                                visible: false
+                                Layout.fillWidth: true
+                                onClosed: visible = false
+                                onChatRequested: (title, text) => win.askAbout(title, text, "")
+                            }
+                            RecapCard { id: recap; visible: false; live: visible && win.mode === "open"; Layout.fillWidth: true }
+
                             // after the rename: the hooks still point at the old path
                             Rectangle {
-                                visible: installer.needsUpdate
+                                visible: installer.needsUpdate || installer.outdated
                                 Layout.fillWidth: true
                                 implicitHeight: updRow.implicitHeight + 20
                                 radius: 12
@@ -1148,13 +1339,14 @@ Window {
                                         wrapMode: Text.Wrap
                                         color: Ui.text
                                         font.pixelSize: Ui.small
-                                        text: qsTr("Nook is now Lumo. Update the Claude Code connection to the new hook path (you'll see the change first).")
+                                        text: installer.outdated && !installer.needsUpdate ? qsTr("Lumo can do more with Claude Code now. Update the connection (you'll see the change first).")
+                                            : qsTr("Nook is now Lumo. Update the Claude Code connection to the new hook path (you'll see the change first).")
                                     }
                                     PillButton {
                                         text: qsTr("Review…")
                                         primary: true
                                         tint: Ui.accent
-                                        onClicked: { installer.prepare(true, true, true); settings.page = 3; shell.settingsRequested() }
+                                        onClicked: { installer.prepare(true, true, true); settings.showReview(); shell.settingsRequested() }
                                     }
                                 }
                             }
@@ -1189,7 +1381,11 @@ Window {
                                 interactive: false
                                 spacing: 8
                                 model: hub.sessions
-                                delegate: SessionCard { live: win.mode === "open" && win.tab === "agents" }
+                                delegate: SessionCard {
+                                    live: win.mode === "open" && win.tab === "agents"
+                                    onReviewRequested: (folder, sessionId) => { win.closeIsland(); reviewWindow.open(folder, sessionId) }
+                                    onChatRequested: (sessionId) => win.askAboutSession(sessionId)
+                                }
                                 add: Transition {
                                     ParallelAnimation {
                                         NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 }
@@ -1236,6 +1432,20 @@ Window {
                         visible: win.tab === "chat"
                         Layout.fillWidth: true
                         Layout.preferredHeight: implicitHeight
+                    }
+
+                    // ---- do anything by name (Win+Alt+P)
+                    CommandPalette {
+                        id: palette
+                        visible: win.tab === "palette"
+                        live: visible && win.mode === "open"
+                        timers: win.timerObject
+                        Layout.fillWidth: true
+                        onPageRequested: (name) => win.tab = name
+                        onSettingsRequested: (page) => { win.closeIsland(); settings.page = page; shell.settingsRequested() }
+                        onAskRequested: (text) => { win.openIsland("chat", true); chat.send(text) }
+                        onNewSessionRequested: { win.tab = "agents"; newSession.side = "new"; newSession.visible = true }
+                        onDone: win.closeIsland()
                     }
 
                     // ---- the other pages: each one works only while it shows
@@ -1324,5 +1534,6 @@ Window {
         onPreviewFinished: win.previewFinished()
         onPreviewNeedsYou: win.previewNeedsYou()
         onPreviewGreeting: win.greet()
+        onWelcomeRequested: welcome.open()
     }
 }

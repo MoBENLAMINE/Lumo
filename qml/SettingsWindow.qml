@@ -17,6 +17,7 @@ Window {
     signal previewFinished()
     signal previewNeedsYou()
     signal previewGreeting()
+    signal welcomeRequested()
 
     // ------------------------------------------------------------ palette
     readonly property color bg: Ui.islandLow
@@ -48,8 +49,19 @@ Window {
         { title: qsTr("Chat"), subtitle: qsTr("Talk to Claude on your subscription, or to a local model."),
           icon: "M6 5h12a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-7l-4 3v-3h-1a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z" },
         { title: qsTr("About"), subtitle: qsTr("A tiny friend for your AI coding agents."),
-          icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" }
+          icon: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 11v5 M12 8v0.01" },
+        // the pages in files of their own
+        { title: qsTr("Agents"), subtitle: qsTr("Requests, projects, permission rules, automations and other machines."), icon: Ui.icons.agents },
+        { title: qsTr("Island"), subtitle: qsTr("Its pages, text size, reminders and Lumo on the desktop."), icon: Ui.icons.expand },
+        { title: qsTr("Updates"), subtitle: qsTr("New versions, and what to do when something doesn't work."), icon: Ui.icons.gauge }
     ]
+
+    // Their order in the sidebar; one that isn't named here goes before the last.
+    readonly property var order: {
+        const known = [0, 1, 7, 3, 6, 4, 2, 8, 5]
+        const rest = pages.map((p, i) => i).filter(i => known.indexOf(i) < 0)
+        return known.slice(0, -1).concat(rest, known.slice(-1))
+    }
 
     onPageChanged: {
         scroller.contentY = 0
@@ -95,6 +107,12 @@ Window {
         revealTimer.target = r.item
         revealTimer.restart()
     }
+    // The change to ~/.claude/settings.json that waits for your Apply.
+    function showReview() {
+        settings.page = 3
+        revealTimer.target = reviewGroup
+        revealTimer.restart()
+    }
     Timer {
         id: revealTimer
         property var target: null
@@ -103,7 +121,7 @@ Window {
             if (!target) return
             const y = target.mapToItem(pagesBox, 0, 0).y + pagesBox.y
             scroller.contentY = Math.max(0, Math.min(y - 80, scroller.contentHeight - scroller.height))
-            target.flash()
+            if (target.flash) target.flash()
         }
     }
     Shortcut { sequence: StandardKey.Find; onActivated: { searchField.forceActiveFocus(); searchField.selectAll() } }
@@ -429,7 +447,7 @@ Window {
                     Layout.bottomMargin: 22
                     Mascot {
                         size: 40
-                        alive: settings.visible
+                        alive: settings.active   // one animation anywhere redraws the island too
                         mood: hub.mood
                         outfit: Ui.outfitFor(shell.outfit, music.playing && shell.showMusic)
                     }
@@ -461,12 +479,11 @@ Window {
                 }
 
                 Repeater {
-                    model: settings.pages
+                    model: settings.order.map(i => Object.assign({ at: i }, settings.pages[i]))
                     Rectangle {
                         id: nav
                         required property var modelData
-                        required property int index
-                        readonly property bool current: settings.page === index
+                        readonly property bool current: settings.page === modelData.at
                         Layout.fillWidth: true
                         implicitHeight: 38
                         radius: 9
@@ -496,7 +513,7 @@ Window {
                             }
                         }
                         HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: settings.page = nav.index }
+                        TapHandler { onTapped: settings.page = nav.modelData.at }
                     }
                 }
 
@@ -785,7 +802,7 @@ Window {
                             description: qsTr("Approves a plan too.")
                             Keycap { text: shell.metaKey }
                             Keycap { text: "Alt" }
-                            Keycap { text: "Y" }
+                            Keycap { text: shell.allowKey }
                         }
                         SettingRow {
                             title: qsTr("Deny the top request")
@@ -852,10 +869,10 @@ Window {
                         }
                         SettingRow {
                             title: qsTr("Accent color")
-                            description: qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
+                            description: shell.windows ? qsTr("Lumo's color: Claude's terracotta, Windows' accent, your wallpaper's, the album art's while music plays, or your own.") : qsTr("Lumo's color: Claude's terracotta, KDE's accent, your wallpaper's, the album art's while music plays, or your own.")
                             LumoCombo {
                                 readonly property var choices: [
-                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: qsTr("KDE accent") },
+                                    { id: "claude", label: qsTr("Claude") }, { id: "kde", label: shell.windows ? qsTr("Windows accent") : qsTr("KDE accent") },
                                     { id: "wallpaper", label: qsTr("Wallpaper") }, { id: "album", label: qsTr("Album art") },
                                     { id: "custom", label: qsTr("Custom") }
                                 ]
@@ -1084,7 +1101,7 @@ Window {
                         title: qsTr("Notifications")
                         SettingRow {
                             title: qsTr("Show notifications as pills")
-                            description: qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
+                            description: shell.windows ? qsTr("Your apps' notifications also show up in the island. Windows keeps its own; Lumo only reads them, on this computer.") : qsTr("Your apps' notifications also show up in the island. Plasma keeps its own; Lumo only reads them, on this computer.")
                             Toggle { on: notifications.enabled; onToggled: (v) => notifications.enabled = v }
                         }
                         SettingRow {
@@ -1455,10 +1472,24 @@ Window {
                             title: qsTr("Clean-up")
                             description: qsTr("As said pastes your words as Parakeet heard them. Natural removes the ums and repeats. Polished also smooths the sentences.")
                             LumoCombo {
-                                model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished")]
-                                currentIndex: Math.max(0, ["said", "natural", "polished"].indexOf(dictation.style))
-                                onActivated: (i) => dictation.style = ["said", "natural", "polished"][i]
+                                model: [qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
+                                currentIndex: Math.max(0, ["said", "natural", "polished", "translate"].indexOf(dictation.style))
+                                onActivated: (i) => dictation.style = ["said", "natural", "polished", "translate"][i]
                             }
+                        }
+                        SettingRow {
+                            title: qsTr("Translate into")
+                            description: qsTr("For the Translated style.")
+                            Pick {
+                                choices: [["English", qsTr("English")], ["French", qsTr("French")], ["Arabic", qsTr("Arabic")], ["Spanish", qsTr("Spanish")], ["German", qsTr("German")], ["Italian", qsTr("Italian")]].map(l => ({ id: l[0], label: l[1] }))
+                                value: options.translateTo
+                                onChosen: (v) => options.translateTo = v
+                            }
+                        }
+                        SettingRow {
+                            title: qsTr("Show the words while I speak")
+                            description: qsTr("Works out the sentence every second or so, on this computer: it uses the processor more.")
+                            Toggle { on: options.livePreview; onToggled: (v) => options.livePreview = v }
                         }
                         Repeater {
                             model: dictation.apps
@@ -1468,8 +1499,8 @@ Window {
                                 title: settings.appName(modelData.app)
                                 description: qsTr("In this app only")
                                 LumoCombo {
-                                    readonly property var ids: ["", "said", "natural", "polished"]
-                                    model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished")]
+                                    readonly property var ids: ["", "said", "natural", "polished", "translate"]
+                                    model: [qsTr("Default"), qsTr("As said"), qsTr("Natural"), qsTr("Polished"), qsTr("Translated")]
                                     currentIndex: Math.max(0, ids.indexOf(dictation.appStyles[modelData.app] || ""))
                                     onActivated: (i) => dictation.setAppStyle(modelData.app, ids[i])
                                 }
@@ -1577,14 +1608,15 @@ Window {
                                 ActionButton {
                                     text: installer.installed ? qsTr("Update connection…") : qsTr("Connect…")
                                     primary: true; tint: Ui.accent
-                                    onClicked: installer.prepare(true, replaceCoucou.visible && replaceCoucou.on, statusLine.on)
+                                    onClicked: { installer.prepare(true, replaceCoucou.visible && replaceCoucou.on, statusLine.on); settings.showReview() }
                                 }
-                                ActionButton { visible: installer.installed; text: qsTr("Disconnect…"); onClicked: installer.prepare(false, false, false) }
+                                ActionButton { visible: installer.installed; text: qsTr("Disconnect…"); onClicked: { installer.prepare(false, false, false); settings.showReview() } }
                             }
                         }
                     }
 
                     Group {
+                        id: reviewGroup
                         visible: installer.message.length > 0 || installer.preview.length > 0
                         title: qsTr("Review the change")
                         Pane {
@@ -1600,6 +1632,90 @@ Window {
                                 spacing: 8
                                 ActionButton { text: qsTr("Cancel"); onClicked: installer.cancel() }
                                 ActionButton { text: qsTr("Apply"); primary: true; tint: Ui.good; onClicked: installer.apply() }
+                            }
+                        }
+                    }
+
+                    Group {
+                        title: qsTr("Phone")
+                        footer: qsTr("The Lumo app for Android shows your sessions and answers requests from your phone, on the same network as this computer. Everything between them is signed and encrypted with the secret in the code. A new code unpairs every phone. Away from home, put both on Tailscale.")
+                        SettingRow {
+                            title: qsTr("Answer from your phone")
+                            description: !companion.enabled ? qsTr("Off: Lumo listens to nothing on the network.")
+                                       : companion.error.length > 0 ? companion.error
+                                       : companion.phoneConnected ? qsTr("Your phone is connected.")
+                                       : qsTr("Open Lumo on your phone, tap Pair and scan the code.")
+                            StatusPill {
+                                visible: companion.enabled && companion.error.length === 0
+                                text: companion.phoneConnected ? qsTr("Connected") : qsTr("Waiting")
+                                tint: companion.phoneConnected ? Ui.good : Ui.warn
+                            }
+                            Toggle { on: companion.enabled; onToggled: (v) => companion.enabled = v }
+                        }
+                        Pane {
+                            visible: companion.enabled && companion.qrSize > 0
+                            RowLayout {
+                                spacing: 20
+                                Layout.fillWidth: true
+                                // The pairing code, black on white with a quiet zone, as scanners like it.
+                                Rectangle {
+                                    implicitWidth: 196
+                                    implicitHeight: 196
+                                    radius: 10
+                                    color: "white"
+                                    Grid {
+                                        id: qrGrid
+                                        readonly property real cell: Math.floor(172 / Math.max(1, companion.qrSize))
+                                        anchors.centerIn: parent
+                                        columns: companion.qrSize
+                                        Repeater {
+                                            model: companion.qr
+                                            Rectangle {
+                                                required property bool modelData
+                                                width: qrGrid.cell
+                                                height: qrGrid.cell
+                                                color: modelData ? "black" : "white"
+                                            }
+                                        }
+                                    }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 10
+                                    Note {
+                                        Layout.fillWidth: true
+                                        color: Ui.text
+                                        text: qsTr("Scan it with the Lumo app. The phone finds this computer again by itself if its address changes.")
+                                    }
+                                    Note {
+                                        Layout.fillWidth: true
+                                        text: qsTr("This computer: %1, port %2").arg(companion.addresses.join(", ") || qsTr("no network")).arg(companion.port)
+                                    }
+                                    RowLayout {
+                                        spacing: 8
+                                        ActionButton { text: qsTr("Copy the link"); onClicked: shell.copyText(companion.pairingLink) }
+                                        ActionButton { text: qsTr("New code"); onClicked: companion.resetPairing() }
+                                    }
+                                    Note {
+                                        text: companion.tailscale ? qsTr("Tailscale is on: the phone reaches this computer away from home too.")
+                                                                  : qsTr("Away from home: install Tailscale on both, then pair the phone again.")
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Group {
+                        visible: companion.phones.length > 0
+                        title: qsTr("Paired phones")
+                        footer: qsTr("Each phone has a secret of its own: forgetting one leaves the others connected.")
+                        Repeater {
+                            model: companion.phones
+                            SettingRow {
+                                required property var modelData
+                                title: modelData.name
+                                description: modelData.lastSeen > 0 ? qsTr("Last seen %1").arg(new Date(modelData.lastSeen).toLocaleString(Qt.locale(), "d MMM HH:mm")) : ""
+                                ActionButton { text: qsTr("Forget"); onClicked: companion.forgetPhone(modelData.id) }
                             }
                         }
                     }
@@ -1644,26 +1760,30 @@ Window {
 
                     Group {
                         title: qsTr("Instinct")
-                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your WhatsApp chat with Instinct with it typed in — you review it and press Send. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
+                        footer: qsTr("Instinct and Claude have no direct connection, so Lumo relays through you. “Send to Instinct” (under chat answers, finished sessions and dictations) copies the text and opens your mail app with an email to Instinct, written in — you review it and press Send. Instinct answers by email. In the Notion chat, “From Instinct” finds the pages Instinct labelled “(Made by Instinct)”, read as information only.")
                         SettingRow {
-                            title: qsTr("WhatsApp number")
+                            title: qsTr("Instinct email")
                             TextField {
                                 id: instinctField
                                 implicitWidth: 220
                                 implicitHeight: 32
-                                text: shell.instinctNumber ? "+" + shell.instinctNumber : ""
-                                placeholderText: qsTr("+212 6…")
+                                text: shell.instinctEmail
+                                placeholderText: qsTr("name@example.com")
                                 placeholderTextColor: Ui.faint
                                 color: Ui.text
                                 font.pixelSize: Ui.body
                                 leftPadding: 12
                                 background: Rectangle { radius: 8; color: Ui.card; border.color: instinctField.activeFocus ? Ui.accent : settings.groupLine }
-                                onAccepted: shell.instinctNumber = text
+                                onAccepted: shell.instinctEmail = text
                             }
-                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctNumber = instinctField.text }
+                            ActionButton { text: qsTr("Save"); primary: true; tint: Ui.accent; onClicked: shell.instinctEmail = instinctField.text }
                         }
                     }
                 }
+
+                Page { index: 6; AgentSettings { Layout.fillWidth: true } }
+                Page { index: 7; IslandSettings { Layout.fillWidth: true } }
+                Page { index: 8; HealthSettings { Layout.fillWidth: true; onWelcomeRequested: settings.welcomeRequested(); onReviewRequested: settings.showReview() } }
 
                 // ------------------------------------------------ About
                 Page {
@@ -1700,7 +1820,7 @@ Window {
                                 Mascot {
                                     anchors.centerIn: parent
                                     size: 88
-                                    alive: settings.visible && settings.page === 5
+                                    alive: settings.active && settings.page === 5
                                     mood: hub.mood
                                     outfit: Ui.outfitFor(shell.outfit, music.playing && shell.showMusic)
                                 }

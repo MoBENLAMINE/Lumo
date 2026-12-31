@@ -2,7 +2,52 @@
 
 ## Unreleased
 
+### Added
+- Sessions: write to one from its card (queued until it finishes), start a new one, search and resume the past ones,
+  see its tasks, sub-agents, model, context, cost, pull request and checks, and review its changes line by line.
+- Requests: what a risky command could do, a button to hold for it, the command to edit, a note with a refusal, what
+  "Always" adds, and an answer in your own words to Claude's questions.
+- Plan limits announced at 80 and 95 %, a recap of the day or week, permission rules, a look for each project,
+  automations, and sessions from other machines over SSH.
+- Ask Claude about the selected text, or change it by voice; voice notes; words shown while you speak; a style that
+  translates; the text in a picture; kept chat conversations.
+- A command palette, several named timers, notes, a clipboard history (off at first), reminders with a button to join
+  the call, a notification history, focus sessions that hold the rest back, Lumo on the taskbar (Windows), three outfits
+  to earn, pages in your order, larger text, high contrast and the keyboard everywhere.
+- Windows installer, updates from inside Lumo, a first-start tour and a diagnostic page.
+- Phone and watch: write to a session, reply from a notification or by voice, share to the shelf, notifications only
+  while you are away, quiet hours, muted projects, Live Updates (Android 16), answers on the widget, a secret for each
+  phone, and quick reconnection when the network changes. Update the phone app and Lumo together.
+- Lumo for Android, a phone companion: your sessions (with their diffs and steps), plan usage and every request
+  on your phone. Allow, Deny, Always, approve or send back a plan, and answer Claude's questions in the app or
+  from the notification, even with the app closed. Pair it with the QR code in Settings → Claude Code → *Answer
+  from your phone*; it works on your local network, with every request signed and everything encrypted
+  (ChaCha20-Poly1305), and is off until you turn it on. The app follows several computers at once, asks for
+  your fingerprint before a risky command (rm -rf, git push, sudo…), renders plans and answers as Markdown,
+  keeps a history of your answers and finished sessions, warns when plan usage crosses 80 % and 95 %, has its
+  own sounds, a home-screen widget, a Quick Settings tile, a light theme and wallpaper colors, and a two-pane
+  layout on tablets. A GitHub release workflow publishes the APK for Obtainium.
+  Deny with a note tells Claude why (or what to do instead); the island's own Deny is unchanged. A long press
+  on the app icon offers *Scan a code*.
+  The app looks like the desktop: Lumo is drawn live with his moods, blinks and glances (tap him), the
+  black island glows with his mood, a request swipes right to allow and left to deny, pulling down
+  reconnects, sessions filter by state, and pages slide.
+- Lumo for Wear OS, shipped with the phone app (Lumo-wear.apk): Lumo on your wrist with his moods, the
+  requests waiting on you with Allow and Deny (a fingerprint-guarded Allow stays on the phone), answers to
+  Claude's questions, and a watch-face complication with the count. It talks to the computer through the
+  phone, over the Wear OS Data Layer: nothing to pair on the watch.
+### Changed
+- Settings → Claude Code no longer mentions other companies' agents: the Codex, Gemini and Cursor code is gone.
+- Exported settings no longer carry the phone's pairing.
+- Instinct: "Send to Instinct" opens an email to Instinct, written in and ready to send. The address is set in Settings → Instinct, and the text is also copied. WhatsApp is no longer needed.
+
 ### Fixed
+- Windows: launch at login starts the installed Lumo, not an older copy in another folder; Allow moves to Win+Alt+O when
+  another app holds Win+Alt+Y (the diagnostic page lists every shortcut that is taken); lumo.exe carries its version; the
+  glass theme rests while nothing moves behind the island.
+- The diagnostic page's button for Claude Code's hooks opens the change to approve, instead of preparing it out of sight.
+- While Claude works, the small island draws about 9 images a second instead of the screen's full rate, and the first-start
+  tour no longer comes back, or keeps Lumo busy, when it is left open behind other windows.
 - Lumo could go silent for good: the sound server remembers each app's volume, and Lumo's own sounds could be left at zero or muted (for example from the mixer). Lumo's sounds no longer appear in its own mixer (they have their own volume in Settings → General), and Lumo puts its sound back to full if it ever finds it muted.
 
 - Ideas from Astraeus, written anew for KDE: pages in the island (Music, Today, Controls, System, Tools), a

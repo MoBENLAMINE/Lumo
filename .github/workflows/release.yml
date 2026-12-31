@@ -1,0 +1,65 @@
+# Publishes Lumo for Windows when a version tag (v0.2.0) is pushed: the
+# installer, its checksum, and a statement signed by GitHub that says which
+# commit and workflow made it (check it with `gh attestation verify`).
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+      CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version in CMakeLists.txt
+        shell: bash
+        run: grep -q "project(lumo VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt || { echo "::error::Set the version in CMakeLists.txt first."; exit 1; }
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia qtshadertools
+          cache: true
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Package
+        run: cmake --install build --prefix "${{ github.workspace }}/Lumo"
+      # Without a certificate the files go unsigned, and Windows warns before the first start.
+      - name: Sign the programs
+        if: env.CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\sign.pfx", [Convert]::FromBase64String($env:CERTIFICATE))
+          signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f "$env:RUNNER_TEMP\sign.pfx" /p $env:CERTIFICATE_PASSWORD Lumo\bin\lumo.exe Lumo\bin\lumo-hook.exe
+      - name: Installer
+        shell: pwsh
+        run: ./packaging/windows/installer.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version "$($env:GITHUB_REF_NAME.TrimStart('v'))"
+      - name: Sign the installer
+        if: env.CERTIFICATE != ''
+        shell: pwsh
+        run: signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f "$env:RUNNER_TEMP\sign.pfx" /p $env:CERTIFICATE_PASSWORD (Get-Item packaging\windows\*-setup.exe).FullName
+      - name: Checksum
+        shell: bash
+        run: cd packaging/windows && sha256sum *-setup.exe > SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: packaging/windows/*-setup.exe
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" packaging/windows/*-setup.exe packaging/windows/SHA256SUMS --verify-tag --title "Lumo ${GITHUB_REF_NAME#v}" --generate-notes

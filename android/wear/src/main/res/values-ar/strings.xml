@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="complication_label">طلبات Lumo</string>
+    <string name="all_quiet">كل شيء هادئ</string>
+    <string name="open_phone">افتح Lumo مرة على هاتفك.</string>
+    <string name="not_paired">اربط حاسوبًا في تطبيق الهاتف.</string>
+    <string name="offline">لا يصل الهاتف إلى حاسوبك.</string>
+    <string name="allow_on_phone">اسمح من الهاتف</string>
+    <string name="answer_on_phone">أجب من الهاتف</string>
+    <string name="usage">الخطة: %1$d%% (5 س)</string>
+    <string name="reply">رد</string>
+    <string name="reply_sent">أُرسل إلى هاتفك</string>
+    <string name="say_why">ارفض وقل السبب</string>
+    <string name="say_change">قل ما يجب تغييره</string>
+    <plurals name="waiting">
+        <item quantity="zero">لا طلبات</item>
+        <item quantity="one">طلب واحد ينتظر</item>
+        <item quantity="two">طلبان ينتظران</item>
+        <item quantity="few">%d طلبات تنتظر</item>
+        <item quantity="many">%d طلبًا ينتظر</item>
+        <item quantity="other">%d طلب ينتظر</item>
+    </plurals>
+    <plurals name="working">
+        <item quantity="zero">لا وكلاء يعملون</item>
+        <item quantity="one">وكيل واحد يعمل</item>
+        <item quantity="two">وكيلان يعملان</item>
+        <item quantity="few">%d وكلاء يعملون</item>
+        <item quantity="many">%d وكيلًا يعمل</item>
+        <item quantity="other">%d وكيل يعمل</item>
+    </plurals>
+</resources>

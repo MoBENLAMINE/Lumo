@@ -6,6 +6,7 @@
 #include <QLocale>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QTimeZone>
 
@@ -158,6 +159,9 @@ QList<Calendar::Event> Calendar::parseIcs(const QString &ics) {
         const QString params = head.section(QLatin1Char(';'), 1);
         if (name == QLatin1String("DTSTART")) e.start = parseTime(params, value, &e.allDay);
         else if (name == QLatin1String("SUMMARY")) e.title = unescape(value);
+        else if (e.link.isEmpty() && (name == QLatin1String("X-GOOGLE-CONFERENCE") || name == QLatin1String("URL") || name == QLatin1String("LOCATION")
+                                      || name == QLatin1String("DESCRIPTION") || name == QLatin1String("X-MICROSOFT-SKYPETEAMSMEETINGURL")))
+            e.link = callLink(unescape(value));
         else if (name == QLatin1String("RRULE")) e.rrule = value;
         else if (name == QLatin1String("STATUS") && value == QLatin1String("CANCELLED")) cancelled = true;
         else if (name == QLatin1String("EXDATE"))
@@ -229,6 +233,43 @@ QList<QDate> Calendar::occurrences(const Event &e, const QDate &from, const QDat
     return out;
 }
 
+QString Calendar::callLink(const QString &text) {
+    static const QRegularExpression call(QStringLiteral(
+        "https://(?:meet\\.google\\.com|(?:[\\w-]+\\.)?zoom\\.us/(?:j|my|w)|teams\\.(?:microsoft|live)\\.com|(?:[\\w-]+\\.)?webex\\.com|whereby\\.com|meet\\.jit\\.si)/[^\\s<>\"']+"));
+    return call.match(text).captured(0);
+}
+
+void Calendar::setRemindMinutes(int minutes) {
+    m_remindMinutes = qBound(0, minutes, 120);
+    if (!m_remindTimer.interval()) {
+        m_remindTimer.setInterval(20'000);
+        connect(&m_remindTimer, &QTimer::timeout, this, &Calendar::remind);
+    }
+    if (m_remindMinutes > 0 && !links().isEmpty()) {
+        m_remindTimer.start();
+        remind();
+    } else {
+        m_remindTimer.stop();
+    }
+}
+
+void Calendar::remind() {
+    const QDateTime t = QDateTime::currentDateTime();
+    if (!m_fetchedAt.isValid() || m_fetchedAt.secsTo(t) >= kRefreshSecs) fetchLinks();
+    for (const Event &e : std::as_const(m_mine)) {
+        if (e.allDay) continue;
+        // around midnight, tomorrow's first event is close too
+        for (const QDate &d : occurrences(e, t.date(), t.addSecs(m_remindMinutes * 60).date())) {
+            const QDateTime at(d, e.start.time());
+            const qint64 left = t.secsTo(at);
+            const QString id = e.title + at.toString(Qt::ISODate);
+            if (left <= -60 || left > m_remindMinutes * 60 || m_reminded.contains(id)) continue;
+            m_reminded.insert(id);
+            emit reminder(e.title, QLocale().toString(at.time(), QLocale::ShortFormat), int(qMax<qint64>(0, (left + 30) / 60)), e.link);
+        }
+    }
+}
+
 void Calendar::rebuild() {
     const QDate from = m_month, to = m_month.addMonths(1).addDays(-1);
     QList<QVariantMap> list;
@@ -240,7 +281,7 @@ void Calendar::rebuild() {
         for (const QDate &d : occurrences(e, from, to))
             list.append({{QStringLiteral("date"), d}, {QStringLiteral("title"), e.title},
                          {QStringLiteral("time"), e.allDay ? QString() : QLocale().toString(e.start.time(), QLocale::ShortFormat)},
-                         {QStringLiteral("allDay"), e.allDay}, {QStringLiteral("holiday"), false},
+                         {QStringLiteral("allDay"), e.allDay}, {QStringLiteral("holiday"), false}, {QStringLiteral("link"), e.link},
                          {QStringLiteral("sort"), e.allDay ? 1 : 2 + e.start.time().msecsSinceStartOfDay()}});
     std::sort(list.begin(), list.end(), [](const QVariantMap &a, const QVariantMap &b) {
         const QDate da = a.value(QStringLiteral("date")).toDate(), db = b.value(QStringLiteral("date")).toDate();

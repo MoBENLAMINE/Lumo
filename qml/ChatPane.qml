@@ -7,6 +7,7 @@ Item {
     id: pane
     property alias input: field
     property bool live: true
+    property bool listing: false
     readonly property bool menuOpen: modelMenu.opened
     implicitHeight: Math.min(440, Math.max(150, list.contentHeight + bar.height + 70))
 
@@ -90,7 +91,52 @@ Item {
                     }
                 }
             }
-            PillButton { text: qsTr("New"); implicitHeight: 24; textColor: Ui.dim; onClicked: chat.clear() }
+            IconButton { size: 24; iconSize: 14; icon: Ui.icons.history; tip: qsTr("Conversations"); active: pane.listing; onClicked: pane.listing = !pane.listing }
+            PillButton { text: qsTr("New"); implicitHeight: 24; textColor: Ui.dim; onClicked: { chat.clear(); pane.listing = false } }
+        }
+
+        // ---- the conversations you had
+        Rectangle {
+            visible: pane.listing
+            Layout.fillWidth: true
+            implicitHeight: Math.min(220, talks.contentHeight + 52)
+            radius: 12
+            color: Ui.card
+            ListView {
+                id: talks
+                anchors.fill: parent
+                anchors.margins: 6
+                anchors.bottomMargin: 40
+                clip: true
+                model: pane.listing ? chat.conversations : []
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Rectangle {
+                    id: talk
+                    required property var modelData
+                    width: ListView.view.width
+                    height: 32
+                    radius: 8
+                    color: chat.conversation === modelData.id ? Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.14) : talkHover.hovered ? Ui.cardHover : "transparent"
+                    HoverHandler { id: talkHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: { chat.openConversation(talk.modelData.id); pane.listing = false } }
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10; anchors.rightMargin: 4
+                        spacing: 8
+                        Text { Layout.fillWidth: true; text: talk.modelData.title; color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; textFormat: Text.PlainText }
+                        Text { text: Ui.ago(talk.modelData.at); color: Ui.faint; font.pixelSize: 10 }
+                        IconButton { size: 24; iconSize: 12; filled: false; icon: Ui.icons.trash; tint: Ui.faint; tip: qsTr("Delete"); onClicked: chat.removeConversation(talk.modelData.id) }
+                    }
+                }
+            }
+            Text { visible: talks.count === 0; x: 14; y: 12; text: chat.keep ? qsTr("Your conversations will be listed here.") : qsTr("Conversations aren't kept."); color: Ui.faint; font.pixelSize: Ui.small }
+            RowLayout {
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                anchors.margins: 8; anchors.leftMargin: 14
+                Text { Layout.fillWidth: true; text: qsTr("Keep my conversations on this computer"); color: Ui.dim; font.pixelSize: Ui.small }
+                Toggle { on: chat.keep; onToggled: (v) => chat.keep = v }
+            }
         }
 
         ListView {
@@ -195,7 +241,7 @@ Item {
                 color: Ui.faint
                 font.pixelSize: Ui.body
                 text: chat.provider === "notion" ? qsTr("Ask about your Notion: find a page, summarize notes, list what's due…\nRuns on your Claude Pro plan through your Notion connector. The first answer takes a little while to connect.")
-                    : chat.provider === "claude" ? qsTr("Ask anything. Runs on your Claude Pro subscription through Claude Code — no API key.\nDrop a file here to ask about it.")
+                    : chat.provider === "claude" ? qsTr("Ask anything. Runs on your Claude Pro subscription through Claude Code — no API key.\nDrop a file, a picture or a PDF here to ask about it.")
                     : qsTr("Chat with a local model through Ollama.")
             }
         }

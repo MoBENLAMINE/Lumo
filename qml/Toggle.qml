@@ -5,11 +5,21 @@ Item {
     id: t
     property bool on: false
     signal toggled(bool on)
+
+    // By keyboard and for screen readers.
+    activeFocusOnTab: true
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: parent && parent.title ? parent.title : ""
+    Accessible.checked: on
+    Accessible.onToggleAction: toggled(!on)
+    Keys.onPressed: (e) => { if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { e.accepted = true; toggled(!on) } }
     implicitWidth: 42
     implicitHeight: 24
     Rectangle {
         anchors.fill: parent
         radius: height / 2
+        border.width: t.activeFocus ? 2 : 0
+        border.color: Ui.info
         color: t.on ? Ui.accent : toggleHover.hovered ? "#3A3A44" : Ui.track
         Behavior on color { ColorAnimation { duration: 150 } }
     }

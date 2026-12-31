@@ -492,4 +492,48 @@ Item {
         // the bridge
         Rectangle { x: 0.47 * o.s; y: 0.38 * o.s; width: 0.06 * o.s; height: Math.max(1, 0.024 * o.s); radius: height / 2; color: "#E5BE5C" }
     }
+
+    // ------------------------------------------------------------ medal
+    // Ten sessions seen through: a ribbon and a gold star.
+    Item {
+        anchors.fill: parent
+        visible: o.name === "medal" && o.front
+        Poly { points: [[0.4, 0.68], [0.49, 0.68], [0.53, 0.82], [0.47, 0.82]]; fill: "#3B6FE0" }
+        Poly { points: [[0.6, 0.68], [0.51, 0.68], [0.47, 0.82], [0.53, 0.82]]; fill: "#E24A4A" }
+        Dot { cx: 0.5; cy: 0.86; r: 0.095; color: "#E9A923"; border.color: "#A8781A"; border.width: Math.max(1, 0.016 * o.s) }
+        Poly { points: [[0.5, 0.795], [0.52, 0.84], [0.565, 0.845], [0.53, 0.875], [0.54, 0.92], [0.5, 0.897], [0.46, 0.92], [0.47, 0.875], [0.435, 0.845], [0.48, 0.84]]; fill: "#FFF0B8" }
+    }
+
+    // ------------------------------------------------------------ wizard
+    // Fifty: a pointed hat with stars.
+    Item {
+        anchors.fill: parent
+        visible: o.name === "wizard" && o.front
+        Poly { points: [[0.22, 0.12], [0.4, -0.22], [0.47, -0.42], [0.6, -0.36], [0.56, -0.28], [0.78, 0.12]]; fill: "#4B3AA8"; stroke: "#2E2370"; strokeW: 0.018 }
+        Rectangle { x: 0.08 * o.s; y: 0.09 * o.s; width: 0.84 * o.s; height: 0.09 * o.s; radius: height / 2; color: "#3A2C8C" }
+        Rectangle { x: 0.23 * o.s; y: 0.045 * o.s; width: 0.54 * o.s; height: 0.05 * o.s; color: "#E9B93A" }
+        Repeater {
+            model: [[0.4, -0.05, 0.022], [0.55, -0.12, 0.028], [0.62, 0.0, 0.018], [0.47, -0.24, 0.018]]
+            Dot { required property var modelData; cx: modelData[0]; cy: modelData[1]; r: modelData[2]; color: "#FFE48A" }
+        }
+    }
+
+    // ------------------------------------------------------------ astronaut
+    // A hundred and fifty: a helmet of glass, and its pack behind.
+    Item {
+        anchors.fill: parent
+        visible: o.name === "astronaut"
+        Rectangle { visible: o.back; x: 0.06 * o.s; y: 0.3 * o.s; width: 0.88 * o.s; height: 0.48 * o.s; radius: 0.1 * o.s; color: "#C9CFDA" }
+        Rectangle {
+            visible: o.front
+            x: 0.03 * o.s; y: 0.02 * o.s; width: 0.94 * o.s; height: 0.76 * o.s
+            radius: 0.34 * o.s
+            color: Qt.rgba(0.75, 0.9, 1, 0.12)
+            border.color: "#E8ECF3"; border.width: Math.max(1.5, 0.05 * o.s)
+            antialiasing: true
+            Rectangle { x: parent.width * 0.16; y: parent.height * 0.14; width: parent.width * 0.26; height: Math.max(1, parent.height * 0.06); radius: height / 2; rotation: -24; color: "white"; opacity: 0.7 }
+        }
+        Rectangle { visible: o.front; x: 0.86 * o.s; y: -0.12 * o.s; width: Math.max(1, 0.025 * o.s); height: 0.2 * o.s; color: "#C9CFDA" }
+        Dot { visible: o.front; cx: 0.872; cy: -0.13; r: 0.035; color: "#FF6B6B" }
+    }
 }

@@ -133,6 +133,11 @@ const QHash<QString, std::vector<Note>> &recipes() {
         // Claude needs you: "dum-DING?", twice, the second note bending up like a question.
         {QStringLiteral("needs"), {{0, .22, note(14), note(14), .40}, {.13, .55, note(21), note(22.5), .45},
                                    {.78, .2, note(14), note(14), .22}, {.91, .45, note(21), note(22.5), .25}}},
+        // the charger: plugged in, a quick rising "power up" with a spark on top;
+        // pulled out, the same two notes falling, softer
+        {QStringLiteral("plug"), {{0, .1, note(7), note(7), .3}, {.08, .1, note(12), note(12), .3}, {.16, .32, note(19), note(19), .32},
+                                  {.18, .3, note(31), note(31), .06}}},
+        {QStringLiteral("unplug"), {{0, .12, note(19), note(19), .28}, {.1, .34, note(12), note(7), .28}}},
         {QStringLiteral("pop"), {{0, .07, note(17), note(24), .25}}},
         {QStringLiteral("send"), {{0, .12, note(7), note(19), .25}}},
         {QStringLiteral("reply"), {{0, .1, note(14), note(14), .2}, {.07, .16, note(19), note(19), .2}}},

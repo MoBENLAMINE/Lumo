@@ -1,9 +1,13 @@
 #pragma once
 
 #include <QNetworkAccessManager>
+#include <QJsonArray>
 #include <QObject>
 #include <QPointer>
 #include <QProcess>
+#include <QTemporaryDir>
+
+#include <memory>
 
 #include "MapListModel.h"
 
@@ -23,6 +27,10 @@ class ChatBackend : public QObject {
     Q_PROPERTY(QString model READ model WRITE setModel NOTIFY modelChanged)
     Q_PROPERTY(QStringList models READ models NOTIFY modelsChanged)
     Q_PROPERTY(QStringList attachments READ attachments NOTIFY attachmentsChanged)
+    // The conversations kept on this computer, newest first: [{id, title, at, provider}].
+    Q_PROPERTY(QVariantList conversations READ conversations NOTIFY conversationsChanged)
+    Q_PROPERTY(QString conversation READ conversation NOTIFY conversationsChanged)
+    Q_PROPERTY(bool keep READ keep WRITE setKeep NOTIFY conversationsChanged)
     Q_PROPERTY(bool notionEdits READ notionEdits WRITE setNotionEdits NOTIFY notionEditsChanged)
 
 public:
@@ -40,11 +48,23 @@ public:
     bool notionEdits() const { return m_notionEdits; }
     void setNotionEdits(bool on);
 
+    QVariantList conversations() const;
+    QString conversation() const { return m_id; }
+    bool keep() const { return m_keep; }
+    // Off forgets the kept conversations too.
+    void setKeep(bool on);
+    Q_INVOKABLE void openConversation(const QString &id);
+    Q_INVOKABLE void removeConversation(const QString &id);
+
     Q_INVOKABLE void send(const QString &text);
     Q_INVOKABLE void stop();
     Q_INVOKABLE void clear();
     Q_INVOKABLE void refreshModels();
     Q_INVOKABLE void attach(const QUrl &file);
+    // Attaches a text that isn't a file: a selection, a session's conversation.
+    Q_INVOKABLE void attachText(const QString &name, const QString &text);
+    // For tests: where the conversations are kept.
+    static QString file();
     Q_INVOKABLE void detach(int index);
 
 signals:
@@ -54,6 +74,7 @@ signals:
     void modelsChanged();
     void attachmentsChanged();
     void notionEditsChanged();
+    void conversationsChanged();
     void usage(double five, qint64 fiveReset, double seven, qint64 sevenReset);
     void replied();
 
@@ -67,10 +88,20 @@ private:
     void runOllama();
     void readClaudeLine(const QByteArray &line);
     QJsonArray history() const;
+    // What was said before, for a model that doesn't know it (another one, or a
+    // conversation opened again).
+    QString transcript() const;
+    void remember();
+    void save() const;
 
     MapListModel m_messages;
     QString m_provider, m_model;
     QStringList m_models, m_attachments;
+    QJsonArray m_media;      // the pictures and PDFs of the message being sent
+    QJsonArray m_kept;       // conversations, newest first
+    QString m_id;            // the one on screen, "" until it has an answer
+    bool m_keep = true, m_resumed = false;
+    std::unique_ptr<QTemporaryDir> m_texts;
     QString m_claudeSession, m_current, m_lastPrompt;
     int m_notionTries = 0;
     bool m_retrying = false;

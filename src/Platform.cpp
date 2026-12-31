@@ -54,6 +54,7 @@ WORD virtualKey(int code) {
     case KEY_ESC: return VK_ESCAPE;
     case KEY_V: return 'V';
     case KEY_A: return 'A';
+    case KEY_C: return 'C';
     default: return 0;
     }
 }
@@ -114,6 +115,24 @@ void pressChord(const QList<int> &keycodes) {
     for (int k : keycodes) add(k, false);
     for (auto it = keycodes.rbegin(); it != keycodes.rend(); ++it) add(*it, true);
     if (!events.isEmpty()) SendInput(UINT(events.size()), events.data(), sizeof(INPUT));
+}
+
+void releaseModifiers() {
+    QList<INPUT> events;
+    for (WORD vk : {VK_LWIN, VK_RWIN, VK_LMENU, VK_RMENU, VK_LSHIFT, VK_RSHIFT, VK_LCONTROL, VK_RCONTROL}) {
+        if (!(GetAsyncKeyState(vk) & 0x8000)) continue;
+        INPUT in{};
+        in.type = INPUT_KEYBOARD;
+        in.ki.wVk = vk;
+        in.ki.dwFlags = KEYEVENTF_KEYUP;
+        events << in;
+    }
+    if (!events.isEmpty()) SendInput(UINT(events.size()), events.data(), sizeof(INPUT));
+}
+
+qint64 idleMs() {
+    LASTINPUTINFO last{sizeof(LASTINPUTINFO), 0};
+    return GetLastInputInfo(&last) ? qint64(GetTickCount() - last.dwTime) : 0;
 }
 
 QString foregroundApp() {

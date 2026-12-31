@@ -9,7 +9,11 @@ QtObject {
     property real surfaceOpacity: 1.0
     readonly property bool light: theme === "light" || (theme === "custom" && customBackground.hslLightness > 0.6)
     function alpha(c, a) { const k = Qt.lighter(c, 1.0); return Qt.rgba(k.r, k.g, k.b, a) }
-    readonly property real _a: theme === "glass" ? Math.min(surfaceOpacity, 0.6) : surfaceOpacity
+    // The island shows liquid glass (Windows): its own tint stays light, from
+    // clear (the Glass slider at its lowest) to a smoky 35 %.
+    property bool liquid: false
+    readonly property real _a: theme === "glass" ? (liquid ? (surfaceOpacity - 0.5) * 0.7 : Math.min(surfaceOpacity, 0.6))
+                                                 : surfaceOpacity
 
     readonly property color island: theme === "light" ? alpha("#F3F3F6", _a)
                                   : theme === "custom" ? alpha(customBackground, _a)
@@ -48,7 +52,8 @@ QtObject {
     readonly property color warn: "#F5C451"
     readonly property color info: "#7DD3FC"
 
-    readonly property string mono: "monospace"
+    // Windows has no "monospace" family: it would fall back to the interface font.
+    readonly property string mono: Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
     readonly property int small: 11
     readonly property int body: 13
     readonly property int title: 15
@@ -142,7 +147,16 @@ QtObject {
         // music
         expand: "M4 9v-5h5 M20 9v-5h-5 M4 15v5h5 M20 15v5h-5",
         lyrics: "M5 6h14 M5 10h10 M5 14h14 M5 18h7",
-        mixer: "M6 4v16 M12 4v16 M18 4v16 M4 14h4 M10 8h4 M16 16h4"
+        mixer: "M6 4v16 M12 4v16 M18 4v16 M4 14h4 M10 8h4 M16 16h4",
+        // agents, follow-up and the rest
+        warning: "M12 4l9 16h-18z M12 10v4 M12 17v0.01",
+        history: "M4 12a8 8 0 1 0 2.3 -5.7 M4 4v4h4 M12 8v4l3 2",
+        branch: "M7 5v10 M5 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M17 9c0 4 -10 2 -10 6",
+        chart: "M4 20h16 M7 20v-6 M12 20v-12 M17 20v-9",
+        server: "M4 5h16v6h-16z M4 13h16v6h-16z M8 8v0.01 M8 16v0.01",
+        scan: "M4 8v-4h4 M16 4h4v4 M20 16v4h-4 M8 20h-4v-4 M8 10h8 M8 14h5",
+        link: "M10 14a4 4 0 0 0 6 0l3 -3a4 4 0 0 0 -6 -6l-1 1 M14 10a4 4 0 0 0 -6 0l-3 3a4 4 0 0 0 6 6l1 -1",
+        spark: "M12 3l2 7l7 2l-7 2l-2 7l-2 -7l-7 -2l7 -2z"
     })
 
     // Island geometry.
@@ -156,7 +170,10 @@ QtObject {
         { id: "crown", label: qsTr("Crown") }, { id: "tarbouche", label: qsTr("Tarbouche") },
         { id: "lion", label: qsTr("Lion") }, { id: "student", label: qsTr("Eng. student") },
         { id: "engineer", label: qsTr("Engineer") }, { id: "military", label: qsTr("Military") },
-        { id: "headphones", label: qsTr("Headphones") }, { id: "sunglasses", label: qsTr("Sunglasses") }
+        { id: "headphones", label: qsTr("Headphones") }, { id: "sunglasses", label: qsTr("Sunglasses") },
+        // earned: `needs` finished sessions
+        { id: "medal", label: qsTr("Medal"), needs: 10 }, { id: "wizard", label: qsTr("Wizard"), needs: 50 },
+        { id: "astronaut", label: qsTr("Astronaut"), needs: 150 }
     ]
 
     // The wardrobe choice as it stands today: a choice from an older Lumo (a

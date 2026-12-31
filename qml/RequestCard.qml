@@ -14,12 +14,30 @@ Rectangle {
     required property string detail
     required property var questions
     required property bool canAlways
+    // the file it would change, as a diff; and what makes it worth a second look
+    required property var lines
+    required property string risk
+    required property string command
+    // what "Always" would write down
+    required property var rules
+    required property var expiresAt
     // Its place in the list: the global shortcuts answer the one at the top.
     required property int index
 
     // question text -> label (single) or [labels] (multi)
     property var picks: ({})
     property bool live: true
+    // Allowing something risky takes holding the button.
+    readonly property bool hold: options.holdRisky && risk.length > 0
+    property bool editing: false
+    property bool explaining: false
+    function riskText() {
+        return ({ delete: qsTr("Deletes files for good"), admin: qsTr("Runs with administrator rights"), publish: qsTr("Sends work to other people"),
+                  history: qsTr("Throws away changes or history"), force: qsTr("Forces its way past a safety check"),
+                  download: qsTr("Downloads a script and runs it"), permissions: qsTr("Opens files to everyone on this computer"),
+                  disk: qsTr("Writes straight to a disk"), database: qsTr("Deletes a database table"), power: qsTr("Turns this computer off"),
+                  external: qsTr("Acts on a service outside this computer") })[risk] || qsTr("Worth a second look")
+    }
     readonly property color kindColor: kind === "question" ? Ui.info : kind === "plan" ? Ui.accent : kind === "notice" ? Ui.dim : Ui.warn
     readonly property string kindIcon: kind === "question" ? Ui.icons.question : kind === "plan" ? Ui.icons.plan
                                      : kind === "notice" ? Ui.icons.terminal : Ui.icons.shield
@@ -43,8 +61,24 @@ Rectangle {
             next[q.question] = label
         }
         picks = next
+        others = Object.assign({}, others, { [q.question]: undefined })
         // A single one-choice question answers itself.
         if (questions.length === 1 && !q.multiSelect) hub.answer(requestId, picks)
+    }
+    // An answer in your own words, for a question: it takes the place of the choices,
+    // or joins them when several are allowed.
+    property var others: ({})
+    function answerFreely(q, text) {
+        text = text.trim()
+        const next = Object.assign({}, picks), before = others[q.question]
+        if (q.multiSelect) {
+            const cur = (next[q.question] || []).filter(l => l !== before)
+            if (text) cur.push(text)
+            next[q.question] = cur
+        } else if (text) next[q.question] = text
+        else if (next[q.question] === before) delete next[q.question]
+        others = Object.assign({}, others, { [q.question]: text || undefined })
+        picks = next
     }
     function picked(q, label) {
         const p = picks[q.question]
@@ -103,6 +137,42 @@ Rectangle {
             }
         }
 
+        // The time left to answer here, before the question goes to the terminal.
+        Item {
+            visible: card.expiresAt > 0 && card.kind !== "notice"
+            Layout.fillWidth: true
+            implicitHeight: 2
+            Rectangle { anchors.fill: parent; radius: 1; color: Ui.line }
+            Rectangle {
+                id: left
+                property real share: 1
+                height: 2; radius: 1
+                width: parent.width * share
+                color: share < 0.2 ? Ui.warn : card.kindColor
+                function read() { share = Math.max(0, Math.min(1, (card.expiresAt - Date.now()) / Math.max(1, hub.decisionMs))) }
+                Component.onCompleted: read()
+                Timer { running: card.live && card.expiresAt > 0; interval: 1000; repeat: true; triggeredOnStart: true; onTriggered: left.read() }
+                Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 300 } }
+            }
+        }
+
+        // ---- worth a second look
+        Rectangle {
+            visible: card.risk.length > 0
+            Layout.fillWidth: true
+            implicitHeight: riskRow.implicitHeight + 14
+            radius: 8
+            color: Qt.rgba(Ui.bad.r, Ui.bad.g, Ui.bad.b, 0.14)
+            RowLayout {
+                id: riskRow
+                x: 10; y: 7
+                width: parent.width - 20
+                spacing: 8
+                Icon { path: Ui.icons.warning; size: 15; tint: Ui.bad }
+                Text { text: card.riskText(); color: Ui.bad; font.pixelSize: Ui.small; font.weight: Font.DemiBold; Layout.fillWidth: true; wrapMode: Text.Wrap }
+            }
+        }
+
         Text {
             text: card.title
             color: Ui.text
@@ -115,7 +185,8 @@ Rectangle {
 
         // ---- permission detail
         Rectangle {
-            visible: card.kind !== "question" && card.kind !== "plan" && card.detail.length > 0
+            visible: card.kind !== "question" && card.kind !== "plan" && card.detail.length > 0 && !card.editing
+                     && card.lines.length === 0
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(150, detailText.implicitHeight + 16)
             radius: 8
@@ -141,15 +212,90 @@ Rectangle {
             }
         }
 
+        // the change to a file, line by line
+        DiffView {
+            visible: card.kind === "permission" && card.lines.length > 0
+            Layout.fillWidth: true
+            maxHeight: 260
+            lines: card.lines
+        }
+        // the command, to change before you allow it
+        Field {
+            id: commandField
+            visible: card.editing
+            Layout.fillWidth: true
+            mono: true
+            maxHeight: 180
+            placeholder: qsTr("The command to run")
+            onAccepted: if (!card.hold) hub.allowEdited(card.requestId, text)
+        }
+        // why not: Claude reads it and tries something else
+        Field {
+            id: reasonField
+            visible: card.explaining
+            Layout.fillWidth: true
+            placeholder: qsTr("Tell Claude what to do instead")
+            onAccepted: hub.deny(card.requestId, text)
+        }
+        Text {
+            visible: card.kind === "permission" && card.canAlways && card.rules.length > 0
+            Layout.fillWidth: true
+            text: qsTr("“Always” adds: %1").arg(card.rules.join(", "))
+            color: Ui.faint
+            font.pixelSize: 10
+            wrapMode: Text.WrapAnywhere
+            maximumLineCount: 3
+            elide: Text.ElideRight
+            textFormat: Text.PlainText
+        }
+
+        Row {
+            visible: card.kind === "permission"
+            spacing: 14
+            component Link: Text {
+                id: link
+                signal clicked()
+                color: linkHover.hovered ? Ui.text : Ui.info
+                font.pixelSize: Ui.small
+                Accessible.role: Accessible.Button
+                Accessible.name: text
+                Accessible.onPressAction: clicked()
+                HoverHandler { id: linkHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: link.clicked() }
+            }
+            Link {
+                visible: card.command.length > 0
+                text: card.editing ? qsTr("Keep the command as it is") : qsTr("Edit the command")
+                onClicked: { card.editing = !card.editing; if (card.editing) { commandField.text = card.command; commandField.edit() } }
+            }
+            Link {
+                text: card.explaining ? qsTr("Deny without a word") : qsTr("Deny with a note")
+                onClicked: { card.explaining = !card.explaining; if (card.explaining) reasonField.edit() }
+            }
+            Link { text: qsTr("Answer in terminal"); onClicked: hub.replyInTerminal(card.requestId) }
+        }
         RowLayout {
             visible: card.kind === "permission"
             Layout.fillWidth: true
             spacing: 8
-            PillButton { text: qsTr("Answer in terminal"); textColor: Ui.dim; onClicked: hub.replyInTerminal(card.requestId) }
+            Text {
+                visible: card.hold
+                text: qsTr("Hold to allow")
+                color: Ui.faint; font.pixelSize: Ui.small
+            }
             Item { Layout.fillWidth: true }
-            PillButton { text: qsTr("Deny"); tint: Ui.bad; textColor: Ui.bad; onClicked: hub.deny(card.requestId) }
-            PillButton { text: qsTr("Always"); visible: card.canAlways; tint: Ui.good; textColor: Ui.good; onClicked: hub.always(card.requestId) }
-            PillButton { text: qsTr("Allow"); primary: true; tint: Ui.good; onClicked: hub.allow(card.requestId) }
+            PillButton { text: qsTr("Deny"); tint: Ui.bad; textColor: Ui.bad; onClicked: hub.deny(card.requestId, card.explaining ? reasonField.text : "") }
+            PillButton { text: qsTr("Always"); visible: card.canAlways && !card.editing && !card.hold; tint: Ui.good; textColor: Ui.good; onClicked: hub.always(card.requestId) }
+            PillButton {
+                visible: !card.hold
+                text: card.editing ? qsTr("Allow the change") : qsTr("Allow"); primary: true; tint: Ui.good
+                onClicked: card.editing ? hub.allowEdited(card.requestId, commandField.text) : hub.allow(card.requestId)
+            }
+            HoldButton {
+                visible: card.hold
+                text: card.editing ? qsTr("Allow the change") : qsTr("Allow"); tint: Ui.good; textColor: Ui.good
+                onFired: card.editing ? hub.allowEdited(card.requestId, commandField.text) : hub.allow(card.requestId)
+            }
         }
         // ---- a plan to approve
         Rectangle {
@@ -214,13 +360,13 @@ Rectangle {
 
         // The global shortcuts act on the card at the top.
         Row {
-            visible: card.index === 0 && (card.kind === "permission" || card.kind === "plan")
+            visible: card.index === 0 && !card.hold && !card.editing && (card.kind === "permission" || card.kind === "plan")
             Layout.alignment: Qt.AlignRight
             spacing: 4
             opacity: 0.85
             Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
-            Keycap { small: true; text: "Y" }
+            Keycap { small: true; text: shell.allowKey }
             Text { anchors.verticalCenter: parent.verticalCenter; text: card.kind === "plan" ? qsTr("approve") : qsTr("allow"); color: Ui.faint; font.pixelSize: 10; rightPadding: 8 }
             Keycap { small: true; text: shell.metaKey }
             Keycap { small: true; text: "Alt" }
@@ -300,6 +446,13 @@ Rectangle {
                         }
                     }
                 }
+                // none of these: say it your way
+                Field {
+                    Layout.fillWidth: true
+                    placeholder: qsTr("Other… say it in your own words")
+                    onInputTextChanged: card.answerFreely(qcol.modelData, text)
+                    onAccepted: if (card.complete) hub.answer(card.requestId, card.picks)
+                }
             }
         }
         RowLayout {
@@ -312,7 +465,7 @@ Rectangle {
                 primary: true
                 tint: Ui.accent
                 enabledLook: card.complete
-                visible: card.questions.length > 1 || (card.questions.length === 1 && card.questions[0].multiSelect)
+                visible: card.questions.length > 1 || (card.questions.length === 1 && (card.questions[0].multiSelect || !!card.others[card.questions[0].question]))
                 onClicked: hub.answer(card.requestId, card.picks)
             }
         }

@@ -16,6 +16,8 @@
 
 #include <algorithm>
 
+// MPRIS over D-Bus; the Windows side is in MusicWin.cpp.
+#ifndef Q_OS_WIN
 namespace {
 const QString kPrefix = QStringLiteral("org.mpris.MediaPlayer2.");
 const QString kPath = QStringLiteral("/org/mpris/MediaPlayer2");
@@ -177,6 +179,8 @@ void Music::load(const QString &service) {
     emit changed();
 }
 
+#endif
+
 // "Repeat this track" for players without one: shortly before the end, back
 // to the start. Checked twice a second, and only while that is on and playing.
 void Music::watchLoop() {
@@ -226,6 +230,7 @@ qint64 Music::position() const {
     return m_length > 0 ? std::min(p, m_length) : p;
 }
 
+#ifndef Q_OS_WIN
 void Music::call(const QString &method, const QVariantList &args) {
     if (m_service.isEmpty()) return;
     QDBusMessage msg = QDBusMessage::createMethodCall(m_service, kPath, kPlayer, method);
@@ -296,3 +301,4 @@ void Music::seek(qint64 ms) {
     m_seekedAt.restart();
     emit changed();
 }
+#endif
