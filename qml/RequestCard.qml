@@ -170,6 +170,7 @@ Rectangle {
         }
 
         Text {
+            horizontalAlignment: Text.AlignLeft
             text: card.title
             color: Ui.text
             font.pixelSize: Ui.title; font.family: Ui.headFont
@@ -196,6 +197,7 @@ Rectangle {
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar {}
                 Text {
+                    horizontalAlignment: Text.AlignLeft
                     id: detailText
                     width: parent.width
                     text: card.detail
@@ -234,6 +236,7 @@ Rectangle {
             onAccepted: hub.deny(card.requestId, text)
         }
         Text {
+            horizontalAlignment: Text.AlignLeft
             visible: card.kind === "permission" && card.canAlways && card.rules.length > 0
             Layout.fillWidth: true
             text: qsTr("“Always” adds: %1").arg(card.rules.join(", "))
