@@ -1230,7 +1230,7 @@ Window {
                                             spacing: 2
                                             Text {
                                                 anchors.horizontalCenter: parent.horizontalCenter
-                                                text: Number(modelData.v).toLocaleString(Qt.locale(), "f", 0)
+                                                text: Number(modelData.v).toLocaleString(Qt.locale(shell.language || Qt.locale().name), "f", 0)
                                                 color: Ui.text
                                                 font.pixelSize: Ui.px(22)
                                                 font.weight: Font.Bold
@@ -1327,7 +1327,7 @@ Window {
                                     Text {
                                         Layout.preferredWidth: 70
                                         horizontalAlignment: Text.AlignRight
-                                        text: qsTr("%1 words").arg(Number(modelData.words).toLocaleString(Qt.locale(), "f", 0))
+                                        text: qsTr("%1 words").arg(Number(modelData.words).toLocaleString(Qt.locale(shell.language || Qt.locale().name), "f", 0))
                                         color: Ui.dim
                                         font.pixelSize: Ui.small
                                     }
@@ -1524,7 +1524,7 @@ Window {
                                     x: 16
                                     anchors.top: histText.bottom
                                     anchors.topMargin: 4
-                                    text: new Date(hist.modelData.at).toLocaleString(Qt.locale(), "d MMM HH:mm") + (hist.modelData.app ? "  ·  " + hist.modelData.app : "")
+                                    text: new Date(hist.modelData.at).toLocaleString(Qt.locale(shell.language || Qt.locale().name), "d MMM HH:mm") + (hist.modelData.app ? "  ·  " + hist.modelData.app : "")
                                     color: Ui.faint
                                     font.pixelSize: Ui.small
                                 }
@@ -1693,7 +1693,7 @@ Window {
                             SettingRow {
                                 required property var modelData
                                 title: modelData.name
-                                description: modelData.lastSeen > 0 ? qsTr("Last seen %1").arg(new Date(modelData.lastSeen).toLocaleString(Qt.locale(), "d MMM HH:mm")) : ""
+                                description: modelData.lastSeen > 0 ? qsTr("Last seen %1").arg(new Date(modelData.lastSeen).toLocaleString(Qt.locale(shell.language || Qt.locale().name), "d MMM HH:mm")) : ""
                                 ActionButton { text: qsTr("Forget"); onClicked: companion.forgetPhone(modelData.id) }
                             }
                         }
