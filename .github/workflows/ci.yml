@@ -121,6 +121,14 @@ jobs:
         with:
           name: Nilo-windows-setup
           path: packaging/windows/*-setup.exe
+      # The Microsoft Store package (unsigned: the Store signs it). Same folder as the installer.
+      - name: Store package
+        shell: pwsh
+        run: ./packaging/windows/msix/build-msix.ps1 -Source "$env:GITHUB_WORKSPACE\Lumo" -Version ([regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(lumo VERSION ([\d.]+)').Groups[1].Value) -Output "$env:GITHUB_WORKSPACE\msix"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nilo-msix
+          path: msix/*.msix
 
   # The phone companion (android/): unit tests, then an APK ready to install.
   android:

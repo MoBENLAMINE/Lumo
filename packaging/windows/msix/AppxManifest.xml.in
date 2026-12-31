@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store package manifest for Nilo. build-msix.ps1 fills in @VERSION@ (four parts, e.g. 0.1.0.0).
+     Identity values are the ones reserved in Partner Center (product 9P2B0DP5D5KK): do not change them,
+     the Store refuses a package whose identity differs from the reservation. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="mobenlamine.Nilo"
+    Publisher="CN=E28060A2-7CCA-45B2-B1E8-F37AC1565566"
+    Version="@VERSION@"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Nilo</DisplayName>
+    <PublisherDisplayName>mo_benlamine</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Nilo: a companion for Claude Code on Windows. It shows your sessions, asks for permissions and reports what Claude does.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Same floor as the installer (packaging/windows/lumo.iss): Windows 11 build 22000. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="fr-fr" />
+    <Resource Language="ar-sa" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Nilo" Executable="bin\lumo.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Nilo"
+        Description="Companion for Claude Code"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- A classic desktop app (Qt, C++). Partner Center asks why it needs full trust: see packaging/windows/msix/README.md. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
