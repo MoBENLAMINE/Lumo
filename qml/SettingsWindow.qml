@@ -366,7 +366,7 @@ Window {
             PauseAnimation { duration: 700 }
             NumberAnimation { target: flashRect; property: "opacity"; to: 0; duration: 700 }
         }
-        Rectangle { visible: row.y > 0; x: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
+        Rectangle { visible: row.y > 0; anchors.left: parent.left; anchors.leftMargin: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
         ColumnLayout {
             id: rowText
             anchors.left: parent.left
@@ -408,10 +408,10 @@ Window {
         default property alias content: paneBody.data
         Layout.fillWidth: true
         implicitHeight: paneBody.implicitHeight + 32
-        Rectangle { visible: pane.y > 0; x: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
+        Rectangle { visible: pane.y > 0; anchors.left: parent.left; anchors.leftMargin: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
         ColumnLayout {
             id: paneBody
-            x: 16; y: 16
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 16
             width: parent.width - 32
             spacing: 12
         }
@@ -498,7 +498,9 @@ Window {
                     placeholderTextColor: settings.sideDim
                     color: settings.sideInk
                     font.pixelSize: Ui.body
-                    leftPadding: 34
+                    // the icon sits on the field's leading edge: leave room for it on that side
+                    leftPadding: Ui.rtl ? 12 : 34
+                    rightPadding: Ui.rtl ? 34 : 12
                     onTextChanged: settings.query = text
                     Keys.onEscapePressed: text = ""
                     background: Rectangle {
@@ -506,7 +508,7 @@ Window {
                         radius: Ui.r(9)
                         color: settings.sideCard
                         border.color: searchField.activeFocus ? Ui.accent : settings.sideLine
-                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: settings.sideDim; size: 15 }
+                        Icon { anchors.left: parent.left; anchors.leftMargin: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: settings.sideDim; size: 15 }
                     }
                 }
 
@@ -539,7 +541,7 @@ Window {
                     border.color: settings.sideLine
                     ColumnLayout {
                         id: footerCol
-                        x: 12; y: 12
+                        anchors.left: parent.left; anchors.leftMargin: 12; y: 12
                         width: parent.width - 24
                         spacing: 6
                         RowLayout {
@@ -632,7 +634,7 @@ Window {
                         border.color: hitHover.hovered ? Ui.accent : settings.groupLine
                         ColumnLayout {
                             id: hitCol
-                            x: 16; y: 12
+                            anchors.left: parent.left; anchors.leftMargin: 16; y: 12
                             width: parent.width - 32
                             spacing: 3
                             Text {

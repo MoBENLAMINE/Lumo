@@ -145,7 +145,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         text: card.project || card.agentName
-                        horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -154,7 +154,7 @@ Rectangle {
                     }
                     Text {
                         text: [card.name && card.name !== card.project ? card.name : card.agentName, card.host].filter(s => s.length > 0).join("  ·  ")
-                        horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
+                        horizontalAlignment: Text.AlignLeft
                         color: Ui.faint
                         font.pixelSize: Ui.px(10)
                         elide: Text.ElideRight
