@@ -38,6 +38,13 @@ QString shorten(QString s, int max) {
 
 // Like shorten(), with the lines kept as they are.
 QString cut(const QString &s, int max) { return s.size() > max ? s.left(max - 1) + u'…' : s; }
+// A command reads left to right in every language. Each of its lines goes in an isolate, so a
+// right-to-left layout keeps the "$" and the punctuation on the command's own side.
+QString ltrLines(const QString &s) {
+    QStringList out;
+    for (const QString &line : s.split(u'\n')) out << QChar(0x2066) + line + QChar(0x2069);
+    return out.join(u'\n');
+}
 
 QString fileName(const QString &path) { return QFileInfo(path).fileName(); }
 
@@ -450,9 +457,10 @@ void AgentHub::addRequest(const QString &sid, const QString &agent, const QJsonO
         detail = in.value(QStringLiteral("plan")).toString();
     } else if (tool == QLatin1String("Bash")) {
         title = tr("Run a command?");
-        detail = in.value(QStringLiteral("command")).toString();
+        const QString command = in.value(QStringLiteral("command")).toString();
         const QString d = in.value(QStringLiteral("description")).toString();
-        if (!d.isEmpty()) detail = d + QStringLiteral("\n\n$ ") + detail;
+        detail = ltrLines(command);
+        if (!d.isEmpty()) detail = d + QStringLiteral("\n\n") + ltrLines(QStringLiteral("$ ") + command);
     } else if (tool == QLatin1String("Edit") || tool == QLatin1String("MultiEdit") || tool == QLatin1String("Write")) {
         title = tool == QLatin1String("Write") ? tr("Write %1?") : tr("Edit %1?");
         title = title.arg(fileName(in.value(QStringLiteral("file_path")).toString()));

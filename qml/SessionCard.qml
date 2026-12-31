@@ -145,6 +145,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Text {
                         text: card.project || card.agentName
+                        horizontalAlignment: Text.AlignLeft
                         color: Ui.text
                         font.pixelSize: Ui.body
                         font.weight: Font.DemiBold
@@ -153,6 +154,7 @@ Rectangle {
                     }
                     Text {
                         text: [card.name && card.name !== card.project ? card.name : card.agentName, card.host].filter(s => s.length > 0).join("  ·  ")
+                        horizontalAlignment: Text.AlignLeft
                         color: Ui.faint
                         font.pixelSize: Ui.px(10)
                         elide: Text.ElideRight
@@ -205,6 +207,7 @@ Rectangle {
                 }
                 Text {
                     Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
                     text: card.status === "done" ? qsTr("Finished") : card.status === "idle" ? qsTr("Waiting for your next message") : card.activity
                     color: card.busy ? Ui.text : Ui.dim
                     font.pixelSize: Ui.body
@@ -226,10 +229,10 @@ Rectangle {
                 elide: Text.ElideRight
                 text: {
                     card.tick
-                    const parts = [card.tools === 1 ? qsTr("1 step") : qsTr("%1 steps").arg(card.tools)]
-                    if (card.files.length) parts.push(card.files.length === 1 ? qsTr("1 file") : qsTr("%1 files").arg(card.files.length))
+                    const parts = [card.tools === 1 ? qsTr("1 step") : card.tools === 2 ? qsTr("2 steps") : qsTr("%n steps", "", card.tools)]
+                    if (card.files.length) parts.push(card.files.length === 1 ? qsTr("1 file") : card.files.length === 2 ? qsTr("2 files") : qsTr("%n files", "", card.files.length))
                     if (card.added + card.removed) parts.push("<font color='" + Ui.hex(Ui.good) + "'>+" + card.added + "</font> <font color='" + Ui.hex(Ui.bad) + "'>−" + card.removed + "</font>")
-                    if (card.helpers) parts.push(card.helpers === 1 ? qsTr("1 sub-agent") : qsTr("%1 sub-agents").arg(card.helpers))
+                    if (card.helpers) parts.push(card.helpers === 1 ? qsTr("1 sub-agent") : card.helpers === 2 ? qsTr("2 sub-agents") : qsTr("%n sub-agents", "", card.helpers))
                     parts.push(card.duration())
                     return parts.join("  ·  ")
                 }
@@ -246,6 +249,7 @@ Rectangle {
                     color: Ui.line
                     Rectangle {
                         width: parent.width * card.tasksDone / Math.max(1, card.tasks.length); height: 4; radius: 2
+                        x: Ui.rtl ? parent.width - width : 0
                         color: Ui.good
                         Behavior on width { enabled: !Ui.reduceMotion; NumberAnimation { duration: 260 } }
                     }
@@ -327,6 +331,7 @@ Rectangle {
                         Icon { visible: task.modelData.status === "completed"; anchors.centerIn: parent; path: Ui.icons.check; size: 10; stroke: 2.6; tint: Ui.accentInk }
                     }
                     Text {
+                        horizontalAlignment: Text.AlignLeft
                         Layout.fillWidth: true
                         text: task.modelData.text
                         color: task.modelData.status === "in_progress" ? Ui.text : Ui.dim
@@ -355,6 +360,7 @@ Rectangle {
                     Rectangle { implicitWidth: 7; implicitHeight: 7; radius: 3.5; color: helper.modelData.running ? Ui.info : Ui.good }
                     Text { text: helper.modelData.type; color: Ui.text; font.pixelSize: Ui.small }
                     Text {
+                        horizontalAlignment: Text.AlignLeft
                         Layout.fillWidth: true
                         text: helper.modelData.text || ""
                         color: Ui.dim; font.pixelSize: Ui.small; elide: Text.ElideRight; textFormat: Text.PlainText
@@ -372,7 +378,7 @@ Rectangle {
             implicitHeight: askCol.implicitHeight + 16
             radius: Ui.r(10)
             color: Qt.rgba(Ui.accent.r, Ui.accent.g, Ui.accent.b, 0.05)
-            Rectangle { width: 3; height: parent.height - 12; y: 6; x: 0; radius: 1.5; color: Ui.accent }
+            Rectangle { width: 3; height: parent.height - 12; y: 6; x: Ui.rtl ? parent.width - width : 0; radius: 1.5; color: Ui.accent }
             ColumnLayout {
                 id: askCol
                 x: 14; y: 8
@@ -380,6 +386,7 @@ Rectangle {
                 spacing: 3
                 Text { text: qsTr("You asked"); color: Ui.accent; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
                 Text {
+                    horizontalAlignment: Text.AlignLeft
                     Layout.fillWidth: true
                     text: card.prompt
                     color: Ui.text
@@ -399,7 +406,7 @@ Rectangle {
             implicitHeight: ansCol.implicitHeight + 16
             radius: Ui.r(10)
             color: Ui.well
-            Rectangle { width: 3; height: parent.height - 12; y: 6; x: 0; radius: 1.5; color: Ui.good }
+            Rectangle { width: 3; height: parent.height - 12; y: 6; x: Ui.rtl ? parent.width - width : 0; radius: 1.5; color: Ui.good }
             ColumnLayout {
                 id: ansCol
                 x: 14; y: 8
@@ -434,6 +441,7 @@ Rectangle {
                     }
                 }
                 Text {
+                    horizontalAlignment: Text.AlignLeft
                     visible: answer.implicitHeight > 150
                     text: card.wholeAnswer ? qsTr("Show less") : qsTr("Show the whole answer")
                     color: wholeHover.hovered ? Ui.text : Ui.info
@@ -477,6 +485,7 @@ Rectangle {
                 visible: card.told.length > 0 || card.listening
                 Layout.fillWidth: true
                 Text {
+                    horizontalAlignment: Text.AlignLeft
                     Layout.fillWidth: true
                     text: card.told || qsTr("It listens to you here; its terminal waits.")
                     color: card.told ? Ui.good : Ui.faint
@@ -528,12 +537,14 @@ Rectangle {
                                 elide: Text.ElideMiddle
                             }
                             Text {
+                                horizontalAlignment: Text.AlignLeft
                                 visible: fileRow.modelData.edits > 1
-                                text: qsTr("%1 edits").arg(fileRow.modelData.edits)
+                                text: fileRow.modelData.edits === 1 ? qsTr("1 edit") : fileRow.modelData.edits === 2 ? qsTr("2 edits") : qsTr("%n edits", "", fileRow.modelData.edits)
                                 color: Ui.faint
                                 font.pixelSize: Ui.px(10)
                             }
                             Text {
+                                horizontalAlignment: Text.AlignLeft
                                 textFormat: Text.StyledText
                                 text: "<font color='" + Ui.hex(Ui.good) + "'>+" + fileRow.modelData.added + "</font>  <font color='" + Ui.hex(Ui.bad) + "'>−" + fileRow.modelData.removed + "</font>"
                                 font.pixelSize: Ui.small
@@ -559,6 +570,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Text { text: qsTr("Steps"); color: Ui.dim; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold; Layout.fillWidth: true }
                 Text {
+                    horizontalAlignment: Text.AlignLeft
                     visible: card.steps.length > 6
                     text: card.allSteps ? qsTr("Show fewer") : qsTr("Show all %1").arg(card.steps.length)
                     color: moreHover.hovered ? Ui.text : Ui.info
@@ -591,6 +603,7 @@ Rectangle {
                         Text { id: tagText; anchors.centerIn: parent; text: stepRow.t.t; color: stepRow.t.c; font.pixelSize: Ui.px(10); font.weight: Font.DemiBold }
                     }
                     Text {
+                        horizontalAlignment: Text.AlignLeft
                         Layout.fillWidth: true
                         text: stepRow.modelData.text
                         color: stepRow.modelData.kind === "prompt" ? Ui.text : Ui.dim

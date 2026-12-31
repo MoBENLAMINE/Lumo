@@ -6,6 +6,8 @@ import QtQuick.Window
 // learn the keys. Everything here is in Settings too.
 Window {
     id: win
+    contentItem.LayoutMirroring.enabled: Ui.rtl
+    contentItem.LayoutMirroring.childrenInherit: true
     title: qsTr("Welcome to Nilo")
     width: 620; height: 500
     minimumWidth: 520; minimumHeight: 440

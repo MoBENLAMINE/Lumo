@@ -20,6 +20,9 @@ Item {
     readonly property color mark: Ui.readableOn(Ui.accent, ground)
     // how far the orbit carries this planet to the right
     readonly property real bend: { const t = count > 1 ? index / (count - 1) * 2 - 1 : 0; return 16 * (1 - t * t) }
+    // where the icon and the name start: anchored, so they swap sides with the layout
+    readonly property real iconX: kind === "line" ? 3 : kind === "orbit" ? 2 + bend : 9
+    readonly property real labelX: kind === "words" ? 18 : kind === "line" ? 40 : kind === "orbit" ? 38 + bend : 45
 
     implicitHeight: 38
     activeFocusOnTab: true
@@ -81,7 +84,8 @@ Item {
     Item {
         id: seat
         width: 26; height: 26
-        x: nav.kind === "line" ? 3 : nav.kind === "orbit" ? 2 + nav.bend : 9
+        anchors.left: parent.left
+        anchors.leftMargin: nav.iconX
         anchors.verticalCenter: plate.verticalCenter
         Repeater {   // an eight-pointed star
             model: nav.kind === "stars" ? 2 : 0
@@ -126,10 +130,12 @@ Item {
         }
     }
     Text {
-        x: nav.kind === "words" ? 18 : nav.kind === "line" ? 40 : nav.kind === "orbit" ? 38 + nav.bend : 45
-        width: parent.width - x - 6
+        anchors.left: parent.left
+        anchors.leftMargin: nav.labelX
+        width: parent.width - nav.labelX - 6
         anchors.verticalCenter: plate.verticalCenter
         elide: Text.ElideRight
+        horizontalAlignment: Text.AlignLeft   // mirrored with the layout: the leading edge, whatever the first letter
         text: nav.title
         font.family: nav.kind === "words" || nav.kind === "tabs" ? Ui.headFont : Ui.font
         font.pixelSize: nav.kind === "words" ? Ui.px(17) : nav.kind === "tabs" ? Ui.px(19) : Ui.body + 1

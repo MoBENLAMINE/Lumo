@@ -446,6 +446,17 @@
         <source>Copy the SSH settings</source>
         <translation>Copier les réglages SSH</translation>
     </message>
+    <message>
+        <source>2 rules</source>
+        <translation>2 règles</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n rules</source>
+        <translation>
+            <numerusform>%n règles</numerusform>
+            <numerusform>%n règles</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>Calendar</name>
@@ -958,6 +969,17 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>No app is making sound right now.</source>
         <translation>Aucune app ne joue de son pour le moment.</translation>
+    </message>
+    <message>
+        <source>2 apps playing sound</source>
+        <translation>2 apps jouent du son</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n apps playing sound</source>
+        <translation>
+            <numerusform>%n apps jouent du son</numerusform>
+            <numerusform>%n apps jouent du son</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -1597,6 +1619,39 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <source>Tools</source>
         <translation>Outils</translation>
     </message>
+    <message>
+        <source>2 sessions</source>
+        <translation>2 sessions</translation>
+    </message>
+    <message>
+        <source>2 agents working</source>
+        <translation>2 agents au travail</translation>
+    </message>
+    <message>
+        <source>2 things waited while you focused</source>
+        <translation>2 choses ont attendu pendant votre concentration</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sessions</source>
+        <translation>
+            <numerusform>%n sessions</numerusform>
+            <numerusform>%n sessions</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n agents working</source>
+        <translation>
+            <numerusform>%n agents au travail</numerusform>
+            <numerusform>%n agents au travail</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n things waited while you focused</source>
+        <translation>
+            <numerusform>%n choses ont attendu pendant votre concentration</numerusform>
+            <numerusform>%n choses ont attendu pendant votre concentration</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>IslandFrame</name>
@@ -2178,6 +2233,17 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
         <source>Send to the session</source>
         <translation>Envoyer à la session</translation>
     </message>
+    <message>
+        <source>2 notes</source>
+        <translation>2 notes</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n notes</source>
+        <translation>
+            <numerusform>%n notes</numerusform>
+            <numerusform>%n notes</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>Roamer</name>
@@ -2478,6 +2544,54 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>Show all %1</source>
         <translation>Tout afficher (%1)</translation>
+    </message>
+    <message>
+        <source>2 steps</source>
+        <translation>2 étapes</translation>
+    </message>
+    <message>
+        <source>2 files</source>
+        <translation>2 fichiers</translation>
+    </message>
+    <message>
+        <source>2 sub-agents</source>
+        <translation>2 sous-agents</translation>
+    </message>
+    <message>
+        <source>2 edits</source>
+        <translation>2 modifs</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n steps</source>
+        <translation>
+            <numerusform>%n étapes</numerusform>
+            <numerusform>%n étapes</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n files</source>
+        <translation>
+            <numerusform>%n fichiers</numerusform>
+            <numerusform>%n fichiers</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sub-agents</source>
+        <translation>
+            <numerusform>%n sous-agents</numerusform>
+            <numerusform>%n sous-agents</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n edits</source>
+        <translation>
+            <numerusform>%n modifs</numerusform>
+            <numerusform>%n modifs</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1 edit</source>
+        <translation>1 modif</translation>
     </message>
 </context>
 <context>
@@ -5306,6 +5420,17 @@ Déposez ici un fichier, une image ou un PDF pour poser une question dessus.</tr
     <message>
         <source>in %1 sessions</source>
         <translation>dans %1 sessions</translation>
+    </message>
+    <message>
+        <source>in 2 sessions</source>
+        <translation>dans 2 sessions</translation>
+    </message>
+    <message numerus="yes">
+        <source>in %n sessions</source>
+        <translation>
+            <numerusform>dans %n sessions</numerusform>
+            <numerusform>dans %n sessions</numerusform>
+        </translation>
     </message>
 </context>
 <context>

@@ -8,6 +8,8 @@ import "Themes.js" as Themes
 // Nilo's settings: a sidebar of pages, each page a stack of grouped cards.
 Window {
     id: settings
+    contentItem.LayoutMirroring.enabled: Ui.rtl
+    contentItem.LayoutMirroring.childrenInherit: true
     width: 880
     height: 660
     minimumWidth: 700
@@ -364,7 +366,7 @@ Window {
             PauseAnimation { duration: 700 }
             NumberAnimation { target: flashRect; property: "opacity"; to: 0; duration: 700 }
         }
-        Rectangle { visible: row.y > 0; x: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
+        Rectangle { visible: row.y > 0; anchors.left: parent.left; anchors.leftMargin: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
         ColumnLayout {
             id: rowText
             anchors.left: parent.left
@@ -406,10 +408,10 @@ Window {
         default property alias content: paneBody.data
         Layout.fillWidth: true
         implicitHeight: paneBody.implicitHeight + 32
-        Rectangle { visible: pane.y > 0; x: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
+        Rectangle { visible: pane.y > 0; anchors.left: parent.left; anchors.leftMargin: 16; width: parent.width - 32; height: 1; color: settings.groupLine }
         ColumnLayout {
             id: paneBody
-            x: 16; y: 16
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 16
             width: parent.width - 32
             spacing: 12
         }
@@ -496,7 +498,9 @@ Window {
                     placeholderTextColor: settings.sideDim
                     color: settings.sideInk
                     font.pixelSize: Ui.body
-                    leftPadding: 34
+                    // the icon sits on the field's leading edge: leave room for it on that side
+                    leftPadding: Ui.rtl ? 12 : 34
+                    rightPadding: Ui.rtl ? 34 : 12
                     onTextChanged: settings.query = text
                     Keys.onEscapePressed: text = ""
                     background: Rectangle {
@@ -504,7 +508,7 @@ Window {
                         radius: Ui.r(9)
                         color: settings.sideCard
                         border.color: searchField.activeFocus ? Ui.accent : settings.sideLine
-                        Icon { x: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: settings.sideDim; size: 15 }
+                        Icon { anchors.left: parent.left; anchors.leftMargin: 11; anchors.verticalCenter: parent.verticalCenter; path: Ui.icons.search; tint: settings.sideDim; size: 15 }
                     }
                 }
 
@@ -537,7 +541,7 @@ Window {
                     border.color: settings.sideLine
                     ColumnLayout {
                         id: footerCol
-                        x: 12; y: 12
+                        anchors.left: parent.left; anchors.leftMargin: 12; y: 12
                         width: parent.width - 24
                         spacing: 6
                         RowLayout {
@@ -630,7 +634,7 @@ Window {
                         border.color: hitHover.hovered ? Ui.accent : settings.groupLine
                         ColumnLayout {
                             id: hitCol
-                            x: 16; y: 12
+                            anchors.left: parent.left; anchors.leftMargin: 16; y: 12
                             width: parent.width - 32
                             spacing: 3
                             Text {
@@ -1226,7 +1230,7 @@ Window {
                                             spacing: 2
                                             Text {
                                                 anchors.horizontalCenter: parent.horizontalCenter
-                                                text: Number(modelData.v).toLocaleString(Qt.locale(), "f", 0)
+                                                text: Number(modelData.v).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "f", 0)
                                                 color: Ui.text
                                                 font.pixelSize: Ui.px(22)
                                                 font.weight: Font.Bold
@@ -1323,7 +1327,7 @@ Window {
                                     Text {
                                         Layout.preferredWidth: 70
                                         horizontalAlignment: Text.AlignRight
-                                        text: qsTr("%1 words").arg(Number(modelData.words).toLocaleString(Qt.locale(), "f", 0))
+                                        text: qsTr("%1 words").arg(Number(modelData.words).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "f", 0))
                                         color: Ui.dim
                                         font.pixelSize: Ui.small
                                     }
@@ -1520,7 +1524,7 @@ Window {
                                     x: 16
                                     anchors.top: histText.bottom
                                     anchors.topMargin: 4
-                                    text: new Date(hist.modelData.at).toLocaleString(Qt.locale(), "d MMM HH:mm") + (hist.modelData.app ? "  ·  " + hist.modelData.app : "")
+                                    text: new Date(hist.modelData.at).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "d MMM HH:mm") + (hist.modelData.app ? "  ·  " + hist.modelData.app : "")
                                     color: Ui.faint
                                     font.pixelSize: Ui.small
                                 }
@@ -1689,7 +1693,7 @@ Window {
                             SettingRow {
                                 required property var modelData
                                 title: modelData.name
-                                description: modelData.lastSeen > 0 ? qsTr("Last seen %1").arg(new Date(modelData.lastSeen).toLocaleString(Qt.locale(), "d MMM HH:mm")) : ""
+                                description: modelData.lastSeen > 0 ? qsTr("Last seen %1").arg(new Date(modelData.lastSeen).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "d MMM HH:mm")) : ""
                                 ActionButton { text: qsTr("Forget"); onClicked: companion.forgetPhone(modelData.id) }
                             }
                         }

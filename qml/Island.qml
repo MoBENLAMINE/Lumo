@@ -12,6 +12,8 @@ import "Themes.js" as Themes
 //   open    — sessions, approvals, questions and chat
 Window {
     id: win
+    contentItem.LayoutMirroring.enabled: Ui.rtl
+    contentItem.LayoutMirroring.childrenInherit: true
     width: 760
     // Room for a tall island: it may grow to nearly the screen's height.
     height: Math.max(680, Math.min(Screen.height - 20, 1100))
@@ -183,7 +185,7 @@ Window {
             if (key !== "focusMode" || options.focusMode || !win.heldBack) return
             const n = win.heldBack
             win.heldBack = 0
-            win.showNotice(Ui.icons.bell, n === 1 ? qsTr("1 thing waited while you focused") : qsTr("%1 things waited while you focused").arg(n), "", Ui.info, 6000, () => win.openIsland("today", true))
+            win.showNotice(Ui.icons.bell, n === 1 ? qsTr("1 thing waited while you focused") : n === 2 ? qsTr("2 things waited while you focused") : qsTr("%n things waited while you focused", "", n), "", Ui.info, 6000, () => win.openIsland("today", true))
         }
     }
     // A rest between two rounds isn't focusing.
@@ -282,8 +284,8 @@ Window {
     // { icon, text } for an item of the resting pill
     function pillItem(name) {
         switch (name) {
-        case "clock": return { icon: "", text: clockNow.toLocaleTimeString(Qt.locale(), Ui.timeFormat()) }
-        case "date": return { icon: "", text: clockNow.toLocaleDateString(Qt.locale(), "ddd d MMM") }
+        case "clock": return { icon: "", text: clockNow.toLocaleTimeString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), Ui.timeFormat()) }
+        case "date": return { icon: "", text: clockNow.toLocaleDateString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "ddd d MMM") }
         case "weather": return weather.ready ? { icon: Ui.icons[weather.icon(weather.code, weather.day)], text: weather.temperature + "°" } : null
         case "battery": return power.hasBattery ? { icon: power.charging ? Ui.icons.bolt : Ui.icons.battery, text: power.percent + "%" } : null
         case "cpu": return { icon: Ui.icons.cpu, text: Math.round(systemStats.cpu) + "%" }
@@ -853,7 +855,7 @@ Window {
                             : win.mood === "happy" ? qsTr("Done")
                             : win.callingYou && win.mood !== "alert" ? qsTr("Waiting for you")
                             : win.mood === "alert" && !hub.headline ? qsTr("Needs you")
-                            : hub.headline || (hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : qsTr("%1 sessions").arg(hub.sessions.count)) : qsTr("Hi!"))
+                            : hub.headline || (hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : hub.sessions.count === 2 ? qsTr("2 sessions") : qsTr("%n sessions", "", hub.sessions.count)) : qsTr("Hi!"))
                         color: win.mood === "happy" ? Ui.good : win.mood === "alert" || win.callingYou ? Ui.warn : Ui.dim
                         Behavior on color { ColorAnimation { duration: 250 } }
                         font.pixelSize: Ui.body
@@ -998,7 +1000,7 @@ Window {
                         visible: !win.musicShown && !prefs.longPill
                         anchors.verticalCenter: parent.verticalCenter
                         text: win.mood === "waiting" ? qsTr("Waiting for you")
-                            : hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : qsTr("%1 sessions").arg(hub.sessions.count))
+                            : hub.sessions.count ? (hub.sessions.count === 1 ? qsTr("1 session") : hub.sessions.count === 2 ? qsTr("2 sessions") : qsTr("%n sessions", "", hub.sessions.count))
                             : qsTr("All quiet")
                         color: win.mood === "waiting" ? Ui.warn : Ui.dim
                         font.pixelSize: Ui.body
@@ -1113,7 +1115,7 @@ Window {
                             Layout.fillWidth: true
                             Text {
                                 text: win.dizzyNotice ? qsTr("Too many pokes!")
-                                    : hub.requests.count ? qsTr("Nilo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : qsTr("%1 agents working").arg(hub.workingCount)) : qsTr("All quiet")
+                                    : hub.requests.count ? qsTr("Nilo needs you") : hub.workingCount ? (hub.workingCount === 1 ? qsTr("1 agent working") : hub.workingCount === 2 ? qsTr("2 agents working") : qsTr("%n agents working", "", hub.workingCount)) : qsTr("All quiet")
                                 color: hub.requests.count ? Ui.warn : Ui.text
                                 Behavior on color { ColorAnimation { duration: 200 } }
                                 font.pixelSize: Ui.title; font.family: Ui.headFont
@@ -1122,6 +1124,8 @@ Window {
                                 // widening the header, which pushed the whole island
                                 // past its right edge.
                                 elide: Text.ElideRight
+                                // a line that starts with a Latin word would otherwise align left
+                                horizontalAlignment: Text.AlignLeft
                                 Layout.fillWidth: true
                             }
                             Text {
@@ -1129,6 +1133,7 @@ Window {
                                 color: Ui.dim
                                 font.pixelSize: Ui.small
                                 elide: Text.ElideRight
+                                horizontalAlignment: Text.AlignLeft
                                 Layout.fillWidth: true
                             }
                         }
@@ -1323,15 +1328,10 @@ Window {
                                     onReviewRequested: (folder, sessionId) => { win.closeIsland(); reviewWindow.open(folder, sessionId) }
                                     onChatRequested: (sessionId) => win.askAboutSession(sessionId)
                                 }
-                                add: Transition {
-                                    ParallelAnimation {
-                                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 }
-                                        NumberAnimation { property: "x"; from: -20; to: 0; duration: 260; easing.type: Easing.OutCubic }
-                                    }
-                                }
+                                add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 } }
                                 remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 160 } }
-                                displaced: Transition { NumberAnimation { properties: "x,y"; duration: 240; easing.type: Easing.OutCubic } }
-                                move: Transition { NumberAnimation { properties: "y"; duration: 240; easing.type: Easing.OutCubic } }
+                                // positions snap: an animated y could stop short when a card grows mid-flight
+                                displaced: Transition { NumberAnimation { property: "opacity"; to: 1; duration: 120 } }
                             }
 
                             // empty state

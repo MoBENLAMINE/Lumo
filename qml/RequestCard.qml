@@ -97,6 +97,7 @@ Rectangle {
     Rectangle {
         width: 3
         height: parent.height - 24
+        x: Ui.rtl ? parent.width - width : 0
         y: 12
         radius: 1.5
         color: card.kindColor
@@ -143,6 +144,7 @@ Rectangle {
                 property real share: 1
                 height: 2; radius: 1
                 width: parent.width * share
+                x: Ui.rtl ? parent.width - width : 0
                 color: share < 0.2 ? Ui.warn : card.kindColor
                 function read() { share = Math.max(0, Math.min(1, (card.expiresAt - Date.now()) / Math.max(1, hub.decisionMs))) }
                 Component.onCompleted: read()
@@ -168,6 +170,7 @@ Rectangle {
         }
 
         Text {
+            horizontalAlignment: Text.AlignLeft
             text: card.title
             color: Ui.text
             font.pixelSize: Ui.title; font.family: Ui.headFont
@@ -193,15 +196,33 @@ Rectangle {
                 contentHeight: detailText.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: ScrollBar {}
-                Text {
+                Column {
                     id: detailText
                     width: parent.width
-                    text: card.detail
-                    color: Ui.text
-                    font.family: Ui.mono
-                    font.pixelSize: Ui.px(12)
-                    wrapMode: Text.WrapAnywhere
-                    textFormat: Text.PlainText
+                    spacing: 10
+                    // a shell command always reads left to right, even under an Arabic description
+                    readonly property int split: card.tool === "Bash" ? card.detail.lastIndexOf("\n\n") : -1
+                    Text {
+                        visible: text.length > 0
+                        width: parent.width
+                        text: card.tool === "Bash" ? (parent.split > 0 ? card.detail.substring(0, parent.split) : "") : card.detail
+                        color: Ui.text
+                        font.family: Ui.mono
+                        font.pixelSize: Ui.px(12)
+                        wrapMode: Text.WrapAnywhere
+                        textFormat: Text.PlainText
+                    }
+                    Text {
+                        visible: text.length > 0
+                        width: parent.width
+                        text: card.tool === "Bash" ? (parent.split > 0 ? card.detail.substring(parent.split + 2) : card.detail) : ""
+                        horizontalAlignment: Ui.rtl ? Text.AlignRight : Text.AlignLeft
+                        color: Ui.text
+                        font.family: Ui.mono
+                        font.pixelSize: Ui.px(12)
+                        wrapMode: Text.WrapAnywhere
+                        textFormat: Text.PlainText
+                    }
                 }
             }
         }
@@ -232,6 +253,7 @@ Rectangle {
             onAccepted: hub.deny(card.requestId, text)
         }
         Text {
+            horizontalAlignment: Text.AlignLeft
             visible: card.kind === "permission" && card.canAlways && card.rules.length > 0
             Layout.fillWidth: true
             text: qsTr("“Always” adds: %1").arg(card.rules.join(", "))

@@ -85,7 +85,7 @@ Column {
                     width: parent.width - 6
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: tile.missing ? qsTr("in %1 sessions").arg(tile.missing) : tile.modelData.label
+                    text: tile.missing === 2 ? qsTr("in 2 sessions") : tile.missing ? qsTr("in %n sessions", "", tile.missing) : tile.modelData.label
                     color: tile.chosen ? Ui.text : Ui.dim
                     font.pixelSize: Ui.px(10)
                 }

@@ -118,7 +118,7 @@ Rectangle {
                     Text { Layout.fillWidth: true; text: old.modelData.title || qsTr("Untitled"); color: Ui.text; font.pixelSize: Ui.body; elide: Text.ElideRight; textFormat: Text.PlainText }
                     Text {
                         Layout.fillWidth: true
-                        text: old.modelData.project + "  ·  " + new Date(old.modelData.at).toLocaleString(Qt.locale(), "d MMM HH:mm")
+                        text: old.modelData.project + "  ·  " + new Date(old.modelData.at).toLocaleString(Qt.locale(shell.language === "ar" ? "ar_MA" : (shell.language || Qt.locale().name)), "d MMM HH:mm")
                         color: Ui.faint; font.pixelSize: Ui.px(10); elide: Text.ElideRight
                     }
                 }
