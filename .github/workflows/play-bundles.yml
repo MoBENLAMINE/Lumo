@@ -51,12 +51,17 @@ jobs:
             test -s "$f"
             jarsigner -verify "$f" >/dev/null && echo "$f signed" || { echo "::error::$f is not signed"; exit 1; }
           done
-      - name: Keep the bundles
+      - name: Keep the phone bundle
         uses: actions/upload-artifact@v4
         with:
-          name: Nilo-play-${{ inputs.version || '1.0.0' }}
-          path: |
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/wear/build/outputs/bundle/release/wear-release.aab
+          name: Nilo-telephone-aab-${{ inputs.version || '1.0.0' }}-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 90
+      - name: Keep the watch bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nilo-montre-wear-aab-${{ inputs.version || '1.0.0' }}-${{ github.run_number }}
+          path: android/wear/build/outputs/bundle/release/wear-release.aab
           if-no-files-found: error
           retention-days: 90
