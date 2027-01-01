@@ -8,7 +8,7 @@ export const THEMES = themes;
 export const S = {
   fr: {
     dir: 'ltr', label: 'Français', title: 'Nilo veille sur vos agents Claude Code', desc: 'Une petite île en haut de votre écran Windows 11. Elle montre ce que font vos agents Claude Code et s’ouvre quand l’un d’eux a besoin de vous.',
-    h1: 'Nilo veille sur vos agents Claude Code.', p1: 'Une petite île en haut de votre écran. Elle montre ce que fait chaque agent et s’ouvre quand l’un d’eux a besoin de vous.', github: 'Voir le projet sur GitHub', soon: 'Bientôt sur le Microsoft Store',
+    h1: 'Nilo veille sur vos agents Claude Code.', p1: 'Une petite île en haut de votre écran. Elle montre ce que fait chaque agent et s’ouvre quand l’un d’eux a besoin de vous.', github: 'Voir le projet sur GitHub', getstore: 'Télécharger sur le Microsoft Store',
     h2: 'Chaque agent, d’un coup d’œil', p2: 'Ce qu’il fait, les fichiers qu’il modifie, ses tâches, son coût. Un clic montre le diff, un autre ramène son terminal devant vous.',
     h3: 'Claude demande, vous répondez sur place', p3: 'L’île s’ouvre avec la commande exacte. Autorisez, refusez avec une note, relisez un plan ou répondez à une question sans changer de fenêtre. Essayez, une demande vous attend.', k3: 'autorise aussi, au clavier', again: 'Rejouer la demande', allowed: 'Autorisé. Claude continue.', denied: 'Refusé. Claude est prévenu.',
     h4: 'Maintenez Ctrl et parlez', p4: 'Vos mots s’écrivent là où se trouve votre curseur, dans n’importe quelle application. La reconnaissance vocale comprend 25 langues et tourne sur votre PC.', hold: 'Maintenir pour parler', n4: 'Démonstration : la phrase est écrite d’avance, votre micro reste éteint.', field: 'Texte dicté', speech: 'Ajoute un mode sombre à la page des réglages, puis lance les tests.', listen: 'Je vous écoute',
@@ -23,7 +23,7 @@ export const S = {
   },
   en: {
     dir: 'ltr', label: 'English', title: 'Nilo watches over your Claude Code agents', desc: 'A small island at the top of your Windows 11 screen. It shows what your Claude Code agents are doing and opens when one needs you.',
-    h1: 'Nilo watches over your Claude Code agents.', p1: 'A small island at the top of your screen. It shows what each agent is doing and opens when one of them needs you.', github: 'See the project on GitHub', soon: 'Coming soon to the Microsoft Store',
+    h1: 'Nilo watches over your Claude Code agents.', p1: 'A small island at the top of your screen. It shows what each agent is doing and opens when one of them needs you.', github: 'See the project on GitHub', getstore: 'Download from the Microsoft Store',
     h2: 'Every agent at a glance', p2: 'What it is doing, the files it changes, its tasks, its cost. One click shows the diff, another brings its terminal forward.',
     h3: 'Claude asks, you answer right there', p3: 'The island opens with the exact command. Allow it, deny it with a note, read a plan or answer a question without switching windows. Try it, a request is waiting.', k3: 'also allows, from the keyboard', again: 'Replay the request', allowed: 'Allowed. Claude carries on.', denied: 'Denied. Claude has been told.',
     h4: 'Hold Ctrl and speak', p4: 'Your words are typed where your cursor is, in any app. Speech recognition understands 25 languages and runs on your PC.', hold: 'Hold to speak', n4: 'Demo: the sentence is written in advance, your microphone stays off.', field: 'Dictated text', speech: 'Add a dark mode to the settings page, then run the tests.', listen: 'Listening',
@@ -38,7 +38,7 @@ export const S = {
   },
   ar: {
     dir: 'rtl', label: 'العربية', title: 'Nilo يسهر على وكلاء Claude Code', desc: 'جزيرة صغيرة أعلى شاشة Windows 11، تعرض ما يفعله وكلاء Claude Code وتنفتح عندما يحتاج إليك أحدهم.',
-    h1: 'Nilo يسهر على وكلاء Claude Code.', p1: 'جزيرة صغيرة أعلى شاشتك، تعرض ما يفعله كل وكيل وتنفتح عندما يحتاج إليك أحدهم.', github: 'شاهد المشروع على GitHub', soon: 'قريبًا على Microsoft Store',
+    h1: 'Nilo يسهر على وكلاء Claude Code.', p1: 'جزيرة صغيرة أعلى شاشتك، تعرض ما يفعله كل وكيل وتنفتح عندما يحتاج إليك أحدهم.', github: 'شاهد المشروع على GitHub', getstore: 'تنزيل من Microsoft Store',
     h2: 'كل وكيل بنظرة واحدة', p2: 'ما يفعله الآن، والملفات التي يعدّلها، ومهامه، وتكلفته. نقرة تعرض التغييرات، وأخرى تعيد نافذة الطرفية أمامك.',
     h3: 'يسأل Claude فتجيبه في مكانك', p3: 'تنفتح الجزيرة على الأمر كما هو. اسمح به، أو ارفضه مع ملاحظة، أو اقرأ خطة، أو أجب عن سؤال دون تغيير النافذة. جرّب، هناك طلب ينتظرك.', k3: 'للسماح من لوحة المفاتيح أيضًا', again: 'إعادة الطلب', allowed: 'تم السماح. يواصل Claude عمله.', denied: 'تم الرفض. أُبلغ Claude بذلك.',
     h4: 'اضغط Ctrl مطوّلًا وتكلّم', p4: 'تُكتب كلماتك حيث يوجد المؤشر، في أي تطبيق. يفهم التعرّف على الصوت 25 لغة ويعمل على حاسوبك.', hold: 'اضغط مطوّلًا للتكلّم', n4: 'هذا عرض تجريبي: الجملة مكتوبة مسبقًا والميكروفون مغلق.', field: 'النص المُملى', speech: 'Ajoute un mode sombre à la page des réglages, puis lance les tests.', listen: 'أستمع إليك',
