@@ -51,6 +51,8 @@ h1 { font-size: clamp(2.6rem, min(6vw, 10.5vh), 6.2rem); line-height: .95; lette
 .copy .small { font-size: 1rem; }
 :lang(ar) :is(h1, h2) { letter-spacing: 0; line-height: 1.25; font-weight: 700; }
 .row { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; }
+.btn img { width: 1.55rem; height: auto; margin-inline-end: .65rem; }
+.btn .mark-d { display: none; } [data-tone=light] .btn .mark-l { display: none; } [data-tone=light] .btn .mark-d { display: inline; }
 .store-btn img { width: 1.55rem; height: auto; margin-inline-end: .65rem; }
 .btn { display: inline-flex; align-items: center; min-height: 3.1rem; padding: .4rem 1.5rem; border-radius: 1.1rem; background: var(--plum); color: var(--cream); font: 700 1.0625rem/1.2 var(--text); text-decoration: none; transition: translate .2s; }
 .btn:hover { translate: 0 -2px; } .btn:active { translate: 0 1px; }
