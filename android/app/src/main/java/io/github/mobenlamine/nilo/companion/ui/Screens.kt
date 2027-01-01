@@ -1,5 +1,7 @@
 package io.github.mobenlamine.nilo.companion.ui
 
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.TextStyle
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -610,7 +612,7 @@ internal fun SessionScreen(computerId: String, session: Session, now: Long, pr: 
             }
         }
         if (session.cwd.isNotBlank()) item {
-            Text(session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp)
+            Text(session.cwd, color = Palette.faint, fontFamily = Palette.mono, fontSize = 12.sp, style = TextStyle(textDirection = TextDirection.Ltr))
         }
         if (session.name.isNotBlank()) item { Text(session.name, color = Palette.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         if (session.context >= 0) item(key = "context") { ContextGauge(session.context) }
@@ -921,7 +923,7 @@ private fun SettingsScreen(computers: List<Computer>, onAdd: () -> Unit, onBack:
                 OutlinedButton(shape = Palette.button, onClick = {
                     runCatching {
                         context.startActivity(
-                            Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+                            Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) // Settings list, no special permission needed
                         )
                     }
                     unrestricted = power.isIgnoringBatteryOptimizations(context.packageName)

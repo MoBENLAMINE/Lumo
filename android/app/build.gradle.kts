@@ -13,7 +13,8 @@ android {
     defaultConfig {
         applicationId = "io.github.mobenlamine.nilo.companion"
         minSdk = 28 // ChaCha20-Poly1305 in the platform
-        targetSdk = 35
+        // Google Play requires API 36 for new apps and updates since 31 August 2026.
+        targetSdk = 36
         // On CI, minutes since 2026: every build installs over the one before. Locally, 1.
         versionCode = if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1
         versionName = System.getenv("NILO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"

@@ -13,8 +13,10 @@ android {
     defaultConfig {
         applicationId = "io.github.mobenlamine.nilo.companion"
         minSdk = 30 // Wear OS 3
-        targetSdk = 34
-        versionCode = if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1
+        // Wear OS apps: Google Play requires API 35 (Wear OS 6).
+        targetSdk = 35
+        // One higher than the phone app: Play needs a different version code for each bundle of the app.
+        versionCode = (if (System.getenv("CI") != null) (System.currentTimeMillis() / 60_000 - 29_455_200).toInt() else 1) + 1
         versionName = System.getenv("NILO_VERSION_NAME")?.ifBlank { null } ?: "0.2.0-dev"
     }
 

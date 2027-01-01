@@ -299,11 +299,11 @@ private fun LiveSlider(value: Float, label: String, enabled: Boolean = true, liv
 @Composable
 private fun SoundCard(d: Desk, ask: (String, JSONObject.() -> Unit) -> Unit) = Stack {
     if (d.hasSound) {
-        CardTitle(stringResource(R.string.volume)) { Text(if (d.muted) stringResource(R.string.muted) else "${d.volume} %", color = Palette.dim, fontSize = 13.sp) }
+        CardTitle(stringResource(R.string.volume)) { Text(if (d.muted) stringResource(R.string.muted) else "\u2066${d.volume} %\u2069", color = Palette.dim, fontSize = 13.sp) }
         LiveSlider(d.volume.coerceAtMost(100) / 100f, stringResource(R.string.volume)) { ask("sound") { put("volume", (it * 100).toInt()) } }
     }
     if (d.hasBrightness) {
-        CardTitle(stringResource(R.string.brightness)) { Text("${d.brightness} %", color = Palette.dim, fontSize = 13.sp) }
+        CardTitle(stringResource(R.string.brightness)) { Text("\u2066${d.brightness} %\u2069", color = Palette.dim, fontSize = 13.sp) }
         LiveSlider(d.brightness / 100f, stringResource(R.string.brightness)) { ask("screen") { put("brightness", (it * 100).toInt().coerceAtLeast(1)) } }
     }
     Pills(buildList {
@@ -321,7 +321,7 @@ private fun MachineCard(d: Desk, ask: (String, JSONObject.() -> Unit) -> Unit) {
         CardTitle(stringResource(R.string.computer)) { Text(d.uptime, color = Palette.faint, fontSize = 12.sp) }
         @Composable
         fun Meter(label: String, percent: Int, color: Color) {
-            Row { Text(label, color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f)); Text("$percent %", color = Palette.dim, fontSize = 13.sp) }
+            Row { Text(label, color = Palette.text, fontSize = 13.sp, modifier = Modifier.weight(1f)); Text("\u2066$percent %\u2069", color = Palette.dim, fontSize = 13.sp) }
             Gauge(percent / 100f, color)
         }
         fun load(p: Int) = if (p >= 90) Palette.bad else if (p >= 70) Palette.warn else Palette.good

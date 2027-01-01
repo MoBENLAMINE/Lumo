@@ -45,7 +45,7 @@ import io.github.mobenlamine.nilo.companion.Task
 internal fun ContextGauge(percent: Int) = Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(5.dp)) {
     Row {
         Text(stringResource(R.string.context), color = Palette.dim, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        Text("$percent %", color = Palette.dim, fontSize = 13.sp)
+        Text("\u2066$percent %\u2069", color = Palette.dim, fontSize = 13.sp)
     }
     Gauge(percent / 100f, if (percent >= 80) Palette.warn else Palette.info)
 }

@@ -1,5 +1,6 @@
 package io.github.mobenlamine.nilo.companion.ui
 
+import androidx.compose.ui.text.style.TextDirection
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -270,7 +271,7 @@ private fun Detail(text: String, mono: Boolean) {
                             line.startsWith("$ ") -> Palette.info
                             else -> Palette.text
                         }
-                        Text(line, fontFamily = Palette.mono, fontSize = 12.sp, color = color, softWrap = false)
+                        Text(line, fontFamily = Palette.mono, fontSize = 12.sp, color = color, softWrap = false, style = TextStyle(textDirection = TextDirection.Ltr))
                     }
                 }
             }
